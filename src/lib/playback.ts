@@ -56,7 +56,7 @@ export function toPlayerEpisode(
     hasAudio?: boolean;
     hasVideo?: boolean;
   },
-  podcast: { slug: string; name: string; cover: string }
+  podcast: { id?: string; slug: string; name: string; cover: string }
 ): PlayerEpisode {
   return {
     id: ep.id,
@@ -64,7 +64,7 @@ export function toPlayerEpisode(
     title: ep.title,
     cover: resolveEpisodeCover(ep, podcast) ?? ep.cover ?? null,
     durationSeconds: ep.durationSeconds,
-    podcast: { slug: podcast.slug, name: podcast.name, cover: podcast.cover },
+    podcast: { id: podcast.id, slug: podcast.slug, name: podcast.name, cover: podcast.cover },
     mediaSources: ep.mediaSources.map((m) => ({
       id: m.id,
       type: m.type,

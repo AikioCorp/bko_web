@@ -1,4 +1,5 @@
 import React from "react";
+import { PostHogProvider } from "@/components/PostHogProvider";
 import { AuthInitializer } from "../components/AuthInitializer";
 import { AppShell } from "../components/AppShell";
 import { GoogleAuthProvider } from "../components/GoogleAuthProvider";
@@ -35,12 +36,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="bg-[#0B0B0B] text-white h-screen overflow-hidden flex flex-col font-sans selection:bg-[#FFBF00] selection:text-[#0B0B0B]">
-        <AuthInitializer />
-        <GoogleAuthProvider>
-          <AppShell>
-            {children}
-          </AppShell>
-        </GoogleAuthProvider>
+        <PostHogProvider>
+          <AuthInitializer />
+          <GoogleAuthProvider>
+            <AppShell>
+              {children}
+            </AppShell>
+          </GoogleAuthProvider>
+        </PostHogProvider>
       </body>
     </html>
   );

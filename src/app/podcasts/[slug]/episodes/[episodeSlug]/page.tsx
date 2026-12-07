@@ -1,5 +1,7 @@
 "use client";
 
+import { useVisitorPreferencesStore } from "@/store/visitorPreferencesStore";
+
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -89,6 +91,10 @@ export default function EpisodePage() {
   useEffect(() => {
     if (!authLoading) load();
   }, [load, authLoading, isAuthenticated]);
+
+  useEffect(() => {
+    if (ep) useVisitorPreferencesStore.getState().remember(ep, "EPISODE");
+  }, [ep]);
 
   const flash = (m: string) => {
     setNotice(m);

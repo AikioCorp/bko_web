@@ -1,5 +1,8 @@
 "use client";
 
+import { useVisitorPreferencesStore } from "@/store/visitorPreferencesStore";
+import { captureEvent } from "@/lib/posthog";
+
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -144,6 +147,10 @@ export default function PodcastPage() {
     if (!authLoading) load();
   }, [load, authLoading, isAuthenticated]);
 
+  useEffect(() => {
+    if (podcast) useVisitorPreferencesStore.getState().remember(podcast, "PODCAST");
+  }, [podcast]);
+
   const needLogin = () => router.push(`/login?redirect=${encodeURIComponent(`/podcasts/${slug}`)}`);
   const flash = (m: string) => {
     setNotice(m);
@@ -158,6 +165,7 @@ export default function PodcastPage() {
     setFollowers((n) => n + (next ? 1 : -1));
     try {
       await studioApi(`/podcasts/${podcast.id}/follow`, { method: next ? "POST" : "DELETE" });
+      if (next) captureEvent("podcast_followed", { podcastId: podcast.id });
       flash(next ? "Abonnement enregistré" : "Abonnement retiré");
     } catch (e: any) {
       setFollowing(!next);

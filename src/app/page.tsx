@@ -9,7 +9,8 @@ import { useAuthStore } from "@/store/authStore";
 import { usePlayerStore } from "@/store/playerStore";
 import { HeroBanner } from "@/components/home/HeroBanner";
 import { AppDownloadModal } from "@/components/modals/AppDownloadModal";
-import { DiscoveryPromotionModal } from "@/components/discovery/DiscoveryPromotionModal";
+import { VisitorSuggestions } from "@/components/home/VisitorSuggestions";
+import { isLocallyHidden, useVisitorPreferencesStore } from "@/store/visitorPreferencesStore";
 import SuggestBanner from "@/components/ui/SuggestBanner";
 import { TrackedCard } from "@/components/home/TrackedCard";
 import { recordRecommendationInteraction } from "@/lib/playTracking";
@@ -302,7 +303,9 @@ function PodcastShelfRow({ sec }: { sec: any }) {
               reason={item.reason}
               className="snap-start shrink-0 w-[180px] sm:w-[210px] bg-[#141414] hover:bg-[#1A1A1A] rounded-2xl p-3 border border-[#242424] hover:border-[#383838] transition-colors group cursor-pointer"
             >
-              <Link href={targetUrl} className="block">
+              <Link href={targetUrl} className="block" onClick={() => {
+                if (!isCollection) useVisitorPreferencesStore.getState().remember(pod, "PODCAST");
+              }}>
                 <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#0B0B0B] relative mb-3">
                   <img
                     src={
@@ -341,6 +344,8 @@ function PodcastShelfRow({ sec }: { sec: any }) {
 }
 
 function HomeContent() {
+  const preferences = useVisitorPreferencesStore();
+  useEffect(() => { preferences.hydrate(); }, [preferences.hydrate]);
   const searchParams = useSearchParams();
   const langFilter = searchParams.get("lang") || "ALL";
   const { user, isAuthenticated } = useAuthStore();
@@ -414,7 +419,7 @@ function HomeContent() {
     fetcher,
   );
   // Clé SWR strictement isolée par identité et catégorie pour interdire toute fuite inter-comptes
-  const { data, isLoading, mutate: mutateHome } = useSWR(
+  const { data: homeData, isLoading, mutate: mutateHome } = useSWR(
     [`${API_BASE_URL}/home?country=all&category=${selectedCategory}`, user?.id || 'anon'],
     () => fetcher(`/home?country=all&category=${selectedCategory}`)
   );
@@ -422,12 +427,12 @@ function HomeContent() {
 
   // Synchronisation du flux initial avec les données reçues
   useEffect(() => {
-    if (data?.feed) {
-      setFeedItems(data.feed.items || []);
-      setFeedCursor(data.feed.nextCursor || null);
-      setFeedHasMore(data.feed.hasMore ?? false);
+    if (homeData?.feed) {
+      setFeedItems(homeData.feed.items || []);
+      setFeedCursor(homeData.feed.nextCursor || null);
+      setFeedHasMore(homeData.feed.hasMore ?? false);
     }
-  }, [data]);
+  }, [homeData]);
 
   // Chargement de la page suivante du flux (Infinite Scroll)
   const loadMoreFeed = async () => {
@@ -474,6 +479,8 @@ function HomeContent() {
     targetId: string,
     action: "NOT_INTERESTED" | "HIDE_PODCAST"
   ) => {
+    preferences.hide(targetType, targetId);
+    if (!isAuthenticated) return;
     try {
       await fetchApi("/recommendations/feedback", {
         method: "POST",
@@ -484,7 +491,31 @@ function HomeContent() {
     } catch (_) {}
   };
 
-  if (isLoading || !data) return <HomeSkeleton />;
+  if (isLoading || !homeData) return <HomeSkeleton />;
+
+  const visibleEpisode = (ep: any) => !isLocallyHidden(ep, "EPISODE", preferences);
+  const visiblePodcast = (pod: any) => !isLocallyHidden(pod, "PODCAST", preferences);
+  const data = {
+    ...homeData,
+    heroEpisode: homeData.heroEpisode && visibleEpisode(homeData.heroEpisode) ? homeData.heroEpisode : null,
+    heroSlides: homeData.heroSlides?.filter((slide: any) => slide.episode && visibleEpisode(slide.episode)),
+    latestEpisodes: homeData.latestEpisodes?.filter(visibleEpisode),
+    trending: homeData.trending?.filter(visiblePodcast),
+    categoryShelves: homeData.categoryShelves?.map((shelf: any) => ({ ...shelf, podcasts: shelf.podcasts.filter(visiblePodcast) })),
+    sections: homeData.sections?.map((section: any) => ({
+      ...section,
+      items: section.items?.filter((item: any) => item.episode ? visibleEpisode(item.episode) : item.podcast ? visiblePodcast(item.podcast) : section.type === "EPISODE_ROW" ? visibleEpisode(item) : visiblePodcast(item)),
+    })),
+  };
+  const suggestionEpisodes = [
+    ...(data.latestEpisodes || []),
+    ...feedItems.filter((item: any) => visibleEpisode(item.episode || item)),
+    ...(data.sections || []).filter((section: any) => section.type === "EPISODE_ROW")
+      .flatMap((section: any) => section.items || []),
+  ].filter((item: any) => {
+    const episode = item.episode || item;
+    return langFilter === "ALL" || episode.language?.code === langFilter || episode.podcast?.primaryLanguage?.code === langFilter;
+  });
 
   const { heroEpisode, trending } = data;
   const latestEpisodes = (data.latestEpisodes || []).filter(
@@ -595,6 +626,8 @@ function HomeContent() {
 
       {/* Main Content Container */}
       <div className="px-4 md:px-10 space-y-16 pt-10">
+        <VisitorSuggestions categories={catData || []} episodes={suggestionEpisodes}
+          onPlay={handlePlay} currentId={currentEpisode?.id} isPlaying={isPlaying} />
         {/* 2. Filtres Rapides */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
@@ -630,7 +663,10 @@ function HomeContent() {
               return (
                 <button
                   key={cat.id || cat.name}
-                  onClick={() => setSelectedCategory(isActive ? "all" : (cat.slug || cat.id))}
+                  onClick={() => {
+                    setSelectedCategory(isActive ? "all" : (cat.slug || cat.id));
+                    if (!isActive) preferences.remember({ category: cat }, "PODCAST");
+                  }}
                   className={`shrink-0 font-bold px-5 py-2 rounded-full text-xs flex items-center gap-2 transition-colors ${
                     isActive
                       ? "bg-[#FFBF00] text-black font-extrabold border border-[#FFBF00]"
@@ -657,7 +693,7 @@ function HomeContent() {
         {/* 3. SECTIONS DYNAMIQUES DU MOTEUR DE RECOMMANDATION (OU FALLBACK ÉDITORIAL) */}
         {data.sections && data.sections.length > 0 ? (
           <div className="space-y-16">
-            {data.sections.map((sec: any) => {
+            {data.sections.filter((sec: any) => sec.slug !== "for-you").map((sec: any) => {
               if (!sec.items || sec.items.length === 0) return null;
 
               // A. Section Continuer l'écoute
@@ -1057,7 +1093,7 @@ function HomeContent() {
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {feedItems.map((item: any, idx: number) => {
+            {feedItems.filter((item: any) => visibleEpisode(item.episode || item)).map((item: any, idx: number) => {
               const ep = item.episode || item;
               if (!ep) return null;
               const isCurrent = currentEpisode?.id === ep.id;
@@ -1235,20 +1271,6 @@ function HomeContent() {
           </div>
         </div>
       </div>
-
-      <DiscoveryPromotionModal
-        config={{
-          campaignId: "promo_discover_podcasts_2026",
-          title: "Plongez dans les nouvelles voix du Mali",
-          description:
-            "Explorez notre sélection spéciale de créatrices et créateurs indépendants enregistrés à Bamako et dans la diaspora.",
-          targetUrl: "/discovery/sections/discover-podcasts",
-          buttonLabel: "Découvrir la sélection",
-          coverUrl:
-            "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=600&auto=format&fit=crop",
-          maxFrequencyHours: 48,
-        }}
-      />
 
       <AppDownloadModal
         isOpen={isAppModalOpen}

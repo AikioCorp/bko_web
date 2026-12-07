@@ -13,6 +13,7 @@ import { usePlayerStore } from "../../store/playerStore";
 import { useAuthStore } from "../../store/authStore";
 import { useLikesStore } from "../../store/likesStore";
 import { ListenTracker } from "@/lib/playTracking";
+import { captureEvent } from "@/lib/posthog";
 import { decodeHtmlEntities } from "@/lib/utils";
 import { ScrollingTitle } from "./ScrollingTitle";
 
@@ -86,6 +87,16 @@ export const PersistentPlayer = () => {
   const videoRef = useRef<any>(null);
   const tracker = useRef<ListenTracker | null>(null);
   const trackerStarted = useRef(false);
+  const analyticsEpisode = useRef<string | null>(null);
+  const onMediaPlaying = () => {
+    if (!currentEpisode || analyticsEpisode.current === currentEpisode.id) return;
+    analyticsEpisode.current = currentEpisode.id;
+    captureEvent("episode_played", {
+      episodeId: currentEpisode.id,
+      podcastId: currentEpisode.podcast.id || null,
+      title: currentEpisode.title,
+    });
+  };
   const handledSeek = useRef(0);
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
@@ -296,7 +307,7 @@ export const PersistentPlayer = () => {
     <>
       <div className="hidden">
         {kind === "audio" && (
-          <audio ref={audioRef} src={safeHttp(activeSource?.externalUrl) ?? undefined} preload="metadata" onLoadedMetadata={(e: any) => { const a = e.currentTarget; if (startAt > 0 && handledSeek.current === 0 && a.currentTime === 0) a.currentTime = startAt; if (isFinite(a.duration)) setProgress(a.currentTime, a.duration); }} onTimeUpdate={(e: any) => onMediaProgress(e.currentTarget.currentTime, isFinite(e.currentTarget.duration) ? e.currentTarget.duration : total)} onEnded={onMediaEnded} onError={() => pause()} />
+          <audio onPlaying={onMediaPlaying} ref={audioRef} src={safeHttp(activeSource?.externalUrl) ?? undefined} preload="metadata" onLoadedMetadata={(e: any) => { const a = e.currentTarget; if (startAt > 0 && handledSeek.current === 0 && a.currentTime === 0) a.currentTime = startAt; if (isFinite(a.duration)) setProgress(a.currentTime, a.duration); }} onTimeUpdate={(e: any) => onMediaProgress(e.currentTarget.currentTime, isFinite(e.currentTarget.duration) ? e.currentTarget.duration : total)} onEnded={onMediaEnded} onError={() => pause()} />
         )}
       </div>
 
@@ -360,6 +371,7 @@ export const PersistentPlayer = () => {
                   if (isFinite(d)) setProgress(usePlayerStore.getState().currentTime, d);
                 }}
                 onTimeUpdate={(e: any) => onMediaProgress(e.currentTarget?.currentTime ?? 0, usePlayerStore.getState().duration)}
+                onPlaying={onMediaPlaying}
                 onPlay={() => !usePlayerStore.getState().isPlaying && usePlayerStore.setState({ isPlaying: true })}
                 onPause={() => usePlayerStore.getState().isPlaying && pause()}
                 onEnded={onMediaEnded}
@@ -512,6 +524,7 @@ export const PersistentPlayer = () => {
                       if (isFinite(d)) setProgress(usePlayerStore.getState().currentTime, d);
                     }}
                     onTimeUpdate={(e: any) => onMediaProgress(e.currentTarget?.currentTime ?? 0, usePlayerStore.getState().duration)}
+                    onPlaying={onMediaPlaying}
                     onPlay={() => !usePlayerStore.getState().isPlaying && usePlayerStore.setState({ isPlaying: true })}
                     onPause={() => usePlayerStore.getState().isPlaying && pause()}
                     onEnded={onMediaEnded}

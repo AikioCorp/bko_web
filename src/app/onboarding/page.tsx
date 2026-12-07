@@ -1,4 +1,5 @@
 "use client";
+import { captureEvent } from "@/lib/posthog";
 
 import React, { useState, useEffect, useMemo, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -214,6 +215,7 @@ function OnboardingContent() {
   };
 
   const toggleTopic = (id: string) => {
+    if (!selectedTopics.includes(id)) captureEvent("topic_selected", { topic: id });
     setSelectedTopics((prev) =>
       prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]
     );
@@ -273,6 +275,12 @@ function OnboardingContent() {
         const data = await res.json();
         if (!res.ok || !data.success) {
           throw new Error(data.error?.message || data.message || "Échec de l'enregistrement de vos préférences.");
+        }
+
+        for (const podcastId of selectedPodcasts) {
+          if (!user?.followedPodcastIds?.includes(podcastId)) {
+            captureEvent("podcast_followed", { podcastId });
+          }
         }
 
         // Mise à jour optimiste immédiate du store utilisateur avant checkAuth()

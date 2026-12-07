@@ -1,4 +1,5 @@
 "use client";
+import { captureEvent } from "@/lib/posthog";
 
 import React, { useState, useEffect, useMemo } from "react";
 import {
@@ -570,6 +571,7 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
         throw new Error(res.error?.message || res.message || "Impossible d'enregistrer votre demande Studio.");
       }
 
+      captureEvent("studio_booking_submitted");
       setCreatedBooking(res.data);
       setCurrentStep(4);
 

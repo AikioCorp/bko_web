@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { useVisitorPreferencesStore } from "./visitorPreferencesStore";
 
 export interface PlayerMediaSource {
   id: string;
@@ -20,6 +21,7 @@ export interface PlayerEpisode {
   cover?: string | null;
   durationSeconds: number;
   podcast: {
+    id?: string;
     slug: string;
     name: string;
     cover: string;
@@ -88,6 +90,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   queue: [],
 
   playEpisode: (episode, requestedMode, startAt = 0) => {
+    useVisitorPreferencesStore.getState().remember(episode, "EPISODE");
     const hasAudio = episode.mediaSources.some((s) => s.type === "AUDIO");
     const hasVideo = episode.mediaSources.some((s) => s.type === "VIDEO");
     const targetMode = requestedMode || (hasAudio ? "AUDIO" : hasVideo ? "VIDEO" : "AUDIO");

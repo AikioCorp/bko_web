@@ -8,8 +8,6 @@ import { Footer } from "./Footer";
 import { PersistentPlayer } from "./player/PersistentPlayer";
 import { StudioShell } from "./studio/StudioShell";
 import { AdminShell } from "./admin/AdminShell";
-import { AliChatBubble } from "./chat/AliChatBubble";
-import { PreferencesCatchUpModal } from "./modals/PreferencesCatchUpModal";
 import { useAuthStore } from "@/store/authStore";
 import { fetchApi } from "@/lib/api";
 
@@ -122,11 +120,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Global Persistent Player */}
       <PersistentPlayer />
 
-      {/* Ali Cultural Advisor Draggable Floating Chat */}
-      <AliChatBubble />
-
-      {/* Preferences Catch-Up Modal for eligible accounts */}
-      <PreferencesCatchUpModal />
     </>
   );
 }
