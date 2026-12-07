@@ -1,5 +1,12 @@
 "use client";
 
+import { normalizeLanguage } from "@/lib/catalog-filters";
+import { useAuthActions } from "@/hooks/useAuthActions";
+import { useInstantSearch } from "@/hooks/useInstantSearch";
+import { NetflixSearchPanel } from "@/components/search/NetflixSearchPanel";
+import { saveRecentSearch } from "@/lib/search-utils";
+import { decodeHtmlEntities } from "@/lib/utils";
+
 import React, { useState, useEffect, Suspense, useRef, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -57,21 +64,55 @@ function ExploreMain() {
   const viewParam = (searchParams.get("view") as "episodes" | "podcasts") || "episodes";
   const formatParam = (searchParams.get("format") as "ALL" | "AUDIO" | "VIDEO") || "ALL";
   const sortParam = (searchParams.get("sort") as "recent" | "oldest" | "popular") || "recent";
-  const langParam = searchParams.get("lang") || "";
+  const rawLangParam = searchParams.get("lang");
+  const langParam = (normalizeLanguage(rawLangParam) === "ALL" ? "" : normalizeLanguage(rawLangParam));
   const catParam = searchParams.get("category") || "";
   const countryParam = searchParams.get("country") || "";
   const durationParam = (searchParams.get("duration") as "ALL" | "SHORT" | "MEDIUM" | "LONG") || "ALL";
 
+  const updateFilter = (key: string, value: string, empty = "") => {
+    const params = new URLSearchParams(window.location.search);
+    if (key === "lang" && normalizeLanguage(value) === "ALL") {
+      params.delete("lang");
+    } else if (!value || value === empty) {
+      params.delete(key);
+    } else {
+      params.set(key, value);
+    }
+    if (params.has("lang") && normalizeLanguage(params.get("lang")) === "ALL") {
+      params.delete("lang");
+    }
+    router.replace(`${pathname}${params.size ? `?${params}` : ""}`, { scroll: false });
+  };
+
+  // Nettoyer silencieusement lang=ALL si présent dans l'URL (ex. ancien lien ou favori)
+  useEffect(() => {
+    if (rawLangParam && normalizeLanguage(rawLangParam) === "ALL") {
+      const params = new URLSearchParams(window.location.search);
+      params.delete("lang");
+      router.replace(`${pathname}${params.size ? `?${params}` : ""}`, { scroll: false });
+    }
+  }, [rawLangParam, pathname, router]);
+
   // Local state
   const [searchInput, setSearchInput] = useState(qParam);
   const [debouncedQ, setDebouncedQ] = useState(qParam);
-  const [activeView, setActiveView] = useState<"episodes" | "podcasts">(viewParam);
-  const [formatFilter, setFormatFilter] = useState<"ALL" | "AUDIO" | "VIDEO">(formatParam);
-  const [sortOrder, setSortOrder] = useState<"recent" | "oldest" | "popular">(sortParam);
-  const [selectedLang, setSelectedLang] = useState(langParam);
-  const [selectedCat, setSelectedCat] = useState(catParam);
-  const [selectedCountry, setSelectedCountry] = useState(countryParam);
-  const [selectedDuration, setSelectedDuration] = useState<"ALL" | "SHORT" | "MEDIUM" | "LONG">(durationParam);
+  const [isExploreSearchOpen, setIsExploreSearchOpen] = useState(false);
+  const exploreSearchRef = useRef<HTMLDivElement>(null);
+  const activeView = viewParam;
+  const setActiveView = (value: string) => updateFilter("view", value, "episodes");
+  const formatFilter = formatParam;
+  const setFormatFilter = (value: string) => updateFilter("format", value, "ALL");
+  const sortOrder = sortParam;
+  const setSortOrder = (value: string) => updateFilter("sort", value, "recent");
+  const selectedLang = langParam;
+  const setSelectedLang = (value: string) => updateFilter("lang", value, "");
+  const selectedCat = catParam;
+  const setSelectedCat = (value: string) => updateFilter("category", value, "");
+  const selectedCountry = countryParam;
+  const setSelectedCountry = (value: string) => updateFilter("country", value, "");
+  const selectedDuration = durationParam;
+  const setSelectedDuration = (value: string) => updateFilter("duration", value, "ALL");
 
   // Filter drawer / sheet
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
@@ -85,13 +126,19 @@ function ExploreMain() {
   // Saved episodes local cache for instant UI feedback
   const [savedEpisodeIds, setSavedEpisodeIds] = useState<Set<string>>(new Set());
 
+  const filterKey = [qParam, activeView, formatFilter, sortOrder, selectedLang, selectedCat, selectedCountry, selectedDuration].join("|");
+
   // Pagination state for Episodes
-  const [episodeOffset, setEpisodeOffset] = useState(0);
+  const [episodePage, setEpisodePage] = useState({ key: filterKey, offset: 0 });
+  const episodeOffset = episodePage.key === filterKey ? episodePage.offset : 0;
+  const setEpisodeOffset = (value: number | ((previous: number) => number)) => setEpisodePage(previous => ({ key: filterKey, offset: typeof value === "function" ? value(previous.key === filterKey ? previous.offset : 0) : value }));
   const [loadedEpisodes, setLoadedEpisodes] = useState<any[]>([]);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   // Pagination state for Podcasts
-  const [podcastOffset, setPodcastOffset] = useState(0);
+  const [podcastPage, setPodcastPage] = useState({ key: filterKey, offset: 0 });
+  const podcastOffset = podcastPage.key === filterKey ? podcastPage.offset : 0;
+  const setPodcastOffset = (value: number | ((previous: number) => number)) => setPodcastPage(previous => ({ key: filterKey, offset: typeof value === "function" ? value(previous.key === filterKey ? previous.offset : 0) : value }));
   const [loadedPodcasts, setLoadedPodcasts] = useState<any[]>([]);
 
   // Toast helper
@@ -100,64 +147,45 @@ function ExploreMain() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // Debounce search input
+  // Debounce search input (~200ms)
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedQ(searchInput.trim());
-    }, 350);
+    }, 200);
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  // Synchronize state when URL query parameters change (e.g. from navigation links or back/forward)
+  // Fermer le panneau instantané d'Explorer sur clic extérieur ou Échap
   useEffect(() => {
-    const q = searchParams.get("q") || "";
-    const v = (searchParams.get("view") as "episodes" | "podcasts") || "episodes";
-    const f = (searchParams.get("format") as "ALL" | "AUDIO" | "VIDEO") || "ALL";
-    const s = (searchParams.get("sort") as "recent" | "oldest" | "popular") || "recent";
-    const l = searchParams.get("lang") || "";
-    const c = searchParams.get("category") || "";
-    const co = searchParams.get("country") || "";
-    const d = (searchParams.get("duration") as "ALL" | "SHORT" | "MEDIUM" | "LONG") || "ALL";
+    if (!isExploreSearchOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (exploreSearchRef.current && !exploreSearchRef.current.contains(e.target as Node)) {
+        setIsExploreSearchOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsExploreSearchOpen(false);
+    };
+    document.addEventListener("mousedown", onOutside);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isExploreSearchOpen]);
 
-    setActiveView(v);
-    setFormatFilter(f);
-    setSortOrder(s);
-    setSelectedLang(l);
-    setSelectedCat(c);
-    setSelectedCountry(co);
-    setSelectedDuration(d);
-    if (q !== searchInput) {
-      setSearchInput(q);
-      setDebouncedQ(q);
-    }
-  }, [searchParams]);
-
-  // Sync state to URL without resetting scroll
   useEffect(() => {
-    const params = new URLSearchParams();
-    if (debouncedQ) params.set("q", debouncedQ);
-    if (activeView !== "episodes") params.set("view", activeView);
-    if (formatFilter !== "ALL") params.set("format", formatFilter);
-    if (sortOrder !== "recent") params.set("sort", sortOrder);
-    if (selectedLang) params.set("lang", selectedLang);
-    if (selectedCat) params.set("category", selectedCat);
-    if (selectedCountry) params.set("country", selectedCountry);
-    if (selectedDuration !== "ALL") params.set("duration", selectedDuration);
-
-    const newQuery = params.toString();
-    const currentQuery = searchParams.toString();
-    if (newQuery !== currentQuery) {
-      router.replace(`${pathname}${newQuery ? `?${newQuery}` : ""}`, { scroll: false });
-    }
-  }, [
-    debouncedQ, activeView, formatFilter, sortOrder,
-    selectedLang, selectedCat, selectedCountry, selectedDuration
-  ]);
+    setSearchInput(qParam); setDebouncedQ(qParam);
+  }, [qParam]);
+  useEffect(() => {
+    if (debouncedQ !== qParam) updateFilter("q", debouncedQ);
+  }, [debouncedQ]);
 
   // Reset pagination when search or filters change
   useEffect(() => {
     setEpisodeOffset(0);
     setPodcastOffset(0);
+    setLoadedEpisodes([]); setLoadedPodcasts([]); setIsLoadingMore(false);
   }, [
     debouncedQ, activeView, formatFilter, sortOrder,
     selectedLang, selectedCat, selectedCountry, selectedDuration
@@ -211,7 +239,7 @@ function ExploreMain() {
       }
       setIsLoadingMore(false);
     }
-  }, [episodesResponse, episodeOffset]);
+  }, [episodesResponse, episodeOffset, activeView, formatFilter, sortOrder, selectedLang, selectedCat, selectedCountry, selectedDuration]);
 
   // Build Podcasts API endpoint
   const podcastsQueryUrl = useMemo(() => {
@@ -248,7 +276,7 @@ function ExploreMain() {
       }
       setIsLoadingMore(false);
     }
-  }, [podcastsResponse, podcastOffset]);
+  }, [podcastsResponse, podcastOffset, activeView, sortOrder, selectedLang, selectedCat, selectedCountry]);
 
   // Fetch user saved episodes if authenticated
   const { data: userSavedResponse } = useSWR(isAuthenticated ? "/me/saved" : null, fetcher);
@@ -299,24 +327,27 @@ function ExploreMain() {
     setActiveMenuEpisodeId(null);
   };
 
+  const promptAuth = useAuthActions("explore", {
+    like: (id: string) => isLiked(id) ? undefined : handleToggleLike(id),
+    save: (ep: any) => (userSavedResponse?.data || []).some((saved: any) => saved.id === ep.id) ? undefined : handleToggleSave(ep),
+  }, !isAuthenticated || (likesLoaded && !!userSavedResponse));
+
   // Handle Save / Unsave Episode
   const handleToggleSave = async (ep: any) => {
     if (!isAuthenticated) {
-      showToast("Veuillez vous connecter pour enregistrer cet épisode");
+      promptAuth("save", [ep], "enregistrer cet épisode");
       return;
     }
     const isSaved = savedEpisodeIds.has(ep.id);
     const newSet = new Set(savedEpisodeIds);
-    if (isSaved) {
-      newSet.delete(ep.id);
-      setSavedEpisodeIds(newSet);
-      showToast("Retiré des enregistrements");
-      await fetchApi(`/episodes/${ep.id}/save`, { method: "DELETE" }).catch(() => {});
-    } else {
-      newSet.add(ep.id);
-      setSavedEpisodeIds(newSet);
-      showToast("Épisode enregistré dans votre bibliothèque");
-      await fetchApi(`/episodes/${ep.id}/save`, { method: "POST" }).catch(() => {});
+    if (isSaved) newSet.delete(ep.id); else newSet.add(ep.id);
+    setSavedEpisodeIds(newSet);
+    try {
+      await fetchApi(`/episodes/${ep.id}/save`, { method: isSaved ? "DELETE" : "POST" });
+      showToast(isSaved ? "Retiré des enregistrements" : "Épisode enregistré dans votre bibliothèque");
+    } catch {
+      setSavedEpisodeIds(savedEpisodeIds);
+      showToast("Impossible d’enregistrer votre action. Réessayez.");
     }
     setActiveMenuEpisodeId(null);
   };
@@ -329,7 +360,7 @@ function ExploreMain() {
 
   const handleToggleLike = async (episodeId: string) => {
     if (!isAuthenticated) {
-      showToast("Veuillez vous connecter pour aimer cet épisode");
+      promptAuth("like", [episodeId], "aimer cet épisode");
       return;
     }
     try {
@@ -381,21 +412,58 @@ function ExploreMain() {
   ].filter(Boolean).length;
 
   const resetAllFilters = () => {
-    setSelectedLang("");
-    setSelectedCat("");
-    setSelectedCountry("");
-    setFormatFilter("ALL");
-    setSelectedDuration("ALL");
-    setSortOrder("recent");
-    setSearchInput("");
+    setSearchInput(""); setDebouncedQ("");
+    router.replace(pathname || "/explore", { scroll: false });
   };
 
-  // Pagination totals
-  const totalEpisodes = (episodesResponse as any)?.meta?.total ?? (Array.isArray(episodesResponse?.data) ? episodesResponse.data.length : loadedEpisodes.length);
-  const hasMoreEpisodes = (episodesResponse as any)?.meta?.hasMore ?? false;
+  // Pagination totals & tolérance accents/fautes si l'API renvoie 0 résultat
+  const needsFuzzyFallback =
+    Boolean(debouncedQ) &&
+    ((activeView === "episodes" && !isEpisodesInitialLoading && loadedEpisodes.length === 0) ||
+      (activeView === "podcasts" && !isPodcastsInitialLoading && loadedPodcasts.length === 0));
 
-  const totalPodcasts = (podcastsResponse as any)?.meta?.pagination?.total ?? (podcastsResponse as any)?.pagination?.total ?? (Array.isArray(podcastsResponse?.data) ? podcastsResponse.data.length : loadedPodcasts.length);
-  const hasMorePodcasts = (podcastsResponse as any)?.meta?.pagination?.hasMore ?? (podcastsResponse as any)?.pagination?.hasMore ?? false;
+  const { results: fuzzyFallback } = useInstantSearch({
+    query: debouncedQ,
+    language: selectedLang || "ALL",
+    enabled: needsFuzzyFallback,
+    debounceMs: 150,
+    limits: { podcasts: 20, episodes: 24, topics: 6 },
+  });
+
+  const displayEpisodes =
+    loadedEpisodes.length > 0
+      ? loadedEpisodes
+      : needsFuzzyFallback && activeView === "episodes"
+        ? fuzzyFallback.episodes
+        : loadedEpisodes;
+  const isUsingFuzzyEpisodes =
+    loadedEpisodes.length === 0 && displayEpisodes.length > 0 && activeView === "episodes";
+
+  const displayPodcasts =
+    loadedPodcasts.length > 0
+      ? loadedPodcasts
+      : needsFuzzyFallback && activeView === "podcasts"
+        ? fuzzyFallback.podcasts
+        : loadedPodcasts;
+  const isUsingFuzzyPodcasts =
+    loadedPodcasts.length === 0 && displayPodcasts.length > 0 && activeView === "podcasts";
+
+  const totalEpisodes = isUsingFuzzyEpisodes
+    ? displayEpisodes.length
+    : ((episodesResponse as any)?.meta?.total ??
+        (Array.isArray(episodesResponse?.data) ? episodesResponse.data.length : loadedEpisodes.length));
+  const hasMoreEpisodes = isUsingFuzzyEpisodes ? false : ((episodesResponse as any)?.meta?.hasMore ?? false);
+
+  const totalPodcasts = isUsingFuzzyPodcasts
+    ? displayPodcasts.length
+    : ((podcastsResponse as any)?.meta?.pagination?.total ??
+        (podcastsResponse as any)?.pagination?.total ??
+        (Array.isArray(podcastsResponse?.data) ? podcastsResponse.data.length : loadedPodcasts.length));
+  const hasMorePodcasts = isUsingFuzzyPodcasts
+    ? false
+    : ((podcastsResponse as any)?.meta?.pagination?.hasMore ??
+        (podcastsResponse as any)?.pagination?.hasMore ??
+        false);
 
   const handleLoadMore = () => {
     setIsLoadingMore(true);
@@ -438,27 +506,66 @@ function ExploreMain() {
           </button>
         </div>
 
-        {/* Barre de Recherche Principale */}
-        <div className="relative max-w-3xl">
-          <div className="flex items-center gap-3 bg-[#141414] border border-[#242424] rounded-2xl px-4 py-3 focus-within:border-[#FFBF00] transition-colors shadow-sm">
-            <Search className="w-5 h-5 text-[#666666] shrink-0" />
+        {/* Barre de Recherche Principale avec panneau instantané façon Netflix */}
+        <div ref={exploreSearchRef} className="relative max-w-3xl z-30">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const clean = searchInput.trim();
+              if (clean) saveRecentSearch(clean);
+              setDebouncedQ(clean);
+              updateFilter("q", clean);
+              setIsExploreSearchOpen(false);
+            }}
+            className={`flex items-center gap-3 bg-[#141414] border rounded-2xl px-4 py-3 transition-colors shadow-sm ${
+              isExploreSearchOpen ? "border-[#FFBF00]" : "border-[#242424] focus-within:border-[#FFBF00]"
+            }`}
+          >
+            <Search className={`w-5 h-5 shrink-0 transition-colors ${isExploreSearchOpen ? "text-[#FFBF00]" : "text-[#666666]"}`} />
             <input
               type="text"
               value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Rechercher une émission ou un épisode…"
+              onFocus={() => setIsExploreSearchOpen(true)}
+              onChange={(e) => {
+                setSearchInput(e.target.value);
+                if (!isExploreSearchOpen) setIsExploreSearchOpen(true);
+              }}
+              placeholder="Rechercher une émission, un épisode ou un thème…"
+              autoComplete="off"
               className="w-full bg-transparent text-sm sm:text-base text-white placeholder-[#666666] outline-none"
             />
             {searchInput && (
               <button
-                onClick={() => setSearchInput("")}
+                type="button"
+                onClick={() => {
+                  setSearchInput("");
+                  setDebouncedQ("");
+                  updateFilter("q", "");
+                }}
                 className="p-1 rounded-full text-[#757575] hover:text-white transition-colors"
                 title="Effacer la recherche"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
-          </div>
+          </form>
+
+          {isExploreSearchOpen && (
+            <div className="absolute top-full left-0 right-0 mt-2 z-50">
+              <NetflixSearchPanel
+                query={searchInput}
+                language={selectedLang || "ALL"}
+                isOpen={isExploreSearchOpen}
+                onClose={() => setIsExploreSearchOpen(false)}
+                onSelectQuery={(term) => {
+                  setSearchInput(term);
+                  setDebouncedQ(term);
+                  updateFilter("q", term);
+                  saveRecentSearch(term);
+                }}
+              />
+            </div>
+          )}
         </div>
 
         {/* Switcher Vues Principales: Épisodes / Émissions */}
@@ -689,25 +796,60 @@ function ExploreMain() {
                 Réessayer
               </button>
             </div>
-          ) : loadedEpisodes.length === 0 ? (
+          ) : displayEpisodes.length === 0 ? (
             <div className="p-16 text-center rounded-2xl bg-[#141414] border border-[#222222] space-y-3">
               <Radio className="w-12 h-12 text-[#444444] mx-auto" />
               <p className="text-base font-bold text-white">Aucun épisode trouvé</p>
               <p className="text-xs text-[#757575] max-w-sm mx-auto">
                 Aucun contenu ne correspond à vos filtres actuels. Modifiez ou réinitialisez vos critères de recherche.
               </p>
-              <button
-                onClick={resetAllFilters}
-                className="px-4 py-2 rounded-xl bg-[#222222] text-[#FFBF00] font-bold text-xs border border-[#333333] hover:border-[#FFBF00] transition-colors"
-              >
-                Réinitialiser les filtres
-              </button>
+              {fuzzyFallback.suggestedCorrection && (
+                <button
+                  onClick={() => {
+                    const corrected = fuzzyFallback.suggestedCorrection!;
+                    setSearchInput(corrected);
+                    setDebouncedQ(corrected);
+                    updateFilter("q", corrected);
+                  }}
+                  className="px-4 py-2 rounded-xl bg-[#FFBF00] text-[#0B0B0B] font-bold text-xs hover:bg-[#E5AB00] transition-colors"
+                >
+                  Rechercher « {fuzzyFallback.suggestedCorrection} »
+                </button>
+              )}
+              <div>
+                <button
+                  onClick={resetAllFilters}
+                  className="px-4 py-2 rounded-xl bg-[#222222] text-[#FFBF00] font-bold text-xs border border-[#333333] hover:border-[#FFBF00] transition-colors"
+                >
+                  Réinitialiser les filtres
+                </button>
+              </div>
             </div>
           ) : (
             <div className="space-y-6">
+              {isUsingFuzzyEpisodes && (
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#161616] border border-[#FFBF00]/30 text-xs text-[#D0D0D0]">
+                  <span>
+                    Résultats proches pour « <strong className="text-white">{debouncedQ}</strong> » (tolérance accents & orthographe)
+                  </span>
+                  {fuzzyFallback.suggestedCorrection && (
+                    <button
+                      onClick={() => {
+                        const corrected = fuzzyFallback.suggestedCorrection!;
+                        setSearchInput(corrected);
+                        setDebouncedQ(corrected);
+                        updateFilter("q", corrected);
+                      }}
+                      className="text-[#FFBF00] font-bold hover:underline"
+                    >
+                      Rechercher « {fuzzyFallback.suggestedCorrection} »
+                    </button>
+                  )}
+                </div>
+              )}
               {/* Episodes List with Editorial/Ad Insertions every 12 items */}
-              {Array.from({ length: Math.ceil(loadedEpisodes.length / 12) }).map((_, chunkIndex) => {
-                const chunk = loadedEpisodes.slice(chunkIndex * 12, (chunkIndex + 1) * 12);
+              {Array.from({ length: Math.ceil(displayEpisodes.length / 12) }).map((_, chunkIndex) => {
+                const chunk = displayEpisodes.slice(chunkIndex * 12, (chunkIndex + 1) * 12);
                 const adForSlot = activeAds && activeAds.length > chunkIndex ? activeAds[chunkIndex] : activeAds?.[0];
 
                 return (
@@ -766,7 +908,7 @@ function ExploreMain() {
                                   href={`/podcasts/${ep.podcast?.slug || ""}`}
                                   className="text-[11px] font-semibold text-[#888888] hover:text-[#FFBF00] transition-colors truncate max-w-[150px]"
                                 >
-                                  {ep.podcast?.name}
+                                  {decodeHtmlEntities(ep.podcast?.name)}
                                 </Link>
                               </div>
 
@@ -776,7 +918,7 @@ function ExploreMain() {
                                 className="block"
                               >
                                 <h3 className="text-sm sm:text-base font-bold text-white group-hover:text-[#FFBF00] transition-colors line-clamp-2 leading-snug">
-                                  {ep.title}
+                                  {decodeHtmlEntities(ep.title)}
                                 </h3>
                               </Link>
 
@@ -969,21 +1111,43 @@ function ExploreMain() {
             <div className="p-12 text-center rounded-2xl bg-[#141414] border border-[#222222] space-y-3">
               <p className="text-sm font-semibold text-white">Impossible de charger les émissions</p>
             </div>
-          ) : loadedPodcasts.length === 0 ? (
+          ) : displayPodcasts.length === 0 ? (
             <div className="p-16 text-center rounded-2xl bg-[#141414] border border-[#222222] space-y-3">
               <Radio className="w-12 h-12 text-[#444444] mx-auto" />
               <p className="text-base font-bold text-white">Aucune émission trouvée</p>
-              <button
-                onClick={resetAllFilters}
-                className="px-4 py-2 rounded-xl bg-[#222222] text-[#FFBF00] font-bold text-xs border border-[#333333] hover:border-[#FFBF00] transition-colors"
-              >
-                Réinitialiser les filtres
-              </button>
+              {fuzzyFallback.suggestedCorrection && (
+                <button
+                  onClick={() => {
+                    const corrected = fuzzyFallback.suggestedCorrection!;
+                    setSearchInput(corrected);
+                    setDebouncedQ(corrected);
+                    updateFilter("q", corrected);
+                  }}
+                  className="px-4 py-2 rounded-xl bg-[#FFBF00] text-[#0B0B0B] font-bold text-xs hover:bg-[#E5AB00] transition-colors"
+                >
+                  Rechercher « {fuzzyFallback.suggestedCorrection} »
+                </button>
+              )}
+              <div>
+                <button
+                  onClick={resetAllFilters}
+                  className="px-4 py-2 rounded-xl bg-[#222222] text-[#FFBF00] font-bold text-xs border border-[#333333] hover:border-[#FFBF00] transition-colors"
+                >
+                  Réinitialiser les filtres
+                </button>
+              </div>
             </div>
           ) : (
             <div className="space-y-6">
+              {isUsingFuzzyPodcasts && (
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#161616] border border-[#FFBF00]/30 text-xs text-[#D0D0D0]">
+                  <span>
+                    Émissions proches pour « <strong className="text-white">{debouncedQ}</strong> » (tolérance accents & orthographe)
+                  </span>
+                </div>
+              )}
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                {loadedPodcasts.map((podcast) => {
+                {displayPodcasts.map((podcast) => {
                   const episodesCount = podcast._count?.episodes ?? 0;
                   const categoryName = podcast.categories?.[0]?.category?.name;
 
@@ -997,7 +1161,7 @@ function ExploreMain() {
                           <Image
                             unoptimized
                             src={podcast.cover || "/images/default-cover.jpg"}
-                            alt={podcast.name}
+                            alt={decodeHtmlEntities(podcast.name)}
                             fill
                             className="object-cover transition-transform duration-500 group-hover:scale-105"
                           />
@@ -1005,7 +1169,7 @@ function ExploreMain() {
 
                         <div className="space-y-1">
                           <h3 className="text-xs sm:text-sm font-bold text-white group-hover:text-[#FFBF00] transition-colors truncate">
-                            {podcast.name}
+                            {decodeHtmlEntities(podcast.name)}
                           </h3>
                           <div className="flex items-center gap-1.5 text-[10px] text-[#757575] truncate">
                             {categoryName && <span>{categoryName}</span>}

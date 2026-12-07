@@ -2,12 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Play, Pause, Bookmark, Share2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Play, Pause, Share2, ChevronLeft, ChevronRight, Check, ArrowUpRight } from "lucide-react";
+import { formatDuration, shareOrCopy } from "@/lib/playback";
 
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=1200&auto=format&fit=crop";
 
-function cleanText(input?: string | null, max = 220) {
+function cleanText(input?: string | null, max = 180) {
   if (!input) return "";
   let t = input
     .replace(/<[^>]+>/g, " ")
@@ -25,12 +26,6 @@ function cleanText(input?: string | null, max = 220) {
     t = t.slice(0, max).replace(/\s+\S*$/, "") + "…";
   }
   return t;
-}
-
-function titleSize(len: number) {
-  if (len <= 30) return "text-4xl md:text-5xl lg:text-6xl";
-  if (len <= 60) return "text-3xl md:text-4xl lg:text-5xl";
-  return "text-2xl md:text-3xl lg:text-4xl";
 }
 
 export type HeroSlideData = {
@@ -51,190 +46,244 @@ export function HeroBanner({
   currentId?: string;
   isPlaying?: boolean;
 }) {
-  const slides = useMemo(() => (rawSlides || []).filter((s) => s && s.episode).slice(0, 6), [rawSlides]);
+  const slides = useMemo(
+    () => (rawSlides || []).filter((s) => s && s.episode).slice(0, 6),
+    [rawSlides]
+  );
 
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    if (paused || slides.length < 2) return;
-    const t = setInterval(() => setIndex((i) => (i + 1) % slides.length), 8000);
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (paused || reducedMotion || slides.length < 2) return;
+    const t = setInterval(() => setIndex((i) => (i + 1) % slides.length), 8500);
     return () => clearInterval(t);
-  }, [paused, slides.length]);
+  }, [paused, reducedMotion, slides.length]);
 
   if (slides.length === 0) return null;
   const slide = slides[index] || slides[0];
   const ep = slide.episode;
-  const cover = ep.cover || ep.podcast?.cover || FALLBACK_IMG;
+  const cover = ep.effectiveCover || ep.cover || ep.podcast?.cover || FALLBACK_IMG;
   const category = ep.podcast?.categories?.[0]?.category?.name || ep.category?.name;
   const lang = ep.podcast?.primaryLanguage?.name;
-  const minutes = ep.durationSeconds ? Math.max(1, Math.round(ep.durationSeconds / 60)) : null;
-  const desc = cleanText(ep.description);
-  const title = cleanText(ep.title, 110);
+  const durationLabel =
+    typeof ep.durationSeconds === "number" && ep.durationSeconds > 0
+      ? formatDuration(ep.durationSeconds)
+      : "";
+  const desc = cleanText(ep.description, 165);
+  const title = cleanText(ep.title, 100);
   const active = currentId === ep.id && isPlaying;
+
+  const podcastSlug = ep.podcast?.slug || "";
+  const episodeHref =
+    podcastSlug && ep.slug
+      ? `/podcasts/${encodeURIComponent(podcastSlug)}/episodes/${encodeURIComponent(ep.slug)}`
+      : podcastSlug
+      ? `/podcasts/${encodeURIComponent(podcastSlug)}`
+      : "#";
+  const podcastHref = podcastSlug ? `/podcasts/${encodeURIComponent(podcastSlug)}` : null;
 
   const go = (dir: number) => setIndex((i) => (i + dir + slides.length) % slides.length);
 
-  const share = () => {
-    navigator.clipboard?.writeText(`${window.location.origin}/podcasts/${ep.podcast?.slug || ""}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+  const handleShare = async () => {
+    const result = await shareOrCopy(title, episodeHref !== "#" ? episodeHref : "/");
+    if (result === "copied" || result === "shared") {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    }
   };
 
   return (
     <section
-      className="px-4 md:px-10 pt-6"
+      aria-label="À la une"
+      className="px-4 md:px-10 pt-5"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
     >
-      <div className="relative overflow-hidden rounded-3xl border border-[#242424] bg-[#101010] h-[480px]">
-        {/* Backdrop: la pochette floutée, voile uni */}
+      <div className="relative overflow-hidden rounded-2xl border border-[#222222] bg-[#111111] lg:h-[288px]">
+        {/* Fond éditorial discret basé sur la pochette */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           key={`bg-${ep.id}`}
           src={cover}
           alt=""
-          aria-hidden
-          className="absolute inset-0 w-full h-full object-cover scale-125 blur-3xl opacity-40"
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full scale-125 object-cover opacity-20 blur-3xl pointer-events-none"
         />
-        <div className="absolute inset-0 bg-[#0B0B0B]/60" />
+        <div className="absolute inset-0 bg-[#0D0D0D]/75 pointer-events-none" />
 
-        <div key={`c-${ep.id}`} className="relative z-10 h-full grid lg:grid-cols-[1.1fr_1fr] gap-8 items-center px-6 md:px-20 py-10 pb-14 animate-fade-in">
-          <div className="min-w-0 space-y-4">
-            {/* Badges (fixed slot height: 28px) */}
-            <div className="h-7 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#FFBF00] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-black">
+        <div
+          key={`c-${ep.id}`}
+          className="relative z-10 h-full grid lg:grid-cols-[1fr_auto] gap-6 items-center px-5 sm:px-8 lg:px-10 py-6 lg:py-7 animate-fade-in"
+        >
+          {/* Colonne éditoriale */}
+          <div className="min-w-0 space-y-3">
+            {/* Métadonnées compactes */}
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center rounded-full bg-[#FFBF00] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0B0B0B]">
                 {slide.label}
               </span>
-              {lang && (
-                <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white/80">
-                  {lang}
-                </span>
-              )}
               {category && (
-                <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white/80">
+                <span className="rounded-full border border-[#2B2B2B] bg-[#1A1A1A] px-2.5 py-0.5 text-[11px] font-medium text-[#D4D4D4]">
                   {category}
                 </span>
               )}
-            </div>
-
-            {/* Podcast name (fixed slot height: 20px) */}
-            <div className="h-5 flex items-center">
-              {ep.podcast?.name && ep.podcast.name.toUpperCase() !== "BAMAKO PODCAST" ? (
-                <Link
-                  href={`/podcasts/${ep.podcast?.slug || ""}`}
-                  className="block text-xs font-bold uppercase tracking-widest text-[#FFBF00] hover:underline truncate"
-                >
-                  {ep.podcast.name}
-                </Link>
-              ) : null}
-            </div>
-
-            {/* Title (fixed slot height: 76px - exactly 2 lines) */}
-            <div className="h-[76px] flex items-center">
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black leading-tight tracking-tight text-white line-clamp-2 font-headline">
-                {title}
-              </h1>
-            </div>
-
-            {/* Description (fixed slot height: 44px - exactly 2 lines) */}
-            <div className="h-[44px] flex items-start">
-              <p className="max-w-xl text-xs sm:text-sm md:text-base leading-relaxed text-white/70 line-clamp-2">
-                {desc || "Découvrez cet épisode complet et de nombreux autres contenus disponibles à l'écoute."}
-              </p>
-            </div>
-
-            {/* Reason & Duration metadata (fixed slot height: 20px) */}
-            <div className="h-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-white/60">
-              <span className="text-[#FFBF00]">{slide.reason || "Recommandé pour vous"}</span>
-              {minutes && (
-                <>
-                  <span>•</span>
-                  <span>{minutes} min</span>
-                </>
+              {lang && (
+                <span className="text-[11px] font-medium text-[#9A9A9A]">{lang}</span>
+              )}
+              {durationLabel && (
+                <span className="text-[11px] font-semibold text-[#9A9A9A] tabular-nums">
+                  • {durationLabel}
+                </span>
               )}
             </div>
 
-            {/* Bottom Actions (fixed slot height: 48px) */}
-            <div className="h-12 flex flex-wrap items-center gap-3 pt-1">
-              <button
-                onClick={() => onPlay(ep)}
-                className="inline-flex items-center gap-2 rounded-full bg-[#FFBF00] px-6 py-3 text-sm font-extrabold text-black transition hover:bg-[#E5AB00] active:scale-95"
-              >
-                {active ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
-                {active ? "En lecture" : slide.kind === "resume" ? "Reprendre" : "Écouter"}
-              </button>
-              <Link
-                href={`/podcasts/${ep.podcast?.slug || ""}`}
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20"
-              >
-                <Bookmark className="h-4 w-4" /> Voir le podcast
-              </Link>
-              <button
-                onClick={share}
-                title="Copier le lien"
-                className="rounded-full border border-white/15 bg-white/10 p-3 text-white/80 transition hover:bg-white/20"
-              >
-                <Share2 className="h-4 w-4" />
-              </button>
-              {copied && <span className="text-xs font-semibold text-[#FFBF00]">Lien copié</span>}
+            {/* Nom de l'émission + Titre */}
+            <div className="space-y-1">
+              {podcastHref && ep.podcast?.name && ep.podcast.name.toUpperCase() !== "BAMAKO PODCAST" && (
+                <Link
+                  href={podcastHref}
+                  className="inline-block text-xs font-bold uppercase tracking-wider text-[#FFBF00] hover:underline truncate max-w-full"
+                >
+                  {ep.podcast.name}
+                </Link>
+              )}
+              <h1 className="text-xl sm:text-2xl lg:text-[28px] font-black leading-tight tracking-tight text-white line-clamp-2 font-headline">
+                <Link
+                  href={episodeHref}
+                  className="hover:text-[#FFBF00] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-sm"
+                >
+                  {title}
+                </Link>
+              </h1>
+            </div>
+
+            {/* Description courte */}
+            <p className="max-w-2xl text-sm leading-relaxed text-[#B8B8B8] line-clamp-2">
+              {desc || "Écoutez cet épisode en intégralité sur Bamako Podcast."}
+            </p>
+
+            {/* Actions compactes + pagination */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => onPlay(ep)}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#FFBF00] px-5 py-2.5 text-sm font-extrabold text-[#0B0B0B] transition-colors hover:bg-[#E5AB00] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                >
+                  {active ? (
+                    <Pause className="h-4 w-4 fill-current stroke-none" />
+                  ) : (
+                    <Play className="h-4 w-4 fill-current stroke-none" />
+                  )}
+                  <span>
+                    {active ? "En lecture" : slide.kind === "resume" ? "Reprendre" : "Écouter"}
+                  </span>
+                </button>
+
+                {podcastHref && (
+                  <Link
+                    href={podcastHref}
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#2E2E2E] bg-[#181818] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:border-[#444444] hover:bg-[#222222]"
+                  >
+                    <span>Voir l&apos;émission</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#9A9A9A]" />
+                  </Link>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  aria-label="Partager cet épisode"
+                  title="Partager"
+                  className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-[#2E2E2E] bg-[#181818] text-[#C8C8C8] transition-colors hover:border-[#444444] hover:bg-[#222222] hover:text-white"
+                >
+                  {copied ? (
+                    <Check className="h-4 w-4 text-[#FFBF00]" />
+                  ) : (
+                    <Share2 className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+
+              {/* Navigation discrète du carrousel */}
+              {slides.length > 1 && (
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 mr-1">
+                    {slides.map((_, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => setIndex(i)}
+                        aria-label={`Afficher la mise en avant ${i + 1}`}
+                        aria-current={i === index ? "true" : undefined}
+                        className={`h-1.5 rounded-full transition-all ${
+                          i === index ? "w-6 bg-[#FFBF00]" : "w-1.5 bg-[#444444] hover:bg-[#777777]"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => go(-1)}
+                    aria-label="Mise en avant précédente"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#2B2B2B] bg-[#161616] text-[#C8C8C8] transition-colors hover:border-[#FFBF00]/50 hover:text-white"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => go(1)}
+                    aria-label="Mise en avant suivante"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#2B2B2B] bg-[#161616] text-[#C8C8C8] transition-colors hover:border-[#FFBF00]/50 hover:text-white"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="hidden lg:flex justify-end items-center">
-            <div className="relative aspect-square w-full max-w-[320px] xl:max-w-[340px] overflow-hidden rounded-2xl border border-[#262626] bg-[#141414] shadow-2xl group">
+          {/* Pochette carrée compacte sur grand écran */}
+          <div className="hidden lg:block shrink-0">
+            <button
+              type="button"
+              onClick={() => onPlay(ep)}
+              aria-label={active ? "Mettre en pause" : `Écouter ${title}`}
+              className="group/art relative h-[220px] w-[220px] overflow-hidden rounded-2xl border border-[#2A2A2A] bg-[#161616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 key={`fg-${ep.id}`}
                 src={cover}
                 alt={title}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover/art:scale-105"
               />
-              <button
-                onClick={() => onPlay(ep)}
-                className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
-                aria-label={active ? "Mettre en pause" : "Écouter l'épisode"}
-              >
-                <div className="w-14 h-14 rounded-full bg-[#FFBF00] text-[#0B0B0B] flex items-center justify-center shadow-xl transform group-hover:scale-110 transition-transform">
-                  {active ? <Pause className="h-6 w-6 fill-current" /> : <Play className="h-6 w-6 fill-current ml-0.5" />}
-                </div>
-              </button>
-            </div>
+              <span className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity group-hover/art:opacity-100">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFBF00] text-[#0B0B0B]">
+                  {active ? (
+                    <Pause className="h-5 w-5 fill-current stroke-none" />
+                  ) : (
+                    <Play className="h-5 w-5 fill-current stroke-none ml-0.5" />
+                  )}
+                </span>
+              </span>
+            </button>
           </div>
         </div>
-
-        {/* Contrôles du slider */}
-        {slides.length > 1 && (
-          <>
-            <button
-              onClick={() => go(-1)}
-              aria-label="Précédent"
-              className="absolute left-3 top-1/2 -translate-y-1/2 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-[#333333] bg-[#141414]/80 text-white hover:bg-[#FFBF00] hover:text-[#0B0B0B] hover:border-[#FFBF00] transition cursor-pointer"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              onClick={() => go(1)}
-              aria-label="Suivant"
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-[#333333] bg-[#141414]/80 text-white hover:bg-[#FFBF00] hover:text-[#0B0B0B] hover:border-[#FFBF00] transition cursor-pointer"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-
-            {/* Indicateurs de progression / slides */}
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5">
-              {slides.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setIndex(i)}
-                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                    i === index ? "w-7 bg-[#FFBF00]" : "w-2 bg-white/25 hover:bg-white/50"
-                  }`}
-                  aria-label={`Slide ${i + 1}`}
-                />
-              ))}
-            </div>
-          </>
-        )}
       </div>
     </section>
   );

@@ -1,429 +1,147 @@
-"use client";
+﻿"use client";
 
-import React, { useState } from "react";
-import useSWR from "swr";
+import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { fetchApi } from "@/lib/api";
-import { useAuthStore } from "@/store/authStore";
-import {
-  Crown,
-  CheckCircle2,
-  Check,
-  Sparkles,
-  Zap,
-  Volume2,
-  Download,
-  ShieldCheck,
-  Smartphone,
-  ChevronDown,
-  ArrowRight,
-  Headphones,
-  Star,
-  Users,
-  Radio,
-  Lock,
-  X,
-  CreditCard
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { SubscriptionCheckoutModal } from "@/components/modals/SubscriptionCheckoutModal";
-import { GiftPassSection } from "@/components/premium/GiftPassSection";
+import { API_BASE_URL } from "@/lib/api";
 
-const fetcher = (url: string) => fetchApi(url).then((res) => res.data);
-
-const FAQS = [
-  {
-    q: "Comment fonctionne le paiement par Orange Money ou Wave ?",
-    a: "C'est instantané et sécurisé. Lors de la validation, vous renseignez simplement votre numéro de téléphone. Une notification push USSD s'affiche sur votre mobile pour approuver la transaction avec votre code secret habituel. Votre accès Premium est débloqué immédiatement.",
-  },
-  {
-    q: "L'abonnement est-il avec ou sans engagement ?",
-    a: "Absolument sans engagement. Vous pouvez résilier votre renouvellement en un seul clic à tout moment depuis votre profil ou les paramètres de votre compte. Vous conserverez vos avantages jusqu'au dernier jour de votre période en cours.",
-  },
-  {
-    q: "Puis-je écouter mes podcasts hors-ligne ?",
-    a: "Oui ! Avec l'application mobile Bamako Podcast et le Pass Premium, vous pouvez télécharger vos épisodes favoris pour les écouter dans les transports ou dans les zones sans connexion internet à Bamako ou en région.",
-  },
-  {
-    q: "Quelle est la différence entre le Pass Mensuel et le Pass Annuel ?",
-    a: "Le Pass Annuel vous fait économiser 4 000 FCFA (soit 2 mois totalement offerts) et vous donne en plus un accès prioritaire aux sessions d'enregistrement en direct dans notre studio physique à Bamako.",
-  },
-  {
-    q: "Que se passe-t-il si je ne souhaite pas m'abonner au mois ?",
-    a: "L'essentiel de notre catalogue reste gratuit ! De plus, pour les épisodes exclusifs, vous avez la possibilité d'acheter l'épisode de votre choix à l'unité (500 FCFA) sans souscrire à un forfait mensuel.",
-  },
+const benefits = [
+  { number: "01", title: "Écouter hors-ligne", description: "Emporter vos épisodes dans l’application mobile, même sans connexion." },
+  { number: "02", title: "Découvrir des exclusivités", description: "Retrouver des épisodes bonus et les coulisses des podcasts." },
+  { number: "03", title: "Soutenir les créateurs", description: "Contribuer directement aux voix et aux histoires que vous aimez." },
 ];
 
 export default function PremiumPage() {
-  const { isAuthenticated, user } = useAuthStore();
-  const [billingCycle, setBillingCycle] = useState<"MONTHLY" | "YEARLY">("MONTHLY");
-  const [selectedPlan, setSelectedPlan] = useState<any | null>(null);
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const sending = useRef(false);
 
-  // Charger les formules depuis l'API
-  const { data: plansData, isLoading } = useSWR("/subscriptions/plans", fetcher);
-
-  // Vérifier l'abonnement en cours de l'utilisateur
-  const { data: userSubData, mutate: mutateUserSub } = useSWR(
-    isAuthenticated ? "/subscriptions/me" : null,
-    fetcher
-  );
-
-  const activeSub = userSubData?.activeSubscription;
-
-  const handleSelectPlan = (plan: any) => {
-    setSelectedPlan(plan);
-    setIsCheckoutOpen(true);
-  };
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (sending.current) return;
+    const address = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+      setError("Indiquez une adresse email valide.");
+      return;
+    }
+    sending.current = true;
+    setBusy(true);
+    setError("");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      // Public submission: the entered email must not be replaced by a signed-in account.
+      const response = await fetch(`${API_BASE_URL}/support/tickets`, {
+        method: "POST",
+        credentials: "omit",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          email: address,
+          subject: "Premium — Me prévenir au lancement",
+          category: "Premium — Accès anticipé",
+          origin: "WEB",
+          description: `Je souhaite être prévenu(e) par email au lancement de Premium. Adresse de contact : ${address}. Cette demande ne constitue ni un abonnement ni un achat.`,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || result.success !== true || !result.data?.id) {
+        throw new Error("Demande non confirmée");
+      }
+      setConfirmed(true);
+      setEmail("");
+    } catch {
+      setError("Nous n’avons pas pu confirmer votre demande. Réessayez ou contactez-nous sur WhatsApp.");
+    } finally {
+      clearTimeout(timeout);
+      sending.current = false;
+      setBusy(false);
+    }
+  }
 
   return (
-    <div className="w-full min-h-screen text-white pb-32">
-      {/* HERO SECTION */}
-      <section className="relative px-4 sm:px-6 lg:px-8 pt-10 pb-16 max-w-6xl mx-auto text-center">
-        {/* Badge supérieur */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1A1608] border border-[#FFBF00]/40 text-[#FFBF00] text-xs font-semibold mb-6">
-          <Crown className="w-4 h-4" />
-          <span>L'Expérience Sonore Sans Compromis</span>
+    <div className="premium-page">
+      <section className="premium-hero" aria-labelledby="premium-title">
+        <div className="premium-intro">
+          <span className="premium-badge">Bientôt disponible</span>
+          <p className="premium-label">Bamako Podcast · Premium</p>
+          <h1 id="premium-title">Plus proche<br />de vos <span>podcasts.</span></h1>
+          <p className="premium-lead">Premium se prépare. En attendant, l’écoute reste <strong>100 % gratuite.</strong></p>
+          <p className="premium-copy">L’abonnement arrive bientôt. Les paiements ne sont pas encore disponibles et aucune date de lancement n’est annoncée.</p>
+          <Link className="premium-listen" href="/explore">Continuer à écouter gratuitement <span aria-hidden="true">↗</span></Link>
         </div>
 
-        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-6 leading-tight">
-          Écoutez le meilleur de Bamako <br className="hidden sm:inline" />
-          <span className="text-[#FFBF00]">en illimité et sans publicité</span>
-        </h1>
-
-        <p className="max-w-2xl mx-auto text-sm sm:text-base text-[#AAAAAA] mb-10 leading-relaxed">
-          Accédez à 100% des épisodes exclusifs, profitez d'une qualité audio studio 320 kbps et téléchargez vos émissions favorites pour une écoute hors-ligne partout au Mali et dans le monde.
-        </p>
-
-        {/* Statut si déjà abonné */}
-        {activeSub && (
-          <div className="mb-8 p-4 rounded-2xl bg-[#102A1A] border border-emerald-900/50 max-w-md mx-auto flex items-center justify-between text-left">
-            <div className="flex items-center gap-3">
-              <CheckCircle2 className="w-6 h-6 text-[#1DB954] shrink-0" />
-              <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-[#1DB954]">Abonnement Actif</div>
-                <div className="text-sm font-semibold text-white">{activeSub.plan?.name}</div>
-                <div className="text-[11px] text-[#AAAAAA]">
-                  Valable jusqu'au {new Date(activeSub.currentPeriodEnd).toLocaleDateString("fr-FR")}
-                </div>
-              </div>
-            </div>
-            <Link href="/settings/subscription">
-              <Button className="bg-[#181818] hover:bg-[#222222] text-xs h-8 px-3 rounded-lg border border-[#333333]">
-                Gérer
-              </Button>
-            </Link>
+        <div className="premium-panel" id="acces-anticipe">
+          <p className="premium-label">Accès anticipé · Liste d’attente</p>
+          <h2>Le début d’une<br />nouvelle écoute.</h2>
+          <p>Laissez votre email pour demander à être prévenu au lancement.</p>
+          <div className="premium-feedback" role="status" aria-live="polite">
+            {confirmed && <div className="premium-success"><strong>Votre demande a bien été reçue.</strong><p>Elle a été transmise à notre équipe pour vous prévenir au lancement de Premium. Aucun abonnement n’a été créé.</p></div>}
           </div>
-        )}
-
-        {/* Bascule Mensuel / Annuel */}
-        <div className="inline-flex items-center p-1.5 rounded-2xl bg-[#141414] border border-[#242424] mb-12">
-          <button
-            onClick={() => setBillingCycle("MONTHLY")}
-            className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-              billingCycle === "MONTHLY"
-                ? "bg-[#FFBF00] text-black shadow-md font-bold"
-                : "text-[#888888] hover:text-white"
-            }`}
-          >
-            Paiement Mensuel
-          </button>
-          <button
-            onClick={() => setBillingCycle("YEARLY")}
-            className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${
-              billingCycle === "YEARLY"
-                ? "bg-[#FFBF00] text-black shadow-md font-bold"
-                : "text-[#888888] hover:text-white"
-            }`}
-          >
-            <span>Pass Annuel</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#1DB954] text-black">
-              -17% (2 MOIS OFFERTS)
-            </span>
-          </button>
-        </div>
-
-        {/* GRILLE DES FORMULES TARIFAIRES */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto text-left">
-          {/* Formule 1 : Soutien Créateur */}
-          <div className="bg-[#111111] border border-[#242424] rounded-2xl p-6 flex flex-col justify-between hover:border-[#383838] transition-colors shadow-xl">
-            <div>
-              <div className="text-xs uppercase font-bold text-[#AAAAAA] tracking-wider mb-2">Formule Solidaire</div>
-              <h3 className="text-xl font-bold text-white mb-2">Soutien Créateur</h3>
-              <p className="text-xs text-[#888888] mb-6 min-h-[36px]">
-                Pour soutenir directement les podcasteurs indépendants maliens et accéder à leurs coulisses.
-              </p>
-
-              <div className="flex items-baseline gap-1.5 mb-6">
-                <span className="text-3xl font-extrabold text-white">1 000</span>
-                <span className="text-xs font-semibold text-[#888888]">FCFA / mois</span>
-              </div>
-
-              <div className="space-y-3 pt-4 border-t border-[#1F1F1F] mb-6">
-                <div className="flex items-start gap-2.5 text-xs text-gray-300">
-                  <Check className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
-                  <span>Épisodes bonus et coulisses réservés</span>
-                </div>
-                <div className="flex items-start gap-2.5 text-xs text-gray-300">
-                  <Check className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
-                  <span>Salon de discussion privé avec les créateurs</span>
-                </div>
-                <div className="flex items-start gap-2.5 text-xs text-gray-300">
-                  <Check className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
-                  <span>Accès anticipé 48h avant tout le monde</span>
-                </div>
-              </div>
-            </div>
-
-            <Button
-              onClick={() => handleSelectPlan(plansData?.find((p: any) => p.slug === "soutien-createur-mensuel") || { id: "p1", name: "Soutien Créateur Mensuel", price: 1000, interval: "MONTHLY" })}
-              className="w-full bg-[#1C1C1C] hover:bg-[#282828] text-white border border-[#333333] font-semibold text-xs h-10 rounded-xl"
-            >
-              Choisir ce soutien
-            </Button>
-          </div>
-
-          {/* Formule 2 : PASS ILLIMITÉ (FORMULE PHARE RECOMMANDÉE) */}
-          <div className={`rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative shadow-2xl transition-all ${
-            billingCycle === "MONTHLY"
-              ? "bg-[#16140D] border-2 border-[#FFBF00] scale-100 md:scale-105 z-10"
-              : "bg-[#111111] border border-[#242424] hover:border-[#383838]"
-          }`}>
-            {/* Ruban Recommandé */}
-            {billingCycle === "MONTHLY" && (
-              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-[#FFBF00] text-black text-[11px] font-black uppercase tracking-wider shadow-md flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" /> Recommandé
-              </div>
-            )}
-
-            <div>
-              <div className="text-xs uppercase font-bold text-[#FFBF00] tracking-wider mb-2">Formule Complète</div>
-              <h3 className="text-2xl font-black text-white mb-2">Pass Bamako Illimité</h3>
-              <p className="text-xs text-gray-300 mb-6 min-h-[36px]">
-                L'expérience sonore ultime : zéro publicité, 100% des épisodes exclusifs et son qualité Studio HD.
-              </p>
-
-              <div className="flex items-baseline gap-1.5 mb-6">
-                <span className="text-4xl font-extrabold text-[#FFBF00]">2 000</span>
-                <span className="text-xs font-semibold text-gray-400">FCFA / mois</span>
-              </div>
-
-              <div className="space-y-3 pt-4 border-t border-[#2E2405] mb-6">
-                <div className="flex items-start gap-2.5 text-xs text-white font-medium">
-                  <Check className="w-4 h-4 text-[#1DB954] shrink-0 mt-0.5" />
-                  <span>Écoute 100% sans coupures publicitaires</span>
-                </div>
-                <div className="flex items-start gap-2.5 text-xs text-white font-medium">
-                  <Check className="w-4 h-4 text-[#1DB954] shrink-0 mt-0.5" />
-                  <span>Accès à tous les épisodes payants & archives</span>
-                </div>
-                <div className="flex items-start gap-2.5 text-xs text-white font-medium">
-                  <Check className="w-4 h-4 text-[#1DB954] shrink-0 mt-0.5" />
-                  <span>Téléchargement hors-ligne illimité</span>
-                </div>
-                <div className="flex items-start gap-2.5 text-xs text-white font-medium">
-                  <Check className="w-4 h-4 text-[#1DB954] shrink-0 mt-0.5" />
-                  <span>Qualité audio studio haute fidélité (320 kbps)</span>
-                </div>
-                <div className="flex items-start gap-2.5 text-xs text-white font-medium">
-                  <Check className="w-4 h-4 text-[#1DB954] shrink-0 mt-0.5" />
-                  <span>Badge Auditeur VIP dans la communauté</span>
-                </div>
-              </div>
-            </div>
-
-            <Button
-              onClick={() => handleSelectPlan(plansData?.find((p: any) => p.slug === "pass-illimite-mensuel") || { id: "p2", name: "Pass Bamako Podcast Illimité", price: 2000, interval: "MONTHLY" })}
-              className="w-full bg-[#FFBF00] hover:bg-[#E6AC00] text-black font-extrabold text-sm h-11 rounded-xl shadow-lg flex items-center justify-center gap-2"
-            >
-              <span>Prendre le Pass Illimité</span>
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </div>
-
-          {/* Formule 3 : Pass Annuel Privilège */}
-          <div className={`rounded-2xl p-6 flex flex-col justify-between relative shadow-xl transition-all ${
-            billingCycle === "YEARLY"
-              ? "bg-[#16140D] border-2 border-[#FFBF00] scale-100 md:scale-105 z-10"
-              : "bg-[#111111] border border-[#242424] hover:border-[#383838]"
-          }`}>
-            {billingCycle === "YEARLY" && (
-              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-[#FFBF00] text-black text-[11px] font-black uppercase tracking-wider shadow-md flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" /> Meilleure offre (-17%)
-              </div>
-            )}
-            <div>
-              <div className="text-xs uppercase font-bold text-[#AAAAAA] tracking-wider mb-2">Formule Annuelle</div>
-              <h3 className="text-xl font-bold text-white mb-2">Pass Annuel Privilège</h3>
-              <p className="text-xs text-[#888888] mb-6 min-h-[36px]">
-                12 mois de tranquillité avec 2 mois offerts et des invitations physiques à nos enregistrements studio.
-              </p>
-
-              <div className="flex items-baseline gap-1.5 mb-2">
-                <span className="text-3xl font-extrabold text-white">20 000</span>
-                <span className="text-xs font-semibold text-[#888888]">FCFA / an</span>
-              </div>
-              <div className="text-[11px] text-[#1DB954] font-semibold mb-6">
-                Économisez 4 000 FCFA par an
-              </div>
-
-              <div className="space-y-3 pt-4 border-t border-[#1F1F1F] mb-6">
-                <div className="flex items-start gap-2.5 text-xs text-gray-300">
-                  <Check className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
-                  <span>Tous les avantages du Pass Illimité inclus</span>
-                </div>
-                <div className="flex items-start gap-2.5 text-xs text-gray-300">
-                  <Check className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
-                  <span>Invitations aux enregistrements live en studio à Bamako</span>
-                </div>
-                <div className="flex items-start gap-2.5 text-xs text-gray-300">
-                  <Check className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
-                  <span>Support VIP direct par WhatsApp avec l'équipe</span>
-                </div>
-              </div>
-            </div>
-
-            <Button
-              onClick={() => handleSelectPlan(plansData?.find((p: any) => p.slug === "pass-annuel-privilege") || { id: "p3", name: "Pass Annuel Privilège", price: 20000, interval: "YEARLY" })}
-              className={`w-full font-extrabold text-xs h-10 rounded-xl ${
-                billingCycle === "YEARLY"
-                  ? "bg-[#FFBF00] hover:bg-[#E6AC00] text-black"
-                  : "bg-[#1C1C1C] hover:bg-[#282828] text-white border border-[#333333] font-semibold"
-              }`}
-            >
-              Choisir le Pass Annuel
-            </Button>
-          </div>
+          {!confirmed && <form onSubmit={submit} aria-busy={busy}>
+            <label htmlFor="premium-email">Votre adresse email</label>
+            <input id="premium-email" name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required maxLength={254} placeholder="vous@exemple.com" value={email} onChange={event => { setEmail(event.target.value); setError(""); }} disabled={busy} aria-describedby="premium-privacy premium-help" aria-invalid={Boolean(error)} />
+            <p id="premium-help" className="premium-help">Votre demande est transmise à l’équipe via notre support. Aucun paiement ni engagement.</p>
+            {error && <p className="premium-error" role="alert">{error}</p>}
+            <button type="submit" disabled={busy}>{busy ? "Envoi en cours…" : "Me prévenir au lancement"}</button>
+            <p className="premium-privacy" id="premium-privacy">Votre email sert au suivi de cette demande et à l’annonce du lancement. <Link href="/privacy">Confidentialité</Link></p>
+          </form>}
+          <div className="premium-contact"><span>Une question ?</span><a href="https://wa.me/22390759090" target="_blank" rel="noopener noreferrer">Parlons sur WhatsApp <span aria-hidden="true">↗</span></a></div>
         </div>
       </section>
 
-      {/* BANDEAU MOYENS DE PAIEMENT LOCAUX */}
-      <section className="px-4 max-w-4xl mx-auto my-12">
-        <div className="p-6 rounded-2xl bg-[#121212] border border-[#242424] text-center">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-[#AAAAAA] mb-4">
-            Moyens de paiement acceptés en Afrique de l'Ouest
-          </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 items-center">
-            <div className="p-3 rounded-xl bg-[#181818] border border-[#2A2A2A] text-center">
-              <span className="font-extrabold text-sm text-orange-400">Orange Money</span>
-              <div className="text-[10px] text-[#777777] mt-0.5">Mali & UEMOA</div>
-            </div>
-            <div className="p-3 rounded-xl bg-[#181818] border border-[#2A2A2A] text-center">
-              <span className="font-extrabold text-sm text-sky-400">Wave</span>
-              <div className="text-[10px] text-[#777777] mt-0.5">Mali & Sénégal</div>
-            </div>
-            <div className="p-3 rounded-xl bg-[#181818] border border-[#2A2A2A] text-center">
-              <span className="font-extrabold text-sm text-blue-400">Moov Money</span>
-              <div className="text-[10px] text-[#777777] mt-0.5">Moov Africa Malitel</div>
-            </div>
-            <div className="p-3 rounded-xl bg-[#181818] border border-[#2A2A2A] text-center">
-              <span className="font-extrabold text-sm text-gray-200">Carte Bancaire</span>
-              <div className="text-[10px] text-[#777777] mt-0.5">Visa / Mastercard</div>
-            </div>
-          </div>
-        </div>
+      <section className="premium-future" aria-labelledby="premium-future-title">
+        <div className="premium-section-heading"><div><p className="premium-label">Ce que nous préparons</p><h2 id="premium-future-title">L’écoute, un peu plus loin.</h2></div><p>Avantages prévus, encore en préparation.<br />Les détails seront confirmés au lancement.</p></div>
+        <div className="premium-benefits">{benefits.map(benefit => <article key={benefit.number}><span className="premium-number">{benefit.number}</span><h3>{benefit.title}</h3><p>{benefit.description}</p></article>)}</div>
       </section>
+      <footer className="premium-note">Pour le moment, profitez de vos podcasts gratuitement. Les tarifs et les moyens de paiement seront communiqués lorsqu’ils seront prêts.</footer>
 
-      {/* TABLEAU COMPARATIF */}
-      <section className="px-4 max-w-4xl mx-auto my-16">
-        <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold text-white mb-2">Comparatif des Fonctionnalités</h2>
-          <p className="text-xs text-[#888888]">Découvrez la différence entre l'accès standard et l'expérience Premium</p>
-        </div>
-
-        <div className="bg-[#111111] border border-[#222222] rounded-2xl overflow-hidden shadow-xl">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-[#222222] bg-[#0A0A0A]">
-                <th className="py-4 px-6 text-gray-400 font-bold uppercase">Avantages</th>
-                <th className="py-4 px-6 text-center text-[#888888] font-bold uppercase w-32">Gratuit</th>
-                <th className="py-4 px-6 text-center text-[#FFBF00] font-bold uppercase w-36 bg-[#16140D]">Pass Premium</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#1C1C1C]">
-              <tr>
-                <td className="py-3.5 px-6 font-medium text-gray-200">Catalogue général & découvertes</td>
-                <td className="py-3.5 px-6 text-center"><Check className="w-4 h-4 text-[#1DB954] mx-auto" /></td>
-                <td className="py-3.5 px-6 text-center bg-[#16140D]"><Check className="w-4 h-4 text-[#1DB954] mx-auto" /></td>
-              </tr>
-              <tr>
-                <td className="py-3.5 px-6 font-medium text-gray-200">Zéro coupure publicitaire</td>
-                <td className="py-3.5 px-6 text-center"><X className="w-4 h-4 text-[#555555] mx-auto" /></td>
-                <td className="py-3.5 px-6 text-center bg-[#16140D]"><Check className="w-4 h-4 text-[#1DB954] mx-auto" /></td>
-              </tr>
-              <tr>
-                <td className="py-3.5 px-6 font-medium text-gray-200">Accès aux épisodes payants & exclusifs</td>
-                <td className="py-3.5 px-6 text-center"><X className="w-4 h-4 text-[#555555] mx-auto" /></td>
-                <td className="py-3.5 px-6 text-center bg-[#16140D]"><Check className="w-4 h-4 text-[#1DB954] mx-auto" /></td>
-              </tr>
-              <tr>
-                <td className="py-3.5 px-6 font-medium text-gray-200">Qualité sonore HD 320 kbps</td>
-                <td className="py-3.5 px-6 text-center text-[#777777]">128 kbps</td>
-                <td className="py-3.5 px-6 text-center bg-[#16140D] text-[#FFBF00] font-bold">Studio 320 kbps</td>
-              </tr>
-              <tr>
-                <td className="py-3.5 px-6 font-medium text-gray-200">Téléchargement hors-ligne sur mobile</td>
-                <td className="py-3.5 px-6 text-center"><X className="w-4 h-4 text-[#555555] mx-auto" /></td>
-                <td className="py-3.5 px-6 text-center bg-[#16140D]"><Check className="w-4 h-4 text-[#1DB954] mx-auto" /></td>
-              </tr>
-              <tr>
-                <td className="py-3.5 px-6 font-medium text-gray-200">Badge Auditeur VIP dans la communauté</td>
-                <td className="py-3.5 px-6 text-center"><X className="w-4 h-4 text-[#555555] mx-auto" /></td>
-                <td className="py-3.5 px-6 text-center bg-[#16140D]"><Check className="w-4 h-4 text-[#FFBF00] mx-auto" /></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* PASS CADEAUX & ACTIVATION */}
-      <section className="px-4 max-w-5xl mx-auto my-14">
-        <GiftPassSection onRedeemed={() => mutateUserSub()} plansData={plansData} />
-      </section>
-
-      {/* FAQ SECTION */}
-      <section className="px-4 max-w-3xl mx-auto my-16">
-        <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold text-white mb-2">Foire aux Questions</h2>
-          <p className="text-xs text-[#888888]">Toutes les réponses à vos interrogations sur l'abonnement</p>
-        </div>
-
-        <div className="space-y-3">
-          {FAQS.map((faq, idx) => {
-            const isOpen = openFaq === idx;
-            return (
-              <div
-                key={idx}
-                className="bg-[#111111] border border-[#222222] rounded-xl overflow-hidden transition-colors"
-              >
-                <button
-                  onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  className="w-full p-4 text-left flex items-center justify-between gap-4 font-semibold text-xs sm:text-sm text-white"
-                >
-                  <span>{faq.q}</span>
-                  <ChevronDown className={`w-4 h-4 text-[#888888] shrink-0 transition-transform ${isOpen ? "rotate-180 text-[#FFBF00]" : ""}`} />
-                </button>
-                {isOpen && (
-                  <div className="px-4 pb-4 pt-1 text-xs text-[#AAAAAA] leading-relaxed border-t border-[#1C1C1C]">
-                    {faq.a}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* MODALE DE PAIEMENT CHECKOUT */}
-      <SubscriptionCheckoutModal
-        isOpen={isCheckoutOpen}
-        onClose={() => setIsCheckoutOpen(false)}
-        plan={selectedPlan}
-        onSuccess={() => {
-          mutateUserSub();
-        }}
-      />
+      <style jsx>{`
+        .premium-page { max-width: 1200px; margin: 0 auto; padding: 56px 24px 140px; color: var(--text-primary); }
+        .premium-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 64px; align-items: center; }
+        .premium-intro { padding: 24px 0; animation: premium-enter .6s ease-out both; }
+        .premium-badge { display: inline-flex; padding: 8px 14px; border-radius: 100px; background: var(--accent-gold-subtle); color: var(--accent-gold); font-size: 12px; font-weight: 600; margin-bottom: 32px; }
+        .premium-label { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; color: var(--text-secondary); margin: 0 0 16px; }
+        h1 { font-size: clamp(40px, 4.8vw, 66px); font-weight: 600; letter-spacing: -.055em; line-height: 1.1; margin: 0 0 28px; }
+        h1 span { color: var(--accent-gold); }
+        .premium-lead { font-size: 18px; line-height: 1.65; max-width: 430px; margin-bottom: 16px; color: var(--text-secondary); }
+        .premium-lead strong { color: var(--text-primary); font-weight: 500; }
+        .premium-copy { font-size: 14px; line-height: 1.8; color: var(--text-secondary); max-width: 420px; }
+        .premium-intro :global(.premium-listen) { display: inline-flex; align-items: center; gap: 16px; margin-top: 20px; min-height: 48px; color: var(--accent-gold); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+        .premium-panel { padding: 36px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 24px; animation: premium-enter .7s ease-out both; }
+        .premium-panel > .premium-label { color: var(--accent-gold); line-height: 1.8; }
+        h2 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.035em; font-weight: 600; }
+        .premium-panel > p:not(.premium-label) { color: var(--text-secondary); line-height: 1.7; font-size: 14px; margin: 16px 0 28px; }
+        label { display: block; font-size: 13px; margin-bottom: 10px; font-weight: 500; }
+        input { width: 100%; min-width: 0; min-height: 52px; padding: 12px 16px; background: var(--bg-app); border: 1px solid var(--border-strong); border-radius: 12px; color: var(--text-primary); font-size: 16px; }
+        input::placeholder { color: var(--text-secondary); }
+        .premium-help, .premium-privacy { font-size: 12px; color: var(--text-secondary); line-height: 1.7; margin: 12px 0 16px; }
+        .premium-privacy { margin-bottom: 0; }
+        .premium-privacy :global(a) { text-decoration: underline; text-underline-offset: 3px; }
+        button { min-height: 52px; width: 100%; padding: 12px 16px; border-radius: 12px; background: var(--accent-gold); color: var(--bg-app); font-size: 13px; font-weight: 600; transition: background .2s; }
+        button:hover { background: var(--accent-gold-hover); }
+        button:disabled, input:disabled { opacity: .65; cursor: wait; }
+        input:focus-visible, button:focus-visible, a:focus-visible, .premium-page :global(a:focus-visible) { outline: 2px solid var(--accent-gold); outline-offset: 4px; }
+        .premium-error { font-size: 13px; line-height: 1.7; padding-left: 12px; border-left: 2px solid var(--state-error); margin-bottom: 16px; }
+        .premium-success { margin: 24px 0; padding-left: 16px; border-left: 2px solid var(--accent-gold); font-size: 14px; line-height: 1.8; }
+        .premium-success strong { color: var(--accent-gold); }
+        .premium-success p { color: var(--text-secondary); margin-top: 8px; }
+        .premium-contact { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); margin-top: 28px; padding-top: 20px; font-size: 12px; color: var(--text-secondary); }
+        .premium-contact a { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; color: var(--text-primary); text-decoration: underline; text-underline-offset: 4px; }
+        .premium-future { margin-top: 80px; padding-top: 40px; border-top: 1px solid var(--border-subtle); }
+        .premium-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+        .premium-section-heading > p { color: var(--text-secondary); font-size: 12px; line-height: 1.8; }
+        .premium-benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 40px; }
+        .premium-number { color: var(--accent-gold); font-size: 12px; }
+        h3 { font-size: 16px; font-weight: 600; margin: 16px 0 10px; }
+        article p { color: var(--text-secondary); font-size: 13px; line-height: 1.8; max-width: 290px; }
+        .premium-note { color: var(--text-secondary); font-size: 12px; line-height: 1.8; margin-top: 48px; max-width: 680px; }
+        @keyframes premium-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 900px) { .premium-hero { gap: 32px; } .premium-panel { padding: 28px; } }
+        @media (max-width: 700px) { .premium-page { padding: 24px 20px 120px; } .premium-hero { grid-template-columns: 1fr; gap: 24px; } .premium-panel { padding: 24px; } .premium-future { margin-top: 48px; } .premium-section-heading { display: block; } .premium-section-heading > p { margin-top: 16px; } .premium-benefits { grid-template-columns: 1fr; gap: 28px; margin-top: 32px; } article p { max-width: none; } }
+        @media (prefers-reduced-motion: reduce) { .premium-intro, .premium-panel { animation: none; } button { transition: none; } }
+      `}</style>
     </div>
   );
 }

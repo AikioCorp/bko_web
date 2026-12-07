@@ -1,5 +1,7 @@
 import { API_BASE_URL } from "@/lib/api";
 import { create } from "zustand";
+import { useLikesStore } from "@/store/likesStore";
+import { useAuthPromptStore } from "@/store/authPromptStore";
 import {
   getAccessToken,
   setAccessToken,
@@ -74,6 +76,9 @@ export const useAuthStore = create<AuthState>((set, get) => {
     isLoading: true,
 
     setAuth: (user, accessToken, refreshToken) => {
+      if (get().user?.id !== user.id) {
+        useLikesStore.setState({ likedEpisodeIds: new Set(), isLoaded: false });
+      }
       setAccessToken(accessToken, refreshToken);
       if (typeof window !== "undefined") {
         localStorage.setItem(USER_KEY, JSON.stringify(user));
@@ -92,6 +97,8 @@ export const useAuthStore = create<AuthState>((set, get) => {
     },
 
     logout: async () => {
+      useAuthPromptStore.getState().dismiss();
+      useLikesStore.setState({ likedEpisodeIds: new Set(), isLoaded: false });
       const storedRefresh = getStoredRefreshToken();
       try {
         await fetch(`${API_BASE_URL}/auth/logout`, {

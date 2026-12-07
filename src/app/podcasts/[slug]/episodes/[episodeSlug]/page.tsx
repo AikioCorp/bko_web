@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuthActions } from "@/hooks/useAuthActions";
+
 import { useVisitorPreferencesStore } from "@/store/visitorPreferencesStore";
 
 import React, { useCallback, useEffect, useState } from "react";
@@ -101,6 +103,10 @@ export default function EpisodePage() {
     setTimeout(() => setNotice(""), 2500);
   };
 
+  const promptAuth = useAuthActions(`episode:${slug}:${episodeSlug}`, {
+    save: () => saved ? undefined : toggleSave(), like: () => ep && isGloballyLiked(ep.id) ? undefined : toggleLike(), download: () => handleRemoteDownload(),
+  }, status === "ready" && !authLoading && (!isAuthenticated || likesLoaded));
+
   if (status === "loading") return <div className="max-w-3xl mx-auto px-4 py-20 text-center text-sm text-gray-500">Chargement…</div>;
   if (status === "notfound")
     return (
@@ -120,7 +126,7 @@ export default function EpisodePage() {
 
   const isCurrent = currentEpisode?.id === ep.id;
   const playable = ep.mediaSources.length > 0;
-  const login = () => router.push(`/login?redirect=${encodeURIComponent(`/podcasts/${slug}/episodes/${episodeSlug}`)}`);
+
 
   const start = (targetModeOrMs?: "AUDIO" | "VIDEO" | number, explicitMs = 0) => {
     const targetMode = typeof targetModeOrMs === "string" ? targetModeOrMs : undefined;
@@ -137,7 +143,7 @@ export default function EpisodePage() {
   };
 
   const toggleSave = async () => {
-    if (!isAuthenticated) return login();
+    if (!isAuthenticated) return promptAuth("save", [], "enregistrer cet épisode");
     const next = !saved;
     setSaved(next);
     try {
@@ -151,7 +157,7 @@ export default function EpisodePage() {
   const liked = ep ? (likesLoaded ? isGloballyLiked(ep.id) : localLiked) : false;
 
   const toggleLike = async () => {
-    if (!isAuthenticated) return login();
+    if (!isAuthenticated) return promptAuth("like", [], "aimer cet épisode");
     try {
       const next = await toggleGlobalLike(ep.id);
       setLocalLiked(next);
@@ -162,7 +168,7 @@ export default function EpisodePage() {
   };
 
   const handleRemoteDownload = async () => {
-    if (!isAuthenticated) return login();
+    if (!isAuthenticated) return promptAuth("download", [], "retrouver cet épisode sur votre téléphone");
     if (!ep) return;
     setIsQueueingDownload(true);
     try {

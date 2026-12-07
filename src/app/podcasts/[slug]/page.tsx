@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuthActions } from "@/hooks/useAuthActions";
+
 import { useVisitorPreferencesStore } from "@/store/visitorPreferencesStore";
 import { captureEvent } from "@/lib/posthog";
 
@@ -151,7 +153,7 @@ export default function PodcastPage() {
     if (podcast) useVisitorPreferencesStore.getState().remember(podcast, "PODCAST");
   }, [podcast]);
 
-  const needLogin = () => router.push(`/login?redirect=${encodeURIComponent(`/podcasts/${slug}`)}`);
+  const promptAuth = useAuthActions(`podcast:${slug}`, { follow: () => following ? undefined : toggleFollow(), save: (ep: Episode) => saved.has(ep.id) ? undefined : toggleSave(ep) }, status === "ready" && !authLoading);
   const flash = (m: string) => {
     setNotice(m);
     setTimeout(() => setNotice(""), 2800);
@@ -159,7 +161,7 @@ export default function PodcastPage() {
 
   const toggleFollow = async () => {
     if (!podcast) return;
-    if (!isAuthenticated) return needLogin();
+    if (!isAuthenticated) return promptAuth("follow", [], "suivre cette émission");
     const next = !following;
     setFollowing(next);
     setFollowers((n) => n + (next ? 1 : -1));
@@ -175,7 +177,7 @@ export default function PodcastPage() {
   };
 
   const toggleSave = async (ep: Episode) => {
-    if (!isAuthenticated) return needLogin();
+    if (!isAuthenticated) return promptAuth("save", [ep], "enregistrer cet épisode");
     const has = saved.has(ep.id);
     const copy = new Set(saved);
     has ? copy.delete(ep.id) : copy.add(ep.id);

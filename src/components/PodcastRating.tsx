@@ -1,4 +1,6 @@
 ﻿"use client";
+
+import { useAuthActions } from "@/hooks/useAuthActions";
 import React, { useEffect, useState } from "react";
 import { Star } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
@@ -29,8 +31,9 @@ export function PodcastRating({ podcastId }: Props) {
   const avg = data?.average;
   const count = data?.count || 0;
 
+  const promptAuth = useAuthActions(`rating:${podcastId}`, { rate: (score: number) => currentRating === score ? undefined : handleRate(score) }, !!data);
   const handleRate = async (score: number) => {
-    if (!isAuthenticated) return router.push(`/login?redirect=${encodeURIComponent(pathname)}`);
+    if (!isAuthenticated) return promptAuth("rate", [score], "noter cette émission");
     if (submitting) return;
     
     setSubmitting(true);

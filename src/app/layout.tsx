@@ -1,4 +1,5 @@
-import React from "react";
+import React, { Suspense } from "react";
+import { AuthPromptModal } from "@/components/modals/AuthPromptModal";
 import { PostHogProvider } from "@/components/PostHogProvider";
 import { AuthInitializer } from "../components/AuthInitializer";
 import { AppShell } from "../components/AppShell";
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-[#0B0B0B] text-white h-screen overflow-hidden flex flex-col font-sans selection:bg-[#FFBF00] selection:text-[#0B0B0B]">
         <PostHogProvider>
           <AuthInitializer />
+          <Suspense fallback={null}><AuthPromptModal /></Suspense>
           <GoogleAuthProvider>
             <AppShell>
               {children}

@@ -248,12 +248,12 @@ export default function CreatorOnboardingPage() {
 
               <div className="p-4 rounded-2xl bg-[#161616] border border-[#242424] space-y-2">
                 <span className="text-xs font-bold text-[#FFBF00] flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4" /> Vos avantages immédiats
+                  <CheckCircle2 className="w-4 h-4" /> Ce que vous activez tout de suite
                 </span>
                 <ul className="text-xs text-[#999999] space-y-1 list-disc pl-4">
-                  <li>Tableau de bord de suivi d'écoutes et de fidélité</li>
-                  <li>Hébergement audio & vidéo 100% gratuit et illimité</li>
-                  <li>Page publique dédiée et flux RSS automatique</li>
+                  <li>Tableau de bord pour suivre vos écoutes et votre audience</li>
+                  <li>Import et référencement gratuits de votre flux RSS ou chaîne YouTube</li>
+                  <li>Page publique dédiée sur le web et l&apos;application mobile (hébergement direct sur validation ou formule studio)</li>
                 </ul>
               </div>
             </div>

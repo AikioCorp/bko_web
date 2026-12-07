@@ -1,4 +1,5 @@
 "use client";
+import { useAuthModal } from "@/hooks/useAuthModal";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -30,7 +31,7 @@ interface ClaimPodcastModalProps {
 
 export function ClaimPodcastModal({
   isOpen,
-  onClose,
+  onClose: closeParent,
   podcastId,
   podcastName,
   podcastCover,
@@ -45,14 +46,11 @@ export function ClaimPodcastModal({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
 
-  if (!isOpen) return null;
+  const { visible, close: onClose } = useAuthModal(`claim:${podcastId}`, isOpen, closeParent, "revendiquer cette émission");
+  if (!visible) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isAuthenticated) {
-      router.push(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
-      return;
-    }
 
     if (!proofDescription.trim()) {
       setErrorMsg("Veuillez fournir une explication ou preuve de votre légitimité.");

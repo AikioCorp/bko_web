@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuthPromptStore } from "@/store/authPromptStore";
+
 import React, { useState } from "react";
 import useSWR, { mutate } from "swr";
 import { X, ListMusic, Plus, Check, Loader2 } from "lucide-react";
@@ -27,7 +29,14 @@ export function AddToPlaylistModal({ episodeId, isOpen, onClose }: AddToPlaylist
   const [addingToId, setAddingToId] = useState<string | null>(null);
   const [addedSuccessId, setAddedSuccessId] = useState<string | null>(null);
 
-  if (!isOpen || !episodeId) return null;
+  React.useEffect(() => {
+    if (isOpen && episodeId && !isAuthenticated) {
+      useAuthPromptStore.getState().request("playlist", "open", [episodeId], "ajouter cet épisode à une playlist");
+      onClose();
+    }
+  }, [isOpen, episodeId, isAuthenticated, onClose]);
+
+  if (!isOpen || !episodeId || !isAuthenticated) return null;
 
   const handleAddToPlaylist = async (playlistId: string) => {
     setAddingToId(playlistId);
