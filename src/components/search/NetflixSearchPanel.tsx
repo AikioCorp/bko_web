@@ -140,7 +140,7 @@ export const NetflixSearchPanel: React.FC<NetflixSearchPanelProps> = ({
     <div
       role="region"
       aria-label="Résultats de recherche instantanée"
-      className={`w-full bg-[#101010]/98 backdrop-blur-xl border border-[#262626] rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.85)] overflow-hidden text-white animate-fade-in ${className}`}
+      className={`w-full bg-[#111111] border border-[#262626] rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.9)] overflow-hidden text-white animate-fade-in ${className}`}
     >
       {/* En-tête de statut lors de la saisie */}
       {hasQuery && (
