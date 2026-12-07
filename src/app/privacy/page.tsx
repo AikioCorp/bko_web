@@ -116,7 +116,7 @@ export default function PrivacyPage() {
                 <strong className="text-white">Dénomination :</strong> Bamako Podcast SARL
               </li>
               <li>
-                <strong className="text-white">Siège social :</strong> Quartier Badalabougou, Commune V, Bamako, République du Mali
+                <strong className="text-white">Siège social :</strong> Faladié Sema, Rue 826, Porte 272, Bamako, République du Mali
               </li>
               <li>
                 <strong className="text-white">Registre du Commerce :</strong> Immatriculation RCCM Bamako
@@ -466,7 +466,7 @@ export default function PrivacyPage() {
               >
                 privacy@bamakopodcast.com
               </Link>{" "}
-              ou par courrier postal adressé à : <span className="text-white">Bamako Podcast SARL, Service Conformité / DPO, Quartier Badalabougou, Bamako, Mali</span>.
+              ou par courrier postal adressé à : <span className="text-white">Bamako Podcast SARL, Service Conformité / DPO, Faladié Sema, Rue 826, Porte 272, Bamako, Mali</span>.
               Nous vous répondrons sous un délai maximum de 30 jours (48 heures pour les demandes de suppression de compte).
             </p>
           </div>

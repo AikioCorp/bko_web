@@ -70,7 +70,7 @@ export default function TermsPage() {
             <li>Un lecteur audio et vidéo persistant avec reprise de lecture intelligente.</li>
             <li>Un espace personnel permettant de créer des playlists, enregistrer des favoris et suivre des créateurs.</li>
             <li>Un espace « Studio » permettant aux podcasteurs autorisés d'administrer leurs émissions, de synchroniser leurs flux RSS ou de connecter leur chaîne YouTube.</li>
-            <li>Des services de studio physique d'enregistrement acoustique basés à Badalabougou (Bamako).</li>
+            <li>Des services de studio physique d'enregistrement acoustique basés à Faladié Sema (Bamako).</li>
           </ul>
         </section>
 

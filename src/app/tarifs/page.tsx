@@ -250,7 +250,7 @@ export default function TarifsPage() {
             Réserver un créneau studio
           </button>
           <a
-            href="https://wa.me/22370000000?text=Bonjour%20Bamako%20Podcast,%20je%20souhaite%20r%C3%A9server%20un%20cr%C3%A9neau%20au%20studio"
+            href="https://wa.me/22390759090?text=Bonjour%20Bamako%20Podcast,%20je%20souhaite%20r%C3%A9server%20un%20cr%C3%A9neau%20au%20studio"
             target="_blank"
             rel="noopener noreferrer"
             className="px-6 py-3.5 rounded-full bg-[#141414] hover:bg-[#1E1E1E] border border-[#262626] text-white font-bold text-xs sm:text-sm transition-colors flex items-center gap-2"

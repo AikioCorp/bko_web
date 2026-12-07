@@ -39,7 +39,7 @@ import {
   extractDigits,
 } from "@/lib/phone";
 
-const STUDIO_WHATSAPP_NUMBER = "22370000000";
+const STUDIO_WHATSAPP_NUMBER = "22390759090";
 const STUDIO_CONTACT_EMAIL = "studio@bamakopodcast.studio";
 
 export type StudioNeedType =

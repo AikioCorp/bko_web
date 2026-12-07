@@ -171,7 +171,7 @@ export default function DataDeletionPage() {
                   <strong className="text-white">Créateurs de podcasts :</strong> Si vous administrez une émission active, vous pouvez choisir de la supprimer ou d'en transférer la propriété à un co-créateur avant la clôture de votre compte.
                 </li>
                 <li>
-                  <strong className="text-white">Facturation Studio / Abonnements :</strong> Les justificatifs comptables légaux (factures de réservation studio à Badalabougou ou abonnements payants) sont archivés pour la durée légale fiscale imposée par le Code général des impôts du Mali (conservation obligatoire des preuves d'écritures).
+                  <strong className="text-white">Facturation Studio / Abonnements :</strong> Les justificatifs comptables légaux (factures de réservation studio à Faladié Sema ou abonnements payants) sont archivés pour la durée légale fiscale imposée par le Code général des impôts du Mali (conservation obligatoire des preuves d'écritures).
                 </li>
               </ul>
             </div>

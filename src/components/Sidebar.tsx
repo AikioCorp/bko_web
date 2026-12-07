@@ -17,6 +17,7 @@ import {
   Mic,
   Clock,
   Crown,
+  MessageCircle,
 } from "lucide-react";
 import { useConsoleAccess } from "@/hooks/useConsoleAccess";
 import { AppDownloadModal } from "./modals/AppDownloadModal";
@@ -79,6 +80,12 @@ export const Sidebar: React.FC = () => {
       href: "/tarifs",
       icon: Mic,
       exact: false,
+    },
+    {
+      label: "Contact",
+      href: "/contact",
+      icon: MessageCircle,
+      exact: true,
     },
     // Espace Créateur ou Appel à devenir créateur
     ...(isCreator
