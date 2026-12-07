@@ -497,9 +497,9 @@ export function StudioBookingPageView() {
 
               if (Array.isArray(pkg.features)) {
                 pkg.features.forEach((feat: string) => {
-                  if (feat.includes(" : ")) {
-                    const [label, price] = feat.split(" : ");
-                    spaceRates.push({ label: label.trim(), price: price.trim() });
+                  if (feat.includes(" : ") && /^(Studio|Salle|Ext[ée]rieur)/i.test(feat.trim())) {
+                    const [label, ...rest] = feat.split(" : ");
+                    spaceRates.push({ label: label.trim(), price: rest.join(" : ").trim() });
                   } else {
                     inclusions.push(feat);
                   }

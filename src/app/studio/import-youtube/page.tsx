@@ -20,6 +20,10 @@ import {
   Info,
   Radio,
   Image as ImageIcon,
+  Send,
+  ListVideo,
+  ExternalLink,
+  X,
 } from "lucide-react";
 import { fetchApi, API_BASE_URL } from "@/lib/api";
 import { getAccessToken } from "@/lib/token";
@@ -59,6 +63,17 @@ export default function StudioImportYoutube() {
   const [excludeKeywords, setExcludeKeywords] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Actions sur chaînes déjà connectées
+  const [connectedFeedback, setConnectedFeedback] = useState<string | null>(null);
+  const [togglingPodcastId, setTogglingPodcastId] = useState<string | null>(null);
+  const [publishingPodcastId, setPublishingPodcastId] = useState<string | null>(null);
+  const [confirmPublishChannel, setConfirmPublishChannel] = useState<{
+    podcastId: string;
+    podcastName: string;
+    channelTitle: string;
+    draftCount: number;
+  } | null>(null);
+
   // Données référentielles
   const { data: podcastsData } = useSWR("/creator/podcasts", (u) =>
     fetchApi(u).then((res: any) => {
@@ -72,6 +87,115 @@ export default function StudioImportYoutube() {
 
   const existingPodcasts = podcastsData || [];
   const countries = countriesData || [];
+
+  const connectedKey =
+    existingPodcasts.length > 0
+      ? ["youtube-connected", ...existingPodcasts.map((p: any) => p.id)]
+      : null;
+
+  const { data: connectedChannels, mutate: mutateConnectedChannels } = useSWR(
+    connectedKey,
+    async () => {
+      const results = await Promise.all(
+        existingPodcasts.map(async (p: any) => {
+          try {
+            const res = await fetchApi(`/creator/podcasts/${p.id}/youtube`);
+            if (!res.success || !res.data) return null;
+            const channel = res.data.channel || res.data;
+            if (!channel?.channelId) return null;
+            const draftCount =
+              res.data.draftCount ??
+              res.data.counts?.draftCount ??
+              channel.draftCount ??
+              0;
+            const importedCount =
+              res.data.counts?.imported ??
+              res.data.counts?.importedVideos ??
+              channel._count?.importedVideos ??
+              0;
+            return {
+              podcastId: p.id as string,
+              podcastName: p.name as string,
+              channel,
+              draftCount: Number(draftCount) || 0,
+              importedCount: Number(importedCount) || 0,
+            };
+          } catch {
+            return null;
+          }
+        })
+      );
+      return results.filter(Boolean) as Array<{
+        podcastId: string;
+        podcastName: string;
+        channel: any;
+        draftCount: number;
+        importedCount: number;
+      }>;
+    }
+  );
+
+  const handleToggleConnectedAutoPublish = async (
+    podcastId: string,
+    nextAutoPublish: boolean
+  ) => {
+    if (togglingPodcastId) return;
+    setTogglingPodcastId(podcastId);
+    setError(null);
+    setConnectedFeedback(null);
+    try {
+      const res = await fetchApi(`/creator/podcasts/${podcastId}/youtube/settings`, {
+        method: "PATCH",
+        body: JSON.stringify({ settings: { autoPublish: nextAutoPublish } }),
+      });
+      if (!res.success) {
+        throw new Error(
+          res.message || "Impossible de modifier le mode de publication."
+        );
+      }
+      setConnectedFeedback(
+        nextAutoPublish
+          ? "Mode publication passé en « Publication automatique » pour les prochains imports."
+          : "Mode publication passé en « Brouillons » pour les prochains imports."
+      );
+      await mutateConnectedChannels();
+    } catch (err: any) {
+      setError(err.message || "Erreur lors de la mise à jour du mode de publication.");
+    } finally {
+      setTogglingPodcastId(null);
+    }
+  };
+
+  const handlePublishConnectedDrafts = async () => {
+    if (!confirmPublishChannel || publishingPodcastId) return;
+    const { podcastId } = confirmPublishChannel;
+    setPublishingPodcastId(podcastId);
+    setError(null);
+    setConnectedFeedback(null);
+    try {
+      const res = await fetchApi(
+        `/creator/podcasts/${podcastId}/youtube/publish-drafts`,
+        {
+          method: "POST",
+          body: JSON.stringify({}),
+        }
+      );
+      if (!res.success) {
+        throw new Error(res.message || "Impossible de publier les brouillons.");
+      }
+      const publishedCount = res.data?.publishedCount ?? 0;
+      setConnectedFeedback(
+        res.data?.message ||
+          `${publishedCount} épisode(s) publié(s) avec succès.`
+      );
+      setConfirmPublishChannel(null);
+      await mutateConnectedChannels();
+    } catch (err: any) {
+      setError(err.message || "Erreur lors de la publication des brouillons.");
+    } finally {
+      setPublishingPodcastId(null);
+    }
+  };
 
   // Mettre à jour l'émission existante sélectionnée par défaut si disponible
   useEffect(() => {
@@ -234,16 +358,28 @@ export default function StudioImportYoutube() {
     <div className="space-y-6 w-full max-w-5xl mx-auto pb-16">
       {/* En-tête avec navigation d'étapes */}
       <div className="border-b border-[#1F1F23] pb-6">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFBF00]">
-          Import & Synchronisation
-        </span>
-        <h1 className="text-2xl sm:text-3xl font-headline font-bold text-white tracking-tight mt-1 flex items-center gap-3">
-          <Youtube className="w-6 h-6 text-[#FFBF00]" />
-          Connecter une chaîne YouTube
-        </h1>
-        <p className="text-sm text-[#A1A1AA] mt-1">
-          Analysez votre chaîne YouTube, visualisez ses vidéos et choisissez de créer une nouvelle émission ou d&apos;enrichir une émission existante.
-        </p>
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFBF00]">
+              Import & Synchronisation
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-headline font-bold text-white tracking-tight mt-1 flex items-center gap-3">
+              <Youtube className="w-6 h-6 text-[#FFBF00]" />
+              Connecter une chaîne YouTube
+            </h1>
+            <p className="text-sm text-[#A1A1AA] mt-1">
+              Analysez votre chaîne YouTube, visualisez ses vidéos et choisissez de créer une nouvelle émission ou d&apos;enrichir une émission existante.
+            </p>
+          </div>
+
+          <Link
+            href="/studio/episodes"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#111113] hover:bg-[#18181B] border border-[#27272A] text-white text-xs font-semibold transition-colors self-start shrink-0"
+          >
+            <ListVideo className="w-3.5 h-3.5 text-[#FFBF00]" />
+            <span>Voir les épisodes</span>
+          </Link>
+        </div>
 
         {/* Indicateur d'étapes */}
         <div className="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-[#1F1F23]">
@@ -292,6 +428,22 @@ export default function StudioImportYoutube() {
         </div>
       </div>
 
+      {connectedFeedback && (
+        <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+            <span>{connectedFeedback}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setConnectedFeedback(null)}
+            className="font-bold text-emerald-400 hover:underline"
+          >
+            Fermer
+          </button>
+        </div>
+      )}
+
       {error && (
         <div
           role="alert"
@@ -304,6 +456,175 @@ export default function StudioImportYoutube() {
           <button onClick={() => setError(null)} className="font-bold text-red-400 hover:underline">
             Fermer
           </button>
+        </div>
+      )}
+
+      {/* Chaînes déjà connectées */}
+      {connectedChannels && connectedChannels.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A1A1AA]">
+              Chaînes YouTube connectées ({connectedChannels.length})
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {connectedChannels.map(
+              ({ podcastId, podcastName, channel, draftCount, importedCount }) => {
+                const isAutoPublish = Boolean(channel.importSettings?.autoPublish);
+                const isToggling = togglingPodcastId === podcastId;
+                const isPublishing = publishingPodcastId === podcastId;
+
+                return (
+                  <div
+                    key={podcastId}
+                    className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 space-y-4"
+                  >
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        {channel.thumbnailUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={channel.thumbnailUrl}
+                            alt={channel.channelTitle}
+                            className="w-12 h-12 rounded-xl object-cover border border-[#27272A] bg-[#09090B] shrink-0"
+                          />
+                        ) : (
+                          <div className="w-12 h-12 rounded-xl bg-[#09090B] border border-[#27272A] flex items-center justify-center shrink-0">
+                            <Youtube className="w-5 h-5 text-[#FFBF00]" />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-sm font-bold text-white truncate">
+                              {channel.channelTitle}
+                            </h3>
+                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#18181B] border border-[#27272A] text-[#A1A1AA]">
+                              {podcastName}
+                            </span>
+                          </div>
+                          <p className="text-xs text-[#71717A] mt-0.5">
+                            {importedCount} vidéo(s) importée(s)
+                            {draftCount > 0 ? (
+                              <span className="text-[#FFBF00] font-semibold">
+                                {" "}
+                                • {draftCount} brouillon(s) en attente
+                              </span>
+                            ) : (
+                              <span> • Aucun brouillon en attente</span>
+                            )}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={isPublishing || draftCount === 0}
+                          onClick={() =>
+                            setConfirmPublishChannel({
+                              podcastId,
+                              podcastName,
+                              channelTitle: channel.channelTitle,
+                              draftCount,
+                            })
+                          }
+                          title={
+                            draftCount === 0
+                              ? "Aucun brouillon en attente"
+                              : "Publier tous les brouillons de cette chaîne"
+                          }
+                          className="px-3.5 py-2 rounded-xl bg-[#FFBF00] hover:bg-[#E5AC00] text-[#09090B] font-bold text-xs inline-flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        >
+                          {isPublishing ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Send className="w-3.5 h-3.5" />
+                          )}
+                          <span>
+                            Publier les brouillons
+                            {draftCount > 0 ? ` (${draftCount})` : ""}
+                          </span>
+                        </button>
+
+                        <Link
+                          href="/studio/episodes"
+                          className="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                        >
+                          <ListVideo className="w-3.5 h-3.5 text-[#FFBF00]" />
+                          <span>Voir les épisodes</span>
+                        </Link>
+
+                        <Link
+                          href={`/studio/podcasts/${podcastId}/youtube`}
+                          className="px-3 py-2 rounded-xl bg-[#09090B] hover:bg-[#18181B] border border-[#27272A] text-[#A1A1AA] hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                        >
+                          <span>Gérer</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </Link>
+                      </div>
+                    </div>
+
+                    {/* Carte Mode publication interactive */}
+                    <div className="rounded-xl bg-[#09090B] border border-[#222227] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
+                            Mode publication
+                          </span>
+                          {isToggling && (
+                            <Loader2 className="w-3 h-3 text-[#FFBF00] animate-spin" />
+                          )}
+                        </div>
+                        <p className="text-xs text-[#A1A1AA] mt-0.5">
+                          {isAutoPublish
+                            ? "Les prochains imports YouTube seront publiés automatiquement."
+                            : "Les prochains imports YouTube arriveront en brouillons."}
+                        </p>
+                      </div>
+
+                      <div
+                        role="group"
+                        aria-label={`Mode publication pour ${channel.channelTitle}`}
+                        className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#111113] border border-[#27272A] shrink-0"
+                      >
+                        <button
+                          type="button"
+                          disabled={isToggling}
+                          onClick={() =>
+                            void handleToggleConnectedAutoPublish(podcastId, false)
+                          }
+                          aria-pressed={!isAutoPublish}
+                          className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors disabled:opacity-60 ${
+                            !isAutoPublish
+                              ? "bg-[#27272A] text-white"
+                              : "text-[#71717A] hover:text-[#D4D4D8]"
+                          }`}
+                        >
+                          Brouillons
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isToggling}
+                          onClick={() =>
+                            void handleToggleConnectedAutoPublish(podcastId, true)
+                          }
+                          aria-pressed={isAutoPublish}
+                          className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors disabled:opacity-60 ${
+                            isAutoPublish
+                              ? "bg-[#FFBF00] text-[#09090B]"
+                              : "text-[#71717A] hover:text-[#D4D4D8]"
+                          }`}
+                        >
+                          Automatique
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+            )}
+          </div>
         </div>
       )}
 
@@ -719,6 +1040,78 @@ export default function StudioImportYoutube() {
               </div>
             </div>
           )}
+        </div>
+      )}
+      {/* Modal de confirmation de publication des brouillons */}
+      {confirmPublishChannel && (
+        <div
+          onPointerDown={(e) => {
+            if (e.target === e.currentTarget && !publishingPodcastId) {
+              setConfirmPublishChannel(null);
+            }
+          }}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div className="bg-[#111113] border border-[#27272A] rounded-2xl w-full max-w-md overflow-hidden">
+            <div className="p-5 border-b border-[#1C1C20] flex items-center justify-between">
+              <div className="flex items-center gap-2 text-white font-bold text-sm">
+                <Send className="w-4 h-4 text-[#FFBF00]" />
+                <span>Publier les brouillons YouTube</span>
+              </div>
+              <button
+                type="button"
+                disabled={Boolean(publishingPodcastId)}
+                onClick={() => setConfirmPublishChannel(null)}
+                className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-[#18181B] disabled:opacity-50"
+                aria-label="Fermer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-3 text-xs text-[#A1A1AA] leading-relaxed">
+              <p>
+                Vous êtes sur le point de publier{" "}
+                <strong className="text-white">
+                  {confirmPublishChannel.draftCount} épisode(s)
+                </strong>{" "}
+                en brouillon issus de{" "}
+                <strong className="text-white">
+                  {confirmPublishChannel.channelTitle}
+                </strong>{" "}
+                ({confirmPublishChannel.podcastName}).
+              </p>
+              <p className="text-[#71717A]">
+                Pour éditer ou publier au cas par cas, utilisez « Voir les épisodes ».
+              </p>
+            </div>
+
+            <div className="p-4 border-t border-[#1C1C20] flex items-center justify-end gap-2 text-xs">
+              <button
+                type="button"
+                disabled={Boolean(publishingPodcastId)}
+                onClick={() => setConfirmPublishChannel(null)}
+                className="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold disabled:opacity-50"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                disabled={Boolean(publishingPodcastId)}
+                onClick={() => void handlePublishConnectedDrafts()}
+                className="px-4 py-2 rounded-xl bg-[#FFBF00] hover:bg-[#E5AC00] text-[#09090B] font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+              >
+                {publishingPodcastId && (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                )}
+                <span>
+                  {publishingPodcastId
+                    ? "Publication…"
+                    : "Confirmer la publication"}
+                </span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

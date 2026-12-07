@@ -21,6 +21,9 @@ import {
   ExternalLink,
   ChevronLeft,
   X,
+  Send,
+  ListVideo,
+  Loader2,
 } from "lucide-react";
 
 export default function PodcastYoutubePage() {
@@ -55,6 +58,9 @@ export default function PodcastYoutubePage() {
   const [syncing, setSyncing] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [updatingSettings, setUpdatingSettings] = useState(false);
+  const [updatingAutoPublish, setUpdatingAutoPublish] = useState(false);
+  const [publishingDrafts, setPublishingDrafts] = useState(false);
+  const [showPublishConfirm, setShowPublishConfirm] = useState(false);
 
   const [showHistoricalModal, setShowHistoricalModal] = useState(false);
   const [historicalNextPageToken, setHistoricalNextPageToken] = useState<
@@ -78,7 +84,19 @@ export default function PodcastYoutubePage() {
       .then((json) => {
         if (json.success && json.data) {
           const status = json.data.channel || json.data;
-          setChannelStatus({ ...status, counts: json.data.counts });
+          const draftCount =
+            json.data.draftCount ??
+            json.data.counts?.draftCount ??
+            status.draftCount ??
+            0;
+          setChannelStatus({
+            ...status,
+            draftCount,
+            counts: {
+              ...(json.data.counts || {}),
+              draftCount,
+            },
+          });
           setAutoSync(status.syncEnabled === true);
           json.data = status;
           if (json.data.importSettings) {
@@ -466,6 +484,134 @@ export default function PodcastYoutubePage() {
     }
   };
 
+  const handleToggleAutoPublish = async (nextAutoPublish: boolean) => {
+    if (!channelStatus || updatingAutoPublish) return;
+    const current = Boolean(channelStatus.importSettings?.autoPublish);
+    if (current === nextAutoPublish) return;
+
+    const token = getAccessToken();
+    if (!token) {
+      setErrorMessage("Veuillez vous connecter pour continuer.");
+      return;
+    }
+
+    setUpdatingAutoPublish(true);
+    setErrorMessage("");
+    setInfoMessage("");
+
+    try {
+      const res = await fetch(
+        `${API_BASE_URL}/creator/podcasts/${podcastId}/youtube/settings`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ settings: { autoPublish: nextAutoPublish } }),
+        }
+      );
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setErrorMessage(
+          json.error?.message ||
+            json.message ||
+            "Impossible de modifier le mode de publication."
+        );
+        return;
+      }
+
+      setAutoPublish(nextAutoPublish);
+      setChannelStatus((prev: any) =>
+        prev
+          ? {
+              ...prev,
+              draftCount: json.data?.draftCount ?? prev.draftCount,
+              importSettings: {
+                ...(prev.importSettings || {}),
+                autoPublish: nextAutoPublish,
+              },
+            }
+          : prev
+      );
+      setInfoMessage(
+        nextAutoPublish
+          ? "Mode publication passé en « Publication automatique » pour les prochains imports."
+          : "Mode publication passé en « Brouillons » pour les prochains imports."
+      );
+      fetchStatus();
+    } catch {
+      setErrorMessage(
+        "Erreur réseau lors de la mise à jour du mode de publication."
+      );
+    } finally {
+      setUpdatingAutoPublish(false);
+    }
+  };
+
+  const handlePublishDrafts = async () => {
+    if (publishingDrafts) return;
+    const token = getAccessToken();
+    if (!token) {
+      setErrorMessage("Veuillez vous connecter pour continuer.");
+      setShowPublishConfirm(false);
+      return;
+    }
+
+    setPublishingDrafts(true);
+    setErrorMessage("");
+    setInfoMessage("");
+
+    try {
+      const res = await fetch(
+        `${API_BASE_URL}/creator/podcasts/${podcastId}/youtube/publish-drafts`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({}),
+        }
+      );
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setErrorMessage(
+          json.error?.message ||
+            json.message ||
+            "Impossible de publier les brouillons."
+        );
+        return;
+      }
+
+      const publishedCount = json.data?.publishedCount ?? 0;
+      const remainingDrafts = json.data?.draftCount ?? 0;
+      setChannelStatus((prev: any) =>
+        prev
+          ? {
+              ...prev,
+              draftCount: remainingDrafts,
+              counts: {
+                ...(prev.counts || {}),
+                draftCount: remainingDrafts,
+              },
+            }
+          : prev
+      );
+      setInfoMessage(
+        json.data?.message ||
+          (typeof json.meta === "string" ? json.meta : "") ||
+          `${publishedCount} épisode(s) publié(s) avec succès.`
+      );
+      setShowPublishConfirm(false);
+      fetchStatus();
+    } catch {
+      setErrorMessage("Erreur réseau lors de la publication des brouillons.");
+    } finally {
+      setPublishingDrafts(false);
+    }
+  };
+
   const handleDisconnect = async () => {
     const confirmMsg =
       "Souhaitez-vous déconnecter cette chaîne YouTube ?\n\nPar défaut, vos épisodes déjà importés seront conservés dans votre émission.";
@@ -641,12 +787,59 @@ export default function PodcastYoutubePage() {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                onClick={() => setShowPublishConfirm(true)}
+                disabled={
+                  publishingDrafts ||
+                  (channelStatus.draftCount ??
+                    channelStatus.counts?.draftCount ??
+                    0) === 0
+                }
+                title={
+                  (channelStatus.draftCount ??
+                    channelStatus.counts?.draftCount ??
+                    0) === 0
+                    ? "Aucun brouillon en attente"
+                    : "Publier tous les brouillons importés de cette chaîne"
+                }
+                className="px-4 py-2 rounded-xl bg-[#FFBF00] hover:bg-[#E5AC00] text-[#09090B] font-bold text-xs flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {publishingDrafts ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Send className="w-3.5 h-3.5" />
+                )}
+                <span>
+                  Publier les brouillons
+                  {(channelStatus.draftCount ??
+                    channelStatus.counts?.draftCount ??
+                    0) > 0
+                    ? ` (${
+                        channelStatus.draftCount ??
+                        channelStatus.counts?.draftCount ??
+                        0
+                      })`
+                    : ""}
+                </span>
+              </button>
+
+              <Link
+                href="/studio/episodes"
+                className="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+              >
+                <ListVideo className="w-3.5 h-3.5 text-[#FFBF00]" />
+                <span>Voir les épisodes</span>
+              </Link>
+
+              <button
+                type="button"
                 onClick={handleSyncNow}
                 disabled={syncing}
-                className="px-4 py-2 rounded-xl bg-[#FFBF00] hover:bg-[#E5AC00] text-[#09090B] font-bold text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                className="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50"
               >
                 <RefreshCw
-                  className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`}
+                  className={`w-3.5 h-3.5 text-[#FFBF00] ${
+                    syncing ? "animate-spin" : ""
+                  }`}
                 />
                 <span>
                   {syncing ? "Synchronisation…" : "Synchroniser maintenant"}
@@ -700,9 +893,20 @@ export default function PodcastYoutubePage() {
               </span>
               <p className="text-2xl font-bold text-white tabular-nums">
                 {channelStatus.counts?.importedVideos ??
+                  channelStatus.counts?.imported ??
                   channelStatus._count?.importedVideos ??
                   0}
               </p>
+              {(channelStatus.draftCount ??
+                channelStatus.counts?.draftCount ??
+                0) > 0 && (
+                <p className="text-[11px] font-semibold text-[#FFBF00]">
+                  {channelStatus.draftCount ??
+                    channelStatus.counts?.draftCount ??
+                    0}{" "}
+                  en brouillon
+                </p>
+              )}
             </div>
 
             <div className="rounded-xl bg-[#09090B] border border-[#222227] p-4 space-y-1">
@@ -729,14 +933,51 @@ export default function PodcastYoutubePage() {
               </p>
             </div>
 
-            <div className="rounded-xl bg-[#09090B] border border-[#222227] p-4 space-y-1">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
-                Mode publication
-              </span>
-              <p className="text-xs font-semibold text-[#E4E4E7] pt-1">
+            <div className="rounded-xl bg-[#09090B] border border-[#222227] p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
+                  Mode publication
+                </span>
+                {updatingAutoPublish && (
+                  <Loader2 className="w-3 h-3 text-[#FFBF00] animate-spin" />
+                )}
+              </div>
+              <div
+                role="group"
+                aria-label="Mode publication des prochains imports"
+                className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#111113] border border-[#27272A]"
+              >
+                <button
+                  type="button"
+                  disabled={updatingAutoPublish}
+                  onClick={() => void handleToggleAutoPublish(false)}
+                  aria-pressed={!channelStatus.importSettings?.autoPublish}
+                  className={`px-2 py-1.5 rounded-md text-[11px] font-semibold transition-colors disabled:opacity-60 ${
+                    !channelStatus.importSettings?.autoPublish
+                      ? "bg-[#27272A] text-white"
+                      : "text-[#71717A] hover:text-[#D4D4D8]"
+                  }`}
+                >
+                  Brouillons
+                </button>
+                <button
+                  type="button"
+                  disabled={updatingAutoPublish}
+                  onClick={() => void handleToggleAutoPublish(true)}
+                  aria-pressed={Boolean(channelStatus.importSettings?.autoPublish)}
+                  className={`px-2 py-1.5 rounded-md text-[11px] font-bold transition-colors disabled:opacity-60 ${
+                    channelStatus.importSettings?.autoPublish
+                      ? "bg-[#FFBF00] text-[#09090B]"
+                      : "text-[#71717A] hover:text-[#D4D4D8]"
+                  }`}
+                >
+                  Automatique
+                </button>
+              </div>
+              <p className="text-[11px] text-[#71717A] leading-snug">
                 {channelStatus.importSettings?.autoPublish
-                  ? "Directe (Publié)"
-                  : "Brouillons"}
+                  ? "Les prochains imports seront publiés directement."
+                  : "Les prochains imports arriveront en brouillons."}
               </p>
             </div>
           </div>
@@ -1191,6 +1432,79 @@ export default function PodcastYoutubePage() {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Publish Drafts Confirmation Modal */}
+      {showPublishConfirm && (
+        <div
+          onPointerDown={(e) => {
+            if (e.target === e.currentTarget && !publishingDrafts) {
+              setShowPublishConfirm(false);
+            }
+          }}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div className="bg-[#111113] border border-[#27272A] rounded-2xl w-full max-w-md overflow-hidden">
+            <div className="p-5 border-b border-[#1C1C20] flex items-center justify-between">
+              <div className="flex items-center gap-2 text-white font-bold text-sm">
+                <Send className="w-4 h-4 text-[#FFBF00]" />
+                <span>Publier les brouillons YouTube</span>
+              </div>
+              <button
+                type="button"
+                disabled={publishingDrafts}
+                onClick={() => setShowPublishConfirm(false)}
+                className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-[#18181B] disabled:opacity-50"
+                aria-label="Fermer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-3 text-xs text-[#A1A1AA] leading-relaxed">
+              <p>
+                Vous êtes sur le point de publier{" "}
+                <strong className="text-white">
+                  {channelStatus?.draftCount ??
+                    channelStatus?.counts?.draftCount ??
+                    0}{" "}
+                  épisode(s)
+                </strong>{" "}
+                actuellement en brouillon issus de cette chaîne YouTube.
+              </p>
+              <p className="text-[#71717A]">
+                Si vous préférez trier ou modifier certains épisodes avant mise
+                en ligne, passez par « Voir les épisodes ».
+              </p>
+            </div>
+
+            <div className="p-4 border-t border-[#1C1C20] flex items-center justify-end gap-2 text-xs">
+              <button
+                type="button"
+                disabled={publishingDrafts}
+                onClick={() => setShowPublishConfirm(false)}
+                className="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold disabled:opacity-50"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                disabled={publishingDrafts}
+                onClick={() => void handlePublishDrafts()}
+                className="px-4 py-2 rounded-xl bg-[#FFBF00] hover:bg-[#E5AC00] text-[#09090B] font-bold flex items-center gap-1.5 disabled:opacity-50"
+              >
+                {publishingDrafts && (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                )}
+                <span>
+                  {publishingDrafts
+                    ? "Publication…"
+                    : "Confirmer la publication"}
+                </span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
