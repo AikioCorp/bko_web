@@ -22,6 +22,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SubscriptionCheckoutModal } from "@/components/modals/SubscriptionCheckoutModal";
+import {
+  InvoiceDocumentData,
+  StudioInvoiceModal,
+  buildTransactionReceiptInvoice,
+} from "@/components/studio/StudioInvoiceModal";
 
 const fetcher = (url: string) => fetchApi(url).then((res) => res.data);
 
@@ -40,6 +45,7 @@ export default function UserSubscriptionSettingsPage() {
   const [isCanceling, setIsCanceling] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [selectedReceipt, setSelectedReceipt] = useState<InvoiceDocumentData | null>(null);
 
   const { data, error, mutate, isLoading } = useSWR(
     isAuthenticated ? "/subscriptions/me" : null,
@@ -231,12 +237,13 @@ export default function UserSubscriptionSettingsPage() {
                 <th className="px-6 py-3 font-semibold uppercase">Référence</th>
                 <th className="px-6 py-3 font-semibold uppercase">Montant</th>
                 <th className="px-6 py-3 font-semibold uppercase text-right">Statut</th>
+                <th className="px-6 py-3 font-semibold uppercase text-right">Reçu</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1C1C1C]">
               {transactions.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-10 text-center text-[#777777]">
+                  <td colSpan={7} className="px-6 py-10 text-center text-[#777777]">
                     Aucune transaction enregistrée.
                   </td>
                 </tr>
@@ -264,6 +271,27 @@ export default function UserSubscriptionSettingsPage() {
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#102A1A] text-[#1DB954] border border-emerald-900/40">
                         RÉGLÉ
                       </span>
+                    </td>
+                    <td className="px-6 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedReceipt(
+                            buildTransactionReceiptInvoice(
+                              {
+                                ...tx,
+                                paymentMethod:
+                                  PAYMENT_METHOD_NAMES[tx.paymentMethod] || tx.paymentMethod,
+                              },
+                              user
+                            )
+                          )
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1A1A1A] hover:bg-[#242424] border border-[#2C2C2C] text-white text-[11px] font-semibold transition-colors cursor-pointer"
+                      >
+                        <FileText className="w-3 h-3 text-[#FFBF00]" />
+                        <span>Reçu</span>
+                      </button>
                     </td>
                   </tr>
                 ))
@@ -300,6 +328,11 @@ export default function UserSubscriptionSettingsPage() {
           </div>
         </div>
       )}
+
+      <StudioInvoiceModal
+        invoice={selectedReceipt}
+        onClose={() => setSelectedReceipt(null)}
+      />
     </div>
   );
 }

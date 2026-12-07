@@ -147,6 +147,8 @@ export interface StudioBookingItem {
   canReschedule?: boolean;
   rescheduleLockReason?: string | null;
   rescheduleDeadline?: string | null;
+  canCancelFree?: boolean;
+  cancelDeadline?: string | null;
   clientReply?: string | null;
   clientRepliedAt?: string | null;
   assignedToId?: string | null;
@@ -189,7 +191,7 @@ export const FALLBACK_PACK_OFFERS: StudioOfferItem[] = [
       "1 miniature d'annonce prête à publier",
       "Mise en ligne sur Bamako Podcast",
       "Valable en studio uniquement (Studio Principal) — validité 30 jours",
-      "Créneau modifiable gratuitement jusqu'à 24h avant la séance",
+      "Créneau modifiable gratuitement jusqu'à 72h ouvrées avant la séance (sam. & dim. non comptés)",
     ],
     isPopular: false,
     iconName: "rocket",
@@ -215,7 +217,7 @@ export const FALLBACK_PACK_OFFERS: StudioOfferItem[] = [
       "Créneau fixe réservé (choix de vos dates dès la commande)",
       "Mise en avant sur Bamako Podcast",
       "Valable en studio uniquement (Studio Principal) — validité 45 jours",
-      "Créneaux modifiables gratuitement jusqu'à 24h avant chaque séance",
+      "Créneaux modifiables gratuitement jusqu'à 72h ouvrées avant chaque séance (sam. & dim. non comptés)",
     ],
     isPopular: true,
     iconName: "crown",
@@ -242,7 +244,7 @@ export const FALLBACK_PACK_OFFERS: StudioOfferItem[] = [
       "Priorité planning (choix de vos dates dès la commande)",
       "Mise en avant éditoriale sur Bamako Podcast",
       "Valable en studio uniquement (Studio Principal) — validité 45 jours",
-      "Créneaux modifiables gratuitement jusqu'à 24h avant chaque séance",
+      "Créneaux modifiables gratuitement jusqu'à 72h ouvrées avant chaque séance (sam. & dim. non comptés)",
     ],
     isPopular: false,
     iconName: "briefcase",
@@ -335,12 +337,156 @@ export function getPackMetadata(offer?: Partial<StudioOfferItem> | null): PackMe
   };
 }
 
-export function isSessionOutside24hWindow(
-  dateStr?: string | null,
-  timeSlot?: string | null,
+export const RESCHEDULE_MIN_BUSINESS_HOURS = 72;
+export const CANCEL_MIN_BUSINESS_HOURS = 48;
+
+export const STUDIO_OPEN_MINUTES = 9 * 60; // 09h00
+export const STUDIO_CLOSE_MINUTES = 18 * 60; // 18h00
+export const STUDIO_VISIT_LATEST_START_MINUTES = 17 * 60 + 30; // 17h30 max pour visite 15–30 min
+export const STUDIO_MIN_ADVANCE_HOURS = 7;
+
+const MS_PER_HOUR = 60 * 60 * 1000;
+const MS_PER_DAY = 24 * MS_PER_HOUR;
+
+/**
+ * Retourne la date du jour au format YYYY-MM-DD en fuseau Africa/Bamako (UTC+00:00).
+ */
+export function getBamakoTodayIso(nowMs: number = Date.now()): string {
+  const d = new Date(nowMs);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+/**
+ * Retourne true si la date ISO (YYYY-MM-DD) tombe un jour ouvré (lundi à vendredi).
+ */
+export function isBusinessDayIso(isoDate?: string | null): boolean {
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate.trim())) return false;
+  const [y, m, d] = isoDate.trim().split("-").map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return dow !== 0 && dow !== 6;
+}
+
+/**
+ * Retourne le premier jour ouvré réservable (jamais le même jour, lundi–vendredi uniquement,
+ * en fuseau Africa/Bamako = UTC+00:00).
+ */
+export function getMinBookableIsoDate(nowMs: number = Date.now()): string {
+  const d = new Date(nowMs);
+  const cursor = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  do {
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  } while (cursor.getUTCDay() === 0 || cursor.getUTCDay() === 6);
+  const y = cursor.getUTCFullYear();
+  const m = String(cursor.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(cursor.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+/**
+ * Vérifie si une date ISO est réservable : lundi–vendredi uniquement et strictement après aujourd'hui.
+ */
+export function isDateBookableIso(
+  isoDate?: string | null,
   nowMs: number = Date.now()
 ): boolean {
-  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) return true;
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate.trim())) return false;
+  const trimmed = isoDate.trim();
+  if (!isBusinessDayIso(trimmed)) return false;
+  return trimmed > getBamakoTodayIso(nowMs);
+}
+
+/**
+ * Parse une heure HH:MM (ou HHhMM) en minutes depuis minuit.
+ */
+export function parseClockToMinutes(raw?: string | null): number | null {
+  if (!raw) return null;
+  const m = raw.trim().match(/^(\d{1,2})\s*[:hH]\s*(\d{2})?$/);
+  if (!m) return null;
+  const h = parseInt(m[1], 10);
+  const min = m[2] ? parseInt(m[2], 10) : 0;
+  if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+  return h * 60 + min;
+}
+
+/**
+ * Calcule l'heure de début maximale (en minutes) pour une durée donnée afin de finir au plus tard à 18h00
+ * (et 17h30 max pour une visite gratuite 15–30 min).
+ */
+export function getLatestStartMinutes(durationHours: number, isVisit = false): number {
+  const durationMinutes = Math.max(15, Math.round(durationHours * 60));
+  const byClose = STUDIO_CLOSE_MINUTES - durationMinutes;
+  if (isVisit) {
+    return Math.min(byClose, STUDIO_VISIT_LATEST_START_MINUTES);
+  }
+  return byClose;
+}
+
+export function getLatestStartLabel(durationHours: number, isVisit = false): string {
+  const mins = Math.max(STUDIO_OPEN_MINUTES, getLatestStartMinutes(durationHours, isVisit));
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `${String(h).padStart(2, "0")}h${String(m).padStart(2, "0")}`;
+}
+
+/**
+ * Applique strictement côté client les règles horaires du studio sur les créneaux reçus :
+ * - Lundi–vendredi uniquement (week-ends désactivés)
+ * - Jamais le même jour
+ * - Horaires 09h00–18h00 avec fin max à 18h00 selon la durée (17h max pour 1h, 16h pour 2h, 17h30 pour visite 15–30 min)
+ * - Minimum 7h d'avance avant le début du créneau
+ */
+export function filterAndNormalizeStudioSlots(
+  slots: StudioAvailabilitySlot[] | undefined | null,
+  dateIso: string,
+  durationHours: number,
+  opts?: { isVisit?: boolean; nowMs?: number }
+): StudioAvailabilitySlot[] {
+  if (!Array.isArray(slots) || slots.length === 0) return [];
+  const nowMs = opts?.nowMs ?? Date.now();
+  if (!isDateBookableIso(dateIso, nowMs)) return [];
+
+  const isVisit = Boolean(opts?.isVisit);
+  const durationMinutes = Math.max(15, Math.round(durationHours * 60));
+  const latestStartMin = getLatestStartMinutes(durationHours, isVisit);
+  const minStartUtcMs = nowMs + STUDIO_MIN_ADVANCE_HOURS * MS_PER_HOUR;
+
+  const result: StudioAvailabilitySlot[] = [];
+
+  for (const slot of slots) {
+    const startMin = parseClockToMinutes(slot.start);
+    if (startMin === null) continue;
+    if (startMin < STUDIO_OPEN_MINUTES) continue;
+    if (startMin > latestStartMin) continue;
+    if (startMin + durationMinutes > STUDIO_CLOSE_MINUTES) continue;
+
+    const slotStartUtcMs = parseSessionStartUtcMs(dateIso, slot.start);
+    if (slotStartUtcMs !== null && slotStartUtcMs < minStartUtcMs) {
+      result.push({
+        ...slot,
+        available: false,
+        status: "unavailable",
+        reason: `Minimum ${STUDIO_MIN_ADVANCE_HOURS}h d'avance requis`,
+      });
+      continue;
+    }
+
+    result.push(slot);
+  }
+
+  return result;
+}
+
+/**
+ * Parse une date ISO (YYYY-MM-DD) et un créneau horaire en timestamp UTC (Africa/Bamako = UTC+00:00).
+ */
+export function parseSessionStartUtcMs(
+  dateStr?: string | null,
+  timeSlot?: string | null
+): number | null {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) return null;
   const [y, m, d] = dateStr.trim().split("-").map(Number);
   let hour = 9;
   let minute = 0;
@@ -352,8 +498,143 @@ export function isSessionOutside24hWindow(
       minute = match[2] ? parseInt(match[2], 10) : 0;
     }
   }
-  const sessionStartUtc = Date.UTC(y, m - 1, d, hour, minute, 0, 0);
-  return sessionStartUtc - nowMs > 24 * 60 * 60 * 1000;
+  return Date.UTC(y, m - 1, d, hour, minute, 0, 0);
+}
+
+/**
+ * Calcule le nombre d'heures ouvrées (Lundi–Vendredi, samedi et dimanche exclus)
+ * entre deux timestamps en UTC / Africa/Bamako (UTC+00:00).
+ */
+export function computeBusinessHoursBetween(startMs: number, endMs: number): number {
+  if (endMs <= startMs) return 0;
+
+  let cursor = startMs;
+  let totalBusinessMs = 0;
+
+  while (cursor < endMs) {
+    const d = new Date(cursor);
+    const dayOfWeek = d.getUTCDay(); // 0 = Dimanche, 6 = Samedi
+    const nextMidnightUtc = Date.UTC(
+      d.getUTCFullYear(),
+      d.getUTCMonth(),
+      d.getUTCDate() + 1,
+      0,
+      0,
+      0,
+      0
+    );
+    const sliceEnd = Math.min(endMs, nextMidnightUtc);
+
+    if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+      totalBusinessMs += sliceEnd - cursor;
+    }
+
+    cursor = sliceEnd;
+  }
+
+  return totalBusinessMs / MS_PER_HOUR;
+}
+
+/**
+ * Retourne la date limite correspondant à `businessHours` heures ouvrées avant `targetMs`
+ * (Lundi–Vendredi, samedi et dimanche non comptés).
+ */
+export function subtractBusinessHours(targetMs: number, businessHours: number): Date {
+  let remainingMs = Math.max(0, businessHours) * MS_PER_HOUR;
+  let cursor = targetMs;
+
+  while (remainingMs > 0) {
+    const d = new Date(cursor);
+    const dayStartUtc = Date.UTC(
+      d.getUTCFullYear(),
+      d.getUTCMonth(),
+      d.getUTCDate(),
+      0,
+      0,
+      0,
+      0
+    );
+
+    if (cursor === dayStartUtc) {
+      const prevDay = new Date(dayStartUtc - MS_PER_DAY);
+      const prevDow = prevDay.getUTCDay();
+      if (prevDow === 0 || prevDow === 6) {
+        cursor = dayStartUtc - MS_PER_DAY;
+        continue;
+      }
+      const step = Math.min(remainingMs, MS_PER_DAY);
+      cursor -= step;
+      remainingMs -= step;
+    } else {
+      const dow = d.getUTCDay();
+      if (dow === 0 || dow === 6) {
+        cursor = dayStartUtc;
+        continue;
+      }
+      const availableInDay = cursor - dayStartUtc;
+      const step = Math.min(remainingMs, availableInDay);
+      cursor -= step;
+      remainingMs -= step;
+    }
+  }
+
+  return new Date(cursor);
+}
+
+/**
+ * Vérifie si une séance est encore à plus de `minBusinessHours` heures ouvrées
+ * (samedi et dimanche non comptés, fuseau Africa/Bamako = UTC+0).
+ */
+export function isSessionOutsideBusinessHoursWindow(
+  dateStr?: string | null,
+  timeSlot?: string | null,
+  minBusinessHours: number = RESCHEDULE_MIN_BUSINESS_HOURS,
+  nowMs: number = Date.now()
+): boolean {
+  const sessionStartUtc = parseSessionStartUtcMs(dateStr, timeSlot);
+  if (sessionStartUtc === null) return true;
+  return computeBusinessHoursBetween(nowMs, sessionStartUtc) > minBusinessHours;
+}
+
+/**
+ * Modification gratuite autorisée jusqu'à 72h ouvrées avant la séance (sam. & dim. exclus).
+ */
+export function isSessionOutside72hBusinessWindow(
+  dateStr?: string | null,
+  timeSlot?: string | null,
+  nowMs: number = Date.now()
+): boolean {
+  return isSessionOutsideBusinessHoursWindow(
+    dateStr,
+    timeSlot,
+    RESCHEDULE_MIN_BUSINESS_HOURS,
+    nowMs
+  );
+}
+
+/**
+ * Annulation sans décompte autorisée jusqu'à 48h ouvrées avant la séance (sam. & dim. exclus).
+ */
+export function isSessionOutside48hBusinessWindow(
+  dateStr?: string | null,
+  timeSlot?: string | null,
+  nowMs: number = Date.now()
+): boolean {
+  return isSessionOutsideBusinessHoursWindow(
+    dateStr,
+    timeSlot,
+    CANCEL_MIN_BUSINESS_HOURS,
+    nowMs
+  );
+}
+
+/** @deprecated Utiliser `isSessionOutside72hBusinessWindow` (règle 72h ouvrées). */
+export function isSessionOutside24hWindow(
+  dateStr?: string | null,
+  timeSlot?: string | null,
+  nowMs: number = Date.now()
+): boolean {
+  return isSessionOutside72hBusinessWindow(dateStr, timeSlot, nowMs);
 }
 
 export function formatTimeSlotRangeLabel(timeSlot?: string | null): string {

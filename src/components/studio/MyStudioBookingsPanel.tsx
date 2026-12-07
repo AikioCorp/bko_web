@@ -27,6 +27,10 @@ import { API_BASE_URL, fetchApi } from "@/lib/api";
 import { getAccessToken } from "@/lib/token";
 import { useAuthStore } from "@/store/authStore";
 import {
+  StudioInvoiceModal,
+  buildStudioBookingInvoice,
+} from "@/components/studio/StudioInvoiceModal";
+import {
   STUDIO_NEED_LABELS,
   STUDIO_STATUS_META,
   ScheduledSession,
@@ -34,11 +38,15 @@ import {
   StudioAvailabilitySlot,
   StudioBookingItem,
   computeSlotEndTime,
+  filterAndNormalizeStudioSlots,
   formatClockLabel,
   formatStudioDuration,
   formatTimeSlotRangeLabel,
+  getMinBookableIsoDate,
   getStudioSpaceDisplayLabel,
-  isSessionOutside24hWindow,
+  isDateBookableIso,
+  isSessionOutside48hBusinessWindow,
+  isSessionOutside72hBusinessWindow,
   matchStudioSpaceKey,
 } from "@/lib/studioBooking";
 import { StudioDatePicker, formatDateFr } from "@/components/ui/StudioDatePicker";
@@ -78,8 +86,9 @@ export function MyStudioBookingsPanel({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const [invoiceBooking, setInvoiceBooking] = useState<StudioBookingItem | null>(null);
 
-  // État de la modale de modification de créneau (règle 24h)
+  // État de la modale de modification de créneau (règle 72h ouvrées)
   const [rescheduleTarget, setRescheduleTarget] = useState<StudioBookingItem | null>(null);
   const [rescheduleSessionIndex, setRescheduleSessionIndex] = useState<number>(0);
   const [rescheduleDate, setRescheduleDate] = useState<string>("");
@@ -94,12 +103,7 @@ export function MyStudioBookingsPanel({
   const [isSubmittingReschedule, setIsSubmittingReschedule] = useState<boolean>(false);
 
   const getNextDefaultIsoDate = (): string => {
-    const d = new Date();
-    d.setDate(d.getDate() + 2);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
+    return getMinBookableIsoDate();
   };
 
   const openRescheduleModal = (b: StudioBookingItem) => {
@@ -114,7 +118,7 @@ export function MyStudioBookingsPanel({
     const sessions = Array.isArray(b.scheduledSessions) ? b.scheduledSessions : [];
     if (sessions.length > 0) {
       const firstModifiableIdx = sessions.findIndex((s) =>
-        isSessionOutside24hWindow(s.date, s.timeSlot)
+        isSessionOutside72hBusinessWindow(s.date, s.timeSlot)
       );
       const chosenIdx = firstModifiableIdx >= 0 ? firstModifiableIdx : 0;
       setRescheduleSessionIndex(chosenIdx);
@@ -138,6 +142,16 @@ export function MyStudioBookingsPanel({
   useEffect(() => {
     if (!rescheduleTarget || !rescheduleDate) {
       setRescheduleAvailability(null);
+      return;
+    }
+
+    if (!isDateBookableIso(rescheduleDate)) {
+      setRescheduleAvailability(null);
+      setRescheduleSlotsError(
+        "Choisissez un jour ouvré (lundi–vendredi), jamais le même jour (min. 7h d'avance)."
+      );
+      setRescheduleSlotStart("");
+      setRescheduleTimeSlot("");
       return;
     }
 
@@ -172,7 +186,15 @@ export function MyStudioBookingsPanel({
     fetchApi<StudioAvailabilityResponse>(`/studio/availability?${params.toString()}`)
       .then((res) => {
         if (!active) return;
-        const data = res?.data || null;
+        const rawData = res?.data || null;
+        const filteredSlots = rawData
+          ? filterAndNormalizeStudioSlots(rawData.slots, rescheduleDate, resolvedDuration, {
+              isVisit,
+            })
+          : [];
+        const data = rawData
+          ? { ...rawData, openingHours: { start: "09:00", end: "18:00" }, slots: filteredSlots }
+          : null;
         setRescheduleAvailability(data);
         if (data && Array.isArray(data.slots)) {
           const firstAvail = data.slots.find((sl) => sl.available);
@@ -337,7 +359,14 @@ export function MyStudioBookingsPanel({
   };
 
   const handleCancelBooking = async (b: StudioBookingItem) => {
-    if (!confirm(`Voulez-vous annuler votre demande ${b.reference} ?`)) return;
+    const isFreeCancel =
+      b.canCancelFree !== undefined
+        ? b.canCancelFree
+        : isSessionOutside48hBusinessWindow(b.preferredDate, b.timeSlot);
+    const confirmMsg = isFreeCancel
+      ? `Voulez-vous annuler votre demande ${b.reference} ?`
+      : `Attention : cette séance est à moins de 48h ouvrées (sam. & dim. non comptés), toute annulation est décomptée. Confirmer l'annulation de ${b.reference} ?`;
+    if (!confirm(confirmMsg)) return;
     setBusyId(b.id);
     setActionError(null);
     setActionSuccess(null);
@@ -556,7 +585,7 @@ export function MyStudioBookingsPanel({
                         </p>
                         <div className="space-y-1">
                           {sessionsList.map((sess, idx) => {
-                            const sessionUnlocked = isSessionOutside24hWindow(
+                            const sessionUnlocked = isSessionOutside72hBusinessWindow(
                               sess.date,
                               sess.timeSlot
                             );
@@ -575,7 +604,7 @@ export function MyStudioBookingsPanel({
                                 {!sessionUnlocked && !isTerminalStatus && (
                                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[9px] font-bold">
                                     <Lock className="w-2.5 h-2.5" />
-                                    &lt; 24h
+                                    &lt; 72h ouvrées
                                   </span>
                                 )}
                               </div>
@@ -715,11 +744,11 @@ export function MyStudioBookingsPanel({
                       <button
                         type="button"
                         disabled={busyId === b.id}
-                        onClick={() => handleDownloadInvoice(b)}
+                        onClick={() => setInvoiceBooking(b)}
                         className="px-2.5 py-1 rounded-lg bg-[#1F1F1F] hover:bg-[#2A2A2A] border border-[#333] text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
                       >
                         <FileText className="w-3 h-3 text-[#FFBF00]" />
-                        <span>Facture PDF</span>
+                        <span>Facture</span>
                       </button>
                     )}
 
@@ -742,7 +771,7 @@ export function MyStudioBookingsPanel({
         </div>
       )}
 
-      {/* MODALE DE MODIFICATION DE CRÉNEAU (RÈGLE 24H) */}
+      {/* MODALE DE MODIFICATION DE CRÉNEAU (RÈGLE 72H OUVRÉES) */}
       {rescheduleTarget && (() => {
         const targetSessions = Array.isArray(rescheduleTarget.scheduledSessions)
           ? rescheduleTarget.scheduledSessions
@@ -807,7 +836,7 @@ export function MyStudioBookingsPanel({
                     </label>
                     <div className="grid grid-cols-1 gap-1.5">
                       {targetSessions.map((sess, idx) => {
-                        const unlocked = isSessionOutside24hWindow(sess.date, sess.timeSlot);
+                        const unlocked = isSessionOutside72hBusinessWindow(sess.date, sess.timeSlot);
                         const active = rescheduleSessionIndex === idx;
                         return (
                           <button
@@ -836,7 +865,7 @@ export function MyStudioBookingsPanel({
                             {!unlocked && (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-bold shrink-0">
                                 <Lock className="w-3 h-3" />
-                                Verrouillé &lt; 24h
+                                Verrouillé &lt; 72h ouvrées
                               </span>
                             )}
                           </button>
@@ -985,7 +1014,7 @@ export function MyStudioBookingsPanel({
                 <div className="p-3 rounded-xl bg-[#1A1710] border border-[#FFBF00]/30 text-[11px] text-[#E5D399] flex items-start gap-2 leading-relaxed">
                   <Info className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
                   <span>
-                    Modification gratuite jusqu&apos;à 24h avant la séance. Un email récapitulatif est envoyé automatiquement à toutes les parties (vous, l&apos;équipe studio et votre interlocuteur).
+                    Modification gratuite jusqu&apos;à <strong className="text-white">72h ouvrées</strong> avant la séance (samedi et dimanche non comptés). Annulation à moins de <strong className="text-white">48h ouvrées</strong> décomptée. Un email récapitulatif est envoyé automatiquement à toutes les parties.
                   </span>
                 </div>
 
@@ -1017,6 +1046,15 @@ export function MyStudioBookingsPanel({
           </ClientPortal>
         );
       })()}
+
+      <StudioInvoiceModal
+        invoice={invoiceBooking ? buildStudioBookingInvoice(invoiceBooking) : null}
+        onClose={() => setInvoiceBooking(null)}
+        onDownloadServerPdf={
+          invoiceBooking ? () => handleDownloadInvoice(invoiceBooking) : undefined
+        }
+        downloadingPdf={Boolean(invoiceBooking && busyId === invoiceBooking.id)}
+      />
     </div>
   );
 }

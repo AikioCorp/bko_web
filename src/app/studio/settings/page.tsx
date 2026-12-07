@@ -3,32 +3,34 @@
 import React, { useState, useEffect } from "react";
 import useSWR from "swr";
 import Link from "next/link";
-import { 
-  Settings, 
-  Mic2, 
-  Globe, 
-  Save, 
-  Loader2, 
-  CheckCircle2, 
-  AlertCircle, 
+import {
+  Mic2,
+  Save,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
   ExternalLink,
   DollarSign,
   Bell,
   Share2,
   ShieldCheck,
-  CreditCard,
-  Phone
+  Phone,
 } from "lucide-react";
 import { fetchApi } from "@/lib/api";
+import { Field, Tabs, inputCls } from "@/components/studio/bits";
 
 const fetcher = (url: string) => fetchApi(url).then((res) => res.data);
 
 export default function StudioSettingsPage() {
-  const { data: creatorProfile, isLoading, mutate } = useSWR("/me/creator-profile", fetcher);
+  const { data: creatorProfile, isLoading, mutate } = useSWR(
+    "/me/creator-profile",
+    fetcher
+  );
 
-  const [activeTab, setActiveTab] = useState<"profile" | "payouts" | "notifications">("profile");
+  const [activeTab, setActiveTab] = useState<
+    "profile" | "payouts" | "notifications"
+  >("profile");
 
-  // Form states
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
   const [avatar, setAvatar] = useState("");
@@ -39,12 +41,14 @@ export default function StudioSettingsPage() {
   const [socialYoutube, setSocialYoutube] = useState("");
   const [socialFacebook, setSocialFacebook] = useState("");
 
-  // Payout info
   const [payoutPhone, setPayoutPhone] = useState("");
   const [payoutOperator, setPayoutOperator] = useState("ORANGE_MONEY");
 
   const [isSaving, setIsSaving] = useState(false);
-  const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
   useEffect(() => {
     if (creatorProfile) {
@@ -65,7 +69,10 @@ export default function StudioSettingsPage() {
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!displayName.trim()) {
-      setFeedback({ type: "error", text: "Le nom d'artiste ou du créateur est obligatoire." });
+      setFeedback({
+        type: "error",
+        text: "Le nom d'artiste ou du créateur est obligatoire.",
+      });
       return;
     }
 
@@ -93,14 +100,20 @@ export default function StudioSettingsPage() {
       });
 
       if (res.success) {
-        setFeedback({ type: "success", text: "Profil créateur mis à jour avec succès !" });
+        setFeedback({
+          type: "success",
+          text: "Profil créateur mis à jour avec succès.",
+        });
         mutate();
         setTimeout(() => setFeedback(null), 4000);
       } else {
         throw new Error(res.message || "Erreur lors de la mise à jour");
       }
     } catch (err: any) {
-      setFeedback({ type: "error", text: err.message || "Impossible de sauvegarder le profil." });
+      setFeedback({
+        type: "error",
+        text: err.message || "Impossible de sauvegarder le profil.",
+      });
     } finally {
       setIsSaving(false);
     }
@@ -109,22 +122,24 @@ export default function StudioSettingsPage() {
   if (isLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Loader2 className="w-8 h-8 text-[#FFBF00] animate-spin" />
+        <Loader2 className="w-7 h-7 text-[#FFBF00] animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 w-full pb-16">
+    <div className="space-y-8 w-full pb-16">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#222222] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#1F1F23] pb-6">
         <div className="flex flex-col gap-1.5">
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-center gap-3">
-            <Settings className="w-7 h-7 text-[#FFBF00]" />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFBF00]">
+            Configuration
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-headline font-bold tracking-tight text-white">
             Paramètres Studio
           </h1>
-          <p className="text-xs sm:text-sm text-[#888888]">
-            Configurez votre profil d'artiste public, vos coordonnées de reversement et vos notifications.
+          <p className="text-sm text-[#A1A1AA]">
+            Configurez votre profil public, vos coordonnées de reversement et vos alertes Studio.
           </p>
         </div>
 
@@ -132,7 +147,7 @@ export default function StudioSettingsPage() {
           <Link
             href={`/creators/${creatorProfile.slug}`}
             target="_blank"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#2A2A2A] bg-[#141414] hover:bg-[#1C1C1C] text-[#AAAAAA] hover:text-white text-xs font-medium transition-colors self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#27272A] bg-[#141417] hover:bg-[#18181B] text-[#A1A1AA] hover:text-white text-xs font-medium transition-colors self-start sm:self-auto"
           >
             <span>Voir mon profil public</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -141,54 +156,26 @@ export default function StudioSettingsPage() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#222222] pb-3 overflow-x-auto no-scrollbar">
-        <button
-          type="button"
-          onClick={() => setActiveTab("profile")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 ${
-            activeTab === "profile"
-              ? "bg-[#FFBF00] text-black"
-              : "bg-[#141414] text-[#888888] hover:text-white border border-[#262626]"
-          }`}
-        >
-          <Mic2 className="w-3.5 h-3.5" />
-          <span>Profil Public & Réseaux</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("payouts")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 ${
-            activeTab === "payouts"
-              ? "bg-[#FFBF00] text-black"
-              : "bg-[#141414] text-[#888888] hover:text-white border border-[#262626]"
-          }`}
-        >
-          <DollarSign className="w-3.5 h-3.5" />
-          <span>Monétisation & Reversements</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("notifications")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 ${
-            activeTab === "notifications"
-              ? "bg-[#FFBF00] text-black"
-              : "bg-[#141414] text-[#888888] hover:text-white border border-[#262626]"
-          }`}
-        >
-          <Bell className="w-3.5 h-3.5" />
-          <span>Notifications Studio</span>
-        </button>
-      </div>
+      <Tabs
+        active={activeTab}
+        onChange={(k) =>
+          setActiveTab(k as "profile" | "payouts" | "notifications")
+        }
+        tabs={[
+          { key: "profile", label: "Profil public & Réseaux" },
+          { key: "payouts", label: "Monétisation & Reversements" },
+          { key: "notifications", label: "Notifications Studio" },
+        ]}
+      />
 
       {/* Feedback Banner */}
       {feedback && (
         <div
-          className={`p-4 rounded-xl text-xs font-bold border flex items-center gap-2.5 transition-all ${
+          role={feedback.type === "error" ? "alert" : "status"}
+          className={`p-4 rounded-2xl text-xs font-semibold border flex items-center gap-2.5 ${
             feedback.type === "success"
-              ? "bg-[#238636]/15 text-[#3fb950] border-[#238636]/30"
-              : "bg-red-500/15 text-red-400 border-red-500/30"
+              ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/25"
+              : "bg-red-500/10 text-red-300 border-red-500/25"
           }`}
         >
           {feedback.type === "success" ? (
@@ -203,175 +190,154 @@ export default function StudioSettingsPage() {
       {/* TAB 1: PROFIL PUBLIC & RÉSEAUX */}
       {activeTab === "profile" && (
         <form onSubmit={handleSaveProfile} className="space-y-6">
-          <div className="bg-[#111111] border border-[#222222] rounded-2xl p-6 sm:p-8 space-y-6">
-            <div className="border-b border-[#1E1E1E] pb-4">
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
+          <div className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-6 sm:p-7 space-y-6">
+            <div className="border-b border-[#1F1F23] pb-4">
+              <h2 className="text-base font-headline font-bold text-white flex items-center gap-2">
                 <Mic2 className="w-4 h-4 text-[#FFBF00]" />
-                Identité publique de créateur
+                <span>Identité publique de créateur</span>
               </h2>
-              <p className="text-xs text-[#888888] mt-1">
-                Ces informations sont affichées sur votre page publique et sur vos fiches d'émissions.
+              <p className="text-xs text-[#71717A] mt-1">
+                Affichée sur votre page publique et sur chacune de vos émissions.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div>
-                <label className="block text-xs font-bold text-[#CCCCCC] mb-1.5">
-                  Nom d'artiste / Display Name *
-                </label>
+              <Field label="Nom d'artiste / Display Name" required htmlFor="settings-displayName">
                 <input
+                  id="settings-displayName"
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="Ex: Studio Sahel, Moussa Traoré..."
-                  className="w-full bg-[#161616] border border-[#262626] rounded-xl py-2.5 px-3.5 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
+                  placeholder="Ex : Studio Sahel, Moussa Traoré…"
+                  className={inputCls}
                 />
-              </div>
+              </Field>
 
-              <div>
-                <label className="block text-xs font-bold text-[#CCCCCC] mb-1.5">
-                  Lien personnalisé (Slug)
-                </label>
+              <Field label="Lien personnalisé (Slug)" htmlFor="settings-slug">
                 <input
+                  id="settings-slug"
                   type="text"
                   value={creatorProfile?.slug || "auto-généré"}
                   disabled
-                  className="w-full bg-[#141414] border border-[#262626] rounded-xl py-2.5 px-3.5 text-xs text-[#666666] cursor-not-allowed outline-none select-none"
+                  className={`${inputCls} text-[#71717A] font-mono`}
                 />
-              </div>
+              </Field>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-[#CCCCCC] mb-1.5">
-                Biographie / Présentation
-              </label>
+            <Field label="Biographie / Présentation" htmlFor="settings-bio">
               <textarea
+                id="settings-bio"
                 rows={4}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
-                placeholder="Racontez votre univers, votre démarche éditoriale et vos thèmes de prédilection..."
-                className="w-full bg-[#161616] border border-[#262626] rounded-xl py-2.5 px-3.5 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors resize-none"
+                placeholder="Présentez votre univers, votre ligne éditoriale et vos thèmes de prédilection…"
+                className={`${inputCls} resize-none leading-relaxed`}
               />
-            </div>
+            </Field>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div>
-                <label className="block text-xs font-bold text-[#CCCCCC] mb-1.5">
-                  URL de la photo de profil / Avatar
-                </label>
+              <Field label="URL de la photo de profil / Avatar" htmlFor="settings-avatar">
                 <input
+                  id="settings-avatar"
                   type="url"
                   value={avatar}
                   onChange={(e) => setAvatar(e.target.value)}
                   placeholder="https://..."
-                  className="w-full bg-[#161616] border border-[#262626] rounded-xl py-2.5 px-3.5 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
+                  className={inputCls}
                 />
-              </div>
+              </Field>
 
-              <div>
-                <label className="block text-xs font-bold text-[#CCCCCC] mb-1.5">
-                  URL de la bannière de couverture
-                </label>
+              <Field label="URL de la bannière de couverture" htmlFor="settings-banner">
                 <input
+                  id="settings-banner"
                   type="url"
                   value={banner}
                   onChange={(e) => setBanner(e.target.value)}
                   placeholder="https://..."
-                  className="w-full bg-[#161616] border border-[#262626] rounded-xl py-2.5 px-3.5 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
+                  className={inputCls}
                 />
-              </div>
+              </Field>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-[#CCCCCC] mb-1.5">
-                Site web officiel
-              </label>
+            <Field label="Site web officiel" htmlFor="settings-website">
               <input
+                id="settings-website"
                 type="url"
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
                 placeholder="https://mon-podcast.ml"
-                className="w-full bg-[#161616] border border-[#262626] rounded-xl py-2.5 px-3.5 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
+                className={inputCls}
               />
-            </div>
+            </Field>
           </div>
 
-          {/* Réseaux sociaux */}
-          <div className="bg-[#111111] border border-[#222222] rounded-2xl p-6 sm:p-8 space-y-6">
-            <div className="border-b border-[#1E1E1E] pb-4">
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
+          <div className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-6 sm:p-7 space-y-6">
+            <div className="border-b border-[#1F1F23] pb-4">
+              <h2 className="text-base font-headline font-bold text-white flex items-center gap-2">
                 <Share2 className="w-4 h-4 text-[#FFBF00]" />
-                Réseaux sociaux & Liens externes
+                <span>Réseaux sociaux & liens externes</span>
               </h2>
-              <p className="text-xs text-[#888888] mt-1">
-                Aidez vos auditeurs à vous suivre sur vos autres plateformes.
+              <p className="text-xs text-[#71717A] mt-1">
+                Permettez à vos auditeurs de vous retrouver sur vos autres plateformes.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div>
-                <label className="block text-xs font-bold text-[#CCCCCC] mb-1.5">
-                  X / Twitter
-                </label>
+              <Field label="X / Twitter" htmlFor="settings-twitter">
                 <input
+                  id="settings-twitter"
                   type="text"
                   value={socialTwitter}
                   onChange={(e) => setSocialTwitter(e.target.value)}
                   placeholder="https://x.com/moncompte"
-                  className="w-full bg-[#161616] border border-[#262626] rounded-xl py-2.5 px-3.5 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
+                  className={inputCls}
                 />
-              </div>
+              </Field>
 
-              <div>
-                <label className="block text-xs font-bold text-[#CCCCCC] mb-1.5">
-                  Instagram
-                </label>
+              <Field label="Instagram" htmlFor="settings-instagram">
                 <input
+                  id="settings-instagram"
                   type="text"
                   value={socialInstagram}
                   onChange={(e) => setSocialInstagram(e.target.value)}
                   placeholder="https://instagram.com/moncompte"
-                  className="w-full bg-[#161616] border border-[#262626] rounded-xl py-2.5 px-3.5 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
+                  className={inputCls}
                 />
-              </div>
+              </Field>
 
-              <div>
-                <label className="block text-xs font-bold text-[#CCCCCC] mb-1.5">
-                  YouTube
-                </label>
+              <Field label="YouTube" htmlFor="settings-youtube">
                 <input
+                  id="settings-youtube"
                   type="text"
                   value={socialYoutube}
                   onChange={(e) => setSocialYoutube(e.target.value)}
                   placeholder="https://youtube.com/@chaine"
-                  className="w-full bg-[#161616] border border-[#262626] rounded-xl py-2.5 px-3.5 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
+                  className={inputCls}
                 />
-              </div>
+              </Field>
 
-              <div>
-                <label className="block text-xs font-bold text-[#CCCCCC] mb-1.5">
-                  Facebook
-                </label>
+              <Field label="Facebook" htmlFor="settings-facebook">
                 <input
+                  id="settings-facebook"
                   type="text"
                   value={socialFacebook}
                   onChange={(e) => setSocialFacebook(e.target.value)}
                   placeholder="https://facebook.com/page"
-                  className="w-full bg-[#161616] border border-[#262626] rounded-xl py-2.5 px-3.5 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
+                  className={inputCls}
                 />
-              </div>
+              </Field>
             </div>
 
             <div className="pt-2 flex justify-end">
               <button
                 type="submit"
                 disabled={isSaving}
-                className="px-6 py-2.5 bg-[#FFBF00] hover:bg-[#E5A800] text-[#0B0B0B] font-bold text-xs rounded-xl transition-all shadow disabled:opacity-50 flex items-center gap-2"
+                className="px-6 py-2.5 bg-[#FFBF00] hover:bg-[#E5AC00] text-[#09090B] font-bold text-xs rounded-xl transition-colors disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
               >
                 {isSaving ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Enregistrement...</span>
+                    <span>Enregistrement…</span>
                   </>
                 ) : (
                   <>
@@ -387,40 +353,36 @@ export default function StudioSettingsPage() {
 
       {/* TAB 2: MONÉTISATION & REVERSEMENTS */}
       {activeTab === "payouts" && (
-        <div className="bg-[#111111] border border-[#222222] rounded-2xl p-6 sm:p-8 space-y-6">
-          <div className="border-b border-[#1E1E1E] pb-4">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
+        <div className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-6 sm:p-7 space-y-6">
+          <div className="border-b border-[#1F1F23] pb-4">
+            <h2 className="text-base font-headline font-bold text-white flex items-center gap-2">
               <DollarSign className="w-4 h-4 text-[#FFBF00]" />
-              Coordonnées de reversement Mobile Money
+              <span>Coordonnées de reversement Mobile Money</span>
             </h2>
-            <p className="text-xs text-[#888888] mt-1">
-              Vos revenus générés par les abonnements premium et les achats à l'épisode sont versés directement sur ce numéro.
+            <p className="text-xs text-[#71717A] mt-1">
+              Vos revenus générés par les abonnements premium et achats à l&apos;épisode sont versés sur ce compte.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div>
-              <label className="block text-xs font-bold text-[#CCCCCC] mb-1.5">
-                Opérateur de paiement
-              </label>
+            <Field label="Opérateur de paiement" htmlFor="settings-operator">
               <select
+                id="settings-operator"
                 value={payoutOperator}
                 onChange={(e) => setPayoutOperator(e.target.value)}
-                className="w-full bg-[#161616] border border-[#262626] rounded-xl py-2.5 px-3.5 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
+                className={inputCls}
               >
-                <option value="ORANGE_MONEY">Orange Money Mali (🇲🇱 +223)</option>
-                <option value="WAVE">Wave Mali / Sénégal (💙)</option>
-                <option value="MOOV_MONEY">Moov Money Mali (🇲🇱 +223)</option>
+                <option value="ORANGE_MONEY">Orange Money (+223)</option>
+                <option value="WAVE">Wave</option>
+                <option value="MOOV_MONEY">Moov Money (+223)</option>
               </select>
-            </div>
+            </Field>
 
-            <div>
-              <label className="block text-xs font-bold text-[#CCCCCC] mb-1.5">
-                Numéro Mobile Money de réception
-              </label>
+            <Field label="Numéro Mobile Money de réception" htmlFor="settings-phone">
               <div className="relative">
-                <Phone className="w-4 h-4 text-[#666666] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Phone className="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="settings-phone"
                   type="tel"
                   inputMode="tel"
                   value={payoutPhone}
@@ -428,31 +390,41 @@ export default function StudioSettingsPage() {
                     const raw = e.target.value;
                     if (raw.startsWith("+221")) {
                       const rest = raw.slice(4).replace(/\D/g, "").slice(0, 9);
-                      setPayoutPhone(rest ? `+221 ${rest.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/, "$1 $2 $3 $4").trim()}` : "+221");
+                      setPayoutPhone(
+                        rest
+                          ? `+221 ${rest.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/, "$1 $2 $3 $4").trim()}`
+                          : "+221"
+                      );
                     } else if (raw.startsWith("+223")) {
                       const rest = raw.slice(4).replace(/\D/g, "").slice(0, 8);
-                      setPayoutPhone(rest ? `+223 ${rest.replace(/(\d{2})(?=\d)/g, "$1 ").trim()}` : "+223");
+                      setPayoutPhone(
+                        rest
+                          ? `+223 ${rest.replace(/(\d{2})(?=\d)/g, "$1 ").trim()}`
+                          : "+223"
+                      );
                     } else if (raw.startsWith("+")) {
                       setPayoutPhone(raw.slice(0, 18));
                     } else {
                       const digits = raw.replace(/\D/g, "").slice(0, 8);
-                      setPayoutPhone(digits.replace(/(\d{2})(?=\d)/g, "$1 ").trim());
+                      setPayoutPhone(
+                        digits.replace(/(\d{2})(?=\d)/g, "$1 ").trim()
+                      );
                     }
                   }}
                   placeholder="+223 66 00 00 00"
-                  className="w-full bg-[#161616] border border-[#262626] rounded-xl py-2.5 pl-10 pr-3.5 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors font-mono"
+                  className={`${inputCls} pl-10 font-mono`}
                 />
               </div>
-            </div>
+            </Field>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#161616] border border-[#262626] space-y-2 text-xs">
-            <span className="font-bold text-white flex items-center gap-1.5">
+          <div className="p-4 rounded-2xl bg-[#09090B] border border-[#1F1F23] space-y-1.5 text-xs">
+            <span className="font-semibold text-white flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-[#FFBF00]" />
-              Règle de reversement et commissions
+              <span>Règle de reversement et commissions</span>
             </span>
-            <p className="text-[#888888] leading-relaxed">
-              Les reversements sont traités le 5 de chaque mois civil pour tous les créateurs ayant cumulé au minimum 10 000 FCFA de ventes nettes. Les frais d'opérateurs Mobile Money sont pris en charge.
+            <p className="text-[#A1A1AA] leading-relaxed">
+              Les reversements sont traités le 5 de chaque mois civil dès 10 000 FCFA de ventes nettes cumulées. Les frais d&apos;opérateurs Mobile Money sont pris en charge.
             </p>
           </div>
 
@@ -460,10 +432,13 @@ export default function StudioSettingsPage() {
             <button
               type="button"
               onClick={() => {
-                setFeedback({ type: "success", text: "Coordonnées de reversement enregistrées !" });
+                setFeedback({
+                  type: "success",
+                  text: "Coordonnées de reversement enregistrées.",
+                });
                 setTimeout(() => setFeedback(null), 4000);
               }}
-              className="px-6 py-2.5 bg-[#FFBF00] hover:bg-[#E5A800] text-[#0B0B0B] font-bold text-xs rounded-xl transition-all shadow flex items-center gap-2"
+              className="px-6 py-2.5 bg-[#FFBF00] hover:bg-[#E5AC00] text-[#09090B] font-bold text-xs rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
               <span>Enregistrer le compte de reversement</span>
@@ -474,39 +449,63 @@ export default function StudioSettingsPage() {
 
       {/* TAB 3: NOTIFICATIONS STUDIO */}
       {activeTab === "notifications" && (
-        <div className="bg-[#111111] border border-[#222222] rounded-2xl p-6 sm:p-8 space-y-6">
-          <div className="border-b border-[#1E1E1E] pb-4">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
+        <div className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-6 sm:p-7 space-y-6">
+          <div className="border-b border-[#1F1F23] pb-4">
+            <h2 className="text-base font-headline font-bold text-white flex items-center gap-2">
               <Bell className="w-4 h-4 text-[#FFBF00]" />
-              Préférences d'alertes & notifications
+              <span>Préférences d&apos;alertes & notifications</span>
             </h2>
-            <p className="text-xs text-[#888888] mt-1">
-              Gérez les alertes envoyées par e-mail ou sur votre appareil.
+            <p className="text-xs text-[#71717A] mt-1">
+              Choisissez les événements pour lesquels vous souhaitez être informé.
             </p>
           </div>
 
-          <div className="space-y-4">
-            <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#161616] border border-[#262626] cursor-pointer">
-              <input type="checkbox" defaultChecked className="mt-1 accent-[#FFBF00]" />
+          <div className="space-y-3">
+            <label className="flex items-start gap-3.5 p-4 rounded-xl bg-[#09090B] border border-[#1F1F23] hover:border-[#2E2E34] transition-colors cursor-pointer">
+              <input
+                type="checkbox"
+                defaultChecked
+                className="mt-0.5 accent-[#FFBF00]"
+              />
               <div>
-                <span className="text-xs font-bold text-white block">Alertes de modération</span>
-                <span className="text-[11px] text-[#888888]">Être prévenu immédiatement lorsqu'un épisode est validé ou nécessite des corrections.</span>
+                <span className="text-xs font-semibold text-white block">
+                  Alertes de modération
+                </span>
+                <span className="text-[11px] text-[#71717A]">
+                  Être prévenu dès qu&apos;un épisode est validé ou nécessite une correction.
+                </span>
               </div>
             </label>
 
-            <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#161616] border border-[#262626] cursor-pointer">
-              <input type="checkbox" defaultChecked className="mt-1 accent-[#FFBF00]" />
+            <label className="flex items-start gap-3.5 p-4 rounded-xl bg-[#09090B] border border-[#1F1F23] hover:border-[#2E2E34] transition-colors cursor-pointer">
+              <input
+                type="checkbox"
+                defaultChecked
+                className="mt-0.5 accent-[#FFBF00]"
+              />
               <div>
-                <span className="text-xs font-bold text-white block">Nouveaux abonnés & écoutes</span>
-                <span className="text-[11px] text-[#888888]">Recevoir un récapitulatif hebdomadaire de vos performances d'écoute et nouveaux abonnés.</span>
+                <span className="text-xs font-semibold text-white block">
+                  Nouveaux abonnés & écoutes
+                </span>
+                <span className="text-[11px] text-[#71717A]">
+                  Recevoir un récapitulatif hebdomadaire de vos écoutes et nouveaux abonnés.
+                </span>
               </div>
             </label>
 
-            <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#161616] border border-[#262626] cursor-pointer">
-              <input type="checkbox" defaultChecked className="mt-1 accent-[#FFBF00]" />
+            <label className="flex items-start gap-3.5 p-4 rounded-xl bg-[#09090B] border border-[#1F1F23] hover:border-[#2E2E34] transition-colors cursor-pointer">
+              <input
+                type="checkbox"
+                defaultChecked
+                className="mt-0.5 accent-[#FFBF00]"
+              />
               <div>
-                <span className="text-xs font-bold text-white block">Achats & Abonnements</span>
-                <span className="text-[11px] text-[#888888]">Notification lors de chaque achat d'épisode premium ou souscription de pass créateur.</span>
+                <span className="text-xs font-semibold text-white block">
+                  Achats & abonnements
+                </span>
+                <span className="text-[11px] text-[#71717A]">
+                  Notification lors de chaque achat d&apos;épisode premium ou souscription.
+                </span>
               </div>
             </label>
           </div>

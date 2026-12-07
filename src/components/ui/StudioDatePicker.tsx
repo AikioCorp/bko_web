@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
+import { getBamakoTodayIso, getMinBookableIsoDate } from "@/lib/studioBooking";
 
 const MONTHS_FR = [
   "Janvier",
@@ -73,48 +74,65 @@ interface StudioDatePickerProps {
 }
 
 export function StudioDatePicker({ value, onChange, minDate }: StudioDatePickerProps) {
-  const today = useMemo(() => {
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    return now;
-  }, []);
+  const todayIso = useMemo(() => getBamakoTodayIso(), []);
+  const defaultMinIso = useMemo(() => getMinBookableIsoDate(), []);
+  const minIso = useMemo(() => {
+    if (minDate && /^\d{4}-\d{2}-\d{2}$/.test(minDate) && minDate > defaultMinIso) {
+      return minDate;
+    }
+    return defaultMinIso;
+  }, [minDate, defaultMinIso]);
 
-  const minIso = minDate || toIsoDate(today);
+  const today = useMemo(() => {
+    const [y, m, d] = todayIso.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }, [todayIso]);
 
   const initialMonth = useMemo(() => {
     if (value && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
       const [y, m] = value.split("-").map(Number);
       return new Date(y, m - 1, 1);
     }
-    return new Date(today.getFullYear(), today.getMonth(), 1);
-  }, [value, today]);
+    const [y, m] = minIso.split("-").map(Number);
+    return new Date(y, m - 1, 1);
+  }, [value, minIso]);
 
   const [viewMonth, setViewMonth] = useState<Date>(initialMonth);
   const [isOpen, setIsOpen] = useState(false);
 
   const quickDates = useMemo(() => {
     const items: Array<{ label: string; iso: string }> = [];
-    if (!isWeekendDate(today)) {
-      items.push({ label: "Aujourd'hui", iso: toIsoDate(today) });
-    }
 
     const nextOpen = getNextBusinessDay(today);
+    const nextOpenIso = toIsoDate(nextOpen);
+    const effectiveFirstIso = nextOpenIso >= minIso ? nextOpenIso : minIso;
+    const [fy, fm, fd] = effectiveFirstIso.split("-").map(Number);
+    const firstDate = new Date(fy, fm - 1, fd);
     const diffDays = Math.round(
-      (nextOpen.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+      (firstDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
     );
     items.push({
       label: diffDays === 1 ? "Demain" : "Prochain jour ouvré",
-      iso: toIsoDate(nextOpen),
+      iso: effectiveFirstIso,
     });
+
+    const secondOpen = getNextBusinessDay(firstDate);
+    const secondOpenIso = toIsoDate(secondOpen);
+    if (!items.some((item) => item.iso === secondOpenIso)) {
+      items.push({
+        label: secondOpen.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }),
+        iso: secondOpenIso,
+      });
+    }
 
     const nextMon = getNextMonday(today);
     const nextMonIso = toIsoDate(nextMon);
-    if (!items.some((item) => item.iso === nextMonIso)) {
+    if (nextMonIso >= minIso && !items.some((item) => item.iso === nextMonIso)) {
       items.push({ label: "Lundi prochain", iso: nextMonIso });
     }
 
     return items;
-  }, [today]);
+  }, [today, minIso]);
 
   const calendarDays = useMemo(() => {
     const year = viewMonth.getFullYear();
@@ -129,6 +147,7 @@ export function StudioDatePicker({ value, onChange, minDate }: StudioDatePickerP
       inMonth: boolean;
       disabled: boolean;
       isWeekend: boolean;
+      isToday: boolean;
     }> = [];
 
     for (let i = 0; i < startOffset; i++) {
@@ -138,21 +157,25 @@ export function StudioDatePicker({ value, onChange, minDate }: StudioDatePickerP
         inMonth: false,
         disabled: true,
         isWeekend: false,
+        isToday: false,
       });
     }
     for (let d = 1; d <= lastDay.getDate(); d++) {
       const dt = new Date(year, month, d);
       const iso = toIsoDate(dt);
+      const weekend = isWeekendDate(dt);
       cells.push({
         iso,
         day: d,
         inMonth: true,
-        disabled: iso < minIso,
-        isWeekend: isWeekendDate(dt),
+        // Règle stricte : jamais le même jour (iso < minIso) et week-ends désactivés
+        disabled: iso < minIso || weekend,
+        isWeekend: weekend,
+        isToday: iso === todayIso,
       });
     }
     return cells;
-  }, [viewMonth, minIso]);
+  }, [viewMonth, minIso, todayIso]);
 
   const canGoPrevMonth = useMemo(() => {
     const prevLast = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), 0);
@@ -160,6 +183,7 @@ export function StudioDatePicker({ value, onChange, minDate }: StudioDatePickerP
   }, [viewMonth, minIso]);
 
   const selectedIsWeekend = isWeekendIsoDate(value);
+  const selectedTooEarly = Boolean(value && value < minIso);
 
   return (
     <div className="space-y-2">
@@ -184,9 +208,11 @@ export function StudioDatePicker({ value, onChange, minDate }: StudioDatePickerP
         </span>
       </button>
 
-      {selectedIsWeekend && (
-        <div className="px-3 py-2 rounded-xl bg-amber-950/30 border border-amber-500/30 text-[11px] text-amber-300">
-          Jour hors ouverture standard (Lun–Ven) : cette date fera l&apos;objet d&apos;un accord commun avec le studio.
+      {(selectedIsWeekend || selectedTooEarly) && (
+        <div className="px-3 py-2 rounded-xl bg-red-950/35 border border-red-500/35 text-[11px] text-red-200">
+          {selectedIsWeekend
+            ? "Le studio est fermé le samedi et le dimanche. Merci de choisir un jour ouvré (lundi–vendredi)."
+            : "Réservation impossible le même jour ou dans le passé. Choisissez au plus tôt le prochain jour ouvré (min. 7h d'avance)."}
         </div>
       )}
 
@@ -252,8 +278,7 @@ export function StudioDatePicker({ value, onChange, minDate }: StudioDatePickerP
               if (!cell.inMonth) {
                 return <div key={cell.iso} className="h-8" />;
               }
-              const isSelected = value === cell.iso;
-              const isToday = cell.iso === toIsoDate(today);
+              const isSelected = value === cell.iso && !cell.disabled;
               return (
                 <button
                   key={cell.iso}
@@ -264,20 +289,22 @@ export function StudioDatePicker({ value, onChange, minDate }: StudioDatePickerP
                     setIsOpen(false);
                   }}
                   title={
-                    !cell.disabled && cell.isWeekend
-                      ? "Week-end (sur accord commun)"
+                    cell.isWeekend
+                      ? "Fermé le week-end (lundi–vendredi uniquement)"
+                      : cell.isToday
+                      ? "Réservation impossible le même jour"
+                      : cell.disabled
+                      ? "Date non réservable"
                       : undefined
                   }
                   className={`h-8 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center ${
                     cell.disabled
-                      ? "text-[#404040] cursor-not-allowed"
+                      ? cell.isToday
+                        ? "text-[#666666] bg-[#1C1C1C] border border-[#2A2A2A] cursor-not-allowed line-through"
+                        : "text-[#3D3D3D] cursor-not-allowed"
                       : isSelected
                       ? "bg-[#FFBF00] text-black font-black"
-                      : isToday
-                      ? "bg-[#222222] text-[#FFBF00] border border-[#FFBF00]/40 hover:bg-[#2C2C2C]"
-                      : cell.isWeekend
-                      ? "text-amber-300/80 border border-dashed border-amber-500/30 hover:bg-[#242424] hover:text-amber-200"
-                      : "text-[#D4D4D4] hover:bg-[#242424] hover:text-white"
+                      : "text-[#D4D4D4] hover:bg-[#242424] hover:text-white cursor-pointer"
                   }`}
                 >
                   {cell.day}
@@ -287,7 +314,7 @@ export function StudioDatePicker({ value, onChange, minDate }: StudioDatePickerP
           </div>
 
           <p className="text-[10px] text-[#8E8E8E] text-center pt-1 border-t border-[#242424]">
-            Horaires standards : Lundi au Vendredi • 09h00 à 18h00 — Autres jours ou heures sur accord commun.
+            Ouvert du lundi au vendredi • 09h00 à 18h00 (fin max 18h00) · Jamais le même jour (min. 7h d&apos;avance).
           </p>
         </div>
       )}

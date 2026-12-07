@@ -3,9 +3,15 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { ChevronLeft, Link2, UploadCloud } from "lucide-react";
 import { studioApi } from "@/lib/studioApi";
 import { Badge, Btn, Card, ErrorBanner, Loading } from "@/components/admin/ui";
-import { Field, inputCls, LANGUAGES, uploadImage } from "@/components/studio/bits";
+import {
+  Field,
+  inputCls,
+  LANGUAGES,
+  uploadImage,
+} from "@/components/studio/bits";
 import { MediaDropzone } from "@/components/media/MediaDropzone";
 
 type Season = { id: string; number: number; title?: string | null };
@@ -16,7 +22,13 @@ type Preview = {
   externalUrl: string;
   meta: { title?: string; author?: string; thumbnail?: string };
 };
-type EpisodeState = { status: string; mediaSources: { id: string; mediaAsset?: { status: string; errorReason?: string | null } | null }[] };
+type EpisodeState = {
+  status: string;
+  mediaSources: {
+    id: string;
+    mediaAsset?: { status: string; errorReason?: string | null } | null;
+  }[];
+};
 
 const STEPS = ["Source", "Informations", "Publication"];
 const PROVIDER_LABEL: Record<string, string> = {
@@ -39,7 +51,14 @@ export default function NewEpisodePage() {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [analysing, setAnalysing] = useState(false);
 
-  const [form, setForm] = useState({ title: "", description: "", cover: "", seasonId: "", episodeNumber: "", languageCode: "fr" });
+  const [form, setForm] = useState({
+    title: "",
+    description: "",
+    cover: "",
+    seasonId: "",
+    episodeNumber: "",
+    languageCode: "fr",
+  });
   const [seasons, setSeasons] = useState<Season[]>([]);
   const [uploadingCover, setUploadingCover] = useState(false);
 
@@ -47,14 +66,18 @@ export default function NewEpisodePage() {
   const [uploaded, setUploaded] = useState(false);
   const [state, setState] = useState<EpisodeState | null>(null);
 
-  const [publishMode, setPublishMode] = useState<"DRAFT" | "NOW" | "SCHEDULE">("DRAFT");
+  const [publishMode, setPublishMode] = useState<"DRAFT" | "NOW" | "SCHEDULE">(
+    "DRAFT"
+  );
   const [when, setWhen] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const creating = useRef(false);
 
   useEffect(() => {
-    studioApi<Season[]>(`/creator/podcasts/${podcastId}/seasons`).then(setSeasons).catch(() => {});
+    studioApi<Season[]>(`/creator/podcasts/${podcastId}/seasons`)
+      .then(setSeasons)
+      .catch(() => {});
   }, [podcastId]);
 
   const analyse = async () => {
@@ -62,10 +85,16 @@ export default function NewEpisodePage() {
     setAnalysing(true);
     setPreview(null);
     try {
-      const p = await studioApi<Preview>("/creator/media/preview", { method: "POST", body: { url: url.trim() } });
+      const p = await studioApi<Preview>("/creator/media/preview", {
+        method: "POST",
+        body: { url: url.trim() },
+      });
       setPreview(p);
-      // Pré-remplissage (sans écraser ce que la personne a déjà saisi)
-      setForm((f) => ({ ...f, title: f.title || p.meta.title || "", cover: f.cover || p.meta.thumbnail || "" }));
+      setForm((f) => ({
+        ...f,
+        title: f.title || p.meta.title || "",
+        cover: f.cover || p.meta.thumbnail || "",
+      }));
     } catch (e: any) {
       setError(e.message);
     } finally {
@@ -90,7 +119,6 @@ export default function NewEpisodePage() {
 
   const [sourceAttached, setSourceAttached] = useState(false);
 
-  // Étape 2 → crée ou met à jour le brouillon et rattache la source lien si besoin
   const saveDraftAndProceed = async () => {
     if (creating.current || busy) return;
     creating.current = true;
@@ -100,22 +128,25 @@ export default function NewEpisodePage() {
       let currentEpId = episodeId;
 
       if (!currentEpId) {
-        // 1. Créer le brouillon
-        const ep = await studioApi<{ id: string }>(`/creator/podcasts/${podcastId}/episodes`, {
-          method: "POST",
-          body: {
-            title: form.title.trim(),
-            description: form.description.trim(),
-            cover: form.cover.trim() || undefined,
-            seasonId: form.seasonId || undefined,
-            episodeNumber: form.episodeNumber ? Number(form.episodeNumber) : undefined,
-            languageCode: form.languageCode,
-          },
-        });
+        const ep = await studioApi<{ id: string }>(
+          `/creator/podcasts/${podcastId}/episodes`,
+          {
+            method: "POST",
+            body: {
+              title: form.title.trim(),
+              description: form.description.trim(),
+              cover: form.cover.trim() || undefined,
+              seasonId: form.seasonId || undefined,
+              episodeNumber: form.episodeNumber
+                ? Number(form.episodeNumber)
+                : undefined,
+              languageCode: form.languageCode,
+            },
+          }
+        );
         currentEpId = ep.id;
         setEpisodeId(ep.id);
       } else {
-        // 2. Mettre à jour les informations en cas de modification
         await studioApi(`/creator/episodes/${currentEpId}`, {
           method: "PATCH",
           body: {
@@ -123,13 +154,14 @@ export default function NewEpisodePage() {
             description: form.description.trim(),
             cover: form.cover.trim() || undefined,
             seasonId: form.seasonId || null,
-            episodeNumber: form.episodeNumber ? Number(form.episodeNumber) : null,
+            episodeNumber: form.episodeNumber
+              ? Number(form.episodeNumber)
+              : null,
             languageCode: form.languageCode,
           },
         });
       }
 
-      // 3. Rattacher la source lien si mode LINK et pas encore fait
       if (mode === "LINK" && !sourceAttached) {
         await studioApi(`/creator/episodes/${currentEpId}/media-sources`, {
           method: "POST",
@@ -152,7 +184,6 @@ export default function NewEpisodePage() {
     }
   };
 
-  // Suivi du traitement du fichier envoyé (analyse des métadonnées côté serveur).
   const refreshState = useCallback(async () => {
     if (!episodeId) return;
     try {
@@ -168,10 +199,16 @@ export default function NewEpisodePage() {
   }, [step, episodeId, refreshState]);
 
   const mediaFailed =
-    !!state && state.mediaSources.some((m) => m.mediaAsset?.status === "FAILED");
+    !!state &&
+    state.mediaSources.some((m) => m.mediaAsset?.status === "FAILED");
   const mediaReady =
-    !!state && state.mediaSources.length > 0 && state.mediaSources.every((m) => !m.mediaAsset || m.mediaAsset.status === "READY");
-  const fileProcessing = mode === "FILE" && uploaded && !mediaReady && !mediaFailed;
+    !!state &&
+    state.mediaSources.length > 0 &&
+    state.mediaSources.every(
+      (m) => !m.mediaAsset || m.mediaAsset.status === "READY"
+    );
+  const fileProcessing =
+    mode === "FILE" && uploaded && !mediaReady && !mediaFailed;
 
   const finish = async () => {
     if (!episodeId) return;
@@ -179,9 +216,14 @@ export default function NewEpisodePage() {
     setError("");
     try {
       if (publishMode === "NOW") {
-        await studioApi(`/creator/episodes/${episodeId}/publish`, { method: "POST" });
+        await studioApi(`/creator/episodes/${episodeId}/publish`, {
+          method: "POST",
+        });
       } else if (publishMode === "SCHEDULE") {
-        await studioApi(`/creator/episodes/${episodeId}/schedule`, { method: "POST", body: { publishAt: new Date(when).toISOString() } });
+        await studioApi(`/creator/episodes/${episodeId}/schedule`, {
+          method: "POST",
+          body: { publishAt: new Date(when).toISOString() },
+        });
       }
       router.push(`/studio/episodes/${episodeId}/edit?created=1`);
     } catch (e: any) {
@@ -191,21 +233,41 @@ export default function NewEpisodePage() {
   };
 
   const step0Ok = mode === "LINK" ? !!preview : true;
-  const step1Ok = form.title.trim().length > 0 && form.description.trim().length > 0;
+  const step1Ok =
+    form.title.trim().length > 0 && form.description.trim().length > 0;
   const noSource = mode === "FILE" ? !uploaded || mediaFailed : false;
-  const needsMediaForPublish = publishMode !== "DRAFT" && (noSource || fileProcessing);
-  const scheduleOk = publishMode !== "SCHEDULE" || (when && new Date(when) > new Date());
+  const needsMediaForPublish =
+    publishMode !== "DRAFT" && (noSource || fileProcessing);
+  const scheduleOk =
+    publishMode !== "SCHEDULE" || (when && new Date(when) > new Date());
 
   return (
-    <div className="w-full py-4 space-y-6">
-      <Link href={`/studio/podcasts/${podcastId}`} className="text-xs text-gray-400 hover:text-white">
-        ← Retour au podcast
-      </Link>
-      <h1 className="text-2xl font-extrabold text-white">Nouvel épisode</h1>
+    <div className="w-full max-w-4xl mx-auto space-y-6 pb-16">
+      <div className="space-y-1.5 border-b border-[#1F1F23] pb-5">
+        <Link
+          href={`/studio/podcasts/${podcastId}`}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white transition-colors"
+        >
+          <ChevronLeft className="w-3.5 h-3.5" />
+          <span>Retour à l&apos;émission</span>
+        </Link>
+        <h1 className="text-2xl sm:text-3xl font-headline font-bold text-white tracking-tight">
+          Nouvel épisode
+        </h1>
+      </div>
 
-      <ol className="flex gap-2" aria-label="Étapes">
+      <ol className="grid grid-cols-3 gap-2" aria-label="Étapes">
         {STEPS.map((s, i) => (
-          <li key={s} className={`flex-1 text-center text-xs font-bold py-2 rounded-lg ${i === step ? "bg-[#FFBF00] text-[#0B0B0B]" : i < step ? "bg-emerald-500/20 text-emerald-300" : "bg-[#161616] text-gray-500"}`}>
+          <li
+            key={s}
+            className={`text-center text-xs font-semibold py-2.5 px-3 rounded-xl border transition-colors ${
+              i === step
+                ? "bg-[#18181B] border-[#FFBF00]/40 text-[#FFBF00]"
+                : i < step
+                ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-400"
+                : "bg-[#111113] border-[#1F1F23] text-[#71717A]"
+            }`}
+          >
             {i + 1}. {s}
           </li>
         ))}
@@ -214,72 +276,151 @@ export default function NewEpisodePage() {
       {error && <ErrorBanner message={error} />}
 
       {step === 0 && (
-        <Card className="p-6 space-y-5">
-          <h2 className="font-bold">D&apos;où vient votre épisode ?</h2>
+        <Card className="bg-[#111113] border-[#1F1F23] p-6 space-y-5">
+          <h2 className="font-bold text-base text-white">
+            D&apos;où vient votre épisode ?
+          </h2>
           <div className="grid sm:grid-cols-2 gap-3">
             {[
-              ["LINK", "J'ai un lien", "YouTube, Spotify, Vimeo, SoundCloud, Apple Podcasts ou un fichier audio/vidéo hébergé ailleurs."],
-              ["FILE", "J'ai un fichier", "Envoyez un fichier audio (MP3, M4A, WAV) ou vidéo (MP4, MOV) hébergé par Bamako Podcast."],
-            ].map(([k, t, d]) => (
-              <button
-                key={k}
-                onClick={() => setMode(k as "LINK" | "FILE")}
-                className={`text-left p-4 rounded-xl border ${mode === k ? "border-[#FFBF00] bg-[#FFBF00]/5" : "border-[#262626] bg-[#0B0B0B]"}`}
-              >
-                <p className="font-bold">{t}</p>
-                <p className="text-xs text-gray-400 mt-1">{d}</p>
-              </button>
-            ))}
+              [
+                "LINK",
+                "J'ai un lien",
+                "YouTube, Spotify, Vimeo, SoundCloud, Apple Podcasts ou un fichier audio/vidéo hébergé ailleurs.",
+                Link2,
+              ],
+              [
+                "FILE",
+                "J'ai un fichier",
+                "Envoyez un fichier audio (MP3, M4A, WAV) ou vidéo (MP4, MOV) hébergé par Bamako Podcast.",
+                UploadCloud,
+              ],
+            ].map(([k, t, d, Icon]: any) => {
+              const active = mode === k;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setMode(k as "LINK" | "FILE")}
+                  className={`text-left p-4 rounded-2xl border transition-colors ${
+                    active
+                      ? "border-[#FFBF00]/50 bg-[#18181B] ring-1 ring-inset ring-[#FFBF00]/20"
+                      : "border-[#222227] bg-[#09090B] hover:border-[#3F3F46]"
+                  }`}
+                >
+                  <Icon
+                    className={`w-4 h-4 mb-2 ${
+                      active ? "text-[#FFBF00]" : "text-[#71717A]"
+                    }`}
+                  />
+                  <p className="font-bold text-sm text-white">{t}</p>
+                  <p className="text-xs text-[#A1A1AA] mt-1 leading-relaxed">
+                    {d}
+                  </p>
+                </button>
+              );
+            })}
           </div>
 
           {mode === "LINK" ? (
             <div className="space-y-3">
               <Field label="Lien de l'épisode">
-                <div className="flex gap-2">
-                  <input className={inputCls} value={url} onChange={(e) => { setUrl(e.target.value); setPreview(null); setSourceAttached(false); }} placeholder="https://www.youtube.com/watch?v=…" />
-                  <Btn variant="primary" disabled={analysing || url.trim().length < 8} onClick={analyse}>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    className={inputCls}
+                    value={url}
+                    onChange={(e) => {
+                      setUrl(e.target.value);
+                      setPreview(null);
+                      setSourceAttached(false);
+                    }}
+                    placeholder="https://www.youtube.com/watch?v=…"
+                  />
+                  <Btn
+                    variant="primary"
+                    className="rounded-xl px-5 shrink-0"
+                    disabled={analysing || url.trim().length < 8}
+                    onClick={analyse}
+                  >
                     {analysing ? "Analyse…" : "Analyser"}
                   </Btn>
                 </div>
               </Field>
               {preview && (
-                <div className="flex gap-3 bg-[#0B0B0B] border border-[#262626] rounded-xl p-3">
+                <div className="flex gap-3 bg-[#09090B] border border-[#222227] rounded-2xl p-3.5">
                   {preview.meta.thumbnail && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={preview.meta.thumbnail} alt="" className="w-24 h-16 rounded object-cover" />
+                    <img
+                      src={preview.meta.thumbnail}
+                      alt=""
+                      className="w-24 h-16 rounded-xl object-cover shrink-0"
+                    />
                   )}
                   <div className="min-w-0 space-y-1">
-                    <div className="flex gap-1.5">
-                      <Badge tone="green">{PROVIDER_LABEL[preview.provider] ?? preview.provider}</Badge>
-                      <Badge>{preview.type === "VIDEO" ? "Vidéo" : "Audio"}</Badge>
-                      <Badge>{preview.playbackMode === "EMBED" ? "Lecture intégrée" : preview.playbackMode === "NATIVE" ? "Lecture directe" : "Lien externe"}</Badge>
+                    <div className="flex flex-wrap gap-1.5">
+                      <Badge tone="green">
+                        {PROVIDER_LABEL[preview.provider] ?? preview.provider}
+                      </Badge>
+                      <Badge>
+                        {preview.type === "VIDEO" ? "Vidéo" : "Audio"}
+                      </Badge>
+                      <Badge>
+                        {preview.playbackMode === "EMBED"
+                          ? "Lecture intégrée"
+                          : preview.playbackMode === "NATIVE"
+                          ? "Lecture directe"
+                          : "Lien externe"}
+                      </Badge>
                     </div>
-                    <p className="text-sm font-bold truncate">{preview.meta.title ?? "Titre non disponible"}</p>
-                    {preview.meta.author && <p className="text-xs text-gray-400">{preview.meta.author}</p>}
+                    <p className="text-sm font-bold text-white truncate">
+                      {preview.meta.title ?? "Titre non disponible"}
+                    </p>
+                    {preview.meta.author && (
+                      <p className="text-xs text-[#A1A1AA]">
+                        {preview.meta.author}
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
-              <p className="text-[11px] text-gray-500">
+              <p className="text-[11px] text-[#71717A]">
                 Les vidéos YouTube sont lues dans le lecteur officiel intégré ; le titre et l&apos;image sont repris automatiquement quand c&apos;est possible.
               </p>
             </div>
           ) : (
             <div className="space-y-3">
               <Field label="Type de fichier">
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {(["AUDIO", "VIDEO"] as const).map((t) => (
-                    <button key={t} onClick={() => setFileType(t)} className={`px-4 py-2 rounded-lg text-sm font-bold ${fileType === t ? "bg-[#FFBF00] text-[#0B0B0B]" : "bg-[#0B0B0B] border border-[#262626]"}`}>
-                      {t === "AUDIO" ? "Audio (250 Mo max)" : "Vidéo (2 Go max)"}
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => setFileType(t)}
+                      className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
+                        fileType === t
+                          ? "bg-[#18181B] text-[#FFBF00] ring-1 ring-inset ring-[#FFBF00]/30"
+                          : "bg-[#09090B] border border-[#27272A] text-[#A1A1AA] hover:text-white"
+                      }`}
+                    >
+                      {t === "AUDIO"
+                        ? "Audio (250 Mo max)"
+                        : "Vidéo (2 Go max)"}
                     </button>
                   ))}
                 </div>
               </Field>
-              <p className="text-[11px] text-gray-500">Vous enverrez le fichier à l&apos;étape suivante, une fois les informations de l&apos;épisode enregistrées.</p>
+              <p className="text-[11px] text-[#71717A]">
+                Vous enverrez le fichier à l&apos;étape suivante, une fois les informations de l&apos;épisode enregistrées.
+              </p>
             </div>
           )}
 
-          <div className="flex justify-end">
-            <Btn variant="primary" disabled={!step0Ok} onClick={() => setStep(1)}>
+          <div className="flex justify-end pt-2">
+            <Btn
+              variant="primary"
+              className="rounded-xl px-5 py-2.5"
+              disabled={!step0Ok}
+              onClick={() => setStep(1)}
+            >
               Continuer
             </Btn>
           </div>
@@ -287,47 +428,109 @@ export default function NewEpisodePage() {
       )}
 
       {step === 1 && (
-        <Card className="p-6 space-y-4">
-          <Field label="Titre *">
-            <input className={inputCls} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} maxLength={200} />
+        <Card className="bg-[#111113] border-[#1F1F23] p-6 space-y-4">
+          <Field label="Titre" required>
+            <input
+              className={inputCls}
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              maxLength={200}
+            />
           </Field>
-          <Field label="Description *" hint="Décrivez l'épisode : sujet, invités, liens utiles.">
-            <textarea className={inputCls} rows={6} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          <Field
+            label="Description"
+            required
+            hint="Décrivez l'épisode : sujet, invités, liens utiles."
+          >
+            <textarea
+              className={inputCls}
+              rows={6}
+              value={form.description}
+              onChange={(e) =>
+                setForm({ ...form, description: e.target.value })
+              }
+            />
           </Field>
           <div className="grid sm:grid-cols-3 gap-4">
             <Field label="Langue">
-              <select className={inputCls} value={form.languageCode} onChange={(e) => setForm({ ...form, languageCode: e.target.value })}>
+              <select
+                className={inputCls}
+                value={form.languageCode}
+                onChange={(e) =>
+                  setForm({ ...form, languageCode: e.target.value })
+                }
+              >
                 {LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code}>{l.label}</option>
+                  <option key={l.code} value={l.code}>
+                    {l.label}
+                  </option>
                 ))}
               </select>
             </Field>
             <Field label="Saison">
-              <select className={inputCls} value={form.seasonId} onChange={(e) => setForm({ ...form, seasonId: e.target.value })}>
+              <select
+                className={inputCls}
+                value={form.seasonId}
+                onChange={(e) => setForm({ ...form, seasonId: e.target.value })}
+              >
                 <option value="">Aucune</option>
                 {seasons.map((s) => (
                   <option key={s.id} value={s.id}>
-                    Saison {s.number}{s.title ? ` — ${s.title}` : ""}
+                    Saison {s.number}
+                    {s.title ? ` — ${s.title}` : ""}
                   </option>
                 ))}
               </select>
             </Field>
             <Field label="N° d'épisode">
-              <input className={inputCls} type="number" min={0} value={form.episodeNumber} onChange={(e) => setForm({ ...form, episodeNumber: e.target.value })} />
+              <input
+                className={inputCls}
+                type="number"
+                min={0}
+                value={form.episodeNumber}
+                onChange={(e) =>
+                  setForm({ ...form, episodeNumber: e.target.value })
+                }
+              />
             </Field>
           </div>
-          <Field label="Image de l'épisode" hint="Facultatif : téléversez une image ou indiquez une URL (par défaut, la couverture du podcast est utilisée).">
+          <Field
+            label="Image de l'épisode"
+            hint="Facultatif : téléversez une image ou indiquez une URL (par défaut, la couverture du podcast est utilisée)."
+          >
             <div className="flex flex-col sm:flex-row gap-2">
-              <input className={inputCls} value={form.cover} onChange={(e) => setForm({ ...form, cover: e.target.value })} placeholder="https://" />
-              <label className="px-4 py-2 rounded-lg bg-[#161616] hover:bg-[#222] border border-[#262626] text-xs font-bold text-white cursor-pointer shrink-0 flex items-center justify-center">
+              <input
+                className={inputCls}
+                value={form.cover}
+                onChange={(e) => setForm({ ...form, cover: e.target.value })}
+                placeholder="https://"
+              />
+              <label className="px-4 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white cursor-pointer shrink-0 flex items-center justify-center">
                 {uploadingCover ? "Envoi…" : "Choisir une image"}
-                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleCoverUpload} disabled={uploadingCover} className="hidden" />
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={handleCoverUpload}
+                  disabled={uploadingCover}
+                  className="hidden"
+                />
               </label>
             </div>
           </Field>
-          <div className="flex justify-between">
-            <Btn onClick={() => setStep(0)} disabled={busy}>Retour</Btn>
-            <Btn variant="primary" disabled={!step1Ok || busy || uploadingCover} onClick={saveDraftAndProceed}>
+          <div className="flex justify-between pt-2">
+            <Btn
+              className="rounded-xl"
+              onClick={() => setStep(0)}
+              disabled={busy}
+            >
+              Retour
+            </Btn>
+            <Btn
+              variant="primary"
+              className="rounded-xl px-5 py-2.5"
+              disabled={!step1Ok || busy || uploadingCover}
+              onClick={saveDraftAndProceed}
+            >
               {busy ? "Enregistrement…" : "Enregistrer et continuer"}
             </Btn>
           </div>
@@ -335,28 +538,45 @@ export default function NewEpisodePage() {
       )}
 
       {step === 2 && episodeId && (
-        <Card className="p-6 space-y-5">
+        <Card className="bg-[#111113] border-[#1F1F23] p-6 space-y-5">
           {mode === "FILE" && (
             <div className="space-y-3">
-              <h2 className="font-bold">Envoi du fichier</h2>
+              <h2 className="font-bold text-base text-white">
+                Envoi du fichier
+              </h2>
               {!uploaded || mediaFailed ? (
                 <>
                   {mediaFailed && (
-                    <div className="text-sm rounded-xl p-3 border border-red-500/30 bg-red-500/10 text-red-300">
+                    <div className="text-xs rounded-xl p-3 border border-red-500/25 bg-red-500/10 text-red-300">
                       Le traitement du fichier précédent a échoué. Veuillez sélectionner un fichier valide et réessayer.
                     </div>
                   )}
-                  <MediaDropzone mediaType={fileType} episodeId={episodeId} onUploadSuccess={() => { setUploaded(true); refreshState(); }} />
+                  <MediaDropzone
+                    mediaType={fileType}
+                    episodeId={episodeId}
+                    onUploadSuccess={() => {
+                      setUploaded(true);
+                      refreshState();
+                    }}
+                  />
                 </>
               ) : (
                 <div className="space-y-2">
-                  <div className={`text-sm rounded-xl p-3 border ${mediaReady ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-[#FFBF00]/30 bg-[#FFBF00]/10 text-[#FFBF00]"}`}>
-                    {mediaReady ? "Fichier prêt." : "Fichier reçu — traitement en cours (analyse de la durée et du format). Cela peut prendre quelques minutes ; vous pouvez enregistrer en brouillon sans attendre."}
+                  <div
+                    className={`text-xs rounded-xl p-3.5 border ${
+                      mediaReady
+                        ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
+                        : "border-[#FFBF00]/25 bg-[#FFBF00]/10 text-[#FFBF00]"
+                    }`}
+                  >
+                    {mediaReady
+                      ? "Fichier prêt."
+                      : "Fichier reçu — traitement en cours. Cela peut prendre quelques minutes ; vous pouvez enregistrer en brouillon sans attendre."}
                   </div>
                   <button
                     type="button"
                     onClick={() => setUploaded(false)}
-                    className="text-xs text-gray-400 hover:text-white underline"
+                    className="text-xs text-[#A1A1AA] hover:text-white underline"
                   >
                     Remplacer le fichier
                   </button>
@@ -364,36 +584,86 @@ export default function NewEpisodePage() {
               )}
             </div>
           )}
-          {mode === "LINK" && <div className="text-sm rounded-xl p-3 border border-emerald-500/30 bg-emerald-500/10 text-emerald-300">Lien enregistré comme source de l&apos;épisode.</div>}
+          {mode === "LINK" && (
+            <div className="text-xs rounded-xl p-3.5 border border-emerald-500/25 bg-emerald-500/10 text-emerald-300">
+              Lien enregistré comme source de l&apos;épisode.
+            </div>
+          )}
 
           <div className="space-y-3">
-            <h2 className="font-bold">Publication</h2>
+            <h2 className="font-bold text-base text-white">Publication</h2>
             {[
-              ["DRAFT", "Enregistrer en brouillon", "Rien n'est visible ; vous pourrez publier plus tard."],
-              ["NOW", "Publier maintenant", "L'épisode devient visible immédiatement (ou part en validation selon votre statut)."],
-              ["SCHEDULE", "Programmer", "Choisissez la date et l'heure de mise en ligne."],
+              [
+                "DRAFT",
+                "Enregistrer en brouillon",
+                "Rien n'est visible ; vous pourrez publier plus tard.",
+              ],
+              [
+                "NOW",
+                "Publier maintenant",
+                "L'épisode devient visible immédiatement (ou part en validation selon votre statut).",
+              ],
+              [
+                "SCHEDULE",
+                "Programmer",
+                "Choisissez la date et l'heure de mise en ligne.",
+              ],
             ].map(([k, t, d]) => (
-              <label key={k} className={`flex gap-3 p-3 rounded-xl border cursor-pointer ${publishMode === k ? "border-[#FFBF00] bg-[#FFBF00]/5" : "border-[#262626]"}`}>
-                <input type="radio" name="pm" checked={publishMode === k} onChange={() => setPublishMode(k as any)} className="mt-1 accent-[#FFBF00]" />
+              <label
+                key={k}
+                className={`flex gap-3 p-3.5 rounded-2xl border cursor-pointer transition-colors ${
+                  publishMode === k
+                    ? "border-[#FFBF00]/50 bg-[#18181B]"
+                    : "border-[#222227] bg-[#09090B]"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="pm"
+                  checked={publishMode === k}
+                  onChange={() => setPublishMode(k as any)}
+                  className="mt-1 accent-[#FFBF00]"
+                />
                 <span>
-                  <span className="block text-sm font-bold">{t}</span>
-                  <span className="block text-xs text-gray-400">{d}</span>
+                  <span className="block text-sm font-bold text-white">
+                    {t}
+                  </span>
+                  <span className="block text-xs text-[#A1A1AA]">{d}</span>
                 </span>
               </label>
             ))}
             {publishMode === "SCHEDULE" && (
-              <input type="datetime-local" className={inputCls} value={when} onChange={(e) => setWhen(e.target.value)} aria-label="Date de publication" />
+              <input
+                type="datetime-local"
+                className={inputCls}
+                value={when}
+                onChange={(e) => setWhen(e.target.value)}
+                aria-label="Date de publication"
+              />
             )}
             {needsMediaForPublish && (
               <p className="text-xs text-[#FFBF00]">
-                {noSource ? "Envoyez d'abord le fichier pour pouvoir publier." : "Attendez la fin du traitement du fichier pour publier, ou enregistrez en brouillon."}
+                {noSource
+                  ? "Envoyez d'abord le fichier pour pouvoir publier."
+                  : "Attendez la fin du traitement du fichier pour publier, ou enregistrez en brouillon."}
               </p>
             )}
           </div>
 
           <div className="flex justify-end">
-            <Btn variant="primary" disabled={busy || needsMediaForPublish || !scheduleOk} onClick={finish}>
-              {busy ? "…" : publishMode === "DRAFT" ? "Enregistrer le brouillon" : publishMode === "NOW" ? "Publier" : "Programmer"}
+            <Btn
+              variant="primary"
+              className="rounded-xl px-5 py-2.5"
+              disabled={busy || needsMediaForPublish || !scheduleOk}
+              onClick={finish}
+            >
+              {busy
+                ? "…"
+                : publishMode === "DRAFT"
+                ? "Enregistrer le brouillon"
+                : publishMode === "NOW"
+                ? "Publier"
+                : "Programmer"}
             </Btn>
           </div>
         </Card>

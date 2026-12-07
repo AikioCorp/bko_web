@@ -68,9 +68,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Otherwise, use the standard public App Shell with music player
   return (
     <>
-      <div className="flex flex-1 overflow-hidden">
+      <div data-app-shell className="flex flex-1 overflow-hidden print:block print:overflow-visible print:h-auto">
         {/* Left Sidebar (Desktop) */}
-        <div className="hidden lg:block shrink-0 h-full">
+        <div className="hidden lg:block shrink-0 h-full print:hidden">
           <Suspense fallback={null}>
             <Sidebar />
           </Suspense>
@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div className="fixed inset-0 z-50 lg:hidden flex print:hidden">
             <div
               className="fixed inset-0 bg-black/70"
               onClick={() => setMobileMenuOpen(false)}
@@ -93,11 +93,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
 
         {/* Right Main Column with Sticky Header & Scrollable Content */}
-        <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#0B0B0B]">
-          <Suspense fallback={null}><Header onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)} /></Suspense>
+        <div data-app-main-col className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#0B0B0B] print:block print:h-auto print:overflow-visible print:bg-white">
+          <div className="print:hidden">
+            <Suspense fallback={null}><Header onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)} /></Suspense>
+          </div>
 
-          <div data-app-scroll ref={scrollRef} className="flex-1 overflow-y-auto relative scrollbar-thin scrollbar-thumb-[#262626] scrollbar-track-transparent">
-            <main className="min-h-full pb-40 lg:pb-28">
+          <div data-app-scroll ref={scrollRef} className="flex-1 overflow-y-auto relative scrollbar-thin scrollbar-thumb-[#262626] scrollbar-track-transparent print:overflow-visible print:h-auto">
+            <main className="min-h-full pb-40 lg:pb-28 print:min-h-0 print:pb-0">
               {children}
             </main>
             <Footer />
@@ -108,7 +110,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Navigation basse mobile (4 destinations alignées sur Bko_app) */}
       <nav
         aria-label="Navigation mobile"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-[#0F0F0F]/95 backdrop-blur-xl border-t border-[#1F1F1F] px-2 flex items-center justify-around select-none"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-[#0F0F0F]/95 backdrop-blur-xl border-t border-[#1F1F1F] px-2 flex items-center justify-around select-none print:hidden"
       >
         {[
           { label: "Accueil", href: "/", icon: Home, active: pathname === "/" },
@@ -149,7 +151,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
 
       {/* Global Persistent Player */}
-      <PersistentPlayer />
+      <div className="print:hidden">
+        <PersistentPlayer />
+      </div>
 
     </>
   );

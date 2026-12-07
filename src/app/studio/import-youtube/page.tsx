@@ -233,32 +233,28 @@ export default function StudioImportYoutube() {
   return (
     <div className="space-y-6 w-full max-w-5xl mx-auto pb-16">
       {/* En-tête avec navigation d'étapes */}
-      <div className="border-b border-[#222222] pb-5">
-        <div className="flex items-center gap-2 text-xs font-bold text-[#888888] mb-1">
-          <Link href="/studio/podcasts" className="hover:text-white transition-colors">
-            Studio
-          </Link>
-          <span>/</span>
-          <span className="text-[#FFBF00]">Connexion YouTube</span>
-        </div>
-        <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-          <Youtube className="w-6 h-6 text-[#FF0000]" />
-          Harmonisation YouTube Studio
+      <div className="border-b border-[#1F1F23] pb-6">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFBF00]">
+          Import & Synchronisation
+        </span>
+        <h1 className="text-2xl sm:text-3xl font-headline font-bold text-white tracking-tight mt-1 flex items-center gap-3">
+          <Youtube className="w-6 h-6 text-[#FFBF00]" />
+          Connecter une chaîne YouTube
         </h1>
-        <p className="text-sm text-[#888888] mt-1">
-          Analysez votre chaîne YouTube, visualisez ses vidéos et choisissez de créer une nouvelle émission ou d'enrichir une émission existante.
+        <p className="text-sm text-[#A1A1AA] mt-1">
+          Analysez votre chaîne YouTube, visualisez ses vidéos et choisissez de créer une nouvelle émission ou d&apos;enrichir une émission existante.
         </p>
 
         {/* Indicateur d'étapes */}
-        <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-[#1C1C1C]">
+        <div className="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-[#1F1F23]">
           <div
-            className={`flex items-center gap-2 text-xs font-bold ${
-              step >= 1 ? "text-[#FFBF00]" : "text-[#555]"
+            className={`flex items-center gap-2 text-xs font-semibold ${
+              step >= 1 ? "text-[#FFBF00]" : "text-[#52525B]"
             }`}
           >
             <span
-              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${
-                step >= 1 ? "bg-[#FFBF00] text-[#000]" : "bg-[#222] text-[#888]"
+              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                step >= 1 ? "bg-[#FFBF00] text-[#09090B]" : "bg-[#18181B] text-[#71717A] border border-[#27272A]"
               }`}
             >
               1
@@ -266,13 +262,13 @@ export default function StudioImportYoutube() {
             <span>Source YouTube</span>
           </div>
           <div
-            className={`flex items-center gap-2 text-xs font-bold ${
-              step >= 2 ? "text-[#FFBF00]" : "text-[#555]"
+            className={`flex items-center gap-2 text-xs font-semibold ${
+              step >= 2 ? "text-[#FFBF00]" : "text-[#52525B]"
             }`}
           >
             <span
-              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${
-                step >= 2 ? "bg-[#FFBF00] text-[#000]" : "bg-[#222] text-[#888]"
+              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                step >= 2 ? "bg-[#FFBF00] text-[#09090B]" : "bg-[#18181B] text-[#71717A] border border-[#27272A]"
               }`}
             >
               2
@@ -280,13 +276,13 @@ export default function StudioImportYoutube() {
             <span>Prévisualisation & Destination</span>
           </div>
           <div
-            className={`flex items-center gap-2 text-xs font-bold ${
-              step >= 3 ? "text-[#FFBF00]" : "text-[#555]"
+            className={`flex items-center gap-2 text-xs font-semibold ${
+              step >= 3 ? "text-[#FFBF00]" : "text-[#52525B]"
             }`}
           >
             <span
-              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${
-                step >= 3 ? "bg-[#FFBF00] text-[#000]" : "bg-[#222] text-[#888]"
+              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                step >= 3 ? "bg-[#FFBF00] text-[#09090B]" : "bg-[#18181B] text-[#71717A] border border-[#27272A]"
               }`}
             >
               3

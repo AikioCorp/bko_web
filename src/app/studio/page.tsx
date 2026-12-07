@@ -4,27 +4,26 @@ import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import useSWR from "swr";
 import { gsap } from "gsap";
-import { 
-  Play, 
-  Plus, 
-  Headphones, 
-  Users, 
-  Radio, 
-  Clock, 
-  AlertCircle, 
-  Mic, 
-  Loader2, 
-  CheckCircle2, 
+import {
+  Play,
+  Plus,
+  Headphones,
+  Users,
+  Radio,
+  AlertCircle,
+  Mic,
+  Loader2,
   AlertTriangle,
   ChevronRight,
   TrendingUp,
   FileEdit,
-  Rss
+  Rss,
+  Video,
+  ShieldCheck,
+  Calendar,
+  ArrowUpRight,
 } from "lucide-react";
 
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { fetchApi } from "@/lib/api";
 
 type CreatorDashboardData = {
@@ -34,7 +33,13 @@ type CreatorDashboardData = {
   draftEpisodes: number;
   scheduledEpisodes: number;
   pendingReview: number;
-  rejected: { id: string; title: string; reviewNote: string | null; reviewedAt: string; podcast: { id: string; name: string } }[];
+  rejected: {
+    id: string;
+    title: string;
+    reviewNote: string | null;
+    reviewedAt: string;
+    podcast: { id: string; name: string };
+  }[];
   failedMedia: number;
   plays30d: number;
   recentEpisodes: {
@@ -52,8 +57,13 @@ type CreatorDashboardData = {
 
 const fetcher = (url: string) => fetchApi(url).then((res) => res.data);
 
-// Mini SVG sparkline (Zero gradients)
-function Sparkline({ data, color = "#FFBF00" }: { data: number[]; color?: string }) {
+function Sparkline({
+  data,
+  color = "#FFBF00",
+}: {
+  data: number[];
+  color?: string;
+}) {
   if (!data || data.length < 2) return null;
   const min = Math.min(...data);
   const max = Math.max(...data);
@@ -70,7 +80,12 @@ function Sparkline({ data, color = "#FFBF00" }: { data: number[]; color?: string
     .join(" ");
 
   return (
-    <svg width={width} height={height} className="overflow-visible" aria-hidden="true">
+    <svg
+      width={width}
+      height={height}
+      className="overflow-visible shrink-0"
+      aria-hidden="true"
+    >
       <polyline
         fill="none"
         stroke={color}
@@ -86,13 +101,16 @@ function Sparkline({ data, color = "#FFBF00" }: { data: number[]; color?: string
 export default function StudioDashboardPage() {
   const pageRef = useRef<HTMLDivElement>(null);
 
-  // Fetch consolidated dashboard metrics from backend
-  const { data, error, isLoading, mutate } = useSWR<CreatorDashboardData>("/creator/dashboard", fetcher, {
-    revalidateOnFocus: true,
-  });
+  const { data, error, isLoading, mutate } = useSWR<CreatorDashboardData>(
+    "/creator/dashboard",
+    fetcher,
+    { revalidateOnFocus: true }
+  );
 
   const { data: podcastsData } = useSWR("/creator/podcasts", fetcher);
-  const podcasts = Array.isArray(podcastsData) ? podcastsData : podcastsData?.items || [];
+  const podcasts = Array.isArray(podcastsData)
+    ? podcastsData
+    : podcastsData?.items || [];
 
   const hasAnyPodcast = (data?.podcastsCount ?? 0) > 0 || podcasts.length > 0;
 
@@ -100,51 +118,91 @@ export default function StudioDashboardPage() {
     if (pageRef.current && !isLoading) {
       gsap.fromTo(
         pageRef.current.children,
-        { y: 12, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.4, stagger: 0.05, ease: "power2.out" }
+        { y: 10, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.35, stagger: 0.04, ease: "power2.out" }
       );
     }
   }, [isLoading, hasAnyPodcast]);
 
   if (isLoading) {
     return (
-      <div className="flex h-[60vh] items-center justify-center">
-        <Loader2 className="w-8 h-8 text-[#FFBF00] animate-spin" />
+      <div className="flex h-[60vh] flex-col items-center justify-center gap-3 text-xs text-[#A1A1AA]">
+        <Loader2 className="w-7 h-7 text-[#FFBF00] animate-spin" />
+        <span>Chargement de votre Studio…</span>
       </div>
     );
   }
 
-  // ÉTAT VIDE : Le créateur n'a pas encore de podcast
-  if (error) return <div role="alert" className="p-6">
-    Impossible de charger votre Studio.
-    <button className="ml-3 text-[#FFBF00]" onClick={() => mutate()}>Réessayer</button>
-  </div>;
+  if (error) {
+    return (
+      <div
+        role="alert"
+        className="rounded-2xl bg-[#111113] border border-[#27272A] p-8 text-center space-y-3"
+      >
+        <p className="text-sm font-semibold text-white">
+          Impossible de charger votre Studio.
+        </p>
+        <button
+          type="button"
+          className="px-4 py-2 rounded-xl bg-[#FFBF00] hover:bg-[#E5AC00] text-[#09090B] text-xs font-bold transition-colors"
+          onClick={() => mutate()}
+        >
+          Réessayer
+        </button>
+      </div>
+    );
+  }
+
   if (!hasAnyPodcast) {
     return (
-      <div ref={pageRef} className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-5 px-4">
-        <div className="w-20 h-20 bg-[#161616] rounded-2xl flex items-center justify-center border border-[#262626]">
-          <Mic className="w-9 h-9 text-[#FFBF00]" />
-        </div>
-        <div className="space-y-2 max-w-md">
-          <h1 className="text-2xl font-bold text-white tracking-tight">Bienvenue dans votre Studio</h1>
-          <p className="text-[#888888] text-sm leading-relaxed">
-            Créez votre première émission ou connectez un flux RSS existant pour publier vos épisodes et commencer à fédérer votre communauté.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <Link href="/studio/claims" className="text-[#FFBF00] text-sm">Revendiquer une émission existante</Link>
-          <Button className="bg-[#1C1C1C] hover:bg-[#2A2A2A] text-white border border-[#333333] text-sm h-10 px-4" asChild>
-            <Link href="/studio/import-rss">
-              <Rss className="w-4 h-4 mr-2 text-amber-500" />
-              Importer via RSS
+      <div ref={pageRef} className="space-y-8 py-6">
+        <div className="rounded-3xl bg-[#111113] border border-[#1F1F23] p-8 sm:p-10 text-center space-y-5">
+          <div className="w-16 h-16 bg-[#18181B] border border-[#FFBF00]/30 rounded-2xl flex items-center justify-center mx-auto">
+            <Mic className="w-8 h-8 text-[#FFBF00]" />
+          </div>
+          <div className="space-y-2 max-w-lg mx-auto">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFBF00]">
+              Espace Créateur Bamako Podcast
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-headline font-bold text-white tracking-tight">
+              Bienvenue dans votre Studio
+            </h1>
+            <p className="text-[#A1A1AA] text-sm leading-relaxed">
+              Lancez votre première émission, importez votre flux RSS existant ou connectez votre chaîne YouTube en quelques minutes.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <Link
+              href="/studio/podcasts/new"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FFBF00] hover:bg-[#E5AC00] text-[#09090B] font-bold text-xs sm:text-sm transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Créer une émission</span>
             </Link>
-          </Button>
-          <Button className="bg-[#FFBF00] hover:bg-[#E5A800] text-[#0E0E0E] font-bold text-sm h-10 px-4" asChild>
-            <Link href="/studio/podcasts/new">
-              <Plus className="w-4 h-4 mr-1.5" />
-              Créer une émission
+            <Link
+              href="/studio/import-rss"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold text-xs sm:text-sm transition-colors"
+            >
+              <Rss className="w-4 h-4 text-[#FFBF00]" />
+              <span>Importer via RSS</span>
             </Link>
-          </Button>
+            <Link
+              href="/studio/import-youtube"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold text-xs sm:text-sm transition-colors"
+            >
+              <Video className="w-4 h-4 text-red-400" />
+              <span>Connecter YouTube</span>
+            </Link>
+          </div>
+          <div className="pt-2">
+            <Link
+              href="/studio/claims"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A1A1AA] hover:text-[#FFBF00] transition-colors"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Votre émission existe déjà ? Revendiquer l&apos;accès</span>
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -159,50 +217,67 @@ export default function StudioDashboardPage() {
   ];
 
   return (
-    <div ref={pageRef} className="space-y-6 pb-12 w-full">
+    <div ref={pageRef} className="space-y-6 pb-16 w-full">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#222222] pb-5">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            Vue d'ensemble Studio
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#1F1F23] pb-5">
+        <div className="space-y-1">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFBF00]">
+            Tableau de bord
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-headline font-bold tracking-tight text-white">
+            Vue d&apos;ensemble Studio
           </h1>
-          <p className="text-[#888888] text-sm mt-0.5">
+          <p className="text-[#A1A1AA] text-xs sm:text-sm">
             Suivi des écoutes, gestion de vos émissions et état de vos publications.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
-          <Button variant="outline" size="sm" asChild className="h-9 bg-[#161616] border-[#2A2A2A] text-white hover:bg-[#202020] text-xs">
-            <Link href="/studio/podcasts/new">
-              <Plus className="w-3.5 h-3.5 mr-1.5" />
-              Nouvelle Émission
-            </Link>
-          </Button>
-          <Button size="sm" asChild className="h-9 bg-[#FFBF00] hover:bg-[#E5A800] text-[#0E0E0E] font-bold text-xs">
-            <Link href="/studio/episodes/new">
-              <Plus className="w-3.5 h-3.5 mr-1.5" />
-              Nouvel Épisode
-            </Link>
-          </Button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/studio/podcasts/new"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#141417] hover:bg-[#18181B] border border-[#27272A] text-white text-xs font-semibold transition-colors"
+          >
+            <Plus className="w-3.5 h-3.5 text-[#FFBF00]" />
+            <span>Nouvelle émission</span>
+          </Link>
+          <Link
+            href="/studio/episodes/new"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FFBF00] hover:bg-[#E5AC00] text-[#09090B] font-bold text-xs transition-colors"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Nouvel épisode</span>
+          </Link>
         </div>
       </div>
 
-      {/* Alerte si des épisodes ont un retour de modération */}
+      {/* Moderation Alert */}
       {data?.rejected && data.rejected.length > 0 && (
-        <div className="bg-[#181212] border border-amber-900/50 rounded-xl p-4 flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <h3 className="text-sm font-semibold text-white">
-              {data.rejected.length} épisode(s) nécessitent des ajustements
-            </h3>
-            <p className="text-xs text-[#AAAAAA] mt-1">
-              Des remarques de modération ont été émises. Veuillez corriger les points signalés pour valider la publication.
-            </p>
-            <div className="mt-2.5 space-y-1.5">
+        <div className="rounded-2xl bg-amber-500/[0.06] border border-amber-500/25 p-5 flex items-start gap-3.5">
+          <div className="w-9 h-9 rounded-xl bg-amber-500/15 flex items-center justify-center shrink-0">
+            <AlertTriangle className="w-4 h-4 text-amber-400" />
+          </div>
+          <div className="flex-1 min-w-0 space-y-2.5">
+            <div>
+              <h2 className="text-sm font-bold text-white">
+                {data.rejected.length} épisode(s) nécessitent des ajustements
+              </h2>
+              <p className="text-xs text-[#A1A1AA] mt-0.5">
+                Des remarques de modération ont été ajoutées. Corrigez les points signalés pour republier.
+              </p>
+            </div>
+            <div className="space-y-1.5">
               {data.rejected.map((item) => (
-                <div key={item.id} className="flex items-center justify-between text-xs bg-[#1F1717] px-3 py-1.5 rounded border border-amber-900/30">
-                  <span className="font-medium text-amber-200">{item.title}</span>
-                  <Link href={`/studio/episodes/${item.id}/edit`} className="text-[#FFBF00] hover:underline text-[11px] font-medium">
-                    Consulter les remarques →
+                <div
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-2 text-xs bg-[#111113] px-3.5 py-2 rounded-xl border border-amber-500/20"
+                >
+                  <span className="font-semibold text-amber-200 truncate">
+                    {item.title}
+                  </span>
+                  <Link
+                    href={`/studio/episodes/${item.id}/edit`}
+                    className="text-[#FFBF00] hover:underline text-[11px] font-semibold shrink-0"
+                  >
+                    Voir les remarques →
                   </Link>
                 </div>
               ))}
@@ -214,184 +289,279 @@ export default function StudioDashboardPage() {
       {/* KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* KPI 1: Plays */}
-        <Link href="/studio/analytics" className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBF00] rounded-xl">
-          <Card className="bg-[#111111] border-[#222222] hover:border-[#333333] hover:bg-[#141414] transition-colors p-4 h-full">
-            <div className="flex items-center justify-between pb-1">
-              <span className="text-xs font-medium text-[#888888] uppercase tracking-wider">Écoutes (30 jours)</span>
-              <Headphones className="w-4 h-4 text-[#FFBF00]" />
-            </div>
-            <div className="flex items-baseline justify-between mt-2">
-              <div className="text-2xl font-bold text-white tracking-tight">
-                {(data?.plays30d || 0).toLocaleString()}
-              </div>
-              <Sparkline data={playsTrend} color="#FFBF00" />
-            </div>
-            <div className="flex items-center gap-1 mt-3 text-xs text-emerald-400 font-medium">
-              <TrendingUp className="w-3.5 h-3.5 mr-0.5" />
-              <span>Consulter les statistiques détaillées</span>
-            </div>
-          </Card>
+        <Link
+          href="/studio/analytics"
+          className="group rounded-2xl bg-[#111113] border border-[#1F1F23] hover:border-[#2E2E35] p-5 flex flex-col justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBF00]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-[#A1A1AA] uppercase tracking-wider">
+              Écoutes (30 jours)
+            </span>
+            <span className="w-8 h-8 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
+              <Headphones className="w-4 h-4" />
+            </span>
+          </div>
+          <div className="flex items-end justify-between gap-2 mt-4">
+            <span className="text-3xl font-bold text-white tracking-tight tabular-nums">
+              {(data?.plays30d || 0).toLocaleString("fr-FR")}
+            </span>
+            <Sparkline data={playsTrend} color="#FFBF00" />
+          </div>
+          <div className="flex items-center gap-1 mt-4 text-xs text-emerald-400 font-medium">
+            <TrendingUp className="w-3.5 h-3.5" />
+            <span>Voir les statistiques</span>
+            <ArrowUpRight className="w-3 h-3 opacity-60 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          </div>
         </Link>
 
         {/* KPI 2: Followers */}
-        <Card className="bg-[#111111] border-[#222222] p-4">
-          <div className="flex items-center justify-between pb-1">
-            <span className="text-xs font-medium text-[#888888] uppercase tracking-wider">Abonnés Cumulés</span>
-            <Users className="w-4 h-4 text-[#38BDF8]" />
+        <div className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-[#A1A1AA] uppercase tracking-wider">
+              Abonnés cumulés
+            </span>
+            <span className="w-8 h-8 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-sky-400">
+              <Users className="w-4 h-4" />
+            </span>
           </div>
-          <div className="text-2xl font-bold text-white tracking-tight mt-2">
-            {(data?.totalFollowers || 0).toLocaleString()}
+          <div className="text-3xl font-bold text-white tracking-tight tabular-nums mt-4">
+            {(data?.totalFollowers || 0).toLocaleString("fr-FR")}
           </div>
-          <div className="text-xs text-[#777777] mt-3">
-            Sur l'ensemble de vos émissions actives
-          </div>
-        </Card>
+          <p className="text-xs text-[#71717A] mt-4">
+            Sur l&apos;ensemble de vos émissions actives
+          </p>
+        </div>
 
         {/* KPI 3: Published Episodes */}
-        <Link href="/studio/podcasts" className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBF00] rounded-xl">
-          <Card className="bg-[#111111] border-[#222222] hover:border-[#333333] hover:bg-[#141414] transition-colors p-4 h-full">
-            <div className="flex items-center justify-between pb-1">
-              <span className="text-xs font-medium text-[#888888] uppercase tracking-wider">Épisodes en Ligne</span>
-              <Play className="w-4 h-4 text-emerald-400" />
-            </div>
-            <div className="text-2xl font-bold text-white tracking-tight mt-2">
-              {data?.episodesCount || 0}
-            </div>
-            <div className="text-xs text-[#777777] mt-3">
-              {data?.draftEpisodes || 0} brouillon(s) • {data?.scheduledEpisodes || 0} programmé(s)
-            </div>
-          </Card>
+        <Link
+          href="/studio/episodes"
+          className="group rounded-2xl bg-[#111113] border border-[#1F1F23] hover:border-[#2E2E35] p-5 flex flex-col justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBF00]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-[#A1A1AA] uppercase tracking-wider">
+              Épisodes en ligne
+            </span>
+            <span className="w-8 h-8 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-emerald-400">
+              <Play className="w-4 h-4" />
+            </span>
+          </div>
+          <div className="text-3xl font-bold text-white tracking-tight tabular-nums mt-4">
+            {data?.episodesCount || 0}
+          </div>
+          <p className="text-xs text-[#71717A] mt-4">
+            {data?.draftEpisodes || 0} brouillon(s) •{" "}
+            {data?.scheduledEpisodes || 0} programmé(s)
+          </p>
         </Link>
 
         {/* KPI 4: Active Shows */}
-        <Link href="/studio/podcasts" className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBF00] rounded-xl">
-          <Card className="bg-[#111111] border-[#222222] hover:border-[#333333] hover:bg-[#141414] transition-colors p-4 h-full">
-            <div className="flex items-center justify-between pb-1">
-              <span className="text-xs font-medium text-[#888888] uppercase tracking-wider">Émissions Actives</span>
-              <Radio className="w-4 h-4 text-purple-400" />
-            </div>
-            <div className="text-2xl font-bold text-white tracking-tight mt-2">
-              {data?.podcastsCount || podcasts.length}
-            </div>
-            <div className="text-xs text-[#777777] mt-3">
-              {data?.pendingReview ? `${data.pendingReview} en attente de revue` : "Toutes les émissions sont en ligne"}
-            </div>
-          </Card>
+        <Link
+          href="/studio/podcasts"
+          className="group rounded-2xl bg-[#111113] border border-[#1F1F23] hover:border-[#2E2E35] p-5 flex flex-col justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBF00]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-[#A1A1AA] uppercase tracking-wider">
+              Émissions actives
+            </span>
+            <span className="w-8 h-8 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
+              <Radio className="w-4 h-4" />
+            </span>
+          </div>
+          <div className="text-3xl font-bold text-white tracking-tight tabular-nums mt-4">
+            {data?.podcastsCount || podcasts.length}
+          </div>
+          <p className="text-xs text-[#71717A] mt-4">
+            {data?.pendingReview
+              ? `${data.pendingReview} en attente de validation`
+              : "Catalogue prêt à la diffusion"}
+          </p>
         </Link>
       </div>
 
-      {/* Main Content Layout: Recent Episodes & Creator Toolkit */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        {/* Left: Recent Episodes (2 cols) */}
-        <div className="lg:col-span-2 bg-[#111111] border border-[#222222] rounded-xl p-5">
-          <div className="flex items-center justify-between pb-4 border-b border-[#1E1E1E]">
+      {/* Main Content Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Recent Episodes */}
+        <section className="lg:col-span-8 rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#1C1C20]">
             <div>
-              <h2 className="text-base font-semibold text-white">Épisodes Récents</h2>
-              <p className="text-xs text-[#888888] mt-0.5">Dernières publications et brouillons en cours d'édition.</p>
+              <h2 className="text-base font-bold text-white">
+                Épisodes récents
+              </h2>
+              <p className="text-xs text-[#71717A] mt-0.5">
+                Dernières publications et brouillons en cours d&apos;édition.
+              </p>
             </div>
-            <Button variant="ghost" size="sm" asChild className="text-xs text-[#AAAAAA] hover:text-white">
-              <Link href="/studio/podcasts">
-                Toutes les émissions
-                <ChevronRight className="w-3.5 h-3.5 ml-1" />
-              </Link>
-            </Button>
+            <Link
+              href="/studio/episodes"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#A1A1AA] hover:text-[#FFBF00] transition-colors shrink-0"
+            >
+              <span>Tout voir</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
-          <div className="divide-y divide-[#1A1A1A] mt-2">
+          <div className="divide-y divide-[#1C1C20] mt-1">
             {!data?.recentEpisodes || data.recentEpisodes.length === 0 ? (
-              <div className="py-10 text-center text-xs text-[#666666]">
-                Aucun épisode créé pour l'instant. Commencez par publier un premier média.
+              <div className="py-12 text-center space-y-3">
+                <p className="text-xs text-[#71717A]">
+                  Aucun épisode créé pour l&apos;instant. Commencez par publier un premier média.
+                </p>
+                <Link
+                  href="/studio/episodes/new"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FFBF00] hover:bg-[#E5AC00] text-[#09090B] text-xs font-bold transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Ajouter un épisode</span>
+                </Link>
               </div>
             ) : (
               data.recentEpisodes.map((ep) => (
-                <div key={ep.id} className="py-3 flex items-center justify-between hover:bg-[#141414] px-2 rounded-md transition-colors">
-                  <div className="flex items-center gap-3 min-w-0 pr-4">
-                    <div className="w-9 h-9 rounded-lg bg-[#181818] border border-[#262626] flex items-center justify-center shrink-0">
-                      <Play className="w-4 h-4 text-[#888888]" />
+                <div
+                  key={ep.id}
+                  className="py-3.5 flex items-center justify-between gap-4 hover:bg-[#141417] -mx-2 px-2 rounded-xl transition-colors"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-11 h-11 rounded-xl bg-[#18181B] border border-[#27272A] overflow-hidden flex items-center justify-center shrink-0">
+                      {ep.podcast?.cover ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={ep.podcast.cover}
+                          alt={ep.title}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <Play className="w-4 h-4 text-[#71717A]" />
+                      )}
                     </div>
                     <div className="min-w-0">
-                      <h4 className="text-xs font-semibold text-white truncate">{ep.title}</h4>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
-                          ep.status === "PUBLISHED" 
-                            ? "bg-emerald-950 text-emerald-400 border border-emerald-800/40"
+                      <h3 className="text-sm font-semibold text-white truncate">
+                        {ep.title}
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-2 mt-1">
+                        <span
+                          className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                            ep.status === "PUBLISHED"
+                              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/25"
+                              : ep.status === "DRAFT"
+                              ? "bg-[#18181B] text-[#A1A1AA] border-[#27272A]"
+                              : ep.status === "SCHEDULED"
+                              ? "bg-sky-500/10 text-sky-400 border-sky-500/25"
+                              : "bg-amber-500/10 text-amber-400 border-amber-500/25"
+                          }`}
+                        >
+                          {ep.status === "PUBLISHED"
+                            ? "Publié"
                             : ep.status === "DRAFT"
-                            ? "bg-[#202020] text-[#AAAAAA]"
+                            ? "Brouillon"
                             : ep.status === "SCHEDULED"
-                            ? "bg-blue-950 text-blue-400 border border-blue-800/40"
-                            : "bg-amber-950 text-amber-400 border border-amber-800/40"
-                        }`}>
-                          {ep.status === "PUBLISHED" ? "Publié" : ep.status === "DRAFT" ? "Brouillon" : ep.status === "SCHEDULED" ? "Programmé" : "En revue"}
+                            ? "Programmé"
+                            : "En revue"}
                         </span>
-                        <span className="text-[11px] text-[#666666] truncate">{ep.podcast?.name}</span>
-                        <span className="text-[11px] text-[#555555]">
-                          • {new Date(ep.createdAt).toLocaleDateString("fr-FR")}
+                        <span className="text-[11px] text-[#A1A1AA] truncate">
+                          {ep.podcast?.name}
+                        </span>
+                        <span className="text-[11px] text-[#52525B]">
+                          •{" "}
+                          {new Date(ep.createdAt).toLocaleDateString("fr-FR")}
                         </span>
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Button asChild size="sm" variant="ghost" className="h-8 px-2.5 text-xs text-[#AAAAAA] hover:text-white hover:bg-[#202020]">
-                      <Link href={`/studio/episodes/${ep.id}/edit`}>
-                        <FileEdit className="w-3.5 h-3.5 mr-1" />
-                        Éditer
-                      </Link>
-                    </Button>
-                  </div>
+                  <Link
+                    href={`/studio/episodes/${ep.id}/edit`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-[#D4D4D8] hover:text-white transition-colors shrink-0"
+                  >
+                    <FileEdit className="w-3.5 h-3.5" />
+                    <span>Éditer</span>
+                  </Link>
                 </div>
               ))
             )}
           </div>
-        </div>
+        </section>
 
-        {/* Right: Quick Action Hub & Studio Guides (1 col) */}
-        <div className="space-y-6">
-          {/* Quick Hub */}
-          <div className="bg-[#111111] border border-[#222222] rounded-xl p-5">
-            <h3 className="text-sm font-semibold text-white mb-1">Actions Rapides</h3>
-            <p className="text-xs text-[#888888] mb-4">Gérer vos flux et vos contenus en quelques clics.</p>
+        {/* Quick Actions & Tips */}
+        <aside className="lg:col-span-4 space-y-5">
+          <div className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 space-y-4">
+            <div>
+              <h2 className="text-sm font-bold text-white">Actions rapides</h2>
+              <p className="text-xs text-[#71717A] mt-0.5">
+                Créez, importez ou réservez en un clic.
+              </p>
+            </div>
 
             <div className="space-y-2">
-              <Button asChild className="w-full justify-start bg-[#161616] hover:bg-[#202020] text-white border border-[#262626] h-10 text-xs font-medium">
-                <Link href="/studio/episodes/new">
-                  <Play className="w-4 h-4 mr-2.5 text-emerald-400" />
-                  Mettre en ligne un nouvel épisode
-                </Link>
-              </Button>
+              <Link
+                href="/studio/episodes/new"
+                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Play className="w-4 h-4 text-emerald-400" />
+                  Publier un nouvel épisode
+                </span>
+                <ChevronRight className="w-3.5 h-3.5 text-[#71717A]" />
+              </Link>
 
-              <Button asChild className="w-full justify-start bg-[#161616] hover:bg-[#202020] text-white border border-[#262626] h-10 text-xs font-medium">
-                <Link href="/studio/podcasts/new">
-                  <Radio className="w-4 h-4 mr-2.5 text-[#FFBF00]" />
+              <Link
+                href="/studio/podcasts/new"
+                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Radio className="w-4 h-4 text-[#FFBF00]" />
                   Créer une nouvelle émission
-                </Link>
-              </Button>
+                </span>
+                <ChevronRight className="w-3.5 h-3.5 text-[#71717A]" />
+              </Link>
 
-              <Button asChild className="w-full justify-start bg-[#161616] hover:bg-[#202020] text-white border border-[#262626] h-10 text-xs font-medium">
-                <Link href="/studio/import-rss">
-                  <Rss className="w-4 h-4 mr-2.5 text-amber-500" />
+              <Link
+                href="/studio/import-rss"
+                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Rss className="w-4 h-4 text-amber-400" />
                   Connecter un flux RSS
-                </Link>
-              </Button>
+                </span>
+                <ChevronRight className="w-3.5 h-3.5 text-[#71717A]" />
+              </Link>
+
+              <Link
+                href="/studio/import-youtube"
+                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Video className="w-4 h-4 text-red-400" />
+                  Synchroniser YouTube
+                </span>
+                <ChevronRight className="w-3.5 h-3.5 text-[#71717A]" />
+              </Link>
+
+              <Link
+                href="/tarifs"
+                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#FFBF00]/10 hover:bg-[#FFBF00]/15 border border-[#FFBF00]/25 text-xs font-semibold text-[#FFBF00] transition-colors"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Calendar className="w-4 h-4" />
+                  Réserver une session au studio
+                </span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
 
-          {/* Advice card */}
-          <div className="bg-[#111111] border border-[#222222] rounded-xl p-5 text-xs">
-            <div className="flex items-center gap-2 text-white font-medium mb-2">
-              <AlertCircle className="w-4 h-4 text-[#38BDF8]" />
-              <span>Optimisation Audio & Diffusion</span>
+          <div className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 text-xs space-y-3">
+            <div className="flex items-center gap-2 text-white font-semibold">
+              <AlertCircle className="w-4 h-4 text-[#FFBF00]" />
+              <span>Qualité audio recommandée</span>
             </div>
-            <p className="text-[#888888] leading-relaxed mb-3">
-              Privilégiez des fichiers MP3 ou AAC encodés en 128 à 192 kbps pour concilier pureté acoustique et économie de bande passante pour vos auditeurs.
+            <p className="text-[#A1A1AA] leading-relaxed">
+              Privilégiez des fichiers MP3 ou AAC en 128 à 192 kbps pour allier clarté vocale et lecture fluide sur mobile.
             </p>
-            <div className="border-t border-[#1C1C1C] pt-3 flex justify-between text-[#777777]">
-              <span>Qualité recommandée</span>
-              <span className="font-mono text-[#CCCCCC]">44.1 kHz / 128 kbps</span>
+            <div className="border-t border-[#1C1C20] pt-3 flex items-center justify-between text-[#71717A]">
+              <span>Format conseillé</span>
+              <span className="font-mono text-[#E4E4E7]">44.1 kHz · 128 kbps</span>
             </div>
           </div>
-        </div>
-
+        </aside>
       </div>
     </div>
   );

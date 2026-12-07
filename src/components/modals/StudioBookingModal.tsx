@@ -1,7 +1,7 @@
 "use client";
 import { captureEvent } from "@/lib/posthog";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import {
   X,
   Mic,
@@ -16,6 +16,8 @@ import {
   CheckCircle2,
   AlertCircle,
   ChevronRight,
+  ChevronUp,
+  ChevronDown,
   ArrowLeft,
   Check,
   Plus,
@@ -33,6 +35,8 @@ import {
   Rocket,
   Briefcase,
   CalendarClock,
+  ShoppingBag,
+  RotateCcw,
 } from "lucide-react";
 import { fetchApi } from "@/lib/api";
 import { ClientPortal } from "@/components/ui/ClientPortal";
@@ -55,11 +59,23 @@ import {
   StudioOfferItem,
   StudioSpaceInfo,
   computeSlotEndTime,
+  filterAndNormalizeStudioSlots,
   formatClockLabel,
   formatStudioDuration,
   formatTimeSlotRangeLabel,
+  getLatestStartLabel,
+  getMinBookableIsoDate,
   getPackMetadata,
+  isDateBookableIso,
 } from "@/lib/studioBooking";
+import {
+  StudioBookingDraft,
+  clearAllStudioDraft,
+  loadMergedStudioDraft,
+  readLocalStudioDraft,
+  saveServerStudioDraft,
+  writeLocalStudioDraft,
+} from "@/lib/studioDraft";
 
 const STUDIO_WHATSAPP_NUMBER = "22390759090";
 const STUDIO_CONTACT_EMAIL = "studio@bamakopodcast.studio";
@@ -129,7 +145,7 @@ const BASE_FORMULAS: Array<{
     title: "Visite du studio (Gratuite)",
     shortTitle: "Visite du studio",
     tagline: "Découvrez nos locaux, micros Shure SM7B et régie avec notre équipe avant de réserver.",
-    startingLabel: "Gratuit • 30 min ou 1h",
+    startingLabel: "Gratuit • 15 à 30 min max",
     badge: "Gratuit",
   },
   {
@@ -142,24 +158,13 @@ const BASE_FORMULAS: Array<{
 ];
 
 const VISIT_DURATION_CHOICES = [
-  { v: 0.5, l: "30 min (Reco)" },
-  { v: 1, l: "1h" },
+  { v: 0.25, l: "15 min" },
+  { v: 0.5, l: "30 min (Max)" },
 ];
 
 function getDefaultVisitIsoDate(): string {
-  const now = new Date();
-  // Si après 18h ou week-end, proposer le prochain jour ouvré
-  const target = new Date(now);
-  target.setHours(0, 0, 0, 0);
-  if (now.getHours() >= 18 || target.getDay() === 0 || target.getDay() === 6) {
-    do {
-      target.setDate(target.getDate() + 1);
-    } while (target.getDay() === 0 || target.getDay() === 6);
-  }
-  const y = target.getFullYear();
-  const m = String(target.getMonth() + 1).padStart(2, "0");
-  const d = String(target.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+  // Règle stricte : lundi–vendredi uniquement, jamais le même jour
+  return getMinBookableIsoDate();
 }
 
 const STUDIO_LOCATIONS = [
@@ -288,6 +293,8 @@ interface StudioBookingModalProps {
   preselectedService?: string;
   preselectedPack?: StudioOfferItem | null;
   initialNeedType?: StudioNeedType;
+  resumeDraft?: boolean;
+  onDraftChange?: (draft: StudioBookingDraft | null) => void;
 }
 
 export function StudioBookingModal({
@@ -296,6 +303,8 @@ export function StudioBookingModal({
   preselectedService,
   preselectedPack,
   initialNeedType,
+  resumeDraft = false,
+  onDraftChange,
 }: StudioBookingModalProps) {
   const { user, isAuthenticated } = useAuthStore();
 
@@ -344,6 +353,14 @@ export function StudioBookingModal({
   const [availability, setAvailability] = useState<StudioAvailabilityResponse | null>(null);
   const [availabilityError, setAvailabilityError] = useState<string>("");
   const [loadingAvailability, setLoadingAvailability] = useState(false);
+
+  // Panier / brouillon sauvegardé & tiroir récapitulatif mobile
+  const [draftStatus, setDraftStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
+  const [resumedBannerVisible, setResumedBannerVisible] = useState(false);
+  const draftReadyRef = useRef(false);
+  const clearedByActionRef = useRef(false);
+  const latestDraftRef = useRef<StudioBookingDraft | null>(null);
 
   // Charger les offres actives et les espaces depuis le serveur
   useEffect(() => {
@@ -461,11 +478,105 @@ export function StudioBookingModal({
     }
   }, [isOpen, isAuthenticated, user]);
 
-  // Initialiser la pré-sélection à l'ouverture depuis /tarifs
+  const applyDraftToForm = useCallback((draft: StudioBookingDraft) => {
+    setBaseFormula(draft.baseFormula);
+    setSelectedPackKey(draft.selectedPackKey || "Pack Créateur");
+    setStudioLocation(draft.studioLocation || "STUDIO_PRINCIPAL");
+    setDurationHours(
+      draft.baseFormula === "STUDIO_VISIT"
+        ? draft.durationHours <= 0.25
+          ? 0.25
+          : 0.5
+        : draft.durationHours || 2
+    );
+    setIncludeTeaser(draft.baseFormula === "EXPRESS" ? Boolean(draft.includeTeaser) : false);
+    setIncludeBranding(draft.baseFormula !== "STUDIO_VISIT" ? Boolean(draft.includeBranding) : false);
+    setReelsCount(draft.baseFormula !== "STUDIO_VISIT" ? Number(draft.reelsCount) || 0 : 0);
+    const safePreferredDate =
+      draft.preferredDate && isDateBookableIso(draft.preferredDate)
+        ? draft.preferredDate
+        : "";
+    setPreferredDate(safePreferredDate);
+    setSelectedSlotStart(
+      safePreferredDate && draft.selectedSlotStart !== "ACCORD_COMMUN"
+        ? draft.selectedSlotStart || ""
+        : ""
+    );
+    setTimeSlot(
+      safePreferredDate && draft.timeSlot !== "ACCORD_COMMUN" ? draft.timeSlot || "" : ""
+    );
+    setScheduledSessions(
+      Array.isArray(draft.scheduledSessions)
+        ? draft.scheduledSessions.filter(
+            (s) => isDateBookableIso(s.date) && s.timeSlot !== "ACCORD_COMMUN"
+          )
+        : []
+    );
+    setDraftPackDate(
+      draft.draftPackDate && isDateBookableIso(draft.draftPackDate)
+        ? draft.draftPackDate
+        : ""
+    );
+    setParticipantsCount(draft.participantsCount || 2);
+    setAspectRatios(
+      Array.isArray(draft.aspectRatios) && draft.aspectRatios.length > 0
+        ? draft.aspectRatios
+        : ["9:16"]
+    );
+    setSubtitlesNeeded(typeof draft.subtitlesNeeded === "boolean" ? draft.subtitlesNeeded : true);
+    setMediaFilesUrl(draft.mediaFilesUrl || "");
+    setNotes(draft.notes || "");
+    if (draft.contactName) setContactName(draft.contactName);
+    if (draft.podcastName) setPodcastName(draft.podcastName);
+    if (draft.company) setCompany(draft.company);
+    if (draft.email) setEmail(draft.email);
+    if (draft.countryCode) setCountryCode(draft.countryCode);
+    if (draft.phone) setPhone(draft.phone);
+    setCurrentStep(draft.currentStep || 1);
+  }, []);
+
+  // Initialiser la pré-sélection ou reprendre le panier sauvegardé à l'ouverture
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      draftReadyRef.current = false;
+      setMobileSummaryOpen(false);
+      setResumedBannerVisible(false);
+      return;
+    }
+
+    let active = true;
+    draftReadyRef.current = false;
+    clearedByActionRef.current = false;
     setSubmitError("");
     setCreatedBooking(null);
+
+    if (resumeDraft) {
+      const localDraft = readLocalStudioDraft();
+      if (localDraft) {
+        applyDraftToForm(localDraft);
+        setResumedBannerVisible(true);
+        setDraftStatus("saved");
+      }
+
+      if (isAuthenticated) {
+        loadMergedStudioDraft(true).then((merged) => {
+          if (!active) return;
+          if (merged && (!localDraft || merged.updatedAt > localDraft.updatedAt)) {
+            applyDraftToForm(merged);
+            setResumedBannerVisible(true);
+            setDraftStatus("saved");
+          }
+          draftReadyRef.current = true;
+        });
+      } else {
+        draftReadyRef.current = true;
+      }
+
+      return () => {
+        active = false;
+      };
+    }
+
     setSelectedSlotStart("");
     setTimeSlot("");
     setScheduledSessions([]);
@@ -482,6 +593,7 @@ export function StudioBookingModal({
       setReelsCount(0);
       setPreferredDate(getDefaultVisitIsoDate());
       setCurrentStep(2);
+      draftReadyRef.current = true;
       return;
     }
 
@@ -511,11 +623,15 @@ export function StudioBookingModal({
       setPreferredDate("");
       setDraftPackDate(getDefaultVisitIsoDate());
       setCurrentStep(1);
+      draftReadyRef.current = true;
       return;
     }
 
     setCurrentStep(1);
-    if (!preselectedService) return;
+    if (!preselectedService) {
+      draftReadyRef.current = true;
+      return;
+    }
 
     if (s.includes("générique") || s.includes("generique") || s.includes("habillage")) {
       setBaseFormula("OPTIONS_ONLY");
@@ -549,7 +665,12 @@ export function StudioBookingModal({
       // Salle VIP est en cours d'aménagement → toujours repli sur Studio Principal
       setStudioLocation("STUDIO_PRINCIPAL");
     }
-  }, [isOpen, preselectedService, preselectedPack, initialNeedType]);
+
+    draftReadyRef.current = true;
+    return () => {
+      active = false;
+    };
+  }, [isOpen, resumeDraft, isAuthenticated, preselectedService, preselectedPack, initialNeedType, applyDraftToForm]);
 
   const activeAvailabilityDate = isPack ? draftPackDate : preferredDate;
   const activeAvailabilityRoom =
@@ -563,6 +684,22 @@ export function StudioBookingModal({
       setAvailabilityError("");
       return;
     }
+
+    // Règle stricte : lundi–vendredi uniquement et jamais le même jour
+    if (!isDateBookableIso(activeAvailabilityDate)) {
+      setAvailability(null);
+      setAvailabilityError(
+        isWeekendIsoDate(activeAvailabilityDate)
+          ? "Le studio est fermé le samedi et le dimanche. Choisissez un jour du lundi au vendredi."
+          : "Réservation impossible le même jour ou dans le passé (min. 7h d'avance, dès le prochain jour ouvré)."
+      );
+      if (!isPack) {
+        setSelectedSlotStart("");
+        setTimeSlot("");
+      }
+      return;
+    }
+
     let active = true;
     setLoadingAvailability(true);
     setAvailabilityError("");
@@ -579,11 +716,26 @@ export function StudioBookingModal({
     fetchApi<StudioAvailabilityResponse>(`/studio/availability?${params.toString()}`)
       .then((res) => {
         if (!active) return;
-        const data = res?.data || null;
+        const rawData = res?.data || null;
+        const filteredSlots = rawData
+          ? filterAndNormalizeStudioSlots(
+              rawData.slots,
+              activeAvailabilityDate,
+              activeAvailabilityDuration,
+              { isVisit: isStudioVisit }
+            )
+          : [];
+        const data = rawData
+          ? {
+              ...rawData,
+              openingHours: { start: "09:00", end: "18:00" },
+              slots: filteredSlots,
+            }
+          : null;
         setAvailability(data);
 
         if (!isPack && data && Array.isArray(data.slots)) {
-          if (selectedSlotStart && selectedSlotStart !== "ACCORD_COMMUN") {
+          if (selectedSlotStart) {
             const matching = data.slots.find((sl) => sl.start === selectedSlotStart);
             if (!matching || !matching.available) {
               const firstAvail = data.slots.find((sl) => sl.available);
@@ -599,12 +751,15 @@ export function StudioBookingModal({
               const endTime = computeSlotEndTime(matching.start, durationHours);
               setTimeSlot(endTime ? `${matching.start}-${endTime}` : matching.start);
             }
-          } else if (!selectedSlotStart) {
+          } else {
             const firstAvail = data.slots.find((sl) => sl.available);
             if (firstAvail) {
               const endTime = computeSlotEndTime(firstAvail.start, durationHours);
               setSelectedSlotStart(firstAvail.start);
               setTimeSlot(endTime ? `${firstAvail.start}-${endTime}` : firstAvail.start);
+            } else {
+              setSelectedSlotStart("");
+              setTimeSlot("");
             }
           }
         }
@@ -850,15 +1005,135 @@ export function StudioBookingModal({
     return "CUSTOM";
   }, [baseFormula, packMeta.isQuote, reelsCount, includeBranding]);
 
-  useEscapeDismiss(isOpen, onClose, !isSubmitting);
+  // Snapshot structuré du panier / brouillon courant
+  const currentDraftSnapshot = useMemo<StudioBookingDraft>(() => {
+    const summaryParts: string[] = [pricing.activeFormulaTitle];
+    if (isStudioSession) {
+      summaryParts.push(`${pricing.activeSpace.title} (${durationHours}h)`);
+    } else if (isStudioVisit) {
+      summaryParts.push(formatStudioDuration(durationHours) || "30 min");
+    }
+    if (effectiveTeaser) summaryParts.push("+ Teaser");
+    if (!isStudioVisit && includeBranding) summaryParts.push("+ Habillage");
+    if (!isStudioVisit && reelsCount > 0) summaryParts.push(`+ ${reelsCount} Reel${reelsCount > 1 ? "s" : ""}`);
+
+    const safeStep: 1 | 2 | 3 = currentStep === 3 ? 3 : currentStep === 2 ? 2 : 1;
+
+    return {
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      currentStep: safeStep,
+      baseFormula,
+      selectedPackKey: selectedPack?.name || selectedPackKey,
+      studioLocation,
+      durationHours: isStudioVisit ? (durationHours <= 0.25 ? 0.25 : 0.5) : durationHours,
+      includeTeaser: effectiveTeaser,
+      includeBranding: !isStudioVisit && includeBranding,
+      reelsCount: isStudioVisit ? 0 : reelsCount,
+      preferredDate,
+      selectedSlotStart,
+      timeSlot,
+      scheduledSessions,
+      draftPackDate,
+      participantsCount,
+      aspectRatios,
+      subtitlesNeeded,
+      mediaFilesUrl,
+      notes,
+      contactName,
+      podcastName,
+      company,
+      email,
+      countryCode,
+      phone,
+      summaryTitle: summaryParts.join(" · "),
+      summaryItems: pricing.items,
+      estimatedTotal: pricing.total,
+      formattedTotal: pricing.formattedTotal,
+    };
+  }, [
+    pricing,
+    isStudioSession,
+    isStudioVisit,
+    durationHours,
+    effectiveTeaser,
+    includeBranding,
+    reelsCount,
+    currentStep,
+    baseFormula,
+    selectedPack,
+    selectedPackKey,
+    studioLocation,
+    preferredDate,
+    selectedSlotStart,
+    timeSlot,
+    scheduledSessions,
+    draftPackDate,
+    participantsCount,
+    aspectRatios,
+    subtitlesNeeded,
+    mediaFilesUrl,
+    notes,
+    contactName,
+    podcastName,
+    company,
+    email,
+    countryCode,
+    phone,
+  ]);
+
+  // Sauvegarde automatique dans localStorage + PUT /api/v1/studio/draft (avec debounce)
+  useEffect(() => {
+    if (!isOpen || currentStep === 4 || !draftReadyRef.current || clearedByActionRef.current) {
+      return;
+    }
+
+    latestDraftRef.current = currentDraftSnapshot;
+    setDraftStatus("saving");
+
+    const localTimer = window.setTimeout(() => {
+      writeLocalStudioDraft(currentDraftSnapshot);
+      onDraftChange?.(currentDraftSnapshot);
+      if (!isAuthenticated) {
+        setDraftStatus("saved");
+      }
+    }, 250);
+
+    let serverTimer: number | undefined;
+    if (isAuthenticated) {
+      serverTimer = window.setTimeout(() => {
+        saveServerStudioDraft(currentDraftSnapshot).finally(() => {
+          setDraftStatus("saved");
+        });
+      }, 750);
+    }
+
+    return () => {
+      window.clearTimeout(localTimer);
+      if (serverTimer !== undefined) {
+        window.clearTimeout(serverTimer);
+      }
+    };
+  }, [isOpen, currentStep, isAuthenticated, currentDraftSnapshot, onDraftChange]);
+
+  useEscapeDismiss(isOpen, () => {
+    if (currentStep !== 4 && !clearedByActionRef.current && latestDraftRef.current) {
+      writeLocalStudioDraft(latestDraftRef.current);
+      if (isAuthenticated) {
+        void saveServerStudioDraft(latestDraftRef.current);
+      }
+      onDraftChange?.(latestDraftRef.current);
+    }
+    onClose();
+  }, !isSubmitting);
 
   if (!isOpen) return null;
 
   const isSelectedSlotValid = (() => {
     if (!needsCalendarSlots || !preferredDate) return true;
-    if (selectedSlotStart === "ACCORD_COMMUN" || timeSlot === "ACCORD_COMMUN") return true;
-    if (!selectedSlotStart || !timeSlot) return false;
-    if (!availability || !Array.isArray(availability.slots)) return true;
+    if (!isDateBookableIso(preferredDate)) return false;
+    if (!selectedSlotStart || !timeSlot || selectedSlotStart === "ACCORD_COMMUN") return false;
+    if (!availability || !Array.isArray(availability.slots)) return false;
     const match = availability.slots.find((sl) => sl.start === selectedSlotStart);
     return Boolean(match && match.available);
   })();
@@ -1251,6 +1526,11 @@ export function StudioBookingModal({
       }
 
       captureEvent("studio_booking_submitted");
+      // Effacer automatiquement le brouillon/panier dès validation de la réservation
+      clearedByActionRef.current = true;
+      latestDraftRef.current = null;
+      await clearAllStudioDraft(isAuthenticated);
+      onDraftChange?.(null);
       setCreatedBooking(res.data);
       setCurrentStep(4);
 
@@ -1292,10 +1572,46 @@ export function StudioBookingModal({
   };
 
   const handleCloseAndReset = () => {
+    // Sauvegarder immédiatement le brouillon en cours si la réservation n'a pas encore été validée
+    if (currentStep !== 4 && !clearedByActionRef.current && latestDraftRef.current) {
+      writeLocalStudioDraft(latestDraftRef.current);
+      if (isAuthenticated) {
+        void saveServerStudioDraft(latestDraftRef.current);
+      }
+      onDraftChange?.(latestDraftRef.current);
+    }
     setCurrentStep(1);
     setSubmitError("");
     setCreatedBooking(null);
+    setMobileSummaryOpen(false);
     onClose();
+  };
+
+  const handleClearCartDraft = async () => {
+    clearedByActionRef.current = true;
+    latestDraftRef.current = null;
+    await clearAllStudioDraft(isAuthenticated);
+    onDraftChange?.(null);
+    setBaseFormula("EXPRESS");
+    setStudioLocation("STUDIO_PRINCIPAL");
+    setDurationHours(2);
+    setIncludeTeaser(false);
+    setIncludeBranding(false);
+    setReelsCount(0);
+    setPreferredDate("");
+    setSelectedSlotStart("");
+    setTimeSlot("");
+    setScheduledSessions([]);
+    setDraftPackDate("");
+    setNotes("");
+    setMediaFilesUrl("");
+    setCurrentStep(1);
+    setResumedBannerVisible(false);
+    setDraftStatus("idle");
+    // Réautoriser l'auto-save au prochain changement volontaire
+    window.setTimeout(() => {
+      clearedByActionRef.current = false;
+    }, 300);
   };
 
   const handleSelectBaseFormula = (formulaId: BaseFormulaId) => {
@@ -1341,61 +1657,81 @@ export function StudioBookingModal({
     <ClientPortal>
       <div
         onPointerDown={backdropPointerDown(handleCloseAndReset, !isSubmitting)}
-        className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-sm animate-fade-in select-none overflow-y-auto"
+        className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-sm animate-fade-in select-none"
       >
-        <div className="relative w-full max-w-2xl bg-[#121212] border border-[#262626] rounded-3xl p-5 sm:p-7 text-white shadow-2xl my-auto space-y-5">
-          {/* Header & Fil d'ariane */}
-          <div className="flex items-start justify-between border-b border-[#202020] pb-4 gap-3">
+        <div
+          className={`relative w-full ${
+            currentStep === 4 ? "max-w-2xl" : "max-w-4xl"
+          } max-h-[92vh] bg-[#121212] border border-[#262626] rounded-3xl text-white shadow-2xl flex flex-col overflow-hidden`}
+        >
+          {/* Header & Fil d'ariane (toujours épinglé en haut) */}
+          <div className="shrink-0 flex items-start justify-between border-b border-[#202020] px-5 sm:px-7 pt-5 pb-4 gap-3 bg-[#121212]">
             <div className="space-y-1.5 min-w-0">
               <div className="flex items-center gap-2.5">
                 <span className="p-2 rounded-xl bg-[#1C1C1C] text-[#FFBF00] border border-[#2E2E2E] shrink-0">
                   {isStudioVisit ? <Compass className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
                 </span>
                 <div className="min-w-0">
-                  <h2 className="text-lg sm:text-xl font-bold text-white leading-tight">
-                    {isStudioVisit
-                      ? "Réserver une visite du studio (Gratuit)"
-                      : "Réserver le Studio Bamako Podcast"}
-                  </h2>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-lg sm:text-xl font-bold text-white leading-tight">
+                      {isStudioVisit
+                        ? "Réserver une visite du studio (Gratuit)"
+                        : "Réserver le Studio Bamako Podcast"}
+                    </h2>
+                    {currentStep !== 4 && resumedBannerVisible && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFBF00]/15 border border-[#FFBF00]/40 text-[#FFBF00] text-[10px] font-bold">
+                        <ShoppingBag className="w-3 h-3" />
+                        Panier repris
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs text-[#8E8E8E]">
                     {isStudioVisit
-                      ? "Choisissez un créneau disponible pour visiter nos locaux et rencontrer notre équipe."
-                      : "Composez votre formule sur mesure avec estimation immédiate."}
+                      ? "Visite gratuite de 15 à 30 min max au Studio Principal pour découvrir nos équipements."
+                      : "Composez votre formule sur mesure — cumul en direct et sauvegarde automatique."}
                   </p>
                 </div>
               </div>
 
               {currentStep !== 4 && (
                 <div className="flex flex-wrap items-center gap-1.5 pt-2 text-[11px] sm:text-xs">
-                  <span
-                    className={`flex items-center gap-1.5 font-semibold px-2.5 py-1 rounded-lg ${
+                  <button
+                    type="button"
+                    onClick={() => setCurrentStep(1)}
+                    className={`flex items-center gap-1.5 font-semibold px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
                       currentStep === 1
                         ? "bg-[#FFBF00] text-black font-bold"
-                        : "bg-[#1E1E1E] text-[#8E8E8E]"
+                        : "bg-[#1E1E1E] text-[#8E8E8E] hover:text-white"
                     }`}
                   >
                     1. Formule & Options
-                  </span>
+                  </button>
                   <ChevronRight className="w-3.5 h-3.5 text-[#555]" />
-                  <span
-                    className={`flex items-center gap-1.5 font-semibold px-2.5 py-1 rounded-lg ${
+                  <button
+                    type="button"
+                    disabled={!canGoToStep2()}
+                    onClick={() => canGoToStep2() && setCurrentStep(2)}
+                    className={`flex items-center gap-1.5 font-semibold px-2.5 py-1 rounded-lg transition-colors cursor-pointer disabled:opacity-45 ${
                       currentStep === 2
                         ? "bg-[#FFBF00] text-black font-bold"
-                        : "bg-[#1E1E1E] text-[#8E8E8E]"
+                        : "bg-[#1E1E1E] text-[#8E8E8E] hover:text-white"
                     }`}
                   >
                     2. Planning & Détails
-                  </span>
+                  </button>
                   <ChevronRight className="w-3.5 h-3.5 text-[#555]" />
-                  <span
-                    className={`flex items-center gap-1.5 font-semibold px-2.5 py-1 rounded-lg ${
+                  <button
+                    type="button"
+                    disabled={!canGoToStep2() || !canGoToStep3()}
+                    onClick={() => canGoToStep2() && canGoToStep3() && setCurrentStep(3)}
+                    className={`flex items-center gap-1.5 font-semibold px-2.5 py-1 rounded-lg transition-colors cursor-pointer disabled:opacity-45 ${
                       currentStep === 3
                         ? "bg-[#FFBF00] text-black font-bold"
-                        : "bg-[#1E1E1E] text-[#8E8E8E]"
+                        : "bg-[#1E1E1E] text-[#8E8E8E] hover:text-white"
                     }`}
                   >
                     3. Coordonnées
-                  </span>
+                  </button>
                 </div>
               )}
             </div>
@@ -1410,13 +1746,25 @@ export function StudioBookingModal({
             </button>
           </div>
 
-          {/* Message d'erreur global */}
-          {submitError && (
-            <div className="p-3.5 rounded-xl bg-red-950/40 border border-red-800/60 text-red-200 text-xs flex items-center gap-2.5">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
-              <span>{submitError}</span>
-            </div>
-          )}
+          {/* Corps scrollable */}
+          <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-5 custom-scrollbar">
+            {/* Message d'erreur global */}
+            {submitError && (
+              <div className="p-3.5 rounded-xl bg-red-950/40 border border-red-800/60 text-red-200 text-xs flex items-center gap-2.5">
+                <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+                <span>{submitError}</span>
+              </div>
+            )}
+
+            {/* Mise en page 2 colonnes sur desktop (Steps 1-3) : formulaire à gauche + cumul sticky à droite */}
+            <div
+              className={
+                currentStep !== 4
+                  ? "grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_285px] gap-6 items-start"
+                  : ""
+              }
+            >
+              <div className="min-w-0 space-y-5">
 
           {/* ========================================================================= */}
           {/* ÉTAPE 1 : FORMULE DE BASE + ESPACE & DURÉE + OPTIONS COMPLÉMENTAIRES     */}
@@ -1533,8 +1881,8 @@ export function StudioBookingModal({
                       </button>
                     ))}
                   </div>
-                  <p className="text-[11px] text-[#A0A0A0] leading-relaxed">
-                    Visite guidée du Studio Principal, découverte du matériel (Shure SM7B, caméras 4K, régie) et échanges sur votre projet.
+                    <p className="text-[11px] text-[#A0A0A0] leading-relaxed">
+                    Visite guidée du Studio Principal (15 à 30 min max), découverte du matériel (Shure SM7B, caméras 4K, régie) et échanges sur votre projet.
                   </p>
                 </div>
               )}
@@ -1700,7 +2048,7 @@ export function StudioBookingModal({
                   <div className="p-3 rounded-xl bg-[#161616] border border-[#282828] text-[11px] text-[#BDBDBD] flex items-start gap-2 leading-relaxed">
                     <CalendarClock className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
                     <span>
-                      <strong className="text-white">Règles des packs :</strong> Modification gratuite de vos créneaux jusqu&apos;à 24h avant chaque séance (email envoyé à toutes les parties). Annulation à moins de 24h décomptée · Paiement d&apos;avance.
+                      <strong className="text-white">Règles des packs :</strong> Modification gratuite de vos créneaux jusqu&apos;à <strong className="text-white">72h ouvrées</strong> avant chaque séance (samedi &amp; dimanche non comptés). Annulation à moins de <strong className="text-white">48h ouvrées</strong> décomptée · Paiement d&apos;avance.
                     </span>
                   </div>
                 </div>
@@ -2087,11 +2435,11 @@ export function StudioBookingModal({
                   </h3>
                   <p className="text-xs text-[#8E8E8E]">
                     {isStudioVisit
-                      ? "Sélectionnez un jour et un horaire disponible au Studio Principal (30 min ou 1h, gratuit)."
+                      ? "Sélectionnez un jour et un horaire disponible au Studio Principal (15 à 30 min max, gratuit)."
                       : isPack
                       ? packMeta.maxSessions === 1
-                        ? "Sélectionnez votre jour et créneau de tournage disponible (1 séance incluse, modifiable jusqu'à 24h avant)."
-                        : `Sélectionnez jusqu'à ${packMeta.maxSessions} jours et créneaux disponibles. Vous pourrez les modifier gratuitement jusqu'à 24h avant chaque séance.`
+                        ? "Sélectionnez votre jour et créneau de tournage disponible (1 séance incluse, modifiable jusqu'à 72h ouvrées avant, hors sam. & dim.)."
+                        : `Sélectionnez jusqu'à ${packMeta.maxSessions} jours et créneaux disponibles. Modifiables gratuitement jusqu'à 72h ouvrées avant chaque séance (sam. & dim. non comptés).`
                       : "Choisissez une date pour afficher en direct les créneaux disponibles façon Calendly."}
                   </p>
                 </div>
@@ -2137,7 +2485,7 @@ export function StudioBookingModal({
               {/* ===================================================================== */}
               {isPack ? (
                 <div className="space-y-4">
-                  {/* Bandeau progression + règle 24h */}
+                  {/* Bandeau progression + règle 72h ouvrées */}
                   <div className="p-3.5 rounded-2xl bg-[#1A1710] border border-[#FFBF00]/35 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold text-white flex items-center gap-1.5">
@@ -2158,7 +2506,7 @@ export function StudioBookingModal({
                       </span>
                     </div>
                     <p className="text-[11px] text-[#E5D399] leading-relaxed">
-                      Choisissez vos jours de tournage dès maintenant (ou planifiez le reste plus tard). Vos créneaux sont <strong className="text-white">modifiables gratuitement jusqu&apos;à 24h avant</strong> chaque séance et chaque modification est envoyée par email à toutes les parties.
+                      Choisissez vos jours de tournage dès maintenant (ou planifiez le reste plus tard). Vos créneaux sont <strong className="text-white">modifiables gratuitement jusqu&apos;à 72h ouvrées avant</strong> chaque séance (samedi &amp; dimanche non comptés). Annulation à moins de <strong className="text-white">48h ouvrées</strong> décomptée.
                     </p>
                   </div>
 
@@ -2332,19 +2680,15 @@ export function StudioBookingModal({
                             </div>
                           ) : (
                             <p className="text-xs text-[#888888] text-center py-3">
-                              Aucun créneau affiché pour cette date. Essayez un autre jour ou ajoutez sur accord commun ci-dessous.
+                              Aucun créneau libre pour cette date (horaires Lun–Ven 09h00–18h00, dernier départ {getLatestStartLabel(packMeta.defaultDurationHours)}, min. 7h d&apos;avance). Essayez un autre jour ouvré.
                             </p>
                           )}
 
-                          <div className="pt-2 border-t border-[#222222] flex flex-wrap items-center justify-between gap-2">
-                            <button
-                              type="button"
-                              onClick={() => handleAddPackSession("ACCORD_COMMUN", "ACCORD_COMMUN")}
-                              className="px-3 py-1.5 rounded-lg text-[11px] font-bold border bg-[#181818] text-amber-300 border-dashed border-amber-500/40 hover:border-amber-400 transition-colors cursor-pointer"
-                            >
-                              + Ajouter cette date sur accord commun
-                            </button>
-                            <span className="text-[10px] text-[#8E8E8E]">
+                          <div className="pt-2 border-t border-[#222222] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#8E8E8E]">
+                            <span>
+                              Lun–Ven 09h00–18h00 · Fin max 18h00 (dernier départ {getLatestStartLabel(packMeta.defaultDurationHours)}) · Min. 7h d&apos;avance
+                            </span>
+                            <span>
                               Vous pouvez choisir plusieurs dates différentes
                             </span>
                           </div>
@@ -2407,11 +2751,7 @@ export function StudioBookingModal({
                         </span>
                       </label>
                       <p className="text-[11px] text-[#8E8E8E] mt-0.5">
-                        Durée : {formatStudioDuration(durationHours)} • Horaires{" "}
-                        {availability?.openingHours
-                          ? `${formatClockLabel(availability.openingHours.start)} – ${formatClockLabel(availability.openingHours.end)}`
-                          : "09h00 – 20h00"}{" "}
-                        (Bamako)
+                        Durée : {formatStudioDuration(durationHours)} • Lun–Ven 09h00 – 18h00 (fin max 18h00, dernier départ {getLatestStartLabel(durationHours, isStudioVisit)}) • Min. 7h d&apos;avance
                       </p>
                     </div>
 
@@ -2533,37 +2873,18 @@ export function StudioBookingModal({
                     </div>
                   ) : (
                     <p className="text-xs text-[#888888] text-center py-4">
-                      Aucun créneau affiché pour cette date. Vous pouvez choisir un autre jour ou demander un accord commun ci-dessous.
+                      Aucun créneau libre pour cette date (Lun–Ven 09h00–18h00, fin max 18h00, min. 7h d&apos;avance). Essayez un autre jour ouvré.
                     </p>
                   )}
 
-                  {/* Option flexible sur accord commun */}
-                  <div className="pt-2 border-t border-[#222222] flex flex-wrap items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedSlotStart("ACCORD_COMMUN");
-                        setTimeSlot("ACCORD_COMMUN");
-                      }}
-                      className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
-                        selectedSlotStart === "ACCORD_COMMUN" || timeSlot === "ACCORD_COMMUN"
-                          ? "bg-[#FFBF00] text-black border-[#FFBF00]"
-                          : "bg-[#181818] text-amber-300 border-dashed border-amber-500/40 hover:border-amber-400"
-                      }`}
-                    >
-                      Autre horaire / Soirée (sur accord commun)
-                    </button>
-
-                    {formattedSelectedSlot && (
+                  {formattedSelectedSlot && (
+                    <div className="pt-2 border-t border-[#222222] flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] text-[#9A9A9A]">
+                        Ouvert du lundi au vendredi (09h00–18h00) · Jamais le même jour
+                      </span>
                       <span className="text-[11px] font-semibold text-[#FFBF00]">
                         Sélection : {formattedSelectedSlot}
                       </span>
-                    )}
-                  </div>
-
-                  {isCommonAgreement && (
-                    <div className="p-2.5 rounded-xl bg-amber-950/30 border border-amber-500/30 text-[11px] text-amber-300">
-                      Demande hors plage standard : ce jour ou cet horaire fera l&apos;objet d&apos;un accord commun avec notre régisseur.
                     </div>
                   )}
 
@@ -2571,7 +2892,7 @@ export function StudioBookingModal({
                   <div className="p-3 rounded-xl bg-[#1A1710] border border-[#FFBF00]/30 text-[11px] text-[#E5D399] flex items-start gap-2 leading-relaxed">
                     <Info className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
                     <span>
-                      Votre créneau est soumis à confirmation par notre équipe (vous recevrez un email). Modifiable gratuitement jusqu&apos;à 24h avant la séance.
+                      Votre créneau est soumis à confirmation par notre équipe (vous recevrez un email). Modifiable gratuitement jusqu&apos;à <strong className="text-white">72h ouvrées</strong> avant la séance (sam. &amp; dim. non comptés) · Annulation à moins de <strong className="text-white">48h ouvrées</strong> décomptée.
                     </span>
                   </div>
                 </div>
@@ -2947,8 +3268,10 @@ export function StudioBookingModal({
                 <span>
                   <strong className="text-white">Processus de validation :</strong>{" "}
                   {isPack
-                    ? "Vos créneaux sont soumis à confirmation par notre équipe (email envoyé à toutes les parties). Modification gratuite jusqu'à 24h avant chaque séance · Annulation < 24h décomptée · Paiement d'avance à la validation."
-                    : "Votre créneau est soumis à confirmation par notre équipe (vous recevrez un email). Aucun paiement immédiat requis."}
+                    ? "Vos créneaux sont soumis à confirmation par notre équipe (email envoyé à toutes les parties). Modification gratuite jusqu'à 72h ouvrées avant chaque séance (samedi & dimanche non comptés) · Annulation < 48h ouvrées décomptée · Paiement d'avance à la validation."
+                    : isStudioVisit
+                    ? "Votre visite gratuite (15 à 30 min max) est soumise à confirmation par notre équipe. Modifiable gratuitement jusqu'à 72h ouvrées avant (sam. & dim. non comptés)."
+                    : "Votre créneau est soumis à confirmation par notre équipe (vous recevrez un email). Modification gratuite jusqu'à 72h ouvrées avant la séance (samedi & dimanche non comptés) · Annulation < 48h ouvrées décomptée. Aucun paiement immédiat requis."}
                 </span>
               </div>
 
@@ -2986,6 +3309,177 @@ export function StudioBookingModal({
               </div>
             </form>
           )}
+              </div>
+
+              {/* ===================================================================== */}
+              {/* COLONNE DROITE STICKY (DESKTOP) : PANIER & CUMUL EN DIRECT PERMANENT */}
+              {/* ===================================================================== */}
+              {currentStep !== 4 && (
+                <aside className="hidden lg:block sticky top-0">
+                  <div className="rounded-2xl bg-[#161616] border border-[#2C2C2C] p-4 space-y-3.5 shadow-xl">
+                    {/* En-tête du panier + statut sauvegarde */}
+                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#242424]">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="p-1.5 rounded-lg bg-[#FFBF00]/15 text-[#FFBF00] shrink-0">
+                          <ShoppingBag className="w-4 h-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-black text-white leading-tight">
+                            Votre panier studio
+                          </p>
+                          <p className="text-[10px] text-[#8E8E8E]">
+                            Cumul en direct
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold border shrink-0 ${
+                          draftStatus === "saving"
+                            ? "bg-amber-500/10 text-amber-300 border-amber-500/30"
+                            : "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
+                        }`}
+                        title={
+                          isAuthenticated
+                            ? "Sauvegardé sur votre appareil et votre compte"
+                            : "Sauvegardé automatiquement sur cet appareil"
+                        }
+                      >
+                        {draftStatus === "saving" ? (
+                          <Loader2 className="w-2.5 h-2.5 animate-spin" />
+                        ) : (
+                          <CheckCircle2 className="w-2.5 h-2.5" />
+                        )}
+                        <span>{draftStatus === "saving" ? "Sauvegarde…" : "Sauvegardé"}</span>
+                      </span>
+                    </div>
+
+                    {/* Détail ligne par ligne */}
+                    {pricing.items.length > 0 ? (
+                      <div className="space-y-2.5 max-h-56 overflow-y-auto pr-0.5 custom-scrollbar">
+                        {pricing.items.map((item) => (
+                          <div
+                            key={item.id}
+                            className="flex items-start justify-between gap-2 text-[11px]"
+                          >
+                            <div className="min-w-0">
+                              <p className="font-semibold text-white leading-snug break-words">
+                                {item.label}
+                              </p>
+                              <p className="text-[10px] text-[#8A8A8A] leading-snug">
+                                {item.detail}
+                              </p>
+                            </div>
+                            <span
+                              className={`font-mono font-bold shrink-0 whitespace-nowrap ${
+                                item.amount === 0
+                                  ? item.id === "pack" && packMeta.isQuote
+                                    ? "text-[#FFBF00]"
+                                    : "text-emerald-400"
+                                  : "text-white"
+                              }`}
+                            >
+                              {item.amount === 0
+                                ? item.id === "pack" && packMeta.isQuote
+                                  ? "Sur devis"
+                                  : "Gratuit"
+                                : formatFcfa(item.amount)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-amber-300 leading-relaxed">
+                        Sélectionnez au moins une option pour calculer le total.
+                      </p>
+                    )}
+
+                    {/* Date(s) choisies si renseignées */}
+                    {(isPack && scheduledSessions.length > 0) || (!isPack && preferredDate) ? (
+                      <div className="pt-2.5 border-t border-[#242424] space-y-1">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#888888]">
+                          {isPack
+                            ? `Planning (${scheduledSessions.length}/${packMeta.maxSessions})`
+                            : "Créneau choisi"}
+                        </p>
+                        {isPack ? (
+                          <div className="space-y-1 max-h-24 overflow-y-auto pr-0.5">
+                            {scheduledSessions.map((sess, idx) => (
+                              <p
+                                key={`${sess.date}-${sess.timeSlot}-${idx}`}
+                                className="text-[10px] text-[#D4D4D4] capitalize truncate"
+                              >
+                                <strong className="text-[#FFBF00]">S{idx + 1}:</strong>{" "}
+                                {formatDateFr(sess.date)} · {formatTimeSlotRangeLabel(sess.timeSlot)}
+                              </p>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-[11px] text-[#D4D4D4] capitalize leading-snug">
+                            {formatDateFr(preferredDate)}
+                            {formattedSelectedSlot ? (
+                              <span className="block text-[#FFBF00] font-semibold normal-case">
+                                {formattedSelectedSlot}
+                              </span>
+                            ) : null}
+                          </p>
+                        )}
+                      </div>
+                    ) : null}
+
+                    {/* Total estimé en FCFA */}
+                    <div className="pt-3 border-t border-[#2B2B2B] space-y-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="text-xs font-bold text-[#CCCCCC]">Total estimé</span>
+                        <span
+                          className={`text-base font-mono font-black text-right leading-tight ${
+                            isStudioVisit ? "text-emerald-400" : "text-[#FFBF00]"
+                          }`}
+                        >
+                          {pricing.formattedTotal}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-[#7F7F7F]">
+                        {pricing.items.length} élément{pricing.items.length > 1 ? "s" : ""} dans votre sélection
+                      </p>
+                    </div>
+
+                    {/* Rappel compact des règles clés */}
+                    <div className="p-2.5 rounded-xl bg-[#121212] border border-[#242424] space-y-1.5 text-[10px] text-[#9E9E9E] leading-snug">
+                      <p className="flex items-start gap-1.5">
+                        <CalendarClock className="w-3 h-3 text-[#FFBF00] shrink-0 mt-0.5" />
+                        <span>
+                          Modifiable gratuitement jusqu&apos;à <strong className="text-white">72h ouvrées</strong> avant (sam./dim. exclus)
+                        </span>
+                      </p>
+                      <p className="flex items-start gap-1.5">
+                        <AlertCircle className="w-3 h-3 text-amber-400 shrink-0 mt-0.5" />
+                        <span>
+                          Annulation &lt; <strong className="text-white">48h ouvrées</strong> décomptée
+                        </span>
+                      </p>
+                      {isStudioVisit && (
+                        <p className="flex items-start gap-1.5">
+                          <Compass className="w-3 h-3 text-emerald-400 shrink-0 mt-0.5" />
+                          <span>
+                            Visite gratuite : <strong className="text-white">15 à 30 min max</strong>
+                          </span>
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Action vider / recommencer */}
+                    <button
+                      type="button"
+                      onClick={handleClearCartDraft}
+                      className="w-full py-2 rounded-xl bg-[#1B1B1B] hover:bg-red-950/30 border border-[#2A2A2A] hover:border-red-500/40 text-[#9A9A9A] hover:text-red-300 text-[11px] font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Vider le panier</span>
+                    </button>
+                  </div>
+                </aside>
+              )}
+            </div>
 
           {/* ========================================================================= */}
           {/* ÉTAPE 4 : CONFIRMATION RÉELLE DU SERVEUR                                  */}
@@ -3128,6 +3622,95 @@ export function StudioBookingModal({
                 >
                   Fermer
                 </button>
+              </div>
+            </div>
+          )}
+          </div>
+
+          {/* ========================================================================= */}
+          {/* BARRE CUMUL EN DIRECT TOUJOURS VISIBLE SUR MOBILE / TABLETTE (< lg)       */}
+          {/* ========================================================================= */}
+          {currentStep !== 4 && (
+            <div className="lg:hidden shrink-0 border-t border-[#262626] bg-[#151515]/95 backdrop-blur px-4 sm:px-6 py-3 space-y-2.5">
+              {mobileSummaryOpen && pricing.items.length > 0 && (
+                <div className="pb-2.5 border-b border-[#252525] space-y-1.5 max-h-40 overflow-y-auto">
+                  {pricing.items.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-start justify-between gap-3 text-[11px]"
+                    >
+                      <span className="text-[#CCCCCC] min-w-0 truncate">
+                        {item.label}{" "}
+                        <span className="text-[#7E7E7E]">({item.detail})</span>
+                      </span>
+                      <span
+                        className={`font-mono font-bold shrink-0 ${
+                          item.amount === 0
+                            ? item.id === "pack" && packMeta.isQuote
+                              ? "text-[#FFBF00]"
+                              : "text-emerald-400"
+                            : "text-white"
+                        }`}
+                      >
+                        {item.amount === 0
+                          ? item.id === "pack" && packMeta.isQuote
+                            ? "Sur devis"
+                            : "Gratuit"
+                          : formatFcfa(item.amount)}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="pt-1.5 flex items-center justify-between gap-2 text-[10px] text-[#8E8E8E]">
+                    <span>Modif. 72h ouvrées · Annul. 48h ouvrées</span>
+                    <button
+                      type="button"
+                      onClick={handleClearCartDraft}
+                      className="text-red-400 hover:underline font-semibold cursor-pointer"
+                    >
+                      Vider
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setMobileSummaryOpen((o) => !o)}
+                  className="flex items-center gap-2 text-left min-w-0 cursor-pointer"
+                >
+                  <span className="p-1.5 rounded-lg bg-[#FFBF00]/15 text-[#FFBF00] shrink-0">
+                    <ShoppingBag className="w-4 h-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold text-white flex items-center gap-1">
+                      <span>
+                        Panier ({pricing.items.length})
+                      </span>
+                      {mobileSummaryOpen ? (
+                        <ChevronDown className="w-3.5 h-3.5 text-[#FFBF00]" />
+                      ) : (
+                        <ChevronUp className="w-3.5 h-3.5 text-[#FFBF00]" />
+                      )}
+                    </p>
+                    <p className="text-[10px] text-[#8E8E8E] truncate">
+                      {draftStatus === "saving" ? "Sauvegarde auto…" : "Brouillon sauvegardé"}
+                    </p>
+                  </div>
+                </button>
+
+                <div className="text-right shrink-0">
+                  <span className="text-[10px] text-[#8E8E8E] block leading-none">
+                    Total estimé
+                  </span>
+                  <span
+                    className={`text-sm sm:text-base font-mono font-black ${
+                      isStudioVisit ? "text-emerald-400" : "text-[#FFBF00]"
+                    }`}
+                  >
+                    {pricing.formattedTotal}
+                  </span>
+                </div>
               </div>
             </div>
           )}

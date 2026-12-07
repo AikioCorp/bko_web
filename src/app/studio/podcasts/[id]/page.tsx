@@ -3,9 +3,33 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import {
+  ChevronLeft,
+  Plus,
+  Rss,
+  Video,
+  ExternalLink,
+  Image as ImageIcon,
+} from "lucide-react";
 import { studioApi, timeAgo } from "@/lib/studioApi";
-import { Badge, Btn, Card, Empty, ErrorBanner, Loading, PageHeader, StatCard } from "@/components/admin/ui";
-import { Field, inputCls, LANGUAGES, ReviewNotice, ROLE_LABELS, StatusBadge, Tabs } from "@/components/studio/bits";
+import {
+  Badge,
+  Btn,
+  Card,
+  Empty,
+  ErrorBanner,
+  Loading,
+  StatCard,
+} from "@/components/admin/ui";
+import {
+  Field,
+  inputCls,
+  LANGUAGES,
+  ReviewNotice,
+  ROLE_LABELS,
+  StatusBadge,
+  Tabs,
+} from "@/components/studio/bits";
 
 type Podcast = {
   id: string;
@@ -31,11 +55,27 @@ type Episode = {
   season?: { number: number } | null;
   mediaSources: { type: string; provider?: string | null }[];
 };
-type Season = { id: string; number: number; title?: string | null; _count: { episodes: number } };
-type Member = { userId: string; role: string; user: { id: string; fullName: string; email: string } };
+type Season = {
+  id: string;
+  number: number;
+  title?: string | null;
+  _count: { episodes: number };
+};
+type Member = {
+  userId: string;
+  role: string;
+  user: { id: string; fullName: string; email: string };
+};
 type Invitation = { id: string; email: string; role: string; expiresAt: string };
 type Analytics = {
-  totals: { plays: number; qualifiedPlays: number; completedPlays: number; listeningMinutes: number; followers: number; newFollowers: number };
+  totals: {
+    plays: number;
+    qualifiedPlays: number;
+    completedPlays: number;
+    listeningMinutes: number;
+    followers: number;
+    newFollowers: number;
+  };
   series: { date: string; plays: number }[];
   topEpisodes: { episodeId: string; title: string; plays: number }[];
 };
@@ -67,75 +107,153 @@ export default function StudioPodcastPage() {
     load();
   }, [load]);
 
-  if (error) return <div className="w-full px-4 py-8"><ErrorBanner message={error} onRetry={load} /></div>;
+  if (error)
+    return (
+      <div className="w-full py-4">
+        <ErrorBanner message={error} onRetry={load} />
+      </div>
+    );
   if (!podcast) return <Loading />;
 
   const canWrite = ["OWNER", "ADMIN", "EDITOR"].includes(podcast.userRole);
   const canManage = ["OWNER", "ADMIN"].includes(podcast.userRole);
 
   return (
-    <div className="w-full px-4 py-8 space-y-6">
-      <Link href="/studio" className="text-xs text-gray-400 hover:text-white">
-        ← Studio
+    <div className="w-full space-y-6 pb-16">
+      <Link
+        href="/studio/podcasts"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white transition-colors"
+      >
+        <ChevronLeft className="w-3.5 h-3.5" />
+        <span>Retour à mes émissions</span>
       </Link>
-      <div className="flex flex-wrap items-start gap-5">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={podcast.cover} alt="" className="w-24 h-24 rounded-xl object-cover bg-[#262626]" />
-        <div className="flex-1 min-w-[220px] space-y-2">
-          <h1 className="text-2xl font-extrabold text-white">{podcast.name}</h1>
-          <div className="flex flex-wrap gap-2">
-            <StatusBadge status={podcast.status} kind="podcast" />
-            <Badge>{ROLE_LABELS[podcast.userRole] ?? podcast.userRole}</Badge>
-            <Badge>{podcast._count.episodes} épisodes</Badge>
-            <Badge>{podcast._count.followers} abonnés</Badge>
+
+      {/* Hero Header Card */}
+      <div className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="flex items-start gap-4 min-w-0">
+          {podcast.cover ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={podcast.cover}
+              alt={podcast.name}
+              className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover bg-[#18181B] border border-[#27272A] shrink-0"
+            />
+          ) : (
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#18181B] border border-[#27272A] flex items-center justify-center shrink-0">
+              <ImageIcon className="w-7 h-7 text-[#52525B]" />
+            </div>
+          )}
+
+          <div className="min-w-0 space-y-2">
+            <h1 className="text-2xl font-headline font-bold text-white tracking-tight break-words">
+              {podcast.name}
+            </h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge status={podcast.status} kind="podcast" />
+              <Badge>{ROLE_LABELS[podcast.userRole] ?? podcast.userRole}</Badge>
+              <Badge>{podcast._count.episodes} épisode(s)</Badge>
+              <Badge>{podcast._count.followers} abonné(s)</Badge>
+            </div>
+            {podcast.slug && (
+              <a
+                href={`/podcasts/${podcast.slug}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#A1A1AA] hover:text-[#FFBF00] transition-colors"
+              >
+                <span>Voir la page publique</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {canWrite && (
-            <Link href={`/studio/podcasts/${podcast.id}/episodes/new`}>
-              <Btn variant="primary">Ajouter un épisode</Btn>
+
+        {canWrite && (
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link
+              href={`/studio/podcasts/${podcast.id}/rss`}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
+            >
+              <Rss className="w-3.5 h-3.5 text-[#FFBF00]" />
+              <span>Flux RSS</span>
             </Link>
-          )}
-          {canWrite && (
-            <Link href={`/studio/podcasts/${podcast.id}/rss`}>
-              <Btn>Importer un flux RSS</Btn>
+            <Link
+              href={`/studio/podcasts/${podcast.id}/youtube`}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
+            >
+              <Video className="w-3.5 h-3.5 text-red-400" />
+              <span>YouTube</span>
             </Link>
-          )}
-        </div>
+            <Link
+              href={`/studio/podcasts/${podcast.id}/episodes/new`}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FFBF00] hover:bg-[#E5AC00] text-[#09090B] text-xs font-bold transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Ajouter un épisode</span>
+            </Link>
+          </div>
+        )}
       </div>
 
       <ReviewNotice status={podcast.status} />
       {podcast.status === "DRAFT" && podcast.reviewNote && (
-        <div className="bg-red-500/10 border border-red-500/30 text-red-300 text-sm rounded-xl p-4">
+        <div className="bg-red-500/10 border border-red-500/25 text-red-300 text-xs sm:text-sm rounded-2xl p-4">
           Votre podcast a été renvoyé par la modération : {podcast.reviewNote}
         </div>
       )}
       {podcast.status === "SUSPENDED" && (
-        <div className="bg-red-500/10 border border-red-500/30 text-red-300 text-sm rounded-xl p-4">
+        <div className="bg-red-500/10 border border-red-500/25 text-red-300 text-xs sm:text-sm rounded-2xl p-4">
           Ce podcast est suspendu par l&apos;équipe Bamako Podcast. Contactez le support pour en savoir plus.
         </div>
       )}
 
       <Tabs tabs={TABS} active={tab} onChange={setTab} />
 
-      {tab === "episodes" && <EpisodesTab podcastId={podcast.id} canWrite={canWrite} />}
-      {tab === "seasons" && <SeasonsTab podcastId={podcast.id} canWrite={canWrite} canManage={canManage} />}
-      {tab === "team" && <TeamTab podcastId={podcast.id} role={podcast.userRole} />}
+      {tab === "episodes" && (
+        <EpisodesTab podcastId={podcast.id} canWrite={canWrite} />
+      )}
+      {tab === "seasons" && (
+        <SeasonsTab
+          podcastId={podcast.id}
+          canWrite={canWrite}
+          canManage={canManage}
+        />
+      )}
+      {tab === "team" && (
+        <TeamTab podcastId={podcast.id} role={podcast.userRole} />
+      )}
       {tab === "stats" && <StatsTab podcastId={podcast.id} />}
-      {tab === "settings" && <SettingsTab podcast={podcast} canWrite={canWrite} canManage={canManage} onSaved={load} />}
+      {tab === "settings" && (
+        <SettingsTab
+          podcast={podcast}
+          canWrite={canWrite}
+          canManage={canManage}
+          onSaved={load}
+        />
+      )}
     </div>
   );
 }
 
 /* ───────────── Épisodes ───────────── */
-function EpisodesTab({ podcastId, canWrite }: { podcastId: string; canWrite: boolean }) {
+function EpisodesTab({
+  podcastId,
+  canWrite,
+}: {
+  podcastId: string;
+  canWrite: boolean;
+}) {
   const [episodes, setEpisodes] = useState<Episode[] | null>(null);
   const [filter, setFilter] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
     setEpisodes(null);
-    studioApi<Episode[]>(`/creator/podcasts/${podcastId}/episodes${filter ? `?status=${filter}` : ""}`)
+    studioApi<Episode[]>(
+      `/creator/podcasts/${podcastId}/episodes${
+        filter ? `?status=${filter}` : ""
+      }`
+    )
       .then(setEpisodes)
       .catch((e) => setError(e.message));
   }, [podcastId, filter]);
@@ -143,11 +261,23 @@ function EpisodesTab({ podcastId, canWrite }: { podcastId: string; canWrite: boo
   return (
     <div className="space-y-4">
       <div className="flex gap-1.5 flex-wrap">
-        {[["", "Tous"], ["DRAFT", "Brouillons"], ["PENDING_REVIEW", "En validation"], ["SCHEDULED", "Programmés"], ["PUBLISHED", "Publiés"], ["ARCHIVED", "Archivés"]].map(([v, l]) => (
+        {[
+          ["", "Tous"],
+          ["DRAFT", "Brouillons"],
+          ["PENDING_REVIEW", "En validation"],
+          ["SCHEDULED", "Programmés"],
+          ["PUBLISHED", "Publiés"],
+          ["ARCHIVED", "Archivés"],
+        ].map(([v, l]) => (
           <button
             key={v}
+            type="button"
             onClick={() => setFilter(v)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold ${filter === v ? "bg-[#FFBF00] text-[#0B0B0B]" : "bg-[#161616] text-gray-300 border border-[#262626]"}`}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
+              filter === v
+                ? "bg-[#18181B] text-[#FFBF00] ring-1 ring-inset ring-[#FFBF00]/30"
+                : "bg-[#111113] text-[#A1A1AA] border border-[#1F1F23] hover:text-white"
+            }`}
           >
             {l}
           </button>
@@ -156,32 +286,49 @@ function EpisodesTab({ podcastId, canWrite }: { podcastId: string; canWrite: boo
       {error && <ErrorBanner message={error} />}
       {!episodes && !error && <Loading />}
       {episodes && (
-        <Card className="divide-y divide-[#262626]">
+        <Card className="bg-[#111113] border-[#1F1F23] divide-y divide-[#1C1C20] overflow-hidden">
           {episodes.length === 0 ? (
             <Empty>
               Aucun épisode ici.{" "}
               {canWrite && (
-                <Link href={`/studio/podcasts/${podcastId}/episodes/new`} className="text-[#FFBF00] font-bold">
+                <Link
+                  href={`/studio/podcasts/${podcastId}/episodes/new`}
+                  className="text-[#FFBF00] font-semibold hover:underline"
+                >
                   Ajouter un épisode
                 </Link>
               )}
             </Empty>
           ) : (
             episodes.map((e) => (
-              <Link key={e.id} href={`/studio/episodes/${e.id}/edit`} className="p-4 flex flex-wrap items-center justify-between gap-3 hover:bg-[#1c1c1c]">
+              <Link
+                key={e.id}
+                href={`/studio/episodes/${e.id}/edit`}
+                className="p-4 flex flex-wrap items-center justify-between gap-3 hover:bg-[#141417] transition-colors"
+              >
                 <div className="min-w-0">
-                  <p className="font-bold truncate">
+                  <p className="font-semibold text-sm text-white truncate">
                     {e.season ? `S${e.season.number} ` : ""}
                     {e.episodeNumber ? `E${e.episodeNumber} • ` : ""}
                     {e.title}
                   </p>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-[#71717A] mt-0.5">
                     {e.mediaSources.length === 0
                       ? "Aucune source média"
-                      : e.mediaSources.map((m) => (m.provider && m.provider !== "OTHER" ? m.provider : m.type === "VIDEO" ? "Vidéo" : "Audio")).join(" + ")}
+                      : e.mediaSources
+                          .map((m) =>
+                            m.provider && m.provider !== "OTHER"
+                              ? m.provider
+                              : m.type === "VIDEO"
+                              ? "Vidéo"
+                              : "Audio"
+                          )
+                          .join(" + ")}
                     {" • "}
                     {e.status === "SCHEDULED" && e.publishedAt
-                      ? `prévu le ${new Date(e.publishedAt).toLocaleString("fr-FR")}`
+                      ? `prévu le ${new Date(e.publishedAt).toLocaleString(
+                          "fr-FR"
+                        )}`
                       : `modifié ${timeAgo(e.updatedAt)}`}
                   </p>
                 </div>
@@ -196,20 +343,33 @@ function EpisodesTab({ podcastId, canWrite }: { podcastId: string; canWrite: boo
 }
 
 /* ───────────── Saisons ───────────── */
-function SeasonsTab({ podcastId, canWrite, canManage }: { podcastId: string; canWrite: boolean; canManage: boolean }) {
+function SeasonsTab({
+  podcastId,
+  canWrite,
+  canManage,
+}: {
+  podcastId: string;
+  canWrite: boolean;
+  canManage: boolean;
+}) {
   const [seasons, setSeasons] = useState<Season[] | null>(null);
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
 
   const load = useCallback(() => {
-    studioApi<Season[]>(`/creator/podcasts/${podcastId}/seasons`).then(setSeasons).catch((e) => setError(e.message));
+    studioApi<Season[]>(`/creator/podcasts/${podcastId}/seasons`)
+      .then(setSeasons)
+      .catch((e) => setError(e.message));
   }, [podcastId]);
   useEffect(load, [load]);
 
   const add = async () => {
     setError("");
     try {
-      await studioApi(`/creator/podcasts/${podcastId}/seasons`, { method: "POST", body: { title: title.trim() || undefined } });
+      await studioApi(`/creator/podcasts/${podcastId}/seasons`, {
+        method: "POST",
+        body: { title: title.trim() || undefined },
+      });
       setTitle("");
       load();
     } catch (e: any) {
@@ -217,7 +377,12 @@ function SeasonsTab({ podcastId, canWrite, canManage }: { podcastId: string; can
     }
   };
   const remove = async (s: Season) => {
-    if (!window.confirm(`Supprimer la saison ${s.number} ? Ses épisodes sont conservés (sans saison).`)) return;
+    if (
+      !window.confirm(
+        `Supprimer la saison ${s.number} ? Ses épisodes sont conservés (sans saison).`
+      )
+    )
+      return;
     try {
       await studioApi(`/creator/seasons/${s.id}`, { method: "DELETE" });
       load();
@@ -230,27 +395,44 @@ function SeasonsTab({ podcastId, canWrite, canManage }: { podcastId: string; can
     <div className="space-y-4">
       {error && <ErrorBanner message={error} />}
       {canWrite && (
-        <div className="flex gap-2">
-          <input className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Titre de la nouvelle saison (facultatif)" maxLength={200} />
-          <Btn variant="primary" onClick={add}>
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <input
+            className={inputCls}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Titre de la nouvelle saison (facultatif)"
+            maxLength={200}
+          />
+          <Btn
+            variant="primary"
+            className="shrink-0 rounded-xl px-4"
+            onClick={add}
+          >
             Ajouter une saison
           </Btn>
         </div>
       )}
       {!seasons && !error && <Loading />}
       {seasons && (
-        <Card className="divide-y divide-[#262626]">
+        <Card className="bg-[#111113] border-[#1F1F23] divide-y divide-[#1C1C20]">
           {seasons.length === 0 ? (
-            <Empty>Aucune saison. Les épisodes peuvent aussi exister sans saison.</Empty>
+            <Empty>
+              Aucune saison. Les épisodes peuvent aussi exister sans saison.
+            </Empty>
           ) : (
             seasons.map((s) => (
-              <div key={s.id} className="p-4 flex items-center justify-between gap-3">
+              <div
+                key={s.id}
+                className="p-4 flex items-center justify-between gap-3"
+              >
                 <div>
-                  <p className="font-bold">
+                  <p className="font-semibold text-sm text-white">
                     Saison {s.number}
                     {s.title ? ` — ${s.title}` : ""}
                   </p>
-                  <p className="text-xs text-gray-400">{s._count.episodes} épisode(s)</p>
+                  <p className="text-xs text-[#71717A] mt-0.5">
+                    {s._count.episodes} épisode(s)
+                  </p>
                 </div>
                 {canManage && (
                   <Btn variant="danger" onClick={() => remove(s)}>
@@ -273,10 +455,8 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
   const [members, setMembers] = useState<Member[] | null>(null);
   const [invites, setInvites] = useState<Invitation[]>([]);
 
-  // Onglet d'ajout : direct (compte existant) vs invitation (sans compte)
   const [addMode, setAddMode] = useState<"DIRECT" | "INVITE">("DIRECT");
 
-  // Ajout direct
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
@@ -285,7 +465,6 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
   const [directSuccess, setDirectSuccess] = useState<string | null>(null);
   const [directLoading, setDirectLoading] = useState(false);
 
-  // Invitation par email
   const [email, setEmail] = useState("");
   const [inviteRole, setInviteRole] = useState("EDITOR");
   const [link, setLink] = useState("");
@@ -294,8 +473,15 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
 
   const load = useCallback(async () => {
     try {
-      setMembers(await studioApi<Member[]>(`/creator/podcasts/${podcastId}/members`));
-      if (canManage) setInvites(await studioApi<Invitation[]>(`/creator/podcasts/${podcastId}/invitations`));
+      setMembers(
+        await studioApi<Member[]>(`/creator/podcasts/${podcastId}/members`)
+      );
+      if (canManage)
+        setInvites(
+          await studioApi<Invitation[]>(
+            `/creator/podcasts/${podcastId}/invitations`
+          )
+        );
     } catch (e: any) {
       setError(e.message);
     }
@@ -322,7 +508,9 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
     }
     setSearching(true);
     try {
-      const users = await studioApi<any[]>(`/creator/users/search?q=${encodeURIComponent(q.trim())}`);
+      const users = await studioApi<any[]>(
+        `/creator/users/search?q=${encodeURIComponent(q.trim())}`
+      );
       setSearchResults(users || []);
     } catch {
       setSearchResults([]);
@@ -341,7 +529,11 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
         method: "POST",
         body: { userId: selectedUser.id, role: directRole },
       });
-      setDirectSuccess(`Utilisateur ${selectedUser.fullName || selectedUser.email} ajouté avec succès. Ses droits sont immédiatement actifs.`);
+      setDirectSuccess(
+        `Utilisateur ${
+          selectedUser.fullName || selectedUser.email
+        } ajouté avec succès. Ses droits sont immédiatement actifs.`
+      );
       setSelectedUser(null);
       setSearchQuery("");
       setSearchResults([]);
@@ -356,29 +548,34 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
 
   const invite = () =>
     act(async () => {
-      const r = await studioApi<{ invitationToken: string; emailSent: boolean }>(`/creator/podcasts/${podcastId}/invitations`, {
+      const r = await studioApi<{
+        invitationToken: string;
+        emailSent: boolean;
+      }>(`/creator/podcasts/${podcastId}/invitations`, {
         method: "POST",
         body: { email, role: inviteRole },
       });
       setSent(r.emailSent);
-      setLink(`${window.location.origin}/invitations/accept?token=${r.invitationToken}`);
+      setLink(
+        `${window.location.origin}/invitations/accept?token=${r.invitationToken}`
+      );
       setEmail("");
     });
 
-  // Rôles que l'on peut attribuer : seul le propriétaire accorde Propriétaire/Administrateur.
-  const roleOptions = isOwner ? ["OWNER", "ADMIN", "EDITOR", "ANALYST"] : ["EDITOR", "ANALYST"];
+  const roleOptions = isOwner
+    ? ["OWNER", "ADMIN", "EDITOR", "ANALYST"]
+    : ["EDITOR", "ANALYST"];
 
   return (
     <div className="space-y-6">
       {error && <ErrorBanner message={error} />}
       {directSuccess && (
-        <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-xs text-emerald-300 font-medium">
+        <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/25 rounded-2xl text-xs text-emerald-300 font-medium">
           {directSuccess}
         </div>
       )}
 
-      {/* Liste des membres actifs */}
-      <Card className="divide-y divide-[#262626]">
+      <Card className="bg-[#111113] border-[#1F1F23] divide-y divide-[#1C1C20]">
         {!members ? (
           <Loading />
         ) : (
@@ -387,55 +584,85 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
             const isLastOwner = m.role === "OWNER" && ownerCount <= 1;
 
             return (
-              <div key={m.userId} className="p-4 flex flex-wrap items-center justify-between gap-3">
+              <div
+                key={m.userId}
+                className="p-4 flex flex-wrap items-center justify-between gap-3"
+              >
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="font-bold">{m.user.fullName || "Utilisateur"}</p>
+                    <p className="font-semibold text-sm text-white">
+                      {m.user.fullName || "Utilisateur"}
+                    </p>
                     {m.role === "OWNER" && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-[#FFBF00]/15 text-[#FFBF00] border border-[#FFBF00]/30">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFBF00]/15 text-[#FFBF00] border border-[#FFBF00]/25">
                         PROPRIÉTAIRE
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-gray-400">{m.user.email}</p>
+                  <p className="text-xs text-[#71717A]">{m.user.email}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  {canManage && !(m.role === "OWNER" && !isOwner) && !(m.role === "ADMIN" && !isOwner) ? (
+                  {canManage &&
+                  !(m.role === "OWNER" && !isOwner) &&
+                  !(m.role === "ADMIN" && !isOwner) ? (
                     <select
                       value={m.role}
                       onChange={(e) => {
                         const newRole = e.target.value;
                         if (isLastOwner && newRole !== "OWNER") {
-                          alert("Le dernier propriétaire ne peut pas changer de rôle. Désignez d'abord un autre propriétaire.");
+                          alert(
+                            "Le dernier propriétaire ne peut pas changer de rôle. Désignez d'abord un autre propriétaire."
+                          );
                           return;
                         }
-                        act(() => studioApi(`/creator/podcasts/${podcastId}/members/${m.userId}`, { method: "PATCH", body: { role: newRole } }));
+                        act(() =>
+                          studioApi(
+                            `/creator/podcasts/${podcastId}/members/${m.userId}`,
+                            { method: "PATCH", body: { role: newRole } }
+                          )
+                        );
                       }}
-                      className="bg-[#0B0B0B] border border-[#262626] rounded-lg px-2 py-1.5 text-xs text-white"
+                      className="bg-[#09090B] border border-[#27272A] rounded-xl px-2.5 py-1.5 text-xs text-white"
                       aria-label={`Rôle de ${m.user.fullName}`}
                     >
-                      {roleOptions.concat(roleOptions.includes(m.role) ? [] : [m.role]).map((r) => (
-                        <option key={r} value={r}>
-                          {ROLE_LABELS[r]}
-                        </option>
-                      ))}
+                      {roleOptions
+                        .concat(roleOptions.includes(m.role) ? [] : [m.role])
+                        .map((r) => (
+                          <option key={r} value={r}>
+                            {ROLE_LABELS[r]}
+                          </option>
+                        ))}
                     </select>
                   ) : (
                     <Badge>{ROLE_LABELS[m.role]}</Badge>
                   )}
-                  {canManage && !(m.role !== "EDITOR" && m.role !== "ANALYST" && !isOwner) && (
-                    <Btn
-                      variant="danger"
-                      disabled={isLastOwner}
-                      title={isLastOwner ? "Le dernier propriétaire ne peut pas être retiré" : undefined}
-                      onClick={() => {
-                        if (window.confirm(`Retirer ${m.user.fullName} de l'équipe ? Ses accès au Studio seront révoqués.`))
-                          act(() => studioApi(`/creator/podcasts/${podcastId}/members/${m.userId}`, { method: "DELETE" }));
-                      }}
-                    >
-                      Retirer
-                    </Btn>
-                  )}
+                  {canManage &&
+                    !(m.role !== "EDITOR" && m.role !== "ANALYST" && !isOwner) && (
+                      <Btn
+                        variant="danger"
+                        disabled={isLastOwner}
+                        title={
+                          isLastOwner
+                            ? "Le dernier propriétaire ne peut pas être retiré"
+                            : undefined
+                        }
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              `Retirer ${m.user.fullName} de l'équipe ? Ses accès au Studio seront révoqués.`
+                            )
+                          )
+                            act(() =>
+                              studioApi(
+                                `/creator/podcasts/${podcastId}/members/${m.userId}`,
+                                { method: "DELETE" }
+                              )
+                            );
+                        }}
+                      >
+                        Retirer
+                      </Btn>
+                    )}
                 </div>
               </div>
             );
@@ -443,59 +670,58 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
         )}
       </Card>
 
-      {/* Gestion de l'ajout / invitation */}
       {canManage && (
         <div className="space-y-4">
-          {/* Sélecteur de mode d'ajout */}
-          <div className="flex items-center gap-2 border-b border-[#262626] pb-2">
+          <div className="inline-flex flex-wrap gap-1.5 p-1 rounded-2xl bg-[#111113] border border-[#1F1F23]">
             <button
               type="button"
               onClick={() => setAddMode("DIRECT")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
                 addMode === "DIRECT"
-                  ? "bg-[#FFBF00] text-[#0B0B0B]"
-                  : "bg-[#161616] text-[#A0A0A0] hover:text-white"
+                  ? "bg-[#18181B] text-[#FFBF00] ring-1 ring-inset ring-[#FFBF00]/25"
+                  : "text-[#A1A1AA] hover:text-white"
               }`}
             >
-              Ajouter un compte existant (accès immédiat)
+              Ajouter un compte existant
             </button>
             <button
               type="button"
               onClick={() => setAddMode("INVITE")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
                 addMode === "INVITE"
-                  ? "bg-[#FFBF00] text-[#0B0B0B]"
-                  : "bg-[#161616] text-[#A0A0A0] hover:text-white"
+                  ? "bg-[#18181B] text-[#FFBF00] ring-1 ring-inset ring-[#FFBF00]/25"
+                  : "text-[#A1A1AA] hover:text-white"
               }`}
             >
-              Inviter un collaborateur sans compte
+              Inviter par email
             </button>
           </div>
 
-          {/* MODE 1 : AJOUT DIRECT D'UN COMPTE EXISTANT */}
           {addMode === "DIRECT" && (
-            <Card className="p-5 space-y-4">
+            <Card className="bg-[#111113] border-[#1F1F23] p-5 space-y-4">
               <div>
-                <h3 className="font-bold text-white text-sm">Ajouter un utilisateur existant</h3>
-                <p className="text-xs text-gray-400 mt-0.5">
-                  L'accès est activé immédiatement dès l'ajout sans acceptation ni jeton. Une notification in-app, un email et un push lui sont envoyés avec le bouton « Ouvrir l'émission ».
+                <h3 className="font-bold text-white text-sm">
+                  Ajouter un utilisateur existant
+                </h3>
+                <p className="text-xs text-[#71717A] mt-0.5">
+                  L&apos;accès est activé immédiatement dès l&apos;ajout et une notification lui est envoyée.
                 </p>
               </div>
 
-              {/* Recherche utilisateur */}
               <div className="space-y-2">
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => handleSearchUsers(e.target.value)}
-                  placeholder="Rechercher par nom, email ou téléphone..."
-                  className={`${inputCls} w-full`}
+                  placeholder="Rechercher par nom, email ou téléphone…"
+                  className={inputCls}
                 />
-                {searching && <p className="text-xs text-[#FFBF00] animate-pulse">Recherche en cours…</p>}
+                {searching && (
+                  <p className="text-xs text-[#FFBF00]">Recherche en cours…</p>
+                )}
 
-                {/* Liste des résultats */}
                 {searchResults.length > 0 && !selectedUser && (
-                  <div className="bg-[#0B0B0B] border border-[#262626] rounded-xl max-h-40 overflow-y-auto divide-y divide-[#1F1F1F]">
+                  <div className="bg-[#09090B] border border-[#27272A] rounded-xl max-h-44 overflow-y-auto divide-y divide-[#1C1C20]">
                     {searchResults.map((u: any) => (
                       <button
                         key={u.id}
@@ -504,29 +730,38 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
                           setSelectedUser(u);
                           setSearchResults([]);
                         }}
-                        className="w-full text-left p-2.5 hover:bg-[#1A1A1A] flex items-center justify-between text-xs transition"
+                        className="w-full text-left p-3 hover:bg-[#141417] flex items-center justify-between text-xs transition-colors"
                       >
                         <div>
-                          <p className="font-bold text-white">{u.fullName || "Utilisateur"}</p>
-                          <p className="text-[11px] text-gray-400">{u.email}</p>
+                          <p className="font-semibold text-white">
+                            {u.fullName || "Utilisateur"}
+                          </p>
+                          <p className="text-[11px] text-[#71717A]">
+                            {u.email}
+                          </p>
                         </div>
-                        <span className="text-[#FFBF00] font-bold">Sélectionner →</span>
+                        <span className="text-[#FFBF00] font-semibold">
+                          Sélectionner →
+                        </span>
                       </button>
                     ))}
                   </div>
                 )}
 
-                {/* Utilisateur sélectionné */}
                 {selectedUser && (
-                  <div className="p-3 bg-[#1A1A1A] border border-[#FFBF00]/40 rounded-xl flex items-center justify-between gap-3 text-xs">
+                  <div className="p-3 bg-[#18181B] border border-[#FFBF00]/35 rounded-xl flex items-center justify-between gap-3 text-xs">
                     <div>
-                      <p className="font-bold text-white">{selectedUser.fullName || "Utilisateur sélectionné"}</p>
-                      <p className="text-gray-400 text-[11px]">{selectedUser.email}</p>
+                      <p className="font-semibold text-white">
+                        {selectedUser.fullName || "Utilisateur sélectionné"}
+                      </p>
+                      <p className="text-[#A1A1AA] text-[11px]">
+                        {selectedUser.email}
+                      </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setSelectedUser(null)}
-                      className="text-[#FFBF00] hover:underline font-bold"
+                      className="text-[#FFBF00] hover:underline font-semibold"
                     >
                       Changer
                     </button>
@@ -534,12 +769,11 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
                 )}
               </div>
 
-              {/* Choix rôle et validation */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <select
                   value={directRole}
                   onChange={(e) => setDirectRole(e.target.value)}
-                  className="bg-[#0B0B0B] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white"
+                  className="bg-[#09090B] border border-[#27272A] rounded-xl px-3 py-2 text-xs text-white"
                   aria-label="Rôle"
                 >
                   {roleOptions.map((r) => (
@@ -551,21 +785,25 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
 
                 <Btn
                   variant="primary"
+                  className="rounded-xl px-4"
                   disabled={!selectedUser || directLoading}
                   onClick={handleDirectAdd}
                 >
-                  {directLoading ? "Ajout en cours…" : "Ajouter immédiatement à l'équipe"}
+                  {directLoading
+                    ? "Ajout en cours…"
+                    : "Ajouter immédiatement à l'équipe"}
                 </Btn>
               </div>
             </Card>
           )}
 
-          {/* MODE 2 : INVITATION EXTERNE (POUR COMPTE INEXISTANT) */}
           {addMode === "INVITE" && (
-            <Card className="p-5 space-y-3">
-              <h3 className="font-bold text-white text-sm">Inviter une personne sans compte</h3>
-              <p className="text-xs text-gray-400">
-                Utilisez cette option si la personne n'a pas encore de compte sur la plateforme. Elle recevra un lien d'invitation par email qu'elle pourra accepter après inscription.
+            <Card className="bg-[#111113] border-[#1F1F23] p-5 space-y-3">
+              <h3 className="font-bold text-white text-sm">
+                Inviter une personne sans compte
+              </h3>
+              <p className="text-xs text-[#71717A]">
+                Elle recevra un lien d&apos;invitation par email pour rejoindre l&apos;équipe après inscription.
               </p>
               <div className="flex flex-wrap gap-2">
                 <input
@@ -578,7 +816,7 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
                 <select
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value)}
-                  className="bg-[#0B0B0B] border border-[#262626] rounded-lg px-3 text-sm text-white"
+                  className="bg-[#09090B] border border-[#27272A] rounded-xl px-3 text-xs text-white"
                   aria-label="Rôle"
                 >
                   {roleOptions.map((r) => (
@@ -587,34 +825,65 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
                     </option>
                   ))}
                 </select>
-                <Btn variant="primary" disabled={!email.includes("@")} onClick={invite}>
-                  Envoyer l'invitation
+                <Btn
+                  variant="primary"
+                  className="rounded-xl px-4"
+                  disabled={!email.includes("@")}
+                  onClick={invite}
+                >
+                  Envoyer l&apos;invitation
                 </Btn>
               </div>
-              {sent === true && <p className="text-xs text-emerald-400">Email d&apos;invitation envoyé.</p>}
-              {sent === false && <p className="text-xs text-[#FFBF00]">L&apos;email n&apos;a pas pu être envoyé : transmettez-lui le lien ci-dessous.</p>}
+              {sent === true && (
+                <p className="text-xs text-emerald-400">
+                  Email d&apos;invitation envoyé.
+                </p>
+              )}
+              {sent === false && (
+                <p className="text-xs text-[#FFBF00]">
+                  L&apos;email n&apos;a pas pu être envoyé : transmettez-lui le lien ci-dessous.
+                </p>
+              )}
               {link && (
-                <div className="bg-[#0B0B0B] border border-[#262626] rounded-lg p-3 text-xs break-all flex items-center justify-between gap-3">
-                  <span className="text-gray-300">{link}</span>
-                  <Btn onClick={() => navigator.clipboard?.writeText(link)}>Copier</Btn>
+                <div className="bg-[#09090B] border border-[#27272A] rounded-xl p-3 text-xs break-all flex items-center justify-between gap-3">
+                  <span className="text-[#D4D4D8]">{link}</span>
+                  <Btn onClick={() => navigator.clipboard?.writeText(link)}>
+                    Copier
+                  </Btn>
                 </div>
               )}
             </Card>
           )}
 
-          {/* Liste des invitations en attente */}
           {invites.length > 0 && (
-            <Card className="divide-y divide-[#262626]">
-              <p className="p-4 text-xs font-bold uppercase tracking-wide text-gray-400">Invitations externes en attente</p>
+            <Card className="bg-[#111113] border-[#1F1F23] divide-y divide-[#1C1C20]">
+              <p className="p-4 text-[11px] font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                Invitations en attente
+              </p>
               {invites.map((i) => (
-                <div key={i.id} className="p-4 flex items-center justify-between gap-3">
+                <div
+                  key={i.id}
+                  className="p-4 flex items-center justify-between gap-3"
+                >
                   <div>
-                    <p className="text-sm font-bold">{i.email}</p>
-                    <p className="text-xs text-gray-400">
-                      {ROLE_LABELS[i.role]} • expire le {new Date(i.expiresAt).toLocaleDateString("fr-FR")}
+                    <p className="text-sm font-semibold text-white">{i.email}</p>
+                    <p className="text-xs text-[#71717A]">
+                      {ROLE_LABELS[i.role]} • expire le{" "}
+                      {new Date(i.expiresAt).toLocaleDateString("fr-FR")}
                     </p>
                   </div>
-                  <Btn onClick={() => act(() => studioApi(`/creator/podcasts/${podcastId}/invitations/${i.id}`, { method: "DELETE" }))}>Révoquer</Btn>
+                  <Btn
+                    onClick={() =>
+                      act(() =>
+                        studioApi(
+                          `/creator/podcasts/${podcastId}/invitations/${i.id}`,
+                          { method: "DELETE" }
+                        )
+                      )
+                    }
+                  >
+                    Révoquer
+                  </Btn>
                 </div>
               ))}
             </Card>
@@ -633,7 +902,11 @@ function StatsTab({ podcastId }: { podcastId: string }) {
 
   useEffect(() => {
     setData(null);
-    studioApi<Analytics>(`/creator/podcasts/${podcastId}/analytics?days=${days}`).then(setData).catch((e) => setError(e.message));
+    studioApi<Analytics>(
+      `/creator/podcasts/${podcastId}/analytics?days=${days}`
+    )
+      .then(setData)
+      .catch((e) => setError(e.message));
   }, [podcastId, days]);
 
   if (error) return <ErrorBanner message={error} />;
@@ -642,40 +915,81 @@ function StatsTab({ podcastId }: { podcastId: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex gap-1.5">
+      <div className="inline-flex gap-1 p-1 rounded-xl bg-[#111113] border border-[#1F1F23]">
         {[7, 30, 90].map((d) => (
-          <button key={d} onClick={() => setDays(d)} className={`px-3 py-1.5 rounded-lg text-xs font-bold ${days === d ? "bg-[#FFBF00] text-[#0B0B0B]" : "bg-[#161616] text-gray-300 border border-[#262626]"}`}>
+          <button
+            key={d}
+            type="button"
+            onClick={() => setDays(d)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              days === d
+                ? "bg-[#18181B] text-[#FFBF00] ring-1 ring-inset ring-[#FFBF00]/25"
+                : "text-[#A1A1AA] hover:text-white"
+            }`}
+          >
             {d} jours
           </button>
         ))}
       </div>
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Écoutes" value={data.totals.plays.toLocaleString("fr-FR")} />
-        <StatCard label="Écoutes qualifiées" value={data.totals.qualifiedPlays.toLocaleString("fr-FR")} hint="30 secondes ou plus" />
-        <StatCard label="Temps d'écoute" value={`${data.totals.listeningMinutes.toLocaleString("fr-FR")} min`} />
-        <StatCard label="Abonnés" value={data.totals.followers.toLocaleString("fr-FR")} hint={`+${data.totals.newFollowers} sur la période`} />
+        <StatCard
+          label="Écoutes"
+          value={data.totals.plays.toLocaleString("fr-FR")}
+        />
+        <StatCard
+          label="Écoutes qualifiées"
+          value={data.totals.qualifiedPlays.toLocaleString("fr-FR")}
+          hint="30 secondes ou plus"
+        />
+        <StatCard
+          label="Temps d'écoute"
+          value={`${data.totals.listeningMinutes.toLocaleString("fr-FR")} min`}
+        />
+        <StatCard
+          label="Abonnés"
+          value={data.totals.followers.toLocaleString("fr-FR")}
+          hint={`+${data.totals.newFollowers} sur la période`}
+        />
       </section>
-      <Card className="p-5 space-y-3">
-        <h3 className="font-bold">Écoutes par jour</h3>
+      <Card className="bg-[#111113] border-[#1F1F23] p-5 space-y-3">
+        <h3 className="font-bold text-sm text-white">Écoutes par jour</h3>
         {data.series.length === 0 ? (
-          <p className="text-sm text-gray-500">Pas encore d&apos;écoutes sur cette période.</p>
+          <p className="text-xs text-[#71717A]">
+            Pas encore d&apos;écoutes sur cette période.
+          </p>
         ) : (
-          <div className="flex items-end gap-1 h-36" role="img" aria-label="Histogramme des écoutes par jour">
+          <div
+            className="flex items-end gap-1 h-36"
+            role="img"
+            aria-label="Histogramme des écoutes par jour"
+          >
             {data.series.map((d) => (
-              <div key={d.date} className="flex-1 bg-[#FFBF00] rounded-t min-h-[2px]" style={{ height: `${(d.plays / max) * 100}%` }} title={`${d.date} : ${d.plays} écoute(s)`} />
+              <div
+                key={d.date}
+                className="flex-1 bg-[#FFBF00] rounded-t min-h-[2px] opacity-90 hover:opacity-100 transition-opacity"
+                style={{ height: `${(d.plays / max) * 100}%` }}
+                title={`${d.date} : ${d.plays} écoute(s)`}
+              />
             ))}
           </div>
         )}
       </Card>
-      <Card className="divide-y divide-[#262626]">
-        <p className="p-4 text-xs font-bold uppercase tracking-wide text-gray-400">Épisodes les plus écoutés</p>
+      <Card className="bg-[#111113] border-[#1F1F23] divide-y divide-[#1C1C20]">
+        <p className="p-4 text-[11px] font-semibold uppercase tracking-wider text-[#A1A1AA]">
+          Épisodes les plus écoutés
+        </p>
         {data.topEpisodes.length === 0 ? (
           <Empty>Aucune donnée.</Empty>
         ) : (
           data.topEpisodes.map((e) => (
-            <div key={e.episodeId} className="p-4 flex items-center justify-between gap-3 text-sm">
-              <span className="truncate">{e.title}</span>
-              <span className="font-bold">{e.plays.toLocaleString("fr-FR")}</span>
+            <div
+              key={e.episodeId}
+              className="p-4 flex items-center justify-between gap-3 text-sm"
+            >
+              <span className="truncate text-[#E4E4E7]">{e.title}</span>
+              <span className="font-mono font-bold text-white">
+                {e.plays.toLocaleString("fr-FR")}
+              </span>
             </div>
           ))
         )}
@@ -685,7 +999,17 @@ function StatsTab({ podcastId }: { podcastId: string }) {
 }
 
 /* ───────────── Paramètres ───────────── */
-function SettingsTab({ podcast, canWrite, canManage, onSaved }: { podcast: Podcast; canWrite: boolean; canManage: boolean; onSaved: () => void }) {
+function SettingsTab({
+  podcast,
+  canWrite,
+  canManage,
+  onSaved,
+}: {
+  podcast: Podcast;
+  canWrite: boolean;
+  canManage: boolean;
+  onSaved: () => void;
+}) {
   const [form, setForm] = useState({
     name: podcast.name,
     description: podcast.description,
@@ -705,7 +1029,12 @@ function SettingsTab({ podcast, canWrite, canManage, onSaved }: { podcast: Podca
     try {
       await studioApi(`/creator/podcasts/${podcast.id}`, {
         method: "PATCH",
-        body: patch ?? { ...form, shortDescription: form.shortDescription || undefined, website: form.website || undefined },
+        body:
+          patch ?? {
+            ...form,
+            shortDescription: form.shortDescription || undefined,
+            website: form.website || undefined,
+          },
       });
       setMsg("Modifications enregistrées.");
       onSaved();
@@ -717,7 +1046,12 @@ function SettingsTab({ podcast, canWrite, canManage, onSaved }: { podcast: Podca
   };
 
   const archive = async () => {
-    if (!window.confirm("Archiver ce podcast ? Il disparaîtra du catalogue public.")) return;
+    if (
+      !window.confirm(
+        "Archiver ce podcast ? Il disparaîtra du catalogue public."
+      )
+    )
+      return;
     setBusy(true);
     try {
       await studioApi(`/creator/podcasts/${podcast.id}`, { method: "DELETE" });
@@ -729,28 +1063,65 @@ function SettingsTab({ podcast, canWrite, canManage, onSaved }: { podcast: Podca
     }
   };
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<any>) => setForm({ ...form, [k]: e.target.value });
+  const set =
+    (k: keyof typeof form) => (e: React.ChangeEvent<any>) =>
+      setForm({ ...form, [k]: e.target.value });
 
   return (
     <div className="space-y-6 max-w-2xl">
       {error && <ErrorBanner message={error} />}
-      {msg && <div className="text-sm text-emerald-400">{msg}</div>}
-      <Card className="p-5 space-y-4">
+      {msg && (
+        <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs font-semibold text-emerald-400">
+          {msg}
+        </div>
+      )}
+      <Card className="bg-[#111113] border-[#1F1F23] p-5 sm:p-6 space-y-4">
         <Field label="Nom du podcast">
-          <input className={inputCls} value={form.name} onChange={set("name")} disabled={!canWrite} maxLength={200} />
+          <input
+            className={inputCls}
+            value={form.name}
+            onChange={set("name")}
+            disabled={!canWrite}
+            maxLength={200}
+          />
         </Field>
-        <Field label="Description courte" hint="Affichée dans les listes (160 caractères conseillés)">
-          <input className={inputCls} value={form.shortDescription} onChange={set("shortDescription")} disabled={!canWrite} maxLength={300} />
+        <Field
+          label="Description courte"
+          hint="Affichée dans les listes (160 caractères conseillés)"
+        >
+          <input
+            className={inputCls}
+            value={form.shortDescription}
+            onChange={set("shortDescription")}
+            disabled={!canWrite}
+            maxLength={300}
+          />
         </Field>
         <Field label="Description">
-          <textarea className={inputCls} rows={5} value={form.description} onChange={set("description")} disabled={!canWrite} />
+          <textarea
+            className={inputCls}
+            rows={5}
+            value={form.description}
+            onChange={set("description")}
+            disabled={!canWrite}
+          />
         </Field>
         <Field label="Image de couverture (URL)">
-          <input className={inputCls} value={form.cover} onChange={set("cover")} disabled={!canWrite} />
+          <input
+            className={inputCls}
+            value={form.cover}
+            onChange={set("cover")}
+            disabled={!canWrite}
+          />
         </Field>
         <div className="grid sm:grid-cols-2 gap-4">
           <Field label="Langue principale">
-            <select className={inputCls} value={form.primaryLanguageCode} onChange={set("primaryLanguageCode")} disabled={!canWrite}>
+            <select
+              className={inputCls}
+              value={form.primaryLanguageCode}
+              onChange={set("primaryLanguageCode")}
+              disabled={!canWrite}
+            >
               {LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code}>
                   {l.label}
@@ -759,55 +1130,94 @@ function SettingsTab({ podcast, canWrite, canManage, onSaved }: { podcast: Podca
             </select>
           </Field>
           <Field label="Site web">
-            <input className={inputCls} value={form.website} onChange={set("website")} disabled={!canWrite} placeholder="https://" />
+            <input
+              className={inputCls}
+              value={form.website}
+              onChange={set("website")}
+              disabled={!canWrite}
+              placeholder="https://"
+            />
           </Field>
         </div>
         {canWrite && (
-          <Btn variant="primary" disabled={busy || !form.name.trim() || !form.description.trim()} onClick={() => save()}>
+          <Btn
+            variant="primary"
+            className="rounded-xl px-5 py-2.5"
+            disabled={busy || !form.name.trim() || !form.description.trim()}
+            onClick={() => save()}
+          >
             Enregistrer
           </Btn>
         )}
       </Card>
 
       {canWrite && podcast.status !== "SUSPENDED" && (
-        <Card className="p-5 space-y-3">
-          <h3 className="font-bold">Visibilité</h3>
-          <p className="text-xs text-gray-400">
-            {podcast.status === "PUBLISHED" && "Votre podcast est visible dans le catalogue."}
-            {podcast.status === "UNLISTED" && "Votre podcast n'apparaît pas dans le catalogue, mais reste accessible par son lien."}
-            {podcast.status === "DRAFT" && "Votre podcast n'est pas encore visible."}
+        <Card className="bg-[#111113] border-[#1F1F23] p-5 space-y-3">
+          <h3 className="font-bold text-sm text-white">Visibilité</h3>
+          <p className="text-xs text-[#A1A1AA]">
+            {podcast.status === "PUBLISHED" &&
+              "Votre podcast est visible dans le catalogue."}
+            {podcast.status === "UNLISTED" &&
+              "Votre podcast n'apparaît pas dans le catalogue, mais reste accessible par son lien."}
+            {podcast.status === "DRAFT" &&
+              "Votre podcast n'est pas encore visible."}
             {podcast.status === "ARCHIVED" && "Votre podcast est archivé."}
-            {podcast.status === "PENDING_REVIEW" && "En attente de validation par l'équipe."}
+            {podcast.status === "PENDING_REVIEW" &&
+              "En attente de validation par l'équipe."}
           </p>
           <div className="flex flex-wrap gap-2">
-            {podcast.status !== "PUBLISHED" && podcast.status !== "PENDING_REVIEW" && (
-              <Btn variant="primary" disabled={busy} onClick={() => save({ status: "PUBLISHED" })}>
-                Publier le podcast
-              </Btn>
-            )}
+            {podcast.status !== "PUBLISHED" &&
+              podcast.status !== "PENDING_REVIEW" && (
+                <Btn
+                  variant="primary"
+                  className="rounded-xl"
+                  disabled={busy}
+                  onClick={() => save({ status: "PUBLISHED" })}
+                >
+                  Publier le podcast
+                </Btn>
+              )}
             {podcast.status === "PUBLISHED" && (
-              <Btn disabled={busy} onClick={() => save({ status: "UNLISTED" })}>
+              <Btn
+                className="rounded-xl"
+                disabled={busy}
+                onClick={() => save({ status: "UNLISTED" })}
+              >
                 Retirer du catalogue (lien privé)
               </Btn>
             )}
-            {podcast.status !== "DRAFT" && podcast.status !== "PENDING_REVIEW" && (
-              <Btn disabled={busy} onClick={() => save({ status: "DRAFT" })}>
-                Repasser en brouillon
-              </Btn>
-            )}
+            {podcast.status !== "DRAFT" &&
+              podcast.status !== "PENDING_REVIEW" && (
+                <Btn
+                  className="rounded-xl"
+                  disabled={busy}
+                  onClick={() => save({ status: "DRAFT" })}
+                >
+                  Repasser en brouillon
+                </Btn>
+              )}
           </div>
         </Card>
       )}
 
       {podcast.userRole === "OWNER" && podcast.status !== "ARCHIVED" && (
-        <Card className="p-5 space-y-3 border-red-500/30">
-          <h3 className="font-bold text-red-300">Zone sensible</h3>
-          <Btn variant="danger" disabled={busy} onClick={archive}>
+        <Card className="bg-[#111113] p-5 space-y-3 border-red-500/25">
+          <h3 className="font-bold text-sm text-red-400">Zone sensible</h3>
+          <Btn
+            variant="danger"
+            className="rounded-xl"
+            disabled={busy}
+            onClick={archive}
+          >
             Archiver ce podcast
           </Btn>
         </Card>
       )}
-      {!canManage && <p className="text-xs text-gray-500">Votre rôle ne permet pas de gérer l&apos;équipe de ce podcast.</p>}
+      {!canManage && (
+        <p className="text-xs text-[#71717A]">
+          Votre rôle ne permet pas de gérer l&apos;équipe de ce podcast.
+        </p>
+      )}
     </div>
   );
 }

@@ -1,205 +1,231 @@
 import React from "react";
 import Link from "next/link";
 import { BkoLogo } from "./ui/BkoLogo";
-import { ShieldCheck, Youtube } from "lucide-react";
+import { ShieldCheck, Youtube, ArrowUpRight, MapPin, Phone } from "lucide-react";
+
+const DISCOVER_LINKS = [
+  { label: "À propos", href: "/about" },
+  { label: "Tous les épisodes", href: "/explore?view=episodes" },
+  { label: "Toutes les émissions", href: "/explore?view=podcasts" },
+  { label: "Studio Bamako Podcast", href: "/studio-booking" },
+  { label: "Centre d'aide & Support", href: "/support" },
+];
+
+const CREATOR_LINKS = [
+  { label: "Devenir créateur", href: "/become-creator" },
+  { label: "Espace Studio", href: "/studio" },
+  { label: "Connecter YouTube", href: "/studio/import-youtube" },
+  { label: "Importer un flux RSS", href: "/studio/import-rss" },
+];
+
+const LEGAL_LINKS = [
+  { label: "Confidentialité", href: "/privacy", highlight: true },
+  { label: "Conditions (CGU)", href: "/terms" },
+  { label: "Mentions légales", href: "/legal" },
+  { label: "Gestion des cookies", href: "/cookies" },
+  { label: "Suppression de compte", href: "/data-deletion" },
+  { label: "Règles & Droit d'auteur", href: "/community-guidelines" },
+];
 
 export const Footer: React.FC = () => {
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="w-full bg-[#0B0B0B] border-t border-[#1C1C1C] text-[#888888] text-xs pt-12 pb-8 mt-12 print:hidden">
-      <div className="bko-container">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8 pb-12 border-b border-[#1C1C1C]">
-          {/* Brand Info */}
-          <div className="sm:col-span-2 md:col-span-1 space-y-4">
-            <BkoLogo size="md" />
-            <p className="text-[#888888] leading-relaxed">
-              La plateforme de référence pour découvrir, écouter et valoriser les podcasts et récits du Mali, du Mandé et d'Afrique.
-            </p>
-            <div className="pt-1">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10.5px] font-semibold bg-[#161616] text-[#B8B8B8] border border-[#242424]">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#FFBF00]" />
-                Conforme APDP Mali & RGPD
+    <footer className="w-full bg-[#09090B] border-t border-[#1F1F23] text-[#A1A1AA] text-xs mt-12 print:hidden overflow-x-hidden">
+      <div className="bko-container py-12 sm:py-14 lg:py-16">
+        {/* Grille principale responsive : empilée sur mobile/tablette, 12 colonnes sur desktop */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 pb-10 sm:pb-12 border-b border-[#1F1F23]">
+          {/* Bloc Marque & Studio */}
+          <div className="lg:col-span-4 space-y-5 min-w-0">
+            <div className="space-y-3">
+              <BkoLogo size="md" />
+              <p className="text-[#A1A1AA] leading-relaxed max-w-sm">
+                Plateforme d&apos;écoute, de publication et studio d&apos;enregistrement professionnel pour les créateurs de podcasts.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#111113] text-[#D4D4D8] border border-[#1F1F23]">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#FFBF00] shrink-0" />
+                <span>Conforme APDP &amp; RGPD</span>
               </span>
             </div>
-            <p className="text-[11px] text-[#666666]">
-              © {new Date().getFullYear()} Bamako Podcast — Un produit d&apos;
-              <a
-                href="https://aikio.co"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#888888] hover:text-[#FFBF00] transition-colors"
-              >
-                Aikio Corp. S.A.S
-              </a>
-              . Tous droits réservés.
-            </p>
-          </div>
 
-          {/* Column 1: Découvrir */}
-          <div className="space-y-3">
-            <h4 className="font-bold text-white uppercase tracking-wider text-[11px]">Découvrir</h4>
-            <ul className="space-y-2">
-              <li>
-                <Link href="/about" className="hover:text-[#FFBF00] transition-colors">
-                  À propos de nous
-                </Link>
-              </li>
-              <li>
-                <Link href="/explore?view=episodes" className="hover:text-[#FFBF00] transition-colors">
-                  Tous les épisodes
-                </Link>
-              </li>
-              <li>
-                <Link href="/explore?view=podcasts" className="hover:text-[#FFBF00] transition-colors">
-                  Toutes les émissions
-                </Link>
-              </li>
-              <li>
-                <Link href="/tarifs" className="hover:text-[#FFBF00] transition-colors">
-                  Studio Bamako Podcast
-                </Link>
-              </li>
-              <li>
-                <Link href="/support" className="hover:text-[#FFBF00] transition-colors">
-                  Centre d’aide & Support
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 2: Créateurs */}
-          <div className="space-y-3">
-            <h4 className="font-bold text-white uppercase tracking-wider text-[11px]">Créateurs & Studio</h4>
-            <ul className="space-y-2">
-              <li>
-                <Link href="/become-creator" className="hover:text-[#FFBF00] transition-colors">
-                  Devenir créateur
-                </Link>
-              </li>
-              <li>
-                <Link href="/studio" className="hover:text-[#FFBF00] transition-colors">
-                  Espace Studio & Publication
-                </Link>
-              </li>
-              <li>
-                <Link href="/studio/import-youtube" className="hover:text-[#FFBF00] transition-colors">
-                  Connecter une chaîne YouTube
-                </Link>
-              </li>
-              <li>
-                <Link href="/studio/import-rss" className="hover:text-[#FFBF00] transition-colors">
-                  Importer un flux RSS
-                </Link>
-              </li>
-              <li>
-                <Link href="/tarifs" className="text-[#FFBF00] hover:underline transition-colors font-semibold">
-                  Réserver le Studio 🎙️
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 3: Légal & Confidentialité */}
-          <div className="space-y-3">
-            <h4 className="font-bold text-white uppercase tracking-wider text-[11px]">Légal & Vie Privée</h4>
-            <ul className="space-y-2">
-              <li>
-                <Link href="/privacy" className="text-white hover:text-[#FFBF00] transition-colors font-medium">
-                  Politique de Confidentialité
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms" className="hover:text-[#FFBF00] transition-colors">
-                  Conditions d'utilisation (CGU)
-                </Link>
-              </li>
-              <li>
-                <Link href="/legal" className="hover:text-[#FFBF00] transition-colors">
-                  Mentions légales
-                </Link>
-              </li>
-              <li>
-                <Link href="/cookies" className="hover:text-[#FFBF00] transition-colors">
-                  Gestion des cookies
-                </Link>
-              </li>
-              <li>
-                <Link href="/data-deletion" className="hover:text-[#FFBF00] transition-colors">
-                  Suppression de compte & données
-                </Link>
-              </li>
-              <li>
-                <Link href="/community-guidelines" className="hover:text-[#FFBF00] transition-colors">
-                  Règles & Droit d'auteur
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 4: Partenaires & API */}
-          <div className="space-y-3">
-            <h4 className="font-bold text-white uppercase tracking-wider text-[11px]">Conformité & Tiers</h4>
-            <div className="space-y-2 text-[11px] text-[#777777]">
-              <p className="flex items-center gap-1.5 text-[#B0B0B0]">
-                <Youtube className="w-3.5 h-3.5 text-[#FF0000]" />
-                <span>YouTube API Services</span>
+            <div className="space-y-1.5 text-[11px] text-[#71717A] pt-1">
+              <p className="flex items-start gap-2">
+                <MapPin className="w-3.5 h-3.5 text-[#FFBF00] shrink-0 mt-0.5" />
+                <span>Faladié Sema, Rue 826, Porte 272, Bamako, Mali</span>
               </p>
-              <p className="leading-snug">
-                Vidéos officielles lues sous les{" "}
+              <p className="flex items-center gap-2">
+                <Phone className="w-3.5 h-3.5 text-[#FFBF00] shrink-0" />
                 <a
-                  href="https://www.youtube.com/t/terms"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#AAAAAA] hover:text-[#FFBF00] underline"
+                  href="tel:+22390759090"
+                  className="hover:text-white transition-colors font-mono"
                 >
-                  CGU YouTube
-                </a>{" "}
-                et la{" "}
-                <a
-                  href="https://policies.google.com/privacy"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#AAAAAA] hover:text-[#FFBF00] underline"
-                >
-                  politique Google
-                </a>.
+                  +223 90 75 90 90
+                </a>
               </p>
-              <div className="pt-2 border-t border-[#1C1C1C]">
-                <p className="text-[#AAAAAA] font-semibold text-white">Contact DPO :</p>
-                <Link
-                  href="mailto:privacy@bamakopodcast.com"
-                  className="text-[#FFBF00] hover:underline"
-                >
-                  privacy@bamakopodcast.com
-                </Link>
+            </div>
+          </div>
+
+          {/* 4 colonnes de liens : 2x2 sur mobile (360px+), 4 colonnes dès tablette (md) */}
+          <div className="lg:col-span-8 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-8 min-w-0">
+            {/* Colonne 1 : Découvrir */}
+            <div className="space-y-3.5 min-w-0">
+              <h4 className="font-headline font-semibold text-white uppercase tracking-[0.12em] text-[11px]">
+                Découvrir
+              </h4>
+              <ul className="space-y-2.5">
+                {DISCOVER_LINKS.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="text-[#A1A1AA] hover:text-[#FFBF00] transition-colors inline-block leading-snug"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Colonne 2 : Créateurs & Studio */}
+            <div className="space-y-3.5 min-w-0">
+              <h4 className="font-headline font-semibold text-white uppercase tracking-[0.12em] text-[11px]">
+                Créateurs
+              </h4>
+              <ul className="space-y-2.5">
+                {CREATOR_LINKS.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="text-[#A1A1AA] hover:text-[#FFBF00] transition-colors inline-block leading-snug"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+                <li className="pt-1">
+                  <Link
+                    href="/studio-booking"
+                    className="inline-flex items-center gap-1 text-[#FFBF00] hover:text-[#FFD24D] font-semibold transition-colors leading-snug"
+                  >
+                    <span>Réserver le Studio</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Colonne 3 : Légal & Vie Privée */}
+            <div className="space-y-3.5 min-w-0">
+              <h4 className="font-headline font-semibold text-white uppercase tracking-[0.12em] text-[11px]">
+                Légal
+              </h4>
+              <ul className="space-y-2.5">
+                {LEGAL_LINKS.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={`${
+                        item.highlight ? "text-white font-medium" : "text-[#A1A1AA]"
+                      } hover:text-[#FFBF00] transition-colors inline-block leading-snug`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Colonne 4 : Conformité & Contact DPO */}
+            <div className="space-y-3.5 min-w-0">
+              <h4 className="font-headline font-semibold text-white uppercase tracking-[0.12em] text-[11px]">
+                Conformité
+              </h4>
+              <div className="space-y-3 text-[11px] text-[#71717A] leading-relaxed">
+                <div className="space-y-1.5">
+                  <p className="flex items-center gap-1.5 text-[#D4D4D8] font-medium">
+                    <Youtube className="w-3.5 h-3.5 text-[#FFBF00] shrink-0" />
+                    <span>YouTube API</span>
+                  </p>
+                  <p>
+                    Vidéos lues sous les{" "}
+                    <a
+                      href="https://www.youtube.com/t/terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#A1A1AA] hover:text-[#FFBF00] underline underline-offset-2"
+                    >
+                      CGU YouTube
+                    </a>{" "}
+                    et la{" "}
+                    <a
+                      href="https://policies.google.com/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#A1A1AA] hover:text-[#FFBF00] underline underline-offset-2"
+                    >
+                      politique Google
+                    </a>
+                    .
+                  </p>
+                </div>
+
+                <div className="pt-2.5 border-t border-[#1F1F23] space-y-1">
+                  <p className="text-white font-semibold">Contact DPO</p>
+                  <a
+                    href="mailto:privacy@bamakopodcast.com"
+                    className="text-[#FFBF00] hover:underline break-all inline-block"
+                  >
+                    privacy@bamakopodcast.com
+                  </a>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom Mention */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#6E7681]">
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1">
+        {/* Barre légale inférieure : propre sur 360px comme sur desktop */}
+        <div className="pt-6 flex flex-col md:flex-row md:items-center justify-between gap-4 text-[11px] text-[#71717A]">
+          <div className="space-y-1">
+            <p className="text-[#A1A1AA]">
+              © {year} Bamako Podcast — Édité par{" "}
+              <a
+                href="https://aikio.co"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white hover:text-[#FFBF00] font-medium transition-colors"
+              >
+                Aikio Corp. S.A.S
+              </a>
+              . Tous droits réservés.
+            </p>
+            <p className="font-mono text-[10px] text-[#52525B]">
+              RCCM MA.BKO.2017.B.8613 · NIF 084130402C · Faladié Sema, Bamako, Mali
+            </p>
+          </div>
+
+          <nav
+            aria-label="Liens légaux rapides"
+            className="flex flex-wrap items-center gap-x-4 gap-y-2"
+          >
             <Link href="/privacy" className="hover:text-white transition-colors">
               Confidentialité
             </Link>
-            <span>•</span>
             <Link href="/terms" className="hover:text-white transition-colors">
-              Conditions
+              CGU
             </Link>
-            <span>•</span>
             <Link href="/legal" className="hover:text-white transition-colors">
-              Mentions Légales
+              Mentions légales
             </Link>
-            <span>•</span>
             <Link href="/cookies" className="hover:text-white transition-colors">
               Cookies
             </Link>
-            <span>•</span>
             <Link href="/data-deletion" className="hover:text-white transition-colors">
-              Suppression de compte
+              Données
             </Link>
-          </div>
-          <span>Bamako Podcast • Bamako, Mali</span>
+          </nav>
         </div>
       </div>
     </footer>

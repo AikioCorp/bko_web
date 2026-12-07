@@ -147,8 +147,8 @@ export default function CreatorOnboardingPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-80px)] bg-[#0B0B0B] text-white flex flex-col items-center justify-center p-4 sm:p-6 select-none">
-      <div className="w-full max-w-2xl bg-[#121212] border border-[#222222] rounded-3xl p-6 sm:p-10 shadow-2xl relative">
+    <div className="min-h-[calc(100vh-112px)] bg-[#09090B] text-white flex flex-col items-center justify-center py-6 px-2 sm:px-4">
+      <div className="w-full max-w-2xl bg-[#111113] border border-[#1F1F23] rounded-3xl p-6 sm:p-10 relative">
 
         {/* Étape & Progression */}
         <div className="flex items-center justify-between mb-8">
@@ -167,7 +167,7 @@ export default function CreatorOnboardingPage() {
               <div
                 key={i}
                 className={`h-1.5 flex-1 rounded-full transition-all ${
-                  step >= i ? "bg-[#FFBF00]" : "bg-[#222222]"
+                  step >= i ? "bg-[#FFBF00]" : "bg-[#1F1F23]"
                 }`}
               />
             ))}
@@ -207,13 +207,13 @@ export default function CreatorOnboardingPage() {
         {step === 1 && (
           <div className="space-y-6">
             <div className="space-y-2">
-              <div className="w-12 h-12 rounded-2xl bg-[#1C180E] border border-[#FFBF00]/40 flex items-center justify-center text-[#FFBF00] mb-3">
-                <Sparkles className="w-6 h-6" />
+              <div className="w-11 h-11 rounded-xl bg-[#18181B] border border-[#FFBF00]/30 flex items-center justify-center text-[#FFBF00] mb-3">
+                <Sparkles className="w-5 h-5" />
               </div>
-              <h1 className="text-2xl font-black text-white tracking-tight">
+              <h1 className="text-2xl font-headline font-bold text-white tracking-tight">
                 Activez votre profil Créateur
               </h1>
-              <p className="text-xs sm:text-sm text-[#888888] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
                 Ce profil représentera votre marque ou votre nom auprès de l’ensemble de la communauté d'auditeurs.
               </p>
             </div>
@@ -246,11 +246,11 @@ export default function CreatorOnboardingPage() {
                 />
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#161616] border border-[#242424] space-y-2">
-                <span className="text-xs font-bold text-[#FFBF00] flex items-center gap-1.5">
+              <div className="p-4 rounded-2xl bg-[#09090B] border border-[#1F1F23] space-y-2">
+                <span className="text-xs font-semibold text-[#FFBF00] flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" /> Ce que vous activez tout de suite
                 </span>
-                <ul className="text-xs text-[#999999] space-y-1 list-disc pl-4">
+                <ul className="text-xs text-[#A1A1AA] space-y-1.5 list-disc pl-4">
                   <li>Tableau de bord pour suivre vos écoutes et votre audience</li>
                   <li>Import et référencement gratuits de votre flux RSS ou chaîne YouTube</li>
                   <li>Page publique dédiée sur le web et l&apos;application mobile (hébergement direct sur validation ou formule studio)</li>
@@ -266,13 +266,13 @@ export default function CreatorOnboardingPage() {
         {step === 2 && (
           <div className="space-y-6">
             <div className="space-y-2">
-              <div className="w-12 h-12 rounded-2xl bg-[#1C180E] border border-[#FFBF00]/40 flex items-center justify-center text-[#FFBF00] mb-3">
-                <Mic className="w-6 h-6" />
+              <div className="w-11 h-11 rounded-xl bg-[#18181B] border border-[#FFBF00]/30 flex items-center justify-center text-[#FFBF00] mb-3">
+                <Mic className="w-5 h-5" />
               </div>
-              <h1 className="text-2xl font-black text-white tracking-tight">
+              <h1 className="text-2xl font-headline font-bold text-white tracking-tight">
                 Configurez votre première émission
               </h1>
-              <p className="text-xs sm:text-sm text-[#888888] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
                 Donnez un titre et une thématique à votre podcast. Vous pourrez tout modifier plus tard.
               </p>
             </div>

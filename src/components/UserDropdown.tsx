@@ -2,13 +2,14 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { User, LogIn, UserPlus, ShieldCheck, Radio, Bookmark, LogOut, Crown } from "lucide-react";
 import { useConsoleAccess } from "@/hooks/useConsoleAccess";
 import { useAuthStore } from "@/store/authStore";
 
 export function UserDropdown() {
   const router = useRouter();
+  const pathname = usePathname();
   const {hasConsole,landing}=useConsoleAccess();
   const { user, isAuthenticated, logout } = useAuthStore();
   const [isOpen, setIsOpen] = useState(false);
@@ -158,7 +159,22 @@ export function UserDropdown() {
                   onClick={async () => {
                     await logout();
                     setIsOpen(false);
-                    router.push("/login?tab=login");
+                    const isProtectedRoute =
+                      pathname === "/admin" ||
+                      pathname.startsWith("/admin/") ||
+                      pathname === "/studio" ||
+                      pathname.startsWith("/studio/") ||
+                      pathname === "/profile" ||
+                      pathname.startsWith("/profile/") ||
+                      pathname === "/account" ||
+                      pathname.startsWith("/account/") ||
+                      pathname === "/settings" ||
+                      pathname.startsWith("/settings/");
+                    if (isProtectedRoute) {
+                      router.push("/login?tab=login");
+                    } else {
+                      router.refresh();
+                    }
                   }}
                   className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-red-400 hover:bg-[#1E1E1E] transition-colors"
                 >

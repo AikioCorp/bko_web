@@ -61,13 +61,29 @@ export function LegalPageLayout({
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0B0B] text-white flex flex-col justify-between">
+    <div className="bko-legal-print min-h-screen bg-[#0B0B0B] text-white flex flex-col justify-between print:block print:min-h-0 print:bg-white print:text-black">
       <div>
+        {/* En-tête officiel papier (visible uniquement à l'impression) */}
+        <div className="hidden print:flex items-start justify-between gap-4 border-b-2 border-[#09090B] pb-4 mb-6">
+          <div>
+            <p className="text-base font-bold tracking-tight text-[#09090B]">
+              Bamako Podcast — Aikio Corp. S.A.S
+            </p>
+            <p className="text-[10px] text-[#3F3F46] mt-0.5">
+              Faladié Sema, Rue 826, Porte 272, Bamako, Mali · RCCM MA.BKO.2017.B.8613 · NIF 084130402C
+            </p>
+          </div>
+          <div className="text-right text-[10px] text-[#3F3F46]">
+            <p className="font-semibold text-[#09090B] uppercase tracking-wider">{badgeText}</p>
+            <p className="mt-0.5">Mise à jour : {lastUpdated}</p>
+          </div>
+        </div>
+
         {/* En-tête officiel */}
-        <section className="bg-[#121212] border-b border-[#222222] pt-8 pb-10 px-4 sm:px-6">
+        <section className="bg-[#121212] border-b border-[#222222] pt-8 pb-10 px-4 sm:px-6 print:bg-white print:border-zinc-300 print:pt-0 print:pb-5 print:px-0">
           <div className="max-w-6xl mx-auto">
             {/* Breadcrumb */}
-            <div className="flex items-center gap-2 text-xs text-[#888888] mb-4">
+            <div className="flex items-center gap-2 text-xs text-[#888888] mb-4 print:hidden">
               <Link href="/" className="hover:text-white transition-colors">
                 Accueil
               </Link>
@@ -78,8 +94,8 @@ export function LegalPageLayout({
             </div>
 
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-              <div className="space-y-3 max-w-3xl">
-                <div className="flex flex-wrap items-center gap-2.5">
+              <div className="space-y-3 max-w-3xl print:max-w-none print:space-y-2">
+                <div className="flex flex-wrap items-center gap-2.5 print:hidden">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#FFBF00] text-[#0B0B0B]">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     {badgeText}
@@ -90,10 +106,10 @@ export function LegalPageLayout({
                   </span>
                 </div>
 
-                <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight print:text-2xl print:text-black">
                   {title}
                 </h1>
-                <p className="text-sm sm:text-base text-[#A0A0A0] leading-relaxed">
+                <p className="text-sm sm:text-base text-[#A0A0A0] leading-relaxed print:text-xs print:text-zinc-700">
                   {subtitle}
                 </p>
               </div>
@@ -162,9 +178,15 @@ export function LegalPageLayout({
         </nav>
 
         {/* Contenu principal */}
-        <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-14">
+        <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-14 print:max-w-none print:px-0 print:py-6">
           {children}
         </main>
+
+        {/* Pied de page papier (visible uniquement à l'impression) */}
+        <div className="hidden print:flex items-center justify-between border-t border-zinc-300 pt-3 mt-8 text-[10px] text-zinc-600">
+          <span>Bamako Podcast — Aikio Corp. S.A.S (RCCM MA.BKO.2017.B.8613 · NIF 084130402C)</span>
+          <span>Contact DPO : privacy@bamakopodcast.com</span>
+        </div>
       </div>
 
       {/* Footer global */}

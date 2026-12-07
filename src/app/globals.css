@@ -115,3 +115,110 @@
   border-radius: 0.375rem;
   animation: pulseSubtle 1.8s ease-in-out infinite;
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 14mm;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  [data-app-shell],
+  [data-app-main-col],
+  [data-app-scroll],
+  main {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+    position: static !important;
+    padding-bottom: 0 !important;
+    background: #ffffff !important;
+  }
+
+  /* Rendu papier ultra propre pour les pages légales */
+  .bko-legal-print,
+  .bko-legal-print section,
+  .bko-legal-print article,
+  .bko-legal-print aside,
+  .bko-legal-print div {
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .bko-legal-print {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  .bko-legal-print h1,
+  .bko-legal-print h2,
+  .bko-legal-print h3,
+  .bko-legal-print h4,
+  .bko-legal-print strong,
+  .bko-legal-print th {
+    color: #09090b !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .bko-legal-print p,
+  .bko-legal-print li,
+  .bko-legal-print td,
+  .bko-legal-print span {
+    color: #27272a !important;
+  }
+
+  .bko-legal-print a {
+    color: #09090b !important;
+    text-decoration: underline !important;
+  }
+
+  .bko-legal-print table,
+  .bko-legal-print tr,
+  .bko-legal-print td,
+  .bko-legal-print th,
+  .bko-legal-print [class*="border-"] {
+    border-color: #d4d4d8 !important;
+  }
+
+  .bko-legal-print section,
+  .bko-legal-print article {
+    break-inside: auto;
+  }
+
+  body.bko-printing-invoice * {
+    visibility: hidden !important;
+  }
+  body.bko-printing-invoice .bko-invoice-sheet,
+  body.bko-printing-invoice .bko-invoice-sheet * {
+    visibility: visible !important;
+  }
+  body.bko-printing-invoice .bko-invoice-sheet {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 18mm 16mm !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    color: #09090b !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
