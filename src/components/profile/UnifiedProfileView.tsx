@@ -15,8 +15,11 @@ import {
   ExternalLink, Save, BadgeCheck, Sparkles, Clock, Globe,
   Bookmark, Radio, Play, Pause, ListMusic, AlertTriangle,
   X, ChevronRight, LayoutDashboard, Settings2,
-  Key, Lock, Eye, EyeOff
+  Key, Lock, Eye, EyeOff, Calendar
 } from "lucide-react";
+import { MyStudioBookingsPanel } from "@/components/studio/MyStudioBookingsPanel";
+import { StudioBookingModal, StudioNeedType } from "@/components/modals/StudioBookingModal";
+import { StudioBookingItem } from "@/lib/studioBooking";
 
 interface UnifiedProfileViewProps {
   portalContext?: "admin" | "studio" | "public";
@@ -39,8 +42,22 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Active tab: default to "dashboard" for a rich experience matching mobile, with tabs for settings
-  const [activeTab, setActiveTab] = useState<"dashboard" | "general" | "devices" | "roles">("dashboard");
+  // Active tab: default to "dashboard" for a rich experience matching mobile, with tabs for bookings & settings
+  const [activeTab, setActiveTab] = useState<"dashboard" | "bookings" | "general" | "devices" | "roles">("dashboard");
+  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+  const [bookingModalNeedType, setBookingModalNeedType] = useState<StudioNeedType | undefined>(undefined);
+  const [bookingModalService, setBookingModalService] = useState<string>("Formule Express — Prêt à diffuser - Studio Principal (35 000 FCFA / h)");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get("tab");
+    if (tabParam === "bookings" || tabParam === "reservations") {
+      setActiveTab("bookings");
+    } else if (tabParam === "general" || tabParam === "devices" || tabParam === "roles") {
+      setActiveTab(tabParam);
+    }
+  }, []);
 
   // Form states
   const [fullName, setFullName] = useState("");
@@ -88,6 +105,18 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
     revalidateOnFocus: false,
     refreshInterval: 60000,
   });
+  const { data: studioBookingsData, mutate: mutateStudioBookings } = useSWR<StudioBookingItem[]>(
+    isAuthenticated ? "/studio/bookings/me" : null,
+    fetcher,
+    { revalidateOnFocus: false }
+  );
+
+  const studioBookingsList: StudioBookingItem[] = Array.isArray(studioBookingsData)
+    ? studioBookingsData
+    : [];
+  const studioBookingsWithReplyCount = studioBookingsList.filter(
+    (b) => Boolean(b.clientReply) && b.status !== "CANCELLED"
+  ).length;
 
   const savedList = Array.isArray(savedData) ? savedData : [];
   const followingList = Array.isArray(followingData) ? followingData : [];
@@ -654,6 +683,30 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
 
           <button
             type="button"
+            onClick={() => setActiveTab("bookings")}
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 ${
+              activeTab === "bookings"
+                ? "bg-[#FFBF00] text-black shadow"
+                : "bg-[#181818] text-[#888888] hover:text-white border border-[#262626]"
+            }`}
+          >
+            <Calendar className="w-3.5 h-3.5" />
+            <span>Mes réservations studio</span>
+            {studioBookingsList.length > 0 && (
+              <span
+                className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                  activeTab === "bookings"
+                    ? "bg-black/20 text-black"
+                    : "bg-[#FFBF00]/20 text-[#FFBF00]"
+                }`}
+              >
+                {studioBookingsList.length}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab("general")}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 ${
               activeTab === "general"
@@ -1028,6 +1081,33 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                     </Link>
                   )}
 
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("bookings")}
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-[#171717] hover:bg-[#202020] border border-[#262626] text-xs font-bold text-white transition-colors text-left"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-[#FFBF00]" />
+                      <span>Mes réservations studio</span>
+                      {studioBookingsList.length > 0 && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-[#FFBF00]/20 text-[#FFBF00] text-[10px] font-black">
+                          {studioBookingsList.length}
+                        </span>
+                      )}
+                    </span>
+                    <ChevronRight className="w-3.5 h-3.5 text-[#666666]" />
+                  </button>
+
+                  {studioBookingsWithReplyCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("bookings")}
+                      className="w-full px-3 py-2 rounded-xl bg-[#1A1710] border border-[#FFBF00]/35 text-[11px] font-semibold text-[#FFBF00] text-left hover:bg-[#221D12] transition-colors"
+                    >
+                      💬 {studioBookingsWithReplyCount} réponse{studioBookingsWithReplyCount > 1 ? "s" : ""} de l&apos;équipe studio disponible{studioBookingsWithReplyCount > 1 ? "s" : ""}
+                    </button>
+                  )}
+
                   <Link
                     href="/onboarding"
                     className="flex items-center justify-between p-3 rounded-xl bg-[#171717] hover:bg-[#202020] border border-[#262626] text-xs font-bold text-white transition-colors"
@@ -1080,6 +1160,28 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ===================================================================== */}
+      {/* TAB 1.5: MES RÉSERVATIONS STUDIO (GET /api/studio/bookings/me)        */}
+      {/* ===================================================================== */}
+      {activeTab === "bookings" && (
+        <div className="bg-[#121212] border border-[#262626] rounded-2xl p-5 sm:p-7">
+          <MyStudioBookingsPanel
+            bookingsOverride={studioBookingsList}
+            onMutateOverride={mutateStudioBookings}
+            onBookNew={(mode) => {
+              if (mode === "STUDIO_VISIT") {
+                setBookingModalNeedType("STUDIO_VISIT");
+                setBookingModalService("Visite du studio (Gratuit)");
+              } else {
+                setBookingModalNeedType(undefined);
+                setBookingModalService("Formule Express — Prêt à diffuser - Studio Principal (35 000 FCFA / h)");
+              }
+              setIsBookingModalOpen(true);
+            }}
+          />
         </div>
       )}
 
@@ -1976,6 +2078,16 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
           </div>
         </div>
       )}
+      <StudioBookingModal
+        isOpen={isBookingModalOpen}
+        onClose={() => {
+          setIsBookingModalOpen(false);
+          setBookingModalNeedType(undefined);
+          mutateStudioBookings();
+        }}
+        preselectedService={bookingModalService}
+        initialNeedType={bookingModalNeedType}
+      />
     </div>
   );
 }

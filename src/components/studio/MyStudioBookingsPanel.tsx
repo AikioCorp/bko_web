@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
 import {
@@ -17,6 +17,11 @@ import {
   CheckCircle2,
   AlertCircle,
   XCircle,
+  CalendarClock,
+  Lock,
+  X,
+  Info,
+  Layers,
 } from "lucide-react";
 import { API_BASE_URL, fetchApi } from "@/lib/api";
 import { getAccessToken } from "@/lib/token";
@@ -24,11 +29,21 @@ import { useAuthStore } from "@/store/authStore";
 import {
   STUDIO_NEED_LABELS,
   STUDIO_STATUS_META,
+  ScheduledSession,
+  StudioAvailabilityResponse,
+  StudioAvailabilitySlot,
   StudioBookingItem,
+  computeSlotEndTime,
+  formatClockLabel,
   formatStudioDuration,
+  formatTimeSlotRangeLabel,
   getStudioSpaceDisplayLabel,
+  isSessionOutside24hWindow,
+  matchStudioSpaceKey,
 } from "@/lib/studioBooking";
-import { formatDateFr } from "@/components/ui/StudioDatePicker";
+import { StudioDatePicker, formatDateFr } from "@/components/ui/StudioDatePicker";
+import { ClientPortal } from "@/components/ui/ClientPortal";
+import { backdropPointerDown, useEscapeDismiss } from "@/hooks/useModalDismiss";
 
 const fetcher = (url: string) => fetchApi(url).then((res) => res.data);
 
@@ -63,6 +78,193 @@ export function MyStudioBookingsPanel({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+
+  // État de la modale de modification de créneau (règle 24h)
+  const [rescheduleTarget, setRescheduleTarget] = useState<StudioBookingItem | null>(null);
+  const [rescheduleSessionIndex, setRescheduleSessionIndex] = useState<number>(0);
+  const [rescheduleDate, setRescheduleDate] = useState<string>("");
+  const [rescheduleSlotStart, setRescheduleSlotStart] = useState<string>("");
+  const [rescheduleTimeSlot, setRescheduleTimeSlot] = useState<string>("");
+  const [rescheduleReason, setRescheduleReason] = useState<string>("");
+  const [rescheduleAvailability, setRescheduleAvailability] =
+    useState<StudioAvailabilityResponse | null>(null);
+  const [loadingRescheduleSlots, setLoadingRescheduleSlots] = useState<boolean>(false);
+  const [rescheduleSlotsError, setRescheduleSlotsError] = useState<string>("");
+  const [rescheduleSubmitError, setRescheduleSubmitError] = useState<string>("");
+  const [isSubmittingReschedule, setIsSubmittingReschedule] = useState<boolean>(false);
+
+  const getNextDefaultIsoDate = (): string => {
+    const d = new Date();
+    d.setDate(d.getDate() + 2);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+
+  const openRescheduleModal = (b: StudioBookingItem) => {
+    setActionError(null);
+    setRescheduleSubmitError("");
+    setRescheduleSlotsError("");
+    setRescheduleReason("");
+    setRescheduleAvailability(null);
+    setRescheduleSlotStart("");
+    setRescheduleTimeSlot("");
+
+    const sessions = Array.isArray(b.scheduledSessions) ? b.scheduledSessions : [];
+    if (sessions.length > 0) {
+      const firstModifiableIdx = sessions.findIndex((s) =>
+        isSessionOutside24hWindow(s.date, s.timeSlot)
+      );
+      const chosenIdx = firstModifiableIdx >= 0 ? firstModifiableIdx : 0;
+      setRescheduleSessionIndex(chosenIdx);
+      setRescheduleDate(sessions[chosenIdx]?.date || getNextDefaultIsoDate());
+    } else {
+      setRescheduleSessionIndex(0);
+      setRescheduleDate(b.preferredDate || getNextDefaultIsoDate());
+    }
+    setRescheduleTarget(b);
+  };
+
+  const closeRescheduleModal = () => {
+    if (isSubmittingReschedule) return;
+    setRescheduleTarget(null);
+    setRescheduleSubmitError("");
+  };
+
+  useEscapeDismiss(Boolean(rescheduleTarget), closeRescheduleModal, !isSubmittingReschedule);
+
+  // Charger les créneaux disponibles pour la modale de modification
+  useEffect(() => {
+    if (!rescheduleTarget || !rescheduleDate) {
+      setRescheduleAvailability(null);
+      return;
+    }
+
+    let active = true;
+    setLoadingRescheduleSlots(true);
+    setRescheduleSlotsError("");
+
+    const sessions = Array.isArray(rescheduleTarget.scheduledSessions)
+      ? rescheduleTarget.scheduledSessions
+      : [];
+    const activeSession: ScheduledSession | undefined = sessions[rescheduleSessionIndex];
+    const isVisit = rescheduleTarget.needType === "STUDIO_VISIT";
+    const resolvedDuration =
+      activeSession?.durationHours ||
+      rescheduleTarget.durationHours ||
+      (isVisit ? 0.5 : 1);
+    const resolvedRoom =
+      rescheduleTarget.offer?.studioOnly || isVisit
+        ? "STUDIO_PRINCIPAL"
+        : matchStudioSpaceKey(activeSession?.studioLocation || rescheduleTarget.studioLocation) ||
+          "STUDIO_PRINCIPAL";
+
+    const params = new URLSearchParams({
+      date: rescheduleDate,
+      room: resolvedRoom,
+      duration: String(resolvedDuration),
+    });
+    if (isVisit) {
+      params.set("type", "STUDIO_VISIT");
+    }
+
+    fetchApi<StudioAvailabilityResponse>(`/studio/availability?${params.toString()}`)
+      .then((res) => {
+        if (!active) return;
+        const data = res?.data || null;
+        setRescheduleAvailability(data);
+        if (data && Array.isArray(data.slots)) {
+          const firstAvail = data.slots.find((sl) => sl.available);
+          if (firstAvail) {
+            const endTime = computeSlotEndTime(firstAvail.start, resolvedDuration);
+            setRescheduleSlotStart(firstAvail.start);
+            setRescheduleTimeSlot(endTime ? `${firstAvail.start}-${endTime}` : firstAvail.start);
+          } else {
+            setRescheduleSlotStart("");
+            setRescheduleTimeSlot("");
+          }
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        setRescheduleAvailability(null);
+        setRescheduleSlotsError(err?.message || "Impossible de vérifier les créneaux disponibles.");
+      })
+      .finally(() => {
+        if (active) setLoadingRescheduleSlots(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [rescheduleTarget, rescheduleDate, rescheduleSessionIndex]);
+
+  const handleSelectRescheduleSlot = (slot: StudioAvailabilitySlot) => {
+    if (!slot.available || !rescheduleTarget) return;
+    const sessions = Array.isArray(rescheduleTarget.scheduledSessions)
+      ? rescheduleTarget.scheduledSessions
+      : [];
+    const activeSession = sessions[rescheduleSessionIndex];
+    const dur =
+      activeSession?.durationHours ||
+      rescheduleTarget.durationHours ||
+      (rescheduleTarget.needType === "STUDIO_VISIT" ? 0.5 : 1);
+    const endTime = computeSlotEndTime(slot.start, dur);
+    setRescheduleSlotStart(slot.start);
+    setRescheduleTimeSlot(endTime ? `${slot.start}-${endTime}` : slot.start);
+  };
+
+  const handleConfirmReschedule = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rescheduleTarget || !rescheduleDate || !rescheduleTimeSlot) {
+      setRescheduleSubmitError("Veuillez choisir une date et un créneau disponible.");
+      return;
+    }
+
+    setIsSubmittingReschedule(true);
+    setRescheduleSubmitError("");
+    setActionError(null);
+    setActionSuccess(null);
+
+    try {
+      const sessions = Array.isArray(rescheduleTarget.scheduledSessions)
+        ? rescheduleTarget.scheduledSessions
+        : [];
+      const payload: Record<string, unknown> = {
+        preferredDate: rescheduleDate,
+        timeSlot: rescheduleTimeSlot,
+        ...(sessions.length > 0 ? { sessionIndex: rescheduleSessionIndex } : {}),
+        ...(rescheduleReason.trim() ? { reason: rescheduleReason.trim() } : {}),
+      };
+
+      const res = await fetchApi(`/studio/bookings/me/${rescheduleTarget.id}/reschedule`, {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      });
+
+      if (!res?.success) {
+        throw new Error(
+          res?.error?.message ||
+            res?.message ||
+            "Impossible de modifier le créneau de cette réservation."
+        );
+      }
+
+      const ref = rescheduleTarget.reference;
+      setRescheduleTarget(null);
+      setActionSuccess(
+        `Demande de modification envoyée par email à toutes les parties (${ref}).`
+      );
+      await refreshList();
+    } catch (err: any) {
+      setRescheduleSubmitError(
+        err?.message || "Impossible de modifier le créneau de cette réservation."
+      );
+    } finally {
+      setIsSubmittingReschedule(false);
+    }
+  };
 
   const allBookings: StudioBookingItem[] = Array.isArray(bookingsOverride)
     ? bookingsOverride
@@ -277,6 +479,16 @@ export function MyStudioBookingsPanel({
             const dateText = b.preferredDate
               ? formatDateFr(b.preferredDate) || b.preferredDate
               : "Date à convenir";
+            const sessionsList: ScheduledSession[] = Array.isArray(b.scheduledSessions)
+              ? b.scheduledSessions
+              : [];
+            const isTerminalStatus =
+              b.status === "CANCELLED" || b.status === "COMPLETED";
+            const canReschedule = b.canReschedule === true && !isTerminalStatus;
+            const showLockNotice =
+              b.canReschedule === false &&
+              !isTerminalStatus &&
+              Boolean(b.rescheduleLockReason);
 
             return (
               <div
@@ -323,7 +535,7 @@ export function MyStudioBookingsPanel({
                       {b.timeSlot && (
                         <span className="inline-flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5 text-[#FFBF00] shrink-0" />
-                          {b.timeSlot}
+                          {formatTimeSlotRangeLabel(b.timeSlot)}
                           {durationText ? ` (${durationText})` : ""}
                         </span>
                       )}
@@ -334,6 +546,52 @@ export function MyStudioBookingsPanel({
                         </span>
                       )}
                     </div>
+
+                    {/* Planning multi-dates (Packs Podcast) */}
+                    {sessionsList.length > 0 && (
+                      <div className="mt-2 p-2.5 rounded-xl bg-[#181818] border border-[#262626] space-y-1.5">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#9A9A9A] flex items-center gap-1.5">
+                          <Layers className="w-3 h-3 text-[#FFBF00]" />
+                          <span>Séances planifiées ({sessionsList.length})</span>
+                        </p>
+                        <div className="space-y-1">
+                          {sessionsList.map((sess, idx) => {
+                            const sessionUnlocked = isSessionOutside24hWindow(
+                              sess.date,
+                              sess.timeSlot
+                            );
+                            return (
+                              <div
+                                key={`${sess.date}-${sess.timeSlot}-${idx}`}
+                                className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]"
+                              >
+                                <span className="text-[#D4D4D4] capitalize">
+                                  <strong className="text-[#FFBF00]">
+                                    {sess.label || `Séance ${sess.index ?? idx + 1}`} :
+                                  </strong>{" "}
+                                  {formatDateFr(sess.date) || sess.date} •{" "}
+                                  {formatTimeSlotRangeLabel(sess.timeSlot)}
+                                </span>
+                                {!sessionUnlocked && !isTerminalStatus && (
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[9px] font-bold">
+                                    <Lock className="w-2.5 h-2.5" />
+                                    &lt; 24h
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Verrouillage 24h renvoyé par le serveur */}
+                    {showLockNotice && (
+                      <div className="mt-2 p-2.5 rounded-xl bg-amber-950/30 border border-amber-500/35 text-amber-200 text-[11px] flex items-start gap-2 leading-snug">
+                        <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                        <span>{b.rescheduleLockReason}</span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Assigned team member */}
@@ -421,6 +679,18 @@ export function MyStudioBookingsPanel({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {canReschedule && (
+                      <button
+                        type="button"
+                        disabled={busyId === b.id}
+                        onClick={() => openRescheduleModal(b)}
+                        className="px-2.5 py-1 rounded-lg bg-[#1F1A0F] hover:bg-[#FFBF00] border border-[#FFBF00]/50 text-[#FFBF00] hover:text-black text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <CalendarClock className="w-3.5 h-3.5" />
+                        <span>Modifier le créneau</span>
+                      </button>
+                    )}
+
                     {!isVisit &&
                       b.depositStatus !== "PAID" &&
                       b.status !== "CANCELLED" &&
@@ -471,6 +741,282 @@ export function MyStudioBookingsPanel({
           })}
         </div>
       )}
+
+      {/* MODALE DE MODIFICATION DE CRÉNEAU (RÈGLE 24H) */}
+      {rescheduleTarget && (() => {
+        const targetSessions = Array.isArray(rescheduleTarget.scheduledSessions)
+          ? rescheduleTarget.scheduledSessions
+          : [];
+        const activeSession = targetSessions[rescheduleSessionIndex];
+        const isVisit = rescheduleTarget.needType === "STUDIO_VISIT";
+        const effectiveDuration =
+          activeSession?.durationHours ||
+          rescheduleTarget.durationHours ||
+          (isVisit ? 0.5 : 1);
+
+        return (
+          <ClientPortal>
+            <div
+              onPointerDown={backdropPointerDown(closeRescheduleModal, !isSubmittingReschedule)}
+              className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-sm overflow-y-auto"
+            >
+              <form
+                onSubmit={handleConfirmReschedule}
+                className="relative w-full max-w-lg bg-[#121212] border border-[#282828] rounded-3xl p-5 sm:p-6 text-white shadow-2xl my-auto space-y-4"
+              >
+                {/* Header */}
+                <div className="flex items-start justify-between gap-3 border-b border-[#222222] pb-3.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="p-2 rounded-xl bg-[#1F1A0F] border border-[#FFBF00]/35 text-[#FFBF00] shrink-0">
+                      <CalendarClock className="w-4 h-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-bold text-white leading-tight">
+                        Modifier mon créneau
+                      </h3>
+                      <p className="text-[11px] text-[#9A9A9A] truncate">
+                        {rescheduleTarget.reference}
+                        {rescheduleTarget.offer?.name
+                          ? ` • ${rescheduleTarget.offer.name}`
+                          : ""}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={closeRescheduleModal}
+                    className="p-1.5 rounded-xl text-[#888] hover:text-white hover:bg-[#222] transition-colors cursor-pointer"
+                    aria-label="Fermer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {rescheduleSubmitError && (
+                  <div className="p-3 rounded-xl bg-red-950/40 border border-red-800/60 text-red-200 text-xs flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 text-red-400 mt-0.5" />
+                    <span>{rescheduleSubmitError}</span>
+                  </div>
+                )}
+
+                {/* Choix de la séance si Pack multi-dates */}
+                {targetSessions.length > 0 && (
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-white">
+                      Séance à déplacer
+                    </label>
+                    <div className="grid grid-cols-1 gap-1.5">
+                      {targetSessions.map((sess, idx) => {
+                        const unlocked = isSessionOutside24hWindow(sess.date, sess.timeSlot);
+                        const active = rescheduleSessionIndex === idx;
+                        return (
+                          <button
+                            key={`${sess.date}-${sess.timeSlot}-${idx}`}
+                            type="button"
+                            disabled={!unlocked}
+                            onClick={() => {
+                              setRescheduleSessionIndex(idx);
+                              setRescheduleDate(sess.date);
+                            }}
+                            className={`p-2.5 rounded-xl border text-left text-xs flex items-center justify-between gap-2 transition-all ${
+                              !unlocked
+                                ? "bg-[#151515] border-[#242424] text-[#666] cursor-not-allowed"
+                                : active
+                                ? "bg-[#1C1810] border-[#FFBF00] text-white cursor-pointer"
+                                : "bg-[#181818] border-[#2C2C2C] text-[#CCC] hover:border-[#444] cursor-pointer"
+                            }`}
+                          >
+                            <span className="capitalize truncate">
+                              <strong className={unlocked ? "text-[#FFBF00]" : "text-[#777]"}>
+                                {sess.label || `Séance ${sess.index ?? idx + 1}`}
+                              </strong>{" "}
+                              — {formatDateFr(sess.date) || sess.date} (
+                              {formatTimeSlotRangeLabel(sess.timeSlot)})
+                            </span>
+                            {!unlocked && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-bold shrink-0">
+                                <Lock className="w-3 h-3" />
+                                Verrouillé &lt; 24h
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Nouvelle date */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#FFBF00]" />
+                    <span>Nouvelle date souhaitée</span>
+                  </label>
+                  <StudioDatePicker
+                    value={rescheduleDate}
+                    onChange={(iso) => setRescheduleDate(iso)}
+                  />
+                </div>
+
+                {/* Créneaux disponibles */}
+                {rescheduleDate && (
+                  <div className="space-y-2.5 p-3.5 rounded-2xl bg-[#161616] border border-[#262626]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#FFBF00]" />
+                        <span>
+                          Créneaux libres (
+                          {rescheduleAvailability?.roomLabel ||
+                            getStudioSpaceDisplayLabel(rescheduleTarget.studioLocation)}
+                          )
+                        </span>
+                      </span>
+                      {loadingRescheduleSlots && (
+                        <Loader2 className="w-3.5 h-3.5 text-[#FFBF00] animate-spin" />
+                      )}
+                    </div>
+
+                    {rescheduleSlotsError && (
+                      <p className="text-[11px] text-red-300">{rescheduleSlotsError}</p>
+                    )}
+
+                    {loadingRescheduleSlots ? (
+                      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                        {Array.from({ length: 8 }).map((_, idx) => (
+                          <div
+                            key={idx}
+                            className="h-11 rounded-xl bg-[#1D1D1D] border border-[#252525] animate-pulse"
+                          />
+                        ))}
+                      </div>
+                    ) : rescheduleAvailability &&
+                      Array.isArray(rescheduleAvailability.slots) &&
+                      rescheduleAvailability.slots.length > 0 ? (
+                      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-48 overflow-y-auto pr-1 custom-scrollbar">
+                        {rescheduleAvailability.slots.map((slot) => {
+                          const selected =
+                            rescheduleSlotStart === slot.start && slot.available;
+                          const endTime = computeSlotEndTime(slot.start, effectiveDuration);
+                          if (!slot.available) {
+                            return (
+                              <button
+                                key={slot.start}
+                                type="button"
+                                disabled
+                                className="px-2 py-2 rounded-xl border border-[#222] bg-[#131313] text-[#555] cursor-not-allowed flex flex-col items-center text-center"
+                              >
+                                <span className="text-xs font-mono font-bold line-through">
+                                  {formatClockLabel(slot.start)}
+                                </span>
+                                <span className="text-[9px] uppercase">
+                                  {slot.status === "booked" ? "Pris" : "Indispo"}
+                                </span>
+                              </button>
+                            );
+                          }
+                          return (
+                            <button
+                              key={slot.start}
+                              type="button"
+                              onClick={() => handleSelectRescheduleSlot(slot)}
+                              className={`px-2 py-2 rounded-xl border transition-all cursor-pointer flex flex-col items-center text-center ${
+                                selected
+                                  ? "bg-[#FFBF00] text-black border-[#FFBF00] font-black"
+                                  : "bg-emerald-500/10 border-emerald-500/35 text-emerald-300 hover:border-[#FFBF00] hover:text-[#FFBF00]"
+                              }`}
+                            >
+                              <span className="text-xs font-mono font-bold">
+                                {formatClockLabel(slot.start)}
+                              </span>
+                              {endTime && (
+                                <span className="text-[9px] opacity-80">
+                                  → {formatClockLabel(endTime)}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-[#888]">
+                        Aucun créneau standard libre ce jour. Choisissez un autre jour ou demandez un accord commun.
+                      </p>
+                    )}
+
+                    <div className="pt-2 border-t border-[#222] flex flex-wrap items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRescheduleSlotStart("ACCORD_COMMUN");
+                          setRescheduleTimeSlot("ACCORD_COMMUN");
+                        }}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
+                          rescheduleTimeSlot === "ACCORD_COMMUN"
+                            ? "bg-[#FFBF00] text-black border-[#FFBF00]"
+                            : "bg-[#181818] text-amber-300 border-dashed border-amber-500/40"
+                        }`}
+                      >
+                        Autre horaire (accord commun)
+                      </button>
+                      {rescheduleTimeSlot && (
+                        <span className="text-[11px] font-semibold text-[#FFBF00]">
+                          {formatTimeSlotRangeLabel(rescheduleTimeSlot)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Motif optionnel */}
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-[#CCC]">
+                    Motif ou précision (Optionnel)
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="Ex: Empêchement de mon invité, décalage souhaité à la semaine suivante..."
+                    value={rescheduleReason}
+                    onChange={(e) => setRescheduleReason(e.target.value)}
+                    className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] resize-none"
+                  />
+                </div>
+
+                {/* Info notification email toutes parties */}
+                <div className="p-3 rounded-xl bg-[#1A1710] border border-[#FFBF00]/30 text-[11px] text-[#E5D399] flex items-start gap-2 leading-relaxed">
+                  <Info className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
+                  <span>
+                    Modification gratuite jusqu&apos;à 24h avant la séance. Un email récapitulatif est envoyé automatiquement à toutes les parties (vous, l&apos;équipe studio et votre interlocuteur).
+                  </span>
+                </div>
+
+                {/* Actions */}
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={isSubmittingReschedule}
+                    onClick={closeRescheduleModal}
+                    className="px-4 py-2 rounded-xl bg-[#1E1E1E] hover:bg-[#2A2A2A] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={
+                      isSubmittingReschedule || !rescheduleDate || !rescheduleTimeSlot
+                    }
+                    className="px-5 py-2 rounded-xl bg-[#FFBF00] hover:bg-[#E6AC00] text-black text-xs font-black inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    {isSubmittingReschedule && (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    )}
+                    <span>Confirmer la modification</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </ClientPortal>
+        );
+      })()}
     </div>
   );
 }

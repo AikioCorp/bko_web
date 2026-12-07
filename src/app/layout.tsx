@@ -1,27 +1,78 @@
 import React, { Suspense } from "react";
+import type { Metadata } from "next";
 import { AuthPromptModal } from "@/components/modals/AuthPromptModal";
 import { PostHogProvider } from "@/components/PostHogProvider";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildGlobalJsonLd,
+  DEFAULT_OG_IMAGE,
+  PUBLISHER_NAME,
+  PUBLISHER_URL,
+  SITE_DEFAULT_DESCRIPTION,
+  SITE_DEFAULT_TITLE,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 import { AuthInitializer } from "../components/AuthInitializer";
 import { AppShell } from "../components/AppShell";
 import { GoogleAuthProvider } from "../components/GoogleAuthProvider";
 import "./globals.css";
 
-export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://bamakopodcast.studio"),
-  title: "Bamako Podcast",
-  description: "Plateforme sonore de référence : podcasts d'actualité, de culture, d'entrepreneuriat et contes traditionnels de Bamako.",
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: SITE_DEFAULT_TITLE,
+  description: SITE_DEFAULT_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    "Bamako Podcast",
+    "podcast Mali",
+    "podcast Bamako",
+    "studio podcast Bamako",
+    "podcasts Afrique",
+    "podcast bambara",
+    "podcast français Mali",
+    "enregistrement podcast Mali",
+  ],
+  authors: [{ name: PUBLISHER_NAME, url: PUBLISHER_URL }],
+  creator: PUBLISHER_NAME,
+  publisher: PUBLISHER_NAME,
   icons: {
     icon: "/brand/favicon.png",
     shortcut: "/brand/favicon.png",
     apple: "/brand/app-icon.png",
   },
   openGraph: {
-    title: "Bamako Podcast",
-    description: "Écoutez les podcasts phares de Bamako.",
-    images: ["/brand/app-icon.png"],
-    siteName: "Bamako Podcast",
+    title: SITE_DEFAULT_TITLE,
+    description: SITE_DEFAULT_DESCRIPTION,
+    url: SITE_URL,
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1024,
+        height: 1024,
+        alt: SITE_NAME,
+      },
+    ],
+    siteName: SITE_NAME,
     locale: "fr_FR",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_DEFAULT_TITLE,
+    description: SITE_DEFAULT_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 };
 
@@ -35,6 +86,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap"
           rel="stylesheet"
         />
+        <JsonLd data={buildGlobalJsonLd()} />
       </head>
       <body className="bg-[#0B0B0B] text-white h-screen overflow-hidden flex flex-col font-sans selection:bg-[#FFBF00] selection:text-[#0B0B0B]">
         <PostHogProvider>

@@ -1,9 +1,18 @@
 import { API_BASE_URL } from "@/lib/api";
+import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
 import { LayoutGrid } from "lucide-react";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Catégories de podcasts",
+  description:
+    "Parcourez les podcasts maliens et africains par catégorie : actualité, culture, société, entrepreneuriat, musique, histoire et récits du Mandé.",
+  path: "/categories",
+});
 
 async function getCategories() {
   try {

@@ -22,15 +22,26 @@ import {
   Trees,
   Compass,
   Calendar,
+  Rocket,
+  Briefcase,
+  SlidersHorizontal,
+  ShieldCheck,
+  CalendarClock,
+  CreditCard,
+  AlertTriangle,
+  Layers,
 } from "lucide-react";
 import { StudioBookingModal, StudioNeedType } from "@/components/modals/StudioBookingModal";
 import { MyStudioBookingsPanel } from "@/components/studio/MyStudioBookingsPanel";
 import { useAuthStore } from "@/store/authStore";
 import {
+  FALLBACK_PACK_OFFERS,
   FALLBACK_STUDIO_SPACES,
   StudioBookingItem,
+  StudioOfferItem,
   StudioSpaceInfo,
   findStudioSpace,
+  getPackMetadata,
 } from "@/lib/studioBooking";
 
 // Données de secours fiables si l'API est en cours de chargement ou hors ligne
@@ -143,6 +154,22 @@ function getServiceIcon(iconName?: string) {
   }
 }
 
+// Helper pour associer une icône aux packs podcast
+function getPackIcon(iconName?: string | null, name?: string) {
+  const key = (iconName || "").toLowerCase();
+  const n = (name || "").toLowerCase();
+  if (key === "rocket" || n.includes("lancement")) {
+    return <Rocket className="w-5 h-5 text-[#FFBF00]" />;
+  }
+  if (key === "crown" || n.includes("créateur") || n.includes("createur")) {
+    return <Crown className="w-5 h-5 text-[#FFBF00]" />;
+  }
+  if (key === "briefcase" || n.includes("business") || n.includes("marque")) {
+    return <Briefcase className="w-5 h-5 text-[#FFBF00]" />;
+  }
+  return <SlidersHorizontal className="w-5 h-5 text-[#FFBF00]" />;
+}
+
 export default function TarifsPage() {
   const { isAuthenticated } = useAuthStore();
   const fetcher = (url: string) => fetchApi(url).then((res) => res.data);
@@ -168,25 +195,48 @@ export default function TarifsPage() {
   }, [apiOffers]);
 
   const packages = useMemo(() => {
-    return offers.filter((o: any) => o.type === "PACKAGE");
+    const apiPackages = offers.filter((o: any) => o.type === "PACKAGE");
+    return apiPackages.length > 0
+      ? apiPackages
+      : FALLBACK_OFFERS.filter((o) => o.type === "PACKAGE");
+  }, [offers]);
+
+  const packs = useMemo<StudioOfferItem[]>(() => {
+    const apiPacks = offers
+      .filter((o: any) => o.type === "PACK")
+      .sort((a: any, b: any) => (a.order ?? 0) - (b.order ?? 0));
+    return apiPacks.length > 0 ? apiPacks : FALLBACK_PACK_OFFERS;
   }, [offers]);
 
   const services = useMemo(() => {
-    return offers.filter((o: any) => o.type === "SERVICE");
+    const apiServices = offers.filter((o: any) => o.type === "SERVICE");
+    return apiServices.length > 0
+      ? apiServices
+      : FALLBACK_OFFERS.filter((o) => o.type === "SERVICE");
   }, [offers]);
 
   const [selectedService, setSelectedService] = useState<string>("Enregistrement Brut - Studio Principal (20 000 FCFA / h)");
+  const [selectedPack, setSelectedPack] = useState<StudioOfferItem | null>(null);
   const [selectedNeedType, setSelectedNeedType] = useState<StudioNeedType | undefined>(undefined);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   const openBooking = (serviceName: string, needType?: StudioNeedType) => {
+    setSelectedPack(null);
     setSelectedService(serviceName);
     setSelectedNeedType(needType);
     setIsModalOpen(true);
   };
 
+  const openPackBooking = (pack: StudioOfferItem) => {
+    setSelectedPack(pack);
+    setSelectedService(pack.name);
+    setSelectedNeedType(undefined);
+    setIsModalOpen(true);
+  };
+
   const openStudioVisit = () => {
+    setSelectedPack(null);
     setSelectedService("Visite du studio (Gratuit)");
     setSelectedNeedType("STUDIO_VISIT");
     setIsModalOpen(true);
@@ -488,8 +538,236 @@ export default function TarifsPage() {
         </div>
       </section>
 
+      {/* 2.5 NOS PACKS PODCAST (FORFAITS & ABONNEMENTS STUDIO) */}
+      <section id="packs" className="px-4 sm:px-6 md:px-10 py-20 max-w-6xl mx-auto space-y-12">
+        <div className="text-center space-y-2.5">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#19160E] border border-[#FFBF00]/40 text-[11px] font-bold text-[#FFBF00]">
+            <Layers className="w-3.5 h-3.5" />
+            <span>Forfaits Clé en Main & Mensuels</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-headline font-black text-white tracking-tight">
+            Nos <span className="text-[#FFBF00]">Packs Podcast</span>
+          </h2>
+          <p className="text-xs sm:text-sm text-[#8E8E8E] max-w-2xl mx-auto leading-relaxed">
+            Économisez sur vos productions régulières et réservez directement vos jours de tournage au Studio Principal. Vos créneaux restent modifiables gratuitement jusqu&apos;à 24h avant chaque séance.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
+          {packs.map((pack) => {
+            const meta = getPackMetadata(pack);
+            const isPopular = Boolean(pack.isPopular);
+            const isStudioOnly = meta.studioOnly;
+            const badgeText =
+              pack.badge ||
+              (meta.isQuote
+                ? "Hors studio & Événements"
+                : `Validité ${meta.validityLabel}`);
+
+            return (
+              <div
+                key={pack.id}
+                className={`relative rounded-3xl p-5 sm:p-6 flex flex-col justify-between transition-all min-w-0 ${
+                  isPopular
+                    ? "bg-[#17140D] border-2 border-[#FFBF00] shadow-2xl shadow-[#FFBF00]/10"
+                    : "bg-[#141414] border border-[#262626] hover:border-[#3A3A3A]"
+                }`}
+              >
+                {isPopular && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#FFBF00] text-[#0B0B0B] px-3.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider shadow whitespace-nowrap">
+                    Populaire
+                  </div>
+                )}
+
+                <div className="space-y-4">
+                  {/* En-tête & icône */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div
+                      className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
+                        isPopular
+                          ? "bg-[#FFBF00]/15 border-[#FFBF00]/40"
+                          : "bg-[#1C1C1C] border-[#2A2A2A]"
+                      }`}
+                    >
+                      {getPackIcon(pack.iconName, pack.name)}
+                    </div>
+                    <span
+                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold border text-right leading-tight ${
+                        isPopular
+                          ? "bg-[#FFBF00]/15 border-[#FFBF00]/40 text-[#FFBF00]"
+                          : "bg-[#1B1B1B] border-[#2C2C2C] text-[#C4C4C4]"
+                      }`}
+                    >
+                      {badgeText}
+                    </span>
+                  </div>
+
+                  {/* Nom & prix */}
+                  <div className="space-y-2 border-b border-[#222222] pb-4">
+                    <h3 className="text-lg font-headline font-black text-white leading-snug break-words">
+                      {pack.name}
+                    </h3>
+
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      {pack.originalPrice && (
+                        <span className="text-xs font-mono text-[#777777] line-through">
+                          {pack.originalPrice} FCFA
+                        </span>
+                      )}
+                      <span className="text-2xl font-headline font-black text-[#FFBF00] font-mono leading-tight">
+                        {pack.price}
+                      </span>
+                      {pack.unit && (
+                        <span className="text-xs font-bold text-[#CFCFCF]">
+                          {pack.unit}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Pilules validité & espace */}
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border ${
+                          isStudioOnly
+                            ? "bg-[#1C1810] border-[#FFBF00]/30 text-[#E8C96D]"
+                            : "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                        }`}
+                      >
+                        {isStudioOnly ? (
+                          <Building2 className="w-3 h-3 shrink-0" />
+                        ) : (
+                          <Trees className="w-3 h-3 shrink-0" />
+                        )}
+                        <span>
+                          {isStudioOnly ? "Studio Principal" : "Studio & Extérieur"}
+                        </span>
+                      </span>
+                      {!meta.isQuote && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#1B1B1B] border border-[#2B2B2B] text-[#B8B8B8]">
+                          <Clock className="w-3 h-3 text-[#FFBF00] shrink-0" />
+                          <span>Validité {meta.validityLabel}</span>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Description */}
+                  <p className="text-xs text-[#9E9E9E] leading-relaxed">
+                    {pack.description}
+                  </p>
+
+                  {/* Inclusions */}
+                  {Array.isArray(pack.features) && pack.features.length > 0 && (
+                    <ul className="space-y-2 pt-1">
+                      {pack.features.map((feat, fIdx) => (
+                        <li
+                          key={fIdx}
+                          className="flex items-start gap-2 text-[11px] text-[#D4D4D4] leading-snug"
+                        >
+                          <Check className="w-3.5 h-3.5 text-[#FFBF00] shrink-0 mt-0.5" />
+                          <span className="break-words">{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                {/* Bouton CTA */}
+                <div className="pt-5 mt-5 border-t border-[#222222] space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => openPackBooking(pack)}
+                    className={`w-full py-3 rounded-xl font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                      isPopular
+                        ? "bg-[#FFBF00] hover:bg-[#E6AC00] text-[#0B0B0B] shadow-md active:scale-95"
+                        : "bg-[#222222] hover:bg-[#FFBF00] text-white hover:text-[#0B0B0B]"
+                    }`}
+                  >
+                    <span>
+                      {meta.isQuote
+                        ? "Demander un devis"
+                        : `Choisir ${pack.name}`}
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                  <p className="text-[10px] text-center text-[#7E7E7E]">
+                    {meta.isQuote
+                      ? "Tournages hors studio & saisons sur mesure"
+                      : meta.maxSessions > 1
+                      ? `Planifiez jusqu'à ${meta.maxSessions} séances dès la commande`
+                      : "Choisissez votre créneau dès la commande"}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Encart clair sur les conditions des packs */}
+        <div className="rounded-3xl bg-[#141414] border border-[#FFBF00]/30 p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#242424] pb-3">
+            <div className="flex items-center gap-2">
+              <span className="p-2 rounded-xl bg-[#1F1A0F] border border-[#FFBF00]/35 text-[#FFBF00]">
+                <ShieldCheck className="w-4 h-4" />
+              </span>
+              <div>
+                <h3 className="text-sm font-bold text-white">
+                  Conditions des Packs Podcast
+                </h3>
+                <p className="text-[11px] text-[#9A9A9A]">
+                  Valable en Studio Principal uniquement (hors extérieur) · Modification gratuite jusqu&apos;à 24h avant la séance · Toute séance annulée à moins de 24h est décomptée · Paiement d&apos;avance.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div className="p-3.5 rounded-2xl bg-[#191919] border border-[#262626] flex items-start gap-2.5">
+              <Building2 className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-white text-[12px]">Studio Principal uniquement</p>
+                <p className="text-[11px] text-[#9A9A9A] mt-0.5 leading-snug">
+                  Packs Lancement, Créateur &amp; Business valables en Studio Principal (hors extérieur).
+                </p>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-[#191919] border border-[#262626] flex items-start gap-2.5">
+              <CalendarClock className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-white text-[12px]">Modifiable jusqu&apos;à 24h avant</p>
+                <p className="text-[11px] text-[#9A9A9A] mt-0.5 leading-snug">
+                  Changez vos créneaux gratuitement jusqu&apos;à 24h avant. Chaque modification est confirmée par email à toutes les parties.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-[#191919] border border-[#262626] flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-white text-[12px]">Annulation &lt; 24h décomptée</p>
+                <p className="text-[11px] text-[#9A9A9A] mt-0.5 leading-snug">
+                  Passé le délai de 24h avant la séance, le créneau est verrouillé et toute séance annulée est décomptée.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-[#191919] border border-[#262626] flex items-start gap-2.5">
+              <CreditCard className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-white text-[12px]">Paiement d&apos;avance</p>
+                <p className="text-[11px] text-[#9A9A9A] mt-0.5 leading-snug">
+                  Règlement à la validation du pack (validité 30 jours pour Lancement, 45 jours pour Créateur &amp; Business).
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 3. OPTIONS PODCAST & PRESTATIONS À LA CARTE */}
-      <section className="px-4 sm:px-6 md:px-10 py-20 max-w-6xl mx-auto space-y-12">
+      <section className="px-4 sm:px-6 md:px-10 py-16 bg-[#111111] border-t border-[#222222]">
+        <div className="max-w-6xl mx-auto space-y-12">
         <div className="text-center space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#141414] border border-[#242424] text-[11px] font-bold text-[#A0A0A0]">
             <Sparkles className="w-3.5 h-3.5 text-[#FFBF00]" />
@@ -565,11 +843,12 @@ export default function TarifsPage() {
             </div>
           ))}
         </div>
+        </div>
       </section>
 
       {/* 3.5 MES RÉSERVATIONS STUDIO (SI CONNECTÉ & EXISTANTES) */}
       {isAuthenticated && Array.isArray(myBookings) && myBookings.length > 0 && (
-        <section className="px-4 sm:px-6 md:px-10 pb-16 max-w-6xl mx-auto space-y-4">
+        <section className="px-4 sm:px-6 md:px-10 py-16 max-w-6xl mx-auto space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xl sm:text-2xl font-headline font-black text-white tracking-tight">
@@ -649,9 +928,11 @@ export default function TarifsPage() {
         onClose={() => {
           setIsModalOpen(false);
           setSelectedNeedType(undefined);
+          setSelectedPack(null);
           if (isAuthenticated) mutateMyBookings();
         }}
         preselectedService={selectedService}
+        preselectedPack={selectedPack}
         initialNeedType={selectedNeedType}
       />
     </div>

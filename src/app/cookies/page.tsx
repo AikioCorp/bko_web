@@ -12,16 +12,14 @@ import {
   Volume2,
 } from "lucide-react";
 import { LegalPageLayout } from "@/components/legal/LegalPageLayout";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Gestion des Cookies & Traceurs | Bamako Podcast",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Gestion des Cookies & Traceurs",
   description:
     "Découvrez comment Bamako Podcast utilise les cookies et traceurs locaux : session sécurisée, reprise d'écoute audio, sans revente de profil publicitaire.",
-  openGraph: {
-    title: "Politique relative aux Cookies — Bamako Podcast",
-    description: "Transparence totale sur les cookies et technologies de stockage local utilisées sur Bamako Podcast.",
-  },
-};
+  path: "/cookies",
+});
 
 export default function CookiesPage() {
   return (

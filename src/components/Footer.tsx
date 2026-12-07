@@ -21,7 +21,16 @@ export const Footer: React.FC = () => {
               </span>
             </div>
             <p className="text-[11px] text-[#666666]">
-              © {new Date().getFullYear()} Bamako Podcast SARL. Tous droits réservés.
+              © {new Date().getFullYear()} Bamako Podcast — Un produit d&apos;
+              <a
+                href="https://aikio.co"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#888888] hover:text-[#FFBF00] transition-colors"
+              >
+                Aikio Corp. S.A.S
+              </a>
+              . Tous droits réservés.
             </p>
           </div>
 

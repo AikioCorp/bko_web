@@ -1,7 +1,9 @@
 import { API_BASE_URL } from "@/lib/api";
+import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
 import { Building2, Globe, Radio } from "lucide-react";
+import { buildPageMetadata, cleanText } from "@/lib/seo";
 
 async function getOrgData(slug: string) {
   try {
@@ -14,6 +16,35 @@ async function getOrgData(slug: string) {
   } catch (e) {
     return null;
   }
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { slug: string };
+}): Promise<Metadata> {
+  const org = await getOrgData(params.slug);
+  const path = `/organizations/${encodeURIComponent(params.slug)}`;
+
+  if (!org?.name) {
+    return buildPageMetadata({
+      title: "Maison de production",
+      description: "Découvrez les émissions et podcasts produits par cette organisation sur Bamako Podcast.",
+      path,
+    });
+  }
+
+  return buildPageMetadata({
+    title: org.name,
+    description: cleanText(
+      org.description,
+      `Découvrez les podcasts et émissions de ${org.name} sur Bamako Podcast.`,
+      160
+    ),
+    path,
+    image: org.logo || org.cover,
+    imageAlt: org.name,
+  });
 }
 
 export default async function OrganizationDetailPage({ params }: { params: { slug: string } }) {

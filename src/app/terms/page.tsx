@@ -16,16 +16,14 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { LegalPageLayout } from "@/components/legal/LegalPageLayout";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Conditions Générales d'Utilisation (CGU) | Bamako Podcast",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Conditions Générales d'Utilisation (CGU)",
   description:
     "Conditions générales d'utilisation du service Bamako Podcast : droits et devoirs des auditeurs et des créateurs, diffusion audio/vidéo, respect de la propriété intellectuelle.",
-  openGraph: {
-    title: "Conditions Générales d'Utilisation — Bamako Podcast",
-    description: "Cadre contractuel d'utilisation de la plateforme Bamako Podcast.",
-  },
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (
@@ -52,7 +50,7 @@ export default function TermsPage() {
             </div>
           </div>
           <p className="text-xs sm:text-sm text-[#AAAAAA] pt-2">
-            Les présentes Conditions Générales d’Utilisation (ci-après les « <strong className="text-white">CGU</strong> ») définissent les règles d'accès et d'utilisation de la plateforme numérique <strong className="text-white">Bamako Podcast</strong>, accessible via le site internet <code className="text-[#FFBF00] bg-[#161616] px-1 py-0.5 rounded text-xs">bamakopodcast.com</code> et ses applications mobiles associées. En naviguant sur le site, en écoutant un contenu ou en créant un compte, vous acceptez sans réserve les présentes CGU.
+            Les présentes Conditions Générales d’Utilisation (ci-après les « <strong className="text-white">CGU</strong> ») définissent les règles d&apos;accès et d&apos;utilisation de la plateforme numérique <strong className="text-white">Bamako Podcast</strong>, un produit édité par <strong className="text-white">Aikio Corp. S.A.S</strong> (RCCM MA.BKO.2017.B.8613, NIF 084130402C — <a href="https://aikio.co" target="_blank" rel="noopener noreferrer" className="text-[#FFBF00] hover:underline">aikio.co</a>), accessible via le site internet <code className="text-[#FFBF00] bg-[#161616] px-1 py-0.5 rounded text-xs">www.bamakopodcast.studio</code> et ses applications mobiles associées. En naviguant sur le site, en écoutant un contenu ou en créant un compte, vous acceptez sans réserve les présentes CGU.
           </p>
         </section>
 
@@ -174,7 +172,7 @@ export default function TermsPage() {
             <h2>Propriété intellectuelle de la plateforme</h2>
           </div>
           <p className="text-xs sm:text-sm text-[#AAAAAA]">
-            L'ensemble des éléments constituant l'infrastructure et l'identité de <strong className="text-white">Bamako Podcast</strong> — notamment la marque verbale et figurative, le logo, la charte graphique, les designs d'interfaces, le code source, les bases de données, les algorithmes de recommandation et les textes éditoriaux — sont la propriété exclusive de Bamako Podcast SARL et protégés par le droit de la propriété intellectuelle en vigueur au Mali et dans l'espace OAPI (Organisation Africaine de la Propriété Intellectuelle).
+            L&apos;ensemble des éléments constituant l&apos;infrastructure et l&apos;identité de <strong className="text-white">Bamako Podcast</strong> — notamment la marque verbale et figurative, le logo, la charte graphique, les designs d&apos;interfaces, le code source, les bases de données, les algorithmes de recommandation et les textes éditoriaux — sont la propriété exclusive d&apos;<strong className="text-white">Aikio Corp. S.A.S</strong> (RCCM MA.BKO.2017.B.8613, NIF 084130402C) et protégés par le droit de la propriété intellectuelle en vigueur au Mali et dans l&apos;espace OAPI (Organisation Africaine de la Propriété Intellectuelle).
           </p>
         </section>
 

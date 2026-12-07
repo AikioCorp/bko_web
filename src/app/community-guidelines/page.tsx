@@ -14,16 +14,14 @@ import {
   Mic,
 } from "lucide-react";
 import { LegalPageLayout } from "@/components/legal/LegalPageLayout";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Règles Communautaires & Copyright | Bamako Podcast",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Règles Communautaires & Copyright",
   description:
     "Directives de la communauté Bamako Podcast : liberté d'expression, respect, tolérance zéro pour les discours de haine et procédure de signalement d'atteinte aux droits d'auteur.",
-  openGraph: {
-    title: "Règles Communautaires & Copyright — Bamako Podcast",
-    description: "Charte éthique et procédure de signalement de contenus illicites ou contrefaisants.",
-  },
-};
+  path: "/community-guidelines",
+});
 
 export default function CommunityGuidelinesPage() {
   return (

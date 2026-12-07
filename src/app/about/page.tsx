@@ -15,16 +15,17 @@ import {
   Headphones,
 } from "lucide-react";
 import { LegalPageLayout } from "@/components/legal/LegalPageLayout";
+import { buildPageMetadata, STUDIO_OG_IMAGE } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "À Propos de Bamako Podcast | La voix du Mali et du Mandé",
   description:
     "Découvrez la mission, la vision et l'infrastructure de Bamako Podcast : valoriser les récits, la culture et l'actualité du Mali et d'Afrique grâce à un studio professionnel et une plateforme digitale de pointe.",
-  openGraph: {
-    title: "À Propos — Bamako Podcast",
-    description: "La plateforme de référence pour découvrir, écouter et créer des podcasts au Mali et dans la diaspora.",
-  },
-};
+  path: "/about",
+  image: STUDIO_OG_IMAGE,
+  imageAlt: "À propos de Bamako Podcast — Plateforme et Studio à Bamako",
+  keywords: ["à propos Bamako Podcast", "studio Faladié Sema", "podcast Mali"],
+});
 
 export default function AboutPage() {
   return (

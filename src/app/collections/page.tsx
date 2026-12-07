@@ -1,9 +1,18 @@
 import { API_BASE_URL } from "@/lib/api";
+import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
 import { FolderHeart } from "lucide-react";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Collections éditoriales",
+  description:
+    "Découvrez les sélections thématiques préparées par l'équipe éditoriale de Bamako Podcast.",
+  path: "/collections",
+});
 
 async function getCollections() {
   try {

@@ -268,8 +268,9 @@ export default function AdminPodcastDetailsPage() {
     }
     setIsSearchingUsers(true);
     try {
-      const res = await adminApi(`/admin/users/search?q=${encodeURIComponent(query.trim())}`);
-      setUserSearchResults(res.data || []);
+      const res = await adminApi(`/admin/users?search=${encodeURIComponent(query.trim())}&limit=10`);
+      const items = Array.isArray(res.data) ? res.data : (res.data?.users || res.users || []);
+      setUserSearchResults(items);
     } catch {
       setUserSearchResults([]);
     } finally {

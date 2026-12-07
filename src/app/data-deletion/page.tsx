@@ -15,16 +15,14 @@ import {
   Database,
 } from "lucide-react";
 import { LegalPageLayout } from "@/components/legal/LegalPageLayout";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Suppression de Compte & Données | Bamako Podcast",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Suppression de Compte & Données",
   description:
     "Instructions officielles et formulaire pour supprimer définitivement votre compte Bamako Podcast et toutes vos données personnelles conformément aux exigences App Store, Google Play et APDP Mali.",
-  openGraph: {
-    title: "Suppression de Compte & Données Personnelles — Bamako Podcast",
-    description: "Procédure complète de suppression de compte pour l'application mobile et le site web.",
-  },
-};
+  path: "/data-deletion",
+});
 
 export default function DataDeletionPage() {
   return (

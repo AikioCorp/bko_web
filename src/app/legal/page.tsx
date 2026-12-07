@@ -12,16 +12,14 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { LegalPageLayout } from "@/components/legal/LegalPageLayout";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Mentions Légales | Bamako Podcast",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Mentions Légales",
   description:
     "Mentions légales de la plateforme Bamako Podcast : éditeur, hébergement cloud, propriété intellectuelle et conformité réglementaire au Mali.",
-  openGraph: {
-    title: "Mentions Légales — Bamako Podcast",
-    description: "Identité juridique et mentions obligatoires de Bamako Podcast.",
-  },
-};
+  path: "/legal",
+});
 
 export default function LegalPage() {
   return (
@@ -42,19 +40,30 @@ export default function LegalPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2 text-[#AAAAAA]">
                 <p>
-                  <strong className="text-white">Dénomination sociale :</strong> Bamako Podcast SARL
+                  <strong className="text-white">Produit / Marque :</strong> Bamako Podcast (édité par Aikio Corp. S.A.S)
                 </p>
                 <p>
-                  <strong className="text-white">Forme juridique :</strong> Société à Responsabilité Limitée (SARL)
+                  <strong className="text-white">Dénomination sociale :</strong> Aikio Corp. S.A.S
                 </p>
                 <p>
-                  <strong className="text-white">Capital social :</strong> 10 000 000 FCFA
+                  <strong className="text-white">Forme juridique :</strong> Société par Actions Simplifiée (S.A.S)
                 </p>
                 <p>
-                  <strong className="text-white">Immatriculation RCCM :</strong> MA.BKO.2024.B.XXXXX
+                  <strong className="text-white">Immatriculation RCCM :</strong> MA.BKO.2017.B.8613
                 </p>
                 <p>
-                  <strong className="text-white">Numéro d'Identification Fiscale (NIF) :</strong> 087123456X
+                  <strong className="text-white">Numéro d'Identification Fiscale (NIF) :</strong> 084130402C
+                </p>
+                <p>
+                  <strong className="text-white">Site de l'éditeur :</strong>{" "}
+                  <a
+                    href="https://aikio.co"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#FFBF00] hover:underline inline-flex items-center gap-1"
+                  >
+                    https://aikio.co <ExternalLink className="w-3 h-3" />
+                  </a>
                 </p>
               </div>
 
@@ -62,24 +71,32 @@ export default function LegalPage() {
                 <p className="flex items-start gap-2">
                   <MapPin className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white">Siège social & Studio :</strong>
+                    <strong className="text-white">Siège social (Aikio Corp. S.A.S) :</strong>
                     <br />
-                    Faladié Sema, Rue 826, Porte 272, Bamako, République du Mali
+                    Rue 839 (Rue du Gouverneur), Porte 99, Faladié Sema, Bamako, République du Mali
                   </span>
                 </p>
                 <p className="flex items-center gap-2">
                   <Phone className="w-4 h-4 text-[#FFBF00] shrink-0" />
                   <span>
-                    <strong className="text-white">Téléphone :</strong> +223 90 75 90 90
+                    <strong className="text-white">Téléphone / WhatsApp éditeur :</strong> +223 44 38 17 81 · WhatsApp +223 85 17 58 45
                   </span>
                 </p>
                 <p className="flex items-center gap-2">
                   <Mail className="w-4 h-4 text-[#FFBF00] shrink-0" />
                   <span>
-                    <strong className="text-white">Contact général :</strong>{" "}
-                    <Link href="mailto:contact@bamakopodcast.com" className="text-[#FFBF00] hover:underline">
-                      contact@bamakopodcast.com
+                    <strong className="text-white">Contact éditeur :</strong>{" "}
+                    <Link href="mailto:hello@aikio.co" className="text-[#FFBF00] hover:underline">
+                      hello@aikio.co
                     </Link>
+                  </span>
+                </p>
+                <p className="flex items-start gap-2 pt-1 border-t border-[#222222]">
+                  <MapPin className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-white">Studio Bamako Podcast (réservations & tournages) :</strong>
+                    <br />
+                    Faladié Sema, Rue 826, Porte 272, Bamako, Mali · Tél : +223 90 75 90 90
                   </span>
                 </p>
               </div>
@@ -87,7 +104,7 @@ export default function LegalPage() {
 
             <div className="pt-3 border-t border-[#222222]">
               <p className="text-[#888888]">
-                <strong className="text-white">Directeur de la publication :</strong> Direction Générale de Bamako Podcast SARL
+                <strong className="text-white">Directeur de la publication :</strong> Direction Générale d&apos;Aikio Corp. S.A.S
               </p>
             </div>
           </div>

@@ -1,24 +1,18 @@
 "use client";
 import { AdminAction } from "@/components/admin/AdminAccess";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import useSWR from "swr";
 import { adminApi } from "@/lib/api";
 import {
   Plus,
   Edit2,
   Trash2,
-  CheckCircle,
-  XCircle,
   Star,
   Package,
-  Clock,
   Loader2,
   Radio,
   Building2,
-  Users2,
-  Crown,
-  Trees,
   Sparkles,
   Eye,
   EyeOff,
@@ -27,14 +21,30 @@ import {
   Mail,
   Phone,
   MessageSquare,
-  AlertCircle,
   Search,
   ExternalLink,
-  ChevronRight,
   Filter,
-  X
+  X,
+  UserCheck,
+  Send,
+  CheckCircle2,
+  CalendarClock,
+  Ban,
+  Flag,
+  AlertCircle,
+  XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  FALLBACK_STUDIO_SPACES,
+  STUDIO_NEED_LABELS,
+  STUDIO_STATUS_META,
+  StudioBookingItem,
+  StudioBookingStatus,
+  StudioTeamMember,
+  formatStudioDuration,
+  getStudioSpaceDisplayLabel,
+} from "@/lib/studioBooking";
 
 function classNames(...classes: (string | boolean | undefined | null)[]) {
   return classes.filter(Boolean).join(" ");
@@ -59,33 +69,108 @@ export default function StudioOffersAdminPage() {
 
   const [activeTab, setActiveTab] = useState<"offers" | "bookings">("offers");
   const [bookingStatusFilter, setBookingStatusFilter] = useState<string>("ALL");
+  const [bookingSpaceFilter, setBookingSpaceFilter] = useState<string>("ALL");
+  const [bookingAssigneeFilter, setBookingAssigneeFilter] = useState<string>("ALL");
   const [bookingSearch, setBookingSearch] = useState<string>("");
-  const [selectedBookingForStatus, setSelectedBookingForStatus] = useState<any>(null);
-  const [updatingStatus, setUpdatingStatus] = useState<string>("PENDING");
+  const [selectedBookingForStatus, setSelectedBookingForStatus] = useState<StudioBookingItem | null>(null);
+  const [updatingStatus, setUpdatingStatus] = useState<StudioBookingStatus>("PENDING");
   const [updatingNotes, setUpdatingNotes] = useState<string>("");
+  const [updatingClientReply, setUpdatingClientReply] = useState<string>("");
+  const [updatingAssignedToId, setUpdatingAssignedToId] = useState<string>("");
+  const [updatingPreferredDate, setUpdatingPreferredDate] = useState<string>("");
+  const [updatingTimeSlot, setUpdatingTimeSlot] = useState<string>("");
   const [isSavingBookingStatus, setIsSavingBookingStatus] = useState(false);
+  const [quickBusyBookingId, setQuickBusyBookingId] = useState<string | null>(null);
+  const [bookingFeedback, setBookingFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  const bookingsQueryUrl = useMemo(() => {
+    const params = new URLSearchParams();
+    params.set("limit", "100");
+    if (bookingStatusFilter !== "ALL") params.set("status", bookingStatusFilter);
+    if (bookingSpaceFilter !== "ALL") params.set("room", bookingSpaceFilter);
+    if (bookingAssigneeFilter !== "ALL") params.set("assignedToId", bookingAssigneeFilter);
+    if (bookingSearch.trim()) params.set("search", bookingSearch.trim());
+    return `/admin/studio/bookings?${params.toString()}`;
+  }, [bookingStatusFilter, bookingSpaceFilter, bookingAssigneeFilter, bookingSearch]);
 
   const { data: bookingsResult, mutate: mutateBookings, isLoading: isBookingsLoading } = useSWR(
-    "/admin/studio/bookings",
+    bookingsQueryUrl,
+    fetcher
+  );
+  const { data: teamMembersData } = useSWR<StudioTeamMember[]>(
+    "/admin/studio/team",
     fetcher
   );
 
-  const bookingsList: any[] = bookingsResult?.items || (Array.isArray(bookingsResult) ? bookingsResult : []);
-  const pendingBookingsCount = bookingsList.filter((b: any) => b.status === "PENDING").length;
+  const teamMembers: StudioTeamMember[] = Array.isArray(teamMembersData) ? teamMembersData : [];
+  const bookingsList: StudioBookingItem[] = bookingsResult?.items || (Array.isArray(bookingsResult) ? bookingsResult : []);
+  const pendingBookingsCount = bookingsList.filter((b) => b.status === "PENDING").length;
+  const filteredBookings = bookingsList;
 
-  const filteredBookings = bookingsList.filter((b: any) => {
-    if (bookingStatusFilter !== "ALL" && b.status !== bookingStatusFilter) return false;
-    if (bookingSearch.trim()) {
-      const q = bookingSearch.toLowerCase();
-      const matchRef = b.reference?.toLowerCase().includes(q);
-      const matchName = b.contactName?.toLowerCase().includes(q);
-      const matchEmail = b.email?.toLowerCase().includes(q);
-      const matchPhone = b.phone?.toLowerCase().includes(q);
-      const matchPodcast = b.podcastName?.toLowerCase().includes(q);
-      if (!matchRef && !matchName && !matchEmail && !matchPhone && !matchPodcast) return false;
+  const showBookingToast = (type: "success" | "error", text: string) => {
+    setBookingFeedback({ type, text });
+    setTimeout(() => {
+      setBookingFeedback((prev) => (prev?.text === text ? null : prev));
+    }, 4500);
+  };
+
+  const openManageBookingModal = (b: StudioBookingItem) => {
+    setSelectedBookingForStatus(b);
+    setUpdatingStatus(b.status);
+    setUpdatingNotes(b.adminNotes || "");
+    setUpdatingClientReply(b.clientReply || "");
+    setUpdatingAssignedToId(b.assignedToId || "");
+    setUpdatingPreferredDate(b.preferredDate || "");
+    setUpdatingTimeSlot(b.timeSlot || "");
+  };
+
+  const handleQuickAssign = async (bookingId: string, nextAssignedToId: string) => {
+    setQuickBusyBookingId(bookingId);
+    try {
+      await adminApi(`/admin/studio/bookings/${bookingId}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          assignedToId: nextAssignedToId || null,
+          notifyClient: false,
+        }),
+      });
+      await mutateBookings();
+      showBookingToast(
+        "success",
+        nextAssignedToId ? "Interlocuteur assigné à la réservation." : "Assignation retirée."
+      );
+    } catch (err: any) {
+      showBookingToast("error", err?.message || "Impossible d'assigner ce membre.");
+    } finally {
+      setQuickBusyBookingId(null);
     }
-    return true;
-  });
+  };
+
+  const handleQuickStatusAction = async (
+    booking: StudioBookingItem,
+    nextStatus: StudioBookingStatus
+  ) => {
+    setQuickBusyBookingId(booking.id);
+    try {
+      await adminApi(`/admin/studio/bookings/${booking.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          status: nextStatus,
+          notifyClient: true,
+        }),
+      });
+      await mutateBookings();
+      const label = STUDIO_STATUS_META[nextStatus]?.label || nextStatus;
+      showBookingToast(
+        "success",
+        `Demande ${booking.reference} passée en « ${label} » — email & notification envoyés au client.`
+      );
+    } catch (err: any) {
+      showBookingToast("error", err?.message || "Erreur lors de la mise à jour du statut.");
+    } finally {
+      setQuickBusyBookingId(null);
+    }
+  };
 
   const packages = offers?.filter((o: any) => o.type === "PACKAGE") || [];
   const services = offers?.filter((o: any) => o.type === "SERVICE") || [];
@@ -193,25 +278,40 @@ export default function StudioOffersAdminPage() {
     }
   };
 
-  const handleUpdateBookingStatus = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const saveBookingUpdate = async (overrideStatus?: StudioBookingStatus) => {
     if (!selectedBookingForStatus) return;
+    const statusToSave = overrideStatus ?? updatingStatus;
     setIsSavingBookingStatus(true);
     try {
-      await adminApi(`/admin/studio/bookings/${selectedBookingForStatus.id}/status`, {
+      await adminApi(`/admin/studio/bookings/${selectedBookingForStatus.id}`, {
         method: "PATCH",
         body: JSON.stringify({
-          status: updatingStatus,
-          adminNotes: updatingNotes,
+          status: statusToSave,
+          adminNotes: updatingNotes.trim() || null,
+          clientReply: updatingClientReply.trim() || null,
+          assignedToId: updatingAssignedToId || null,
+          preferredDate: updatingPreferredDate.trim() || null,
+          timeSlot: updatingTimeSlot.trim() || null,
+          notifyClient: true,
         }),
       });
       await mutateBookings();
+      const label = STUDIO_STATUS_META[statusToSave]?.label || statusToSave;
+      showBookingToast(
+        "success",
+        `Demande ${selectedBookingForStatus.reference} mise à jour (« ${label} ») — client notifié par email.`
+      );
       setSelectedBookingForStatus(null);
     } catch (err: any) {
-      alert("Erreur lors de la mise à jour: " + (err.message || err));
+      showBookingToast("error", "Erreur lors de la mise à jour : " + (err.message || err));
     } finally {
       setIsSavingBookingStatus(false);
     }
+  };
+
+  const handleUpdateBookingStatus = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await saveBookingUpdate();
   };
 
   return (
@@ -397,12 +497,25 @@ export default function StudioOffersAdminPage() {
                             const [basePrice, teaserPrice] = space.price
                               .split(" | ")
                               .map((p) => p.trim());
+                            const isVip = space.label.toLowerCase().includes("vip");
                             return (
                               <div
                                 key={idx}
-                                className="px-3 py-2 rounded-xl bg-[#1B1B1B] border border-[#262626] flex items-center justify-between gap-2 text-xs"
+                                className={classNames(
+                                  "px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-xs",
+                                  isVip
+                                    ? "bg-[#151515] border-[#242424] opacity-70"
+                                    : "bg-[#1B1B1B] border-[#262626]"
+                                )}
                               >
-                                <span className="text-[#CCC] font-medium truncate">{space.label}</span>
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <span className="text-[#CCC] font-medium truncate">{space.label}</span>
+                                  {isVip && (
+                                    <span className="px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[9px] font-black uppercase shrink-0">
+                                      En cours
+                                    </span>
+                                  )}
+                                </div>
                                 <div className="text-right shrink-0">
                                   <span className="text-[#FFBF00] font-bold font-mono block">{basePrice}</span>
                                   {teaserPrice && (
@@ -531,34 +644,111 @@ export default function StudioOffersAdminPage() {
       )) : (
         /* VUE DES RÉSERVATIONS STUDIO */
         <div className="space-y-6">
-          {/* Barre de filtres et recherche */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#141414] border border-[#222222] p-4 rounded-2xl">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#777] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Rechercher par référence, contact, téléphone, émission..."
-                value={bookingSearch}
-                onChange={(e) => setBookingSearch(e.target.value)}
-                className="w-full bg-[#1A1A1A] border border-[#282828] rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-[#666] outline-none focus:border-[#FFBF00]"
-              />
+          {/* Notification feedback */}
+          {bookingFeedback && (
+            <div
+              className={classNames(
+                "p-3.5 rounded-2xl border text-xs font-bold flex items-center gap-2.5",
+                bookingFeedback.type === "success"
+                  ? "bg-emerald-950/30 border-emerald-500/40 text-emerald-300"
+                  : "bg-red-950/30 border-red-500/40 text-red-300"
+              )}
+            >
+              {bookingFeedback.type === "success" ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" />
+              )}
+              <span>{bookingFeedback.text}</span>
+            </div>
+          )}
+
+          {/* Barre de filtres et recherche (Statut / Espace / Membre assigné) */}
+          <div className="flex flex-col gap-3 bg-[#141414] border border-[#222222] p-4 rounded-2xl">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+              <div className="relative">
+                <Search className="w-4 h-4 text-[#777] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Référence, contact, email, émission..."
+                  value={bookingSearch}
+                  onChange={(e) => setBookingSearch(e.target.value)}
+                  className="w-full bg-[#1A1A1A] border border-[#282828] rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-[#666] outline-none focus:border-[#FFBF00]"
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Filter className="w-3.5 h-3.5 text-[#888] shrink-0" />
+                <select
+                  value={bookingStatusFilter}
+                  onChange={(e) => setBookingStatusFilter(e.target.value)}
+                  className="w-full bg-[#1A1A1A] border border-[#282828] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00]"
+                >
+                  <option value="ALL">Tous les statuts</option>
+                  <option value="PENDING">En attente</option>
+                  <option value="REVIEWING">En cours d&apos;étude</option>
+                  <option value="CONFIRMED">Confirmées</option>
+                  <option value="RESCHEDULED">Reportées</option>
+                  <option value="COMPLETED">Terminées</option>
+                  <option value="CANCELLED">Annulées</option>
+                </select>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Building2 className="w-3.5 h-3.5 text-[#888] shrink-0" />
+                <select
+                  value={bookingSpaceFilter}
+                  onChange={(e) => setBookingSpaceFilter(e.target.value)}
+                  className="w-full bg-[#1A1A1A] border border-[#282828] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00]"
+                >
+                  <option value="ALL">Tous les espaces</option>
+                  {FALLBACK_STUDIO_SPACES.map((space) => (
+                    <option key={space.key} value={space.key}>
+                      {space.label}
+                      {!space.bookable ? " (En cours)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <UserCheck className="w-3.5 h-3.5 text-[#888] shrink-0" />
+                <select
+                  value={bookingAssigneeFilter}
+                  onChange={(e) => setBookingAssigneeFilter(e.target.value)}
+                  className="w-full bg-[#1A1A1A] border border-[#282828] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00]"
+                >
+                  <option value="ALL">Toute l&apos;équipe</option>
+                  <option value="UNASSIGNED">Non assignée</option>
+                  {teamMembers.map((member) => (
+                    <option key={member.id} value={member.id}>
+                      {member.fullName}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <Filter className="w-3.5 h-3.5 text-[#888]" />
-              <select
-                value={bookingStatusFilter}
-                onChange={(e) => setBookingStatusFilter(e.target.value)}
-                className="bg-[#1A1A1A] border border-[#282828] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00]"
-              >
-                <option value="ALL">Tous les statuts</option>
-                <option value="PENDING">En attente (PENDING)</option>
-                <option value="REVIEWING">En cours d'examen</option>
-                <option value="CONFIRMED">Confirmées</option>
-                <option value="COMPLETED">Terminées</option>
-                <option value="CANCELLED">Annulées</option>
-              </select>
-            </div>
+            {(bookingStatusFilter !== "ALL" ||
+              bookingSpaceFilter !== "ALL" ||
+              bookingAssigneeFilter !== "ALL" ||
+              bookingSearch.trim()) && (
+              <div className="flex items-center justify-between text-[11px] text-[#8E8E8E] pt-1 border-t border-[#1E1E1E]">
+                <span>{filteredBookings.length} réservation(s) affichée(s)</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBookingStatusFilter("ALL");
+                    setBookingSpaceFilter("ALL");
+                    setBookingAssigneeFilter("ALL");
+                    setBookingSearch("");
+                  }}
+                  className="text-[#FFBF00] hover:underline font-semibold cursor-pointer"
+                >
+                  Réinitialiser les filtres
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Liste des demandes */}
@@ -571,28 +761,20 @@ export default function StudioOffersAdminPage() {
               <Package className="w-12 h-12 text-[#444] mx-auto mb-4" />
               <h3 className="text-lg font-bold text-white mb-1">Aucune demande de réservation trouvée</h3>
               <p className="text-xs text-[#888888] max-w-sm mx-auto">
-                Les demandes soumises depuis le formulaire public ou l'application mobile apparaîtront ici.
+                Les demandes soumises depuis le formulaire public ou l&apos;application mobile apparaîtront ici.
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4">
-              {filteredBookings.map((b: any) => {
-                const statusColors: Record<string, string> = {
-                  PENDING: "bg-amber-500/10 text-amber-400 border-amber-500/30",
-                  REVIEWING: "bg-blue-500/10 text-blue-400 border-blue-500/30",
-                  CONFIRMED: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
-                  COMPLETED: "bg-purple-500/10 text-purple-400 border-purple-500/30",
-                  CANCELLED: "bg-red-500/10 text-red-400 border-red-500/30",
-                };
-
-                const needLabels: Record<string, string> = {
-                  AUDIO_PODCAST: "Podcast Audio",
-                  VIDEO_PODCAST: "Podcast Vidéo",
-                  EDITING: "Montage & Post-prod",
-                  SNIPPETS: "Extraits Shorts & Reels",
-                  COACHING: "Coaching Éditorial",
-                  CUSTOM: "Sur Mesure",
-                };
+              {filteredBookings.map((b) => {
+                const statusMeta = STUDIO_STATUS_META[b.status] || STUDIO_STATUS_META.PENDING;
+                const needLabel =
+                  b.needLabel || STUDIO_NEED_LABELS[b.needType] || b.needType;
+                const isVisit = b.needType === "STUDIO_VISIT";
+                const spaceLabel =
+                  b.spaceLabel || getStudioSpaceDisplayLabel(b.studioLocation);
+                const durationText = formatStudioDuration(b.durationHours);
+                const isQuickBusy = quickBusyBookingId === b.id;
 
                 const cleanPhone = b.phone?.replace(/[^0-9]/g, "");
                 const waUrl = b.countryCode && cleanPhone
@@ -607,23 +789,31 @@ export default function StudioOffersAdminPage() {
                     {/* Header carte */}
                     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#202020] pb-3">
                       <div className="space-y-1">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="font-mono text-xs font-bold text-[#FFBF00]">{b.reference}</span>
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusColors[b.status] || "bg-[#222] text-white"}`}>
-                            {b.status}
+                          <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${statusMeta.badgeClass}`}>
+                            <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dotClass}`} />
+                            {b.statusLabel || statusMeta.label}
                           </span>
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#1E1E1E] text-[#AAA] border border-[#2E2E2E]">
-                            {needLabels[b.needType] || b.needType}
+                          <span
+                            className={classNames(
+                              "text-[10px] font-semibold px-2 py-0.5 rounded-full border",
+                              isVisit
+                                ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
+                                : "bg-[#1E1E1E] text-[#AAA] border-[#2E2E2E]"
+                            )}
+                          >
+                            {needLabel}
                           </span>
                         </div>
-                        <h4 className="text-base font-bold text-white flex items-center gap-2">
+                        <h4 className="text-base font-bold text-white flex flex-wrap items-center gap-2">
                           <span>{b.contactName}</span>
                           {b.company && <span className="text-xs text-[#888] font-normal">({b.company})</span>}
                           {b.podcastName && <span className="text-xs text-[#FFBF00] font-normal">— « {b.podcastName} »</span>}
                         </h4>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         {waUrl && (
                           <a
                             href={waUrl}
@@ -636,18 +826,84 @@ export default function StudioOffersAdminPage() {
                           </a>
                         )}
 
-                        <button
-                          onClick={() => {
-                            setSelectedBookingForStatus(b);
-                            setUpdatingStatus(b.status);
-                            setUpdatingNotes(b.adminNotes || "");
-                          }}
-                          className="px-3 py-1.5 rounded-xl bg-[#202020] hover:bg-[#282828] text-white text-xs font-semibold flex items-center gap-1.5 border border-[#2E2E2E] transition-colors"
-                        >
-                          <Edit2 className="w-3.5 h-3.5 text-[#FFBF00]" />
-                          <span>Gérer le statut</span>
-                        </button>
+                        <AdminAction permission="offers.edit">
+                          <button
+                            type="button"
+                            onClick={() => openManageBookingModal(b)}
+                            className="px-3.5 py-1.5 rounded-xl bg-[#FFBF00] hover:bg-[#E5AB00] text-black text-xs font-black flex items-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <MessageSquare className="w-3.5 h-3.5" />
+                            <span>Répondre / Gérer</span>
+                          </button>
+                        </AdminAction>
                       </div>
+                    </div>
+
+                    {/* Assignation équipe + Actions rapides statut en 1 clic */}
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 rounded-xl bg-[#181818] border border-[#232323]">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <UserCheck className="w-4 h-4 text-[#FFBF00] shrink-0" />
+                        <span className="text-[#999] font-semibold">Assigné à :</span>
+                        <AdminAction permission="offers.edit">
+                          <select
+                            value={b.assignedToId || ""}
+                            disabled={isQuickBusy}
+                            onChange={(e) => handleQuickAssign(b.id, e.target.value)}
+                            className="bg-[#121212] border border-[#2F2F2F] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FFBF00] disabled:opacity-50"
+                          >
+                            <option value="">Non assignée</option>
+                            {teamMembers.map((member) => (
+                              <option key={member.id} value={member.id}>
+                                {member.fullName}
+                              </option>
+                            ))}
+                          </select>
+                        </AdminAction>
+                        {b.assignedToName && !teamMembers.some((m) => m.id === b.assignedToId) && (
+                          <span className="text-xs font-semibold text-white">{b.assignedToName}</span>
+                        )}
+                      </div>
+
+                      <AdminAction permission="offers.edit">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={isQuickBusy || b.status === "CONFIRMED"}
+                            onClick={() => handleQuickStatusAction(b, "CONFIRMED")}
+                            className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-[11px] font-bold flex items-center gap-1 disabled:opacity-40 cursor-pointer transition-colors"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Confirmer</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isQuickBusy || b.status === "RESCHEDULED"}
+                            onClick={() => handleQuickStatusAction(b, "RESCHEDULED")}
+                            className="px-2.5 py-1.5 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/35 text-orange-300 text-[11px] font-bold flex items-center gap-1 disabled:opacity-40 cursor-pointer transition-colors"
+                          >
+                            <CalendarClock className="w-3.5 h-3.5" />
+                            <span>Reporter</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isQuickBusy || b.status === "COMPLETED"}
+                            onClick={() => handleQuickStatusAction(b, "COMPLETED")}
+                            className="px-2.5 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-300 text-[11px] font-bold flex items-center gap-1 disabled:opacity-40 cursor-pointer transition-colors"
+                          >
+                            <Flag className="w-3.5 h-3.5" />
+                            <span>Terminer</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isQuickBusy || b.status === "CANCELLED"}
+                            onClick={() => handleQuickStatusAction(b, "CANCELLED")}
+                            className="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-300 text-[11px] font-bold flex items-center gap-1 disabled:opacity-40 cursor-pointer transition-colors"
+                          >
+                            <Ban className="w-3.5 h-3.5" />
+                            <span>Annuler</span>
+                          </button>
+                        </div>
+                      </AdminAction>
                     </div>
 
                     {/* Détails du projet */}
@@ -665,7 +921,8 @@ export default function StudioOffersAdminPage() {
                         <div className="p-2.5 rounded-xl bg-[#181818] border border-[#222]">
                           <span className="text-[10px] uppercase font-bold text-[#777] block">Durée & Participants</span>
                           <span className="text-white font-medium">
-                            {b.durationHours}h — {b.participantsCount || 1} personne(s)
+                            {durationText || `${b.durationHours}h`}
+                            {b.participantsCount ? ` — ${b.participantsCount} personne(s)` : ""}
                           </span>
                         </div>
                       )}
@@ -673,21 +930,23 @@ export default function StudioOffersAdminPage() {
                       {b.studioLocation && (
                         <div className="p-2.5 rounded-xl bg-[#181818] border border-[#222]">
                           <span className="text-[10px] uppercase font-bold text-[#777] block">Espace souhaité</span>
-                          <span className="text-white font-medium">{b.studioLocation}</span>
+                          <span className="text-white font-medium">{spaceLabel}</span>
                         </div>
                       )}
 
                       {b.estimatedPrice && (
                         <div className="p-2.5 rounded-xl bg-[#181818] border border-[#222]">
                           <span className="text-[10px] uppercase font-bold text-[#777] block">Tarif indicatif</span>
-                          <span className="text-[#FFBF00] font-bold">{b.estimatedPrice}</span>
+                          <span className={isVisit ? "text-emerald-400 font-bold" : "text-[#FFBF00] font-bold"}>
+                            {b.estimatedPrice}
+                          </span>
                         </div>
                       )}
                     </div>
 
-                    {/* Fichiers & Notes */}
-                    {(b.mediaFilesUrl || b.notes || b.adminNotes) && (
-                      <div className="space-y-1.5 text-xs pt-1 border-t border-[#1C1C1C]">
+                    {/* Fichiers, Réponse client & Notes */}
+                    {(b.mediaFilesUrl || b.notes || b.clientReply || b.adminNotes) && (
+                      <div className="space-y-2 text-xs pt-1 border-t border-[#1C1C1C]">
                         {b.mediaFilesUrl && (
                           <div className="flex items-center gap-2 text-[#AAA]">
                             <ExternalLink className="w-3.5 h-3.5 text-[#FFBF00]" />
@@ -703,12 +962,33 @@ export default function StudioOffersAdminPage() {
                           </div>
                         )}
                         {b.notes && (
-                          <div className="text-[#888]">
+                          <div className="text-[#888] whitespace-pre-line">
                             <strong className="text-[#CCC]">Précisions client :</strong> {b.notes}
                           </div>
                         )}
+                        {b.clientReply && (
+                          <div className="p-3 rounded-xl bg-[#1A1710] border border-[#FFBF00]/35 text-[#F0E2B6] text-[11px] space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <strong className="text-[#FFBF00] flex items-center gap-1.5">
+                                <Send className="w-3 h-3" />
+                                Réponse envoyée au client (visible dans son profil)
+                              </strong>
+                              {b.clientRepliedAt && (
+                                <span className="text-[10px] text-[#9A9A9A]">
+                                  {new Date(b.clientRepliedAt).toLocaleDateString("fr-FR", {
+                                    day: "2-digit",
+                                    month: "short",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}
+                                </span>
+                              )}
+                            </div>
+                            <p className="whitespace-pre-line leading-relaxed">{b.clientReply}</p>
+                          </div>
+                        )}
                         {b.adminNotes && (
-                          <div className="p-2 rounded-lg bg-amber-950/20 border border-amber-900/30 text-amber-200 text-[11px]">
+                          <div className="p-2.5 rounded-lg bg-amber-950/20 border border-amber-900/30 text-amber-200 text-[11px]">
                             <strong>Note interne régie :</strong> {b.adminNotes}
                           </div>
                         )}
@@ -717,7 +997,7 @@ export default function StudioOffersAdminPage() {
 
                     {/* Footer coordonnées */}
                     <div className="flex flex-wrap items-center justify-between text-[11px] text-[#777] pt-1">
-                      <div className="flex items-center gap-4">
+                      <div className="flex flex-wrap items-center gap-4">
                         <span className="flex items-center gap-1">
                           <Mail className="w-3 h-3" />
                           <a href={`mailto:${b.email}`} className="text-[#AAA] hover:underline">{b.email}</a>
@@ -737,52 +1017,166 @@ export default function StudioOffersAdminPage() {
         </div>
       )}
 
-      {/* MODAL DE GESTION DU STATUT RÉSERVATION STUDIO */}
+      {/* MODAL DE GESTION, ASSIGNATION & RÉPONSE CLIENT */}
       {selectedBookingForStatus && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div
             className="absolute inset-0 bg-black/80 backdrop-blur-sm"
             onClick={() => setSelectedBookingForStatus(null)}
           />
-          <div className="relative bg-[#141414] border border-[#282828] w-full max-w-md rounded-3xl shadow-2xl p-6 sm:p-7 flex flex-col space-y-4 animate-in zoom-in-95 text-white">
+          <div className="relative bg-[#141414] border border-[#282828] w-full max-w-xl rounded-3xl shadow-2xl p-6 sm:p-7 flex flex-col space-y-4 animate-in zoom-in-95 text-white my-auto max-h-[92vh] overflow-y-auto custom-scrollbar">
             <div className="flex items-start justify-between border-b border-[#242424] pb-3">
               <div>
-                <h3 className="text-base font-bold text-white">Mettre à jour la réservation</h3>
-                <p className="text-xs font-mono text-[#FFBF00]">{selectedBookingForStatus.reference}</p>
+                <h3 className="text-base font-bold text-white">Gérer & Répondre au client</h3>
+                <p className="text-xs font-mono text-[#FFBF00]">
+                  {selectedBookingForStatus.reference} • {selectedBookingForStatus.contactName}
+                </p>
               </div>
               <button
+                type="button"
                 onClick={() => setSelectedBookingForStatus(null)}
-                className="p-1 rounded-lg text-[#777] hover:text-white"
+                className="p-1 rounded-lg text-[#777] hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleUpdateBookingStatus} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#CCC]">Statut de la demande</label>
-                <select
-                  value={updatingStatus}
-                  onChange={(e) => setUpdatingStatus(e.target.value)}
-                  className="w-full bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl p-2.5 text-xs text-white outline-none focus:border-[#FFBF00]"
-                >
-                  <option value="PENDING">En attente (PENDING)</option>
-                  <option value="REVIEWING">En cours d'examen (REVIEWING)</option>
-                  <option value="CONFIRMED">Confirmée (CONFIRMED)</option>
-                  <option value="COMPLETED">Terminée (COMPLETED)</option>
-                  <option value="CANCELLED">Annulée (CANCELLED)</option>
-                </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#CCC]">Statut de la demande</label>
+                  <select
+                    value={updatingStatus}
+                    onChange={(e) => setUpdatingStatus(e.target.value as StudioBookingStatus)}
+                    className="w-full bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl p-2.5 text-xs text-white outline-none focus:border-[#FFBF00]"
+                  >
+                    <option value="PENDING">En attente</option>
+                    <option value="REVIEWING">En cours d&apos;étude</option>
+                    <option value="CONFIRMED">Confirmée</option>
+                    <option value="RESCHEDULED">Reportée</option>
+                    <option value="COMPLETED">Terminée</option>
+                    <option value="CANCELLED">Annulée</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#CCC] flex items-center gap-1.5">
+                    <UserCheck className="w-3.5 h-3.5 text-[#FFBF00]" />
+                    <span>Membre d&apos;équipe assigné</span>
+                  </label>
+                  <select
+                    value={updatingAssignedToId}
+                    onChange={(e) => setUpdatingAssignedToId(e.target.value)}
+                    className="w-full bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl p-2.5 text-xs text-white outline-none focus:border-[#FFBF00]"
+                  >
+                    <option value="">Non assignée</option>
+                    {teamMembers.map((member) => (
+                      <option key={member.id} value={member.id}>
+                        {member.fullName} ({member.email})
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
+              {/* Ajustement date / créneau (pratique en cas de report) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#CCC] flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#FFBF00]" />
+                    <span>Date (YYYY-MM-DD)</span>
+                  </label>
+                  <input
+                    type="date"
+                    value={updatingPreferredDate}
+                    onChange={(e) => setUpdatingPreferredDate(e.target.value)}
+                    className="w-full bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl p-2.5 text-xs text-white outline-none focus:border-[#FFBF00]"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#CCC]">Créneau horaire</label>
+                  <input
+                    type="text"
+                    value={updatingTimeSlot}
+                    onChange={(e) => setUpdatingTimeSlot(e.target.value)}
+                    placeholder="Ex: 10:00-12:00"
+                    className="w-full bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl p-2.5 text-xs text-white outline-none focus:border-[#FFBF00]"
+                  />
+                </div>
+              </div>
+
+              {/* Réponse visible par le client */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#CCC]">Notes internes de production</label>
+                <label className="text-xs font-bold text-[#FFBF00] flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Réponse visible par le client (Email + Profil)</span>
+                  </span>
+                </label>
+                <textarea
+                  rows={3}
+                  value={updatingClientReply}
+                  onChange={(e) => setUpdatingClientReply(e.target.value)}
+                  placeholder="Bonjour, votre créneau est bien confirmé ! Voici les informations pratiques d'accès au studio..."
+                  className="w-full bg-[#1A1710] border border-[#FFBF00]/40 rounded-xl p-2.5 text-xs text-white placeholder-[#777] outline-none focus:border-[#FFBF00] resize-none"
+                />
+              </div>
+
+              {/* Notes internes */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-[#CCC]">Notes internes de production (non visibles par le client)</label>
                 <textarea
                   rows={2}
                   value={updatingNotes}
                   onChange={(e) => setUpdatingNotes(e.target.value)}
-                  placeholder="Créneau validé avec le régisseur, instructions d'accès..."
+                  placeholder="Instructions internes pour le régisseur, matériel à préparer..."
                   className="w-full bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl p-2.5 text-xs text-white outline-none focus:border-[#FFBF00] resize-none"
                 />
+              </div>
+
+              {/* Actions rapides en 1 clic (envoient email + notification au client) */}
+              <div className="space-y-2 pt-2 border-t border-[#242424]">
+                <span className="text-[11px] font-bold text-[#A0A0A0] block">
+                  Actions en un clic (enregistre la réponse + envoie l&apos;email &amp; la notification au client) :
+                </span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <button
+                    type="button"
+                    disabled={isSavingBookingStatus}
+                    onClick={() => saveBookingUpdate("CONFIRMED")}
+                    className="py-2 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Confirmer</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSavingBookingStatus}
+                    onClick={() => saveBookingUpdate("RESCHEDULED")}
+                    className="py-2 px-2.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-orange-300 text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  >
+                    <CalendarClock className="w-3.5 h-3.5" />
+                    <span>Reporter</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSavingBookingStatus}
+                    onClick={() => saveBookingUpdate("COMPLETED")}
+                    className="py-2 px-2.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  >
+                    <Flag className="w-3.5 h-3.5" />
+                    <span>Terminer</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSavingBookingStatus}
+                    onClick={() => saveBookingUpdate("CANCELLED")}
+                    className="py-2 px-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  >
+                    <Ban className="w-3.5 h-3.5" />
+                    <span>Annuler</span>
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-2 pt-2 border-t border-[#242424]">
@@ -811,10 +1205,11 @@ export default function StudioOffersAdminPage() {
                     });
                     setSelectedBookingForStatus(null);
                     mutateBookings();
+                    showBookingToast("success", "Livrables enregistrés et client notifié par email.");
                   }}
-                  className="w-full py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs"
+                  className="w-full py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs cursor-pointer"
                 >
-                  Livrer les fichiers & notifier le client
+                  Livrer les fichiers &amp; notifier le client
                 </button>
               </div>
 
@@ -825,15 +1220,15 @@ export default function StudioOffersAdminPage() {
                   onClick={() => setSelectedBookingForStatus(null)}
                   className="text-xs text-[#888] hover:text-white"
                 >
-                  Annuler
+                  Fermer
                 </Button>
                 <Button
                   type="submit"
                   disabled={isSavingBookingStatus}
-                  className="bg-[#FFBF00] text-black font-bold text-xs rounded-xl px-5"
+                  className="bg-[#FFBF00] text-black font-black text-xs rounded-xl px-5"
                 >
                   {isSavingBookingStatus ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : null}
-                  Valider le statut
+                  Enregistrer &amp; notifier
                 </Button>
               </div>
             </form>

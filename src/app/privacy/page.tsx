@@ -19,17 +19,14 @@ import {
   Key,
 } from "lucide-react";
 import { LegalPageLayout } from "@/components/legal/LegalPageLayout";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Politique de Confidentialité | Bamako Podcast",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Politique de Confidentialité",
   description:
     "Découvrez comment Bamako Podcast protège vos données personnelles conformément à la loi malienne n° 2013-015 (APDP), au RGPD et aux conditions d'utilisation des services d'API YouTube.",
-  openGraph: {
-    title: "Politique de Confidentialité — Bamako Podcast",
-    description:
-      "Engagement de transparence, protection des données et respect de votre vie privée.",
-  },
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (
@@ -102,27 +99,46 @@ export default function PrivacyPage() {
             <h2>Responsable du traitement des données</h2>
           </div>
           <p>
-            La présente Politique de Confidentialité s’applique à l’ensemble des services numériques édités sous la marque{" "}
+            La présente Politique de Confidentialité s’applique à l’ensemble des services numériques édités par{" "}
+            <strong className="text-white">Aikio Corp. S.A.S</strong> sous la marque{" "}
             <strong className="text-white">Bamako Podcast</strong>, comprenant notamment le site web{" "}
             <code className="text-[#FFBF00] bg-[#161616] px-1.5 py-0.5 rounded text-xs">
-              https://bamakopodcast.com
+              https://www.bamakopodcast.studio
             </code>
             , le portail studio, ainsi que les applications mobiles pour Android et iOS.
           </p>
           <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 text-xs sm:text-sm space-y-2">
-            <p className="text-white font-semibold">Identité de l'éditeur :</p>
+            <p className="text-white font-semibold">Identité de l&apos;éditeur :</p>
             <ul className="space-y-1 text-[#AAAAAA]">
               <li>
-                <strong className="text-white">Dénomination :</strong> Bamako Podcast SARL
+                <strong className="text-white">Dénomination :</strong> Aikio Corp. S.A.S (Société par Actions Simplifiée — éditeur du produit Bamako Podcast)
               </li>
               <li>
-                <strong className="text-white">Siège social :</strong> Faladié Sema, Rue 826, Porte 272, Bamako, République du Mali
+                <strong className="text-white">Siège social :</strong> Rue 839 (Rue du Gouverneur), Porte 99, Faladié Sema, Bamako, République du Mali
               </li>
               <li>
-                <strong className="text-white">Registre du Commerce :</strong> Immatriculation RCCM Bamako
+                <strong className="text-white">Immatriculation :</strong> RCCM MA.BKO.2017.B.8613 · NIF 084130402C
               </li>
               <li>
-                <strong className="text-white">Délégué à la Protection des Données (DPO) :</strong> Direction Juridique et Conformité
+                <strong className="text-white">Téléphone / WhatsApp :</strong> +223 44 38 17 81 · WhatsApp +223 85 17 58 45
+              </li>
+              <li>
+                <strong className="text-white">Contact éditeur &amp; site :</strong>{" "}
+                <Link href="mailto:hello@aikio.co" className="text-[#FFBF00] hover:underline">
+                  hello@aikio.co
+                </Link>{" "}
+                ·{" "}
+                <a
+                  href="https://aikio.co"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#FFBF00] hover:underline"
+                >
+                  https://aikio.co
+                </a>
+              </li>
+              <li>
+                <strong className="text-white">Délégué à la Protection des Données (DPO) :</strong> Direction Juridique et Conformité (Aikio Corp. S.A.S)
               </li>
               <li>
                 <strong className="text-white">Contact direct Confidentialité :</strong>{" "}
@@ -466,7 +482,7 @@ export default function PrivacyPage() {
               >
                 privacy@bamakopodcast.com
               </Link>{" "}
-              ou par courrier postal adressé à : <span className="text-white">Bamako Podcast SARL, Service Conformité / DPO, Faladié Sema, Rue 826, Porte 272, Bamako, Mali</span>.
+              ou par courrier postal adressé à : <span className="text-white">Aikio Corp. S.A.S (Bamako Podcast), Service Conformité / DPO, Rue 839 (Rue du Gouverneur), Porte 99, Faladié Sema, Bamako, Mali</span>.
               Nous vous répondrons sous un délai maximum de 30 jours (48 heures pour les demandes de suppression de compte).
             </p>
           </div>

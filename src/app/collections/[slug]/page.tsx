@@ -1,7 +1,9 @@
 import { API_BASE_URL } from "@/lib/api";
+import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
 import { FolderHeart } from "lucide-react";
+import { buildPageMetadata, cleanText } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +18,35 @@ async function getCollectionData(slug: string) {
   } catch (e) {
     return null;
   }
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { slug: string };
+}): Promise<Metadata> {
+  const collection = await getCollectionData(params.slug);
+  const path = `/collections/${encodeURIComponent(params.slug)}`;
+
+  if (!collection?.title) {
+    return buildPageMetadata({
+      title: "Collection éditoriale",
+      description: "Sélection éditoriale de podcasts et d'épisodes sur Bamako Podcast.",
+      path,
+    });
+  }
+
+  return buildPageMetadata({
+    title: collection.title,
+    description: cleanText(
+      collection.description,
+      `Découvrez la collection « ${collection.title} » sur Bamako Podcast.`,
+      160
+    ),
+    path,
+    image: collection.cover,
+    imageAlt: collection.title,
+  });
 }
 
 export default async function CollectionDetailPage({ params }: { params: { slug: string } }) {

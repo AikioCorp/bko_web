@@ -78,6 +78,36 @@ export interface StudioTeamMember {
   roles: string[];
 }
 
+export type StudioOfferType = "PACKAGE" | "SERVICE" | "PACK";
+
+export interface StudioOfferItem {
+  id: string;
+  type: StudioOfferType;
+  name: string;
+  price: string;
+  originalPrice?: string | null;
+  unit?: string | null;
+  badge?: string | null;
+  studioOnly?: boolean;
+  isPack?: boolean;
+  description: string;
+  features: string[];
+  isPopular: boolean;
+  iconName?: string | null;
+  isActive: boolean;
+  order: number;
+}
+
+export interface ScheduledSession {
+  index?: number;
+  date: string;
+  timeSlot: string;
+  durationHours?: number;
+  studioLocation?: string;
+  label?: string;
+  notes?: string;
+}
+
 export interface StudioBookingItem {
   id: string;
   reference: string;
@@ -87,8 +117,11 @@ export interface StudioBookingItem {
   offer?: {
     id: string;
     name: string;
+    type?: StudioOfferType;
     price?: string;
-    unit?: string;
+    unit?: string | null;
+    badge?: string | null;
+    studioOnly?: boolean;
   } | null;
   contactName: string;
   podcastName?: string | null;
@@ -99,6 +132,7 @@ export interface StudioBookingItem {
   preferredDate?: string | null;
   timeSlot?: string | null;
   durationHours?: number | null;
+  scheduledSessions?: ScheduledSession[] | null;
   participantsCount?: number | null;
   studioLocation?: string | null;
   spaceLabel?: string;
@@ -110,6 +144,9 @@ export interface StudioBookingItem {
   currency?: string | null;
   status: StudioBookingStatus;
   statusLabel?: string;
+  canReschedule?: boolean;
+  rescheduleLockReason?: string | null;
+  rescheduleDeadline?: string | null;
   clientReply?: string | null;
   clientRepliedAt?: string | null;
   assignedToId?: string | null;
@@ -130,6 +167,204 @@ export interface StudioBookingItem {
   deliveredAt?: string | null;
   createdAt: string;
   updatedAt?: string;
+}
+
+export const FALLBACK_PACK_OFFERS: StudioOfferItem[] = [
+  {
+    id: "fallback-pack-lancement",
+    type: "PACK",
+    isPack: true,
+    name: "Pack Lancement",
+    price: "75 000",
+    originalPrice: "80 000",
+    unit: "FCFA",
+    badge: "Validité 30 jours",
+    studioOnly: true,
+    description:
+      "Tout ce qu'il faut pour lancer votre podcast en beauté au Studio Principal : premier épisode clé en main, identité visuelle et sonore animée, extraits sociaux et mise en ligne.",
+    features: [
+      "1 épisode Express (1h, Studio Principal — prêt à diffuser)",
+      "1 Générique & Habillage animé personnalisé inclus",
+      "2 Reels / extraits verticaux sous-titrés",
+      "1 miniature d'annonce prête à publier",
+      "Mise en ligne sur Bamako Podcast",
+      "Valable en studio uniquement (Studio Principal) — validité 30 jours",
+      "Créneau modifiable gratuitement jusqu'à 24h avant la séance",
+    ],
+    isPopular: false,
+    iconName: "rocket",
+    isActive: true,
+    order: 5,
+  },
+  {
+    id: "fallback-pack-createur",
+    type: "PACK",
+    isPack: true,
+    name: "Pack Créateur",
+    price: "145 000",
+    originalPrice: "160 000",
+    unit: "FCFA / mois",
+    badge: "Populaire • 45 jours",
+    studioOnly: true,
+    description:
+      "La formule mensuelle pensée pour les créateurs réguliers : 4 épisodes prêts à diffuser par mois au Studio Principal, habillés et découpés pour les réseaux sociaux.",
+    features: [
+      "4 épisodes Express (4 × 1h, Studio Principal — prêts à diffuser)",
+      "4 Reels / extraits verticaux sous-titrés",
+      "4 miniatures personnalisées",
+      "Créneau fixe réservé (choix de vos dates dès la commande)",
+      "Mise en avant sur Bamako Podcast",
+      "Valable en studio uniquement (Studio Principal) — validité 45 jours",
+      "Créneaux modifiables gratuitement jusqu'à 24h avant chaque séance",
+    ],
+    isPopular: true,
+    iconName: "crown",
+    isActive: true,
+    order: 6,
+  },
+  {
+    id: "fallback-pack-business",
+    type: "PACK",
+    isPack: true,
+    name: "Pack Business & Marque",
+    price: "200 000",
+    originalPrice: "220 000",
+    unit: "FCFA / mois",
+    badge: "Entreprises • 45 jours",
+    studioOnly: true,
+    description:
+      "Conçu pour les entreprises, institutions et marques qui veulent une présence forte : 4 épisodes Express avec teaser, 8 Reels, photos coulisses et visibilité éditoriale prioritaire.",
+    features: [
+      "4 épisodes Express avec Teaser (4 × 1h, Studio Principal)",
+      "8 Reels / extraits verticaux sous-titrés",
+      "4 miniatures personnalisées",
+      "5 photos coulisses haute définition",
+      "Priorité planning (choix de vos dates dès la commande)",
+      "Mise en avant éditoriale sur Bamako Podcast",
+      "Valable en studio uniquement (Studio Principal) — validité 45 jours",
+      "Créneaux modifiables gratuitement jusqu'à 24h avant chaque séance",
+    ],
+    isPopular: false,
+    iconName: "briefcase",
+    isActive: true,
+    order: 7,
+  },
+  {
+    id: "fallback-pack-sur-mesure",
+    type: "PACK",
+    isPack: true,
+    name: "Pack Sur Mesure & Extérieur",
+    price: "Sur devis",
+    originalPrice: null,
+    unit: null,
+    badge: "Hors studio & Événements",
+    studioOnly: false,
+    description:
+      "Accompagnement personnalisé pour vos tournages hors studio, couvertures d'événements, saisons complètes ou captations grand format en Salle de Conférence.",
+    features: [
+      "Tournages hors studio (captation mobile audio & vidéo sur site)",
+      "Couverture d'événements, conférences et tables rondes",
+      "Production de saisons complètes sur mesure",
+      "Accès Salle de Conférence pour panels et émissions collectives",
+      "Planning multi-dates flexible et équipe dédiée",
+    ],
+    isPopular: false,
+    iconName: "sliders",
+    isActive: true,
+    order: 8,
+  },
+];
+
+export interface PackMetadata {
+  maxSessions: number;
+  defaultDurationHours: number;
+  validityLabel: string;
+  isQuote: boolean;
+  studioOnly: boolean;
+}
+
+export function getPackMetadata(offer?: Partial<StudioOfferItem> | null): PackMetadata {
+  const nameLower = (offer?.name || "").toLowerCase();
+  const priceLower = (offer?.price || "").toLowerCase();
+  const isQuote = priceLower.includes("devis") || nameLower.includes("mesure");
+  const studioOnly =
+    typeof offer?.studioOnly === "boolean" ? offer.studioOnly : !isQuote;
+
+  if (nameLower.includes("lancement")) {
+    return {
+      maxSessions: 1,
+      defaultDurationHours: 1,
+      validityLabel: "30 jours",
+      isQuote: false,
+      studioOnly,
+    };
+  }
+  if (nameLower.includes("créateur") || nameLower.includes("createur")) {
+    return {
+      maxSessions: 4,
+      defaultDurationHours: 1,
+      validityLabel: "45 jours",
+      isQuote: false,
+      studioOnly,
+    };
+  }
+  if (nameLower.includes("business") || nameLower.includes("marque")) {
+    return {
+      maxSessions: 4,
+      defaultDurationHours: 1,
+      validityLabel: "45 jours",
+      isQuote: false,
+      studioOnly,
+    };
+  }
+  if (isQuote) {
+    return {
+      maxSessions: 6,
+      defaultDurationHours: 2,
+      validityLabel: "Sur mesure",
+      isQuote: true,
+      studioOnly: false,
+    };
+  }
+  return {
+    maxSessions: 4,
+    defaultDurationHours: 1,
+    validityLabel: offer?.badge || "45 jours",
+    isQuote: false,
+    studioOnly,
+  };
+}
+
+export function isSessionOutside24hWindow(
+  dateStr?: string | null,
+  timeSlot?: string | null,
+  nowMs: number = Date.now()
+): boolean {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) return true;
+  const [y, m, d] = dateStr.trim().split("-").map(Number);
+  let hour = 9;
+  let minute = 0;
+  if (timeSlot) {
+    const startPart = timeSlot.split(/\s*(?:-|–|—|à|to)\s*/i)[0]?.trim() || "";
+    const match = startPart.match(/^(\d{1,2})\s*[:hH]\s*(\d{2})?$/);
+    if (match) {
+      hour = parseInt(match[1], 10);
+      minute = match[2] ? parseInt(match[2], 10) : 0;
+    }
+  }
+  const sessionStartUtc = Date.UTC(y, m - 1, d, hour, minute, 0, 0);
+  return sessionStartUtc - nowMs > 24 * 60 * 60 * 1000;
+}
+
+export function formatTimeSlotRangeLabel(timeSlot?: string | null): string {
+  if (!timeSlot) return "";
+  if (timeSlot === "ACCORD_COMMUN") return "Sur accord commun";
+  if (timeSlot === "FLEXIBLE") return "Flexible";
+  const parts = timeSlot.split(/\s*(?:-|–|—)\s*/);
+  if (parts.length === 2) {
+    return `${formatClockLabel(parts[0])} – ${formatClockLabel(parts[1])}`;
+  }
+  return formatClockLabel(timeSlot);
 }
 
 export const FALLBACK_STUDIO_SPACES: StudioSpaceInfo[] = [
