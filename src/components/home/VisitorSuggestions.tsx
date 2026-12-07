@@ -1,26 +1,43 @@
 "use client";
 
 import Link from "next/link";
+import useSWR from "swr";
+import { useAuthStore } from "@/store/authStore";
+import { fetchRecommendations, forYouPath } from "@/lib/recommendations";
 import { Pause, Play, EyeOff } from "lucide-react";
 import { decodeHtmlEntities } from "@/lib/utils";
 import { contentTopics, isLocallyHidden, preferenceScore, Topic, topicKey, useVisitorPreferencesStore } from "@/store/visitorPreferencesStore";
 
-export function VisitorSuggestions({ categories, episodes, onPlay, currentId, isPlaying }: {
+export function VisitorSuggestions({ categories, episodes, onPlay, currentId, isPlaying, language = "ALL" }: {
   categories: Topic[];
   episodes: any[];
   onPlay: (episode: any, attribution?: any) => void;
   currentId?: string;
   isPlaying: boolean;
+  language?: string;
 }) {
   const preferences = useVisitorPreferencesStore();
+  const userId = useAuthStore((state) => state.user?.id);
+  const path = forYouPath(
+    [...preferences.selectedTopics, ...preferences.topicHistory], preferences.episodeHistory,
+  );
+  const { data } = useSWR(preferences.hydrated ? [path, userId || "anon"] : null,
+    ([url]) => fetchRecommendations(url));
   const unique = Array.from(new Map(episodes.filter(Boolean).map((item) => {
     const episode = item.episode || item;
     return [episode.id, { ...item, episode }];
   })).values());
-  const suggestions = unique.filter(({ episode }) =>
+  const unseen = ({ episode }: { episode: any }) =>
+    !isLocallyHidden(episode, "EPISODE", preferences) &&
+    !preferences.episodeHistory.includes(episode.id) && !preferences.episodeHistory.includes(episode.slug) &&
+    (language === "ALL" || episode.language?.code === language || episode.podcast?.primaryLanguage?.code === language);
+  const remote = (data?.items || []).map((episode) => ({ episode, attribution: undefined })).filter(unseen);
+  const fallback = unique.filter(unseen).sort((a, b) => preferenceScore(b.episode, preferences) - preferenceScore(a.episode, preferences));
+  const matching = fallback.filter(({ episode }) =>
     !isLocallyHidden(episode, "EPISODE", preferences) &&
     (!preferences.selectedTopics.length || contentTopics(episode).some((key) => preferences.selectedTopics.includes(key)))
-  ).sort((a, b) => preferenceScore(b.episode, preferences) - preferenceScore(a.episode, preferences)).slice(0, 6);
+  );
+  const suggestions = (remote.length ? remote : matching.length ? matching : fallback).slice(0, 12);
 
   return (
     <section aria-labelledby="visitor-suggestions-title" className="space-y-5">

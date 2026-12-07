@@ -7,6 +7,7 @@ export type PreferenceContent = {
   slug?: string;
   category?: Topic;
   categories?: (Topic | { category: Topic })[];
+  topics?: { topic: Topic }[];
   podcast?: PreferenceContent;
 };
 
@@ -29,7 +30,9 @@ const recent = (previous: string[], values: string[]) =>
   Array.from(new Set([...values, ...previous])).slice(0, 200);
 export const topicKey = (topic: Topic) => topic.slug || topic.id || topic.name || "";
 export function contentTopics(content: PreferenceContent): string[] {
-  return [...(content.categories || []), ...(content.podcast?.categories || []), content.category]
+  return [...(content.categories || []), ...(content.podcast?.categories || []),
+    ...(content.topics || []).map((entry) => entry.topic),
+    ...(content.podcast?.topics || []).map((entry) => entry.topic), content.category]
     .flatMap((entry) => {
       if (!entry) return [];
       const topic = "category" in entry ? entry.category : entry;

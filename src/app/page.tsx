@@ -4,12 +4,13 @@ import { useEffect, useState, Suspense, useRef } from "react";
 import Link from "next/link";
 import useSWR from "swr";
 import { API_BASE_URL, fetchApi } from "@/lib/api";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import { usePlayerStore } from "@/store/playerStore";
 import { HeroBanner } from "@/components/home/HeroBanner";
 import { AppDownloadModal } from "@/components/modals/AppDownloadModal";
 import { VisitorSuggestions } from "@/components/home/VisitorSuggestions";
+import { TrendingEpisodes } from "@/components/home/TrendingEpisodes";
 import { isLocallyHidden, useVisitorPreferencesStore } from "@/store/visitorPreferencesStore";
 import SuggestBanner from "@/components/ui/SuggestBanner";
 import { TrackedCard } from "@/components/home/TrackedCard";
@@ -344,6 +345,7 @@ function PodcastShelfRow({ sec }: { sec: any }) {
 }
 
 function HomeContent() {
+  const router = useRouter();
   const preferences = useVisitorPreferencesStore();
   useEffect(() => { preferences.hydrate(); }, [preferences.hydrate]);
   const searchParams = useSearchParams();
@@ -387,6 +389,12 @@ function HomeContent() {
     if (currentEpisode?.id === ep.id) {
       togglePlay();
     } else {
+      // Recommendation cards deliberately omit media URLs. Open the existing
+      // episode page, which resolves playback and premium access normally.
+      if (!Array.isArray(ep.mediaSources)) {
+        router.push(`/podcasts/${encodeURIComponent(ep.podcast.slug)}/episodes/${encodeURIComponent(ep.slug)}`);
+        return;
+      }
       const episodeWithAttribution = attribution ? { ...ep, attribution } : ep;
       playEpisode(episodeWithAttribution, undefined, startAt || 0);
       if (attribution?.batchId) {
@@ -627,7 +635,8 @@ function HomeContent() {
       {/* Main Content Container */}
       <div className="px-4 md:px-10 space-y-16 pt-10">
         <VisitorSuggestions categories={catData || []} episodes={suggestionEpisodes}
-          onPlay={handlePlay} currentId={currentEpisode?.id} isPlaying={isPlaying} />
+          onPlay={handlePlay} currentId={currentEpisode?.id} isPlaying={isPlaying} language={langFilter} />
+        <TrendingEpisodes fallback={suggestionEpisodes} language={langFilter} />
         {/* 2. Filtres Rapides */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
