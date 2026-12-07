@@ -41,10 +41,10 @@ function classNames(...classes: (string | boolean | undefined | null)[]) {
 }
 
 const COMMON_SPACES = [
-  "Studio Principal / Annexe",
+  "Studio Principal",
   "Salle de Conférence",
   "Salle VIP",
-  "Extérieur",
+  "Extérieur (Hors studio)",
 ];
 
 export default function StudioOffersAdminPage() {
@@ -393,15 +393,25 @@ export default function StudioOffersAdminPage() {
                           Tarifs par salle configurés :
                         </span>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {spaceRates.map((space, idx) => (
-                            <div
-                              key={idx}
-                              className="px-3 py-2 rounded-xl bg-[#1B1B1B] border border-[#262626] flex items-center justify-between text-xs"
-                            >
-                              <span className="text-[#CCC] font-medium truncate mr-2">{space.label}</span>
-                              <span className="text-[#FFBF00] font-bold font-mono shrink-0">{space.price}</span>
-                            </div>
-                          ))}
+                          {spaceRates.map((space, idx) => {
+                            const [basePrice, teaserPrice] = space.price
+                              .split(" | ")
+                              .map((p) => p.trim());
+                            return (
+                              <div
+                                key={idx}
+                                className="px-3 py-2 rounded-xl bg-[#1B1B1B] border border-[#262626] flex items-center justify-between gap-2 text-xs"
+                              >
+                                <span className="text-[#CCC] font-medium truncate">{space.label}</span>
+                                <div className="text-right shrink-0">
+                                  <span className="text-[#FFBF00] font-bold font-mono block">{basePrice}</span>
+                                  {teaserPrice && (
+                                    <span className="text-[10px] text-[#9A9A9A] block">{teaserPrice}</span>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
 
