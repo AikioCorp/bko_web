@@ -6,25 +6,27 @@ import {
   X,
   Mic,
   Video,
-  Scissors,
   Sparkles,
-  Compass,
-  Layers,
   Calendar,
   Clock,
   Users,
   Building2,
   Phone,
   Mail,
-  Send,
   CheckCircle2,
   AlertCircle,
   ChevronRight,
   ArrowLeft,
-  FileText,
-  DollarSign,
-  HelpCircle,
-  ExternalLink,
+  Check,
+  Plus,
+  Minus,
+  Crown,
+  Users2,
+  Trees,
+  SlidersHorizontal,
+  Compass,
+  Loader2,
+  Info,
 } from "lucide-react";
 import { fetchApi } from "@/lib/api";
 import { ClientPortal } from "@/components/ui/ClientPortal";
@@ -38,102 +40,140 @@ import {
   isPhoneValidForCountry,
   extractDigits,
 } from "@/lib/phone";
+import {
+  FALLBACK_STUDIO_SPACES,
+  StudioAvailabilityResponse,
+  StudioAvailabilitySlot,
+  StudioSpaceInfo,
+  computeSlotEndTime,
+  formatClockLabel,
+  formatStudioDuration,
+} from "@/lib/studioBooking";
 
-const STUDIO_WHATSAPP_NUMBER = "22370000000";
+const STUDIO_WHATSAPP_NUMBER = "22390759090";
 const STUDIO_CONTACT_EMAIL = "studio@bamakopodcast.studio";
 
 export type StudioNeedType =
   | "AUDIO_PODCAST"
   | "VIDEO_PODCAST"
+  | "STUDIO_VISIT"
   | "EDITING"
   | "SNIPPETS"
   | "COACHING"
   | "CUSTOM";
 
-interface NeedOption {
-  type: StudioNeedType;
-  title: string;
-  tagline: string;
-  icon: React.ReactNode;
-  suggestedOfferName?: string;
-}
+export type BaseFormulaId = "BRUT" | "EXPRESS" | "STUDIO_VISIT" | "OPTIONS_ONLY";
 
-const NEED_OPTIONS: NeedOption[] = [
+const EXPRESS_TEASER_HOURLY_EXTRA = 10000;
+const DEFAULT_BRANDING_PRICE = 35000;
+const DEFAULT_REEL_UNIT_PRICE = 5000;
+
+const DEFAULT_BRUT_RATES: Record<string, number> = {
+  STUDIO_PRINCIPAL: 20000,
+  SALLE_CONFERENCE: 25000,
+  SALLE_VIP: 25000,
+  EXTERIEUR: 60000,
+};
+
+const DEFAULT_EXPRESS_RATES: Record<string, number> = {
+  STUDIO_PRINCIPAL: 35000,
+  SALLE_CONFERENCE: 40000,
+  SALLE_VIP: 50000,
+  EXTERIEUR: 75000,
+};
+
+const BASE_FORMULAS: Array<{
+  id: BaseFormulaId;
+  title: string;
+  shortTitle: string;
+  tagline: string;
+  startingLabel: string;
+  badge?: string;
+}> = [
   {
-    type: "AUDIO_PODCAST",
-    title: "Enregistrer un podcast audio",
-    tagline: "Microphones broadcast Shure SM7B, acoustique traitée et ingénieur du son.",
-    icon: <Mic className="w-5 h-5 text-[#FFBF00]" />,
-    suggestedOfferName: "Enregistrement Brut",
+    id: "BRUT",
+    title: "Enregistrement Brut",
+    shortTitle: "Enregistrement Brut",
+    tagline: "Captation audio WAV & vidéo MP4 brutes avec ingénieur du son dédié.",
+    startingLabel: "Dès 20 000 FCFA / h",
   },
   {
-    type: "VIDEO_PODCAST",
-    title: "Enregistrer un podcast vidéo",
-    tagline: "Plateau multi-caméras 4K, réalisation live ou montage post-session.",
-    icon: <Video className="w-5 h-5 text-[#FFBF00]" />,
-    suggestedOfferName: "Formule Express",
+    id: "EXPRESS",
+    title: "Formule Express — Prêt à diffuser",
+    shortTitle: "Formule Express",
+    tagline: "Multi-caméras live, habillage standard et mixage temps réel. Option Teaser dispo.",
+    startingLabel: "Dès 35 000 FCFA / h",
+    badge: "Recommandé",
   },
   {
-    type: "EDITING",
-    title: "Faire monter un contenu existant",
-    tagline: "Dérushage, nettoyage audio, étalonnage vidéo et mixage professionnel.",
-    icon: <Scissors className="w-5 h-5 text-[#FFBF00]" />,
-    suggestedOfferName: "Montage & Post-production complète",
+    id: "STUDIO_VISIT",
+    title: "Visite du studio (Gratuite)",
+    shortTitle: "Visite du studio",
+    tagline: "Découvrez nos locaux, micros Shure SM7B et régie avec notre équipe avant de réserver.",
+    startingLabel: "Gratuit • 30 min ou 1h",
+    badge: "Gratuit",
   },
   {
-    type: "SNIPPETS",
-    title: "Créer des extraits (Shorts & Reels)",
-    tagline: "Découpage vertical 9:16 avec sous-titres mot-à-mot dynamiques et titrage viral.",
-    icon: <Sparkles className="w-5 h-5 text-[#FFBF00]" />,
-    suggestedOfferName: "Pack Shorts & Reels",
-  },
-  {
-    type: "COACHING",
-    title: "Recevoir un accompagnement",
-    tagline: "Direction éditoriale, structuration du concept, stratégie d'audience et monétisation.",
-    icon: <Compass className="w-5 h-5 text-[#FFBF00]" />,
-    suggestedOfferName: "Coaching & Direction Éditoriale",
-  },
-  {
-    type: "CUSTOM",
-    title: "Projet sur mesure / Événement",
-    tagline: "Captation live extérieure, convention d'entreprise, série documentaire institutionnelle.",
-    icon: <Layers className="w-5 h-5 text-[#FFBF00]" />,
+    id: "OPTIONS_ONLY",
+    title: "Option seule",
+    shortTitle: "Option seule (sans session)",
+    tagline: "Uniquement Générique & Habillage animé et/ou Extraits Reels supplémentaires.",
+    startingLabel: "Dès 5 000 FCFA",
   },
 ];
 
-function matchSpaceIdFromLabel(label: string): string {
-  const lower = label.toLowerCase();
-  if (lower.includes("vip")) return "SALLE_VIP";
-  if (lower.includes("conférence") || lower.includes("conference")) return "SALLE_CONFERENCE";
-  if (lower.includes("extérieur") || lower.includes("exterieur")) return "EXTERIEUR";
-  if (lower.includes("distanciel") || lower.includes("distance")) return "DISTANCIEL";
-  return "STUDIO_PRINCIPAL";
-}
+const VISIT_DURATION_CHOICES = [
+  { v: 0.5, l: "30 min (Reco)" },
+  { v: 1, l: "1h" },
+];
 
-function parseFcfaAmount(priceText?: string | null): number {
-  if (!priceText) return 0;
-  const match = priceText.replace(/\s/g, "").match(/\d+/);
-  return match ? parseInt(match[0], 10) : 0;
-}
-
-function extractSpaceRatesFromOffer(offer: any): Record<string, { hourly: number; label: string }> {
-  const rates: Record<string, { hourly: number; label: string }> = {};
-  if (!offer || !Array.isArray(offer.features)) return rates;
-  for (const feat of offer.features) {
-    if (typeof feat === "string" && feat.includes(" : ")) {
-      const [rawLabel, rawPrice] = feat.split(" : ");
-      const spaceId = matchSpaceIdFromLabel(rawLabel);
-      const hourly = parseFcfaAmount(rawPrice);
-      if (hourly > 0) {
-        rates[spaceId] = { hourly, label: rawPrice.trim() };
-      }
-    }
+function getDefaultVisitIsoDate(): string {
+  const now = new Date();
+  // Si après 18h ou week-end, proposer le prochain jour ouvré
+  const target = new Date(now);
+  target.setHours(0, 0, 0, 0);
+  if (now.getHours() >= 18 || target.getDay() === 0 || target.getDay() === 6) {
+    do {
+      target.setDate(target.getDate() + 1);
+    } while (target.getDay() === 0 || target.getDay() === 6);
   }
-  return rates;
+  const y = target.getFullYear();
+  const m = String(target.getMonth() + 1).padStart(2, "0");
+  const d = String(target.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
-const TELEPROMPTER_MIN_PRICE = 7500;
+const STUDIO_LOCATIONS = [
+  {
+    id: "STUDIO_PRINCIPAL",
+    title: "Studio Principal",
+    subtitle: "1 à 4 micros, acoustique broadcast",
+  },
+  {
+    id: "SALLE_CONFERENCE",
+    title: "Salle de Conférence",
+    subtitle: "Table ronde jusqu'à 8 intervenants",
+  },
+  {
+    id: "SALLE_VIP",
+    title: "Salle VIP",
+    subtitle: "Ambiance feutrée, fauteuils club",
+  },
+  {
+    id: "EXTERIEUR",
+    title: "Extérieur (Hors studio)",
+    subtitle: "Captation mobile sur votre lieu",
+  },
+];
+
+const DURATION_CHOICES = [
+  { v: 1, l: "1h" },
+  { v: 2, l: "2h (Reco)" },
+  { v: 3, l: "3h" },
+  { v: 4, l: "4h" },
+  { v: 6, l: "6h" },
+  { v: 8, l: "8h" },
+];
 
 const TIME_SLOTS = [
   {
@@ -180,6 +220,47 @@ const STUDIO_START_HOURS = [
   "17h00",
 ];
 
+function formatFcfa(amount: number): string {
+  const formatted = Math.round(amount)
+    .toLocaleString("fr-FR")
+    .replace(/[\u202f\u00a0]/g, " ");
+  return `${formatted} FCFA`;
+}
+
+function matchSpaceIdFromLabel(label: string): string {
+  const lower = label.toLowerCase();
+  if (lower.includes("vip")) return "SALLE_VIP";
+  if (lower.includes("conférence") || lower.includes("conference")) return "SALLE_CONFERENCE";
+  if (lower.includes("extérieur") || lower.includes("exterieur")) return "EXTERIEUR";
+  return "STUDIO_PRINCIPAL";
+}
+
+function parseFcfaAmount(priceText?: string | null): number {
+  if (!priceText) return 0;
+  const match = priceText.replace(/\s/g, "").match(/\d+/);
+  return match ? parseInt(match[0], 10) : 0;
+}
+
+function extractSpaceRatesFromOffer(
+  offer: any,
+  fallbackRates: Record<string, number>
+): Record<string, number> {
+  const rates: Record<string, number> = { ...fallbackRates };
+  if (!offer || !Array.isArray(offer.features)) return rates;
+  for (const feat of offer.features) {
+    if (typeof feat === "string" && feat.includes(" : ")) {
+      const [rawLabel, rawPrice] = feat.split(" : ");
+      const [basePricePart] = rawPrice.split(/\s*\|\s*/);
+      const spaceId = matchSpaceIdFromLabel(rawLabel);
+      const hourly = parseFcfaAmount(basePricePart);
+      if (hourly > 0) {
+        rates[spaceId] = hourly;
+      }
+    }
+  }
+  return rates;
+}
+
 function slotIdForHour(hour: string): string {
   const num = parseInt(hour.slice(0, 2), 10);
   if (num < 12) return "MATIN";
@@ -187,63 +268,62 @@ function slotIdForHour(hour: string): string {
   return "APRES_MIDI";
 }
 
-const STUDIO_LOCATIONS = [
-  { id: "STUDIO_PRINCIPAL", title: "Studio Principal / Annexe", label: "Studio Principal (1 à 4 micros, acoustique broadcast)" },
-  { id: "SALLE_CONFERENCE", title: "Salle de Conférence", label: "Salle de Conférence (Table ronde jusqu'à 8 intervenants)" },
-  { id: "SALLE_VIP", title: "Salle VIP", label: "Espace Salon VIP (Ambiance feutrée, fauteuils club)" },
-  { id: "EXTERIEUR", title: "Extérieur (Bamako)", label: "Déplacement / Tournage extérieur à Bamako" },
-  { id: "DISTANCIEL", title: "À distance", label: "À distance / 100% en ligne (pour montage & coaching)" },
-];
+function getSpaceIcon(spaceId: string) {
+  switch (spaceId) {
+    case "SALLE_VIP":
+      return <Crown className="w-4 h-4 text-[#FFBF00]" />;
+    case "SALLE_CONFERENCE":
+      return <Users2 className="w-4 h-4 text-[#FFBF00]" />;
+    case "EXTERIEUR":
+      return <Trees className="w-4 h-4 text-[#FFBF00]" />;
+    default:
+      return <Building2 className="w-4 h-4 text-[#FFBF00]" />;
+  }
+}
 
 interface StudioBookingModalProps {
   isOpen: boolean;
   onClose: () => void;
   preselectedService?: string;
+  initialNeedType?: StudioNeedType;
 }
 
-export function StudioBookingModal({ isOpen, onClose, preselectedService }: StudioBookingModalProps) {
+export function StudioBookingModal({
+  isOpen,
+  onClose,
+  preselectedService,
+  initialNeedType,
+}: StudioBookingModalProps) {
   const { user, isAuthenticated } = useAuthStore();
 
-  // Étape courante du formulaire (1: Besoin, 2: Organisation, 3: Récapitulatif, 4: Succès)
+  // Étape courante (1: Formule & Options, 2: Planning & Détails, 3: Récapitulatif & Coordonnées, 4: Confirmation)
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
 
-  // Données serveur : offres tarifaires dynamiques
+  // Offres & espaces dynamiques chargés depuis le backend
   const [serverOffers, setServerOffers] = useState<any[]>([]);
-  const [loadingOffers, setLoadingOffers] = useState(false);
+  const [studioSpaces, setStudioSpaces] = useState<StudioSpaceInfo[]>(FALLBACK_STUDIO_SPACES);
 
-  // --- ÉTAPE 1 : Choix du besoin & offre ---
-  const [selectedNeed, setSelectedNeed] = useState<StudioNeedType>("AUDIO_PODCAST");
-  const [selectedOfferId, setSelectedOfferId] = useState<string>("");
-
-  // --- ÉTAPE 2 : Organisation & Paramètres modulaires ---
-  // Podcast Audio / Vidéo
-  const [preferredDate, setPreferredDate] = useState<string>("");
-  const [timeSlot, setTimeSlot] = useState<string>("MATIN");
-  const [preferredHour, setPreferredHour] = useState<string>("09h00");
-  const [durationHours, setDurationHours] = useState<number>(2);
-  const [participantsCount, setParticipantsCount] = useState<number>(2);
+  // --- ÉTAPE 1 : Formule de base + Espace & Durée + Options complémentaires ---
+  const [baseFormula, setBaseFormula] = useState<BaseFormulaId>("EXPRESS");
   const [studioLocation, setStudioLocation] = useState<string>("STUDIO_PRINCIPAL");
-  const [shootingNeeds, setShootingNeeds] = useState<string>("MULTI_CAM");
+  const [durationHours, setDurationHours] = useState<number>(2);
 
-  // Montage & Post-production
-  const [mediaFilesUrl, setMediaFilesUrl] = useState<string>("");
-  const [sourceDuration, setSourceDuration] = useState<string>("60 minutes");
-  const [targetDeadline, setTargetDeadline] = useState<string>("");
-  const [expectedResult, setExpectedResult] = useState<string>("Master audio et vidéo mixé prêt à diffuser");
+  // Options complémentaires cumulables
+  const [includeTeaser, setIncludeTeaser] = useState<boolean>(false);
+  const [includeBranding, setIncludeBranding] = useState<boolean>(false);
+  const [reelsCount, setReelsCount] = useState<number>(0);
 
-  // Extraits Shorts & Reels
-  const [snippetsCount, setSnippetsCount] = useState<number>(3);
+  // --- ÉTAPE 2 : Planning & Détails ---
+  const [preferredDate, setPreferredDate] = useState<string>("");
+  const [selectedSlotStart, setSelectedSlotStart] = useState<string>("");
+  const [timeSlot, setTimeSlot] = useState<string>("");
+  const [participantsCount, setParticipantsCount] = useState<number>(2);
   const [aspectRatios, setAspectRatios] = useState<string[]>(["9:16"]);
   const [subtitlesNeeded, setSubtitlesNeeded] = useState<boolean>(true);
-
-  // Coaching & Accompagnement
-  const [coachingGoal, setCoachingGoal] = useState<string>("Lancement et positionnement d'une nouvelle émission");
-  const [projectStage, setProjectStage] = useState<string>("IDEE");
-
-  // Précisions libres
+  const [mediaFilesUrl, setMediaFilesUrl] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
 
-  // --- ÉTAPE 3 : Coordonnées de contact ---
+  // --- ÉTAPE 3 : Coordonnées ---
   const [contactName, setContactName] = useState<string>("");
   const [podcastName, setPodcastName] = useState<string>("");
   const [company, setCompany] = useState<string>("");
@@ -251,18 +331,18 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
   const [countryCode, setCountryCode] = useState<string>("+223");
   const [phone, setPhone] = useState<string>("");
 
-  // États de soumission et résultat
+  // Soumission & disponibilités Calendly
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [createdBooking, setCreatedBooking] = useState<any>(null);
-  const [bookedSlots, setBookedSlots] = useState<string[]>([]);
+  const [availability, setAvailability] = useState<StudioAvailabilityResponse | null>(null);
+  const [availabilityError, setAvailabilityError] = useState<string>("");
   const [loadingAvailability, setLoadingAvailability] = useState(false);
 
-  // Charger les offres actives depuis le serveur
+  // Charger les offres actives et les espaces depuis le serveur
   useEffect(() => {
     if (!isOpen) return;
     let isMounted = true;
-    setLoadingOffers(true);
 
     fetchApi("/studio-offers")
       .then((res) => {
@@ -272,9 +352,16 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
       })
       .catch((err) => {
         console.warn("Impossible de charger les offres studio dynamiques:", err);
+      });
+
+    fetchApi<StudioSpaceInfo[]>("/studio/spaces")
+      .then((res) => {
+        if (isMounted && res.success && Array.isArray(res.data) && res.data.length > 0) {
+          setStudioSpaces(res.data);
+        }
       })
-      .finally(() => {
-        if (isMounted) setLoadingOffers(false);
+      .catch((err) => {
+        console.warn("Impossible de charger la liste des espaces studio:", err);
       });
 
     return () => {
@@ -282,102 +369,162 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
     };
   }, [isOpen]);
 
-  // Initialisation à l'ouverture & préremplissage utilisateur
+  const isSpaceBookable = (spaceId: string): boolean => {
+    const found = studioSpaces.find((s) => s.key === spaceId);
+    if (found) return found.bookable && found.status !== "COMING_SOON";
+    return spaceId !== "SALLE_VIP";
+  };
+
+  // Sécurité : si l'espace sélectionné devient non réservable (ex: Salle VIP), revenir au Studio Principal
   useEffect(() => {
-    if (isOpen) {
-      if (isAuthenticated && user) {
-        if (!contactName) setContactName(user.fullName || "");
-        if (!email) setEmail(user.email || "");
-        if (!phone && user.phoneNumber) {
-          // Extraire l'indicatif si présent
-          const cleanPhone = user.phoneNumber.trim();
-          if (cleanPhone.startsWith("+")) {
-            const parts = cleanPhone.split(" ");
-            if (parts.length > 1) {
-              setCountryCode(parts[0]);
-              setPhone(formatPhoneForCountry(parts.slice(1).join(""), parts[0]));
-            } else {
-              setPhone(formatPhoneForCountry(cleanPhone, "+223"));
-            }
-          } else {
-            setPhone(formatPhoneForCountry(cleanPhone, "+223"));
-          }
-        }
-      }
+    if (!isSpaceBookable(studioLocation)) {
+      const firstBookable = studioSpaces.find((s) => s.bookable && s.status !== "COMING_SOON");
+      setStudioLocation(firstBookable?.key || "STUDIO_PRINCIPAL");
+    }
+  }, [studioSpaces, studioLocation]);
 
-      // Pré-sélection basée sur preselectedService (Besoin + Offre + Espace)
-      if (preselectedService) {
-        const s = preselectedService.toLowerCase();
-        if (s.includes("express") || s.includes("vidéo") || s.includes("video")) {
-          setSelectedNeed("VIDEO_PODCAST");
-          const expressOffer = serverOffers.find((o) =>
-            o.name.toLowerCase().includes("express")
-          );
-          if (expressOffer) setSelectedOfferId(expressOffer.id);
-        } else if (s.includes("montage") || s.includes("post-production")) {
-          setSelectedNeed("EDITING");
-          setSelectedOfferId("");
-        } else if (s.includes("short") || s.includes("reel") || s.includes("extrait")) {
-          setSelectedNeed("SNIPPETS");
-          setSelectedOfferId("");
-        } else if (s.includes("coach") || s.includes("accompagnement")) {
-          setSelectedNeed("COACHING");
-          setSelectedOfferId("");
-        } else if (s.includes("sur mesure")) {
-          setSelectedNeed("CUSTOM");
-          setSelectedOfferId("");
+  // Pré-remplir les coordonnées utilisateur connecté
+  useEffect(() => {
+    if (!isOpen || !isAuthenticated || !user) return;
+    if (!contactName) setContactName(user.fullName || "");
+    if (!email) setEmail(user.email || "");
+    if (!phone && user.phoneNumber) {
+      const cleanPhone = user.phoneNumber.trim();
+      if (cleanPhone.startsWith("+")) {
+        const parts = cleanPhone.split(" ");
+        if (parts.length > 1) {
+          setCountryCode(parts[0]);
+          setPhone(formatPhoneForCountry(parts.slice(1).join(""), parts[0]));
         } else {
-          setSelectedNeed("AUDIO_PODCAST");
-          const brutOffer = serverOffers.find((o) =>
-            o.name.toLowerCase().includes("brut")
-          );
-          if (brutOffer) setSelectedOfferId(brutOffer.id);
+          setPhone(formatPhoneForCountry(cleanPhone, "+223"));
         }
-
-        if (s.includes("vip")) {
-          setStudioLocation("SALLE_VIP");
-        } else if (s.includes("conférence") || s.includes("conference")) {
-          setStudioLocation("SALLE_CONFERENCE");
-        } else if (s.includes("extérieur") || s.includes("exterieur")) {
-          setStudioLocation("EXTERIEUR");
-        } else if (s.includes("distanciel") || s.includes("distance")) {
-          setStudioLocation("DISTANCIEL");
-        } else if (s.includes("principal") || s.includes("annexe")) {
-          setStudioLocation("STUDIO_PRINCIPAL");
-        }
+      } else {
+        setPhone(formatPhoneForCountry(cleanPhone, "+223"));
       }
     }
-  }, [isOpen, preselectedService, isAuthenticated, user, serverOffers]);
+  }, [isOpen, isAuthenticated, user]);
 
-  // Vérifier les créneaux déjà réservés quand la date ou l'espace change
+  // Initialiser la pré-sélection à l'ouverture depuis /tarifs
   useEffect(() => {
-    if (!isOpen || !preferredDate) {
-      setBookedSlots([]);
+    if (!isOpen) return;
+    setSubmitError("");
+    setCreatedBooking(null);
+    setSelectedSlotStart("");
+    setTimeSlot("");
+
+    const s = (preselectedService || "").toLowerCase();
+
+    if (initialNeedType === "STUDIO_VISIT" || s.includes("visite")) {
+      setBaseFormula("STUDIO_VISIT");
+      setStudioLocation("STUDIO_PRINCIPAL");
+      setDurationHours(0.5);
+      setIncludeTeaser(false);
+      setIncludeBranding(false);
+      setReelsCount(0);
+      setPreferredDate(getDefaultVisitIsoDate());
+      setCurrentStep(2);
+      return;
+    }
+
+    setCurrentStep(1);
+    if (!preselectedService) return;
+
+    if (s.includes("générique") || s.includes("generique") || s.includes("habillage")) {
+      setBaseFormula("OPTIONS_ONLY");
+      setIncludeTeaser(false);
+      setIncludeBranding(true);
+      setReelsCount(0);
+    } else if (s.includes("reel") || s.includes("short") || s.includes("extrait")) {
+      setBaseFormula("OPTIONS_ONLY");
+      setIncludeTeaser(false);
+      setIncludeBranding(false);
+      setReelsCount(1);
+    } else if (s.includes("express") || s.includes("prêt à diffuser") || s.includes("pret a diffuser")) {
+      setBaseFormula("EXPRESS");
+      setIncludeTeaser(s.includes("teaser"));
+      setIncludeBranding(false);
+      setReelsCount(0);
+      setDurationHours((prev) => (prev < 1 ? 2 : prev));
+    } else {
+      setBaseFormula("BRUT");
+      setIncludeTeaser(false);
+      setIncludeBranding(false);
+      setReelsCount(0);
+      setDurationHours((prev) => (prev < 1 ? 2 : prev));
+    }
+
+    if (s.includes("conférence") || s.includes("conference")) {
+      setStudioLocation("SALLE_CONFERENCE");
+    } else if (s.includes("extérieur") || s.includes("exterieur")) {
+      setStudioLocation("EXTERIEUR");
+    } else {
+      // Salle VIP est en cours d'aménagement → toujours repli sur Studio Principal
+      setStudioLocation("STUDIO_PRINCIPAL");
+    }
+  }, [isOpen, preselectedService, initialNeedType]);
+
+  const isStudioSession = baseFormula === "BRUT" || baseFormula === "EXPRESS";
+  const isStudioVisit = baseFormula === "STUDIO_VISIT";
+  const needsCalendarSlots = isStudioSession || isStudioVisit;
+  const effectiveTeaser = baseFormula === "EXPRESS" && includeTeaser;
+
+  // Vérifier les créneaux disponibles façon Calendly via GET /api/studio/availability
+  useEffect(() => {
+    if (!isOpen || !needsCalendarSlots || !preferredDate) {
+      setAvailability(null);
+      setAvailabilityError("");
       return;
     }
     let active = true;
     setLoadingAvailability(true);
-    fetchApi(
-      `/studio/bookings/availability?date=${encodeURIComponent(
-        preferredDate
-      )}&studioLocation=${encodeURIComponent(studioLocation)}`
-    )
+    setAvailabilityError("");
+
+    const params = new URLSearchParams({
+      date: preferredDate,
+      room: isStudioVisit ? "STUDIO_PRINCIPAL" : studioLocation,
+      duration: String(durationHours),
+    });
+    if (isStudioVisit) {
+      params.set("type", "STUDIO_VISIT");
+    }
+
+    fetchApi<StudioAvailabilityResponse>(`/studio/availability?${params.toString()}`)
       .then((res) => {
         if (!active) return;
-        const booked: string[] = Array.isArray(res?.data?.bookedSlots)
-          ? res.data.bookedSlots
-          : [];
-        setBookedSlots(booked);
-        if (booked.includes(timeSlot)) {
-          const firstAvailable = TIME_SLOTS.find((slot) => !booked.includes(slot.id));
-          if (firstAvailable) {
-            setTimeSlot(firstAvailable.id);
-            setPreferredHour(firstAvailable.hours[0]);
+        const data = res?.data || null;
+        setAvailability(data);
+
+        if (data && Array.isArray(data.slots)) {
+          if (selectedSlotStart && selectedSlotStart !== "ACCORD_COMMUN") {
+            const matching = data.slots.find((sl) => sl.start === selectedSlotStart);
+            if (!matching || !matching.available) {
+              const firstAvail = data.slots.find((sl) => sl.available);
+              if (firstAvail) {
+                const endTime = computeSlotEndTime(firstAvail.start, durationHours);
+                setSelectedSlotStart(firstAvail.start);
+                setTimeSlot(endTime ? `${firstAvail.start}-${endTime}` : firstAvail.start);
+              } else {
+                setSelectedSlotStart("");
+                setTimeSlot("");
+              }
+            } else {
+              const endTime = computeSlotEndTime(matching.start, durationHours);
+              setTimeSlot(endTime ? `${matching.start}-${endTime}` : matching.start);
+            }
+          } else if (!selectedSlotStart) {
+            const firstAvail = data.slots.find((sl) => sl.available);
+            if (firstAvail) {
+              const endTime = computeSlotEndTime(firstAvail.start, durationHours);
+              setSelectedSlotStart(firstAvail.start);
+              setTimeSlot(endTime ? `${firstAvail.start}-${endTime}` : firstAvail.start);
+            }
           }
         }
       })
-      .catch(() => {
-        if (active) setBookedSlots([]);
+      .catch((err) => {
+        if (!active) return;
+        setAvailability(null);
+        setAvailabilityError(err?.message || "Impossible de vérifier les créneaux disponibles.");
       })
       .finally(() => {
         if (active) setLoadingAvailability(false);
@@ -386,135 +533,328 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
     return () => {
       active = false;
     };
-  }, [isOpen, preferredDate, studioLocation]);
+  }, [isOpen, needsCalendarSlots, isStudioVisit, preferredDate, studioLocation, durationHours]);
 
-  // Associer automatiquement l'offre serveur correspondante au besoin choisi
-  const currentMatchingOffer = useMemo(() => {
-    if (selectedOfferId) {
-      const match = serverOffers.find((o) => o.id === selectedOfferId);
-      if (match) return match;
-    }
-    const currentNeedDef = NEED_OPTIONS.find((n) => n.type === selectedNeed);
-    if (!currentNeedDef?.suggestedOfferName) return null;
-    return (
-      serverOffers.find((o) =>
-        o.name.toLowerCase().includes(currentNeedDef.suggestedOfferName!.toLowerCase())
-      ) || null
-    );
-  }, [selectedNeed, selectedOfferId, serverOffers]);
+  // Associer dynamiquement les offres serveur (sans jamais bloquer le calcul si absentes)
+  const brutOffer = useMemo(
+    () =>
+      serverOffers.find(
+        (o) => o.type === "PACKAGE" && o.name?.toLowerCase().includes("brut")
+      ) || null,
+    [serverOffers]
+  );
 
-  // Tarifs horaires par espace extraits dynamiquement de l'offre sélectionnée
-  const spaceRatesMap = useMemo(() => {
-    return extractSpaceRatesFromOffer(currentMatchingOffer);
-  }, [currentMatchingOffer]);
+  const expressOffer = useMemo(
+    () =>
+      serverOffers.find(
+        (o) => o.type === "PACKAGE" && o.name?.toLowerCase().includes("express")
+      ) || null,
+    [serverOffers]
+  );
 
-  // Estimation tarifaire indicative dynamique (tient compte de la formule, de l'espace et des options)
-  const estimatedPricing = useMemo(() => {
-    if (selectedNeed === "CUSTOM") {
-      return "Sur devis personnalisé";
-    }
-    const selectedShootingOptions = shootingNeeds.split(",").filter(Boolean);
-    const hasTeleprompter =
-      selectedNeed === "VIDEO_PODCAST" && selectedShootingOptions.includes("PROMPTER");
-    const teleprompterCost = hasTeleprompter ? TELEPROMPTER_MIN_PRICE : 0;
+  const brandingOffer = useMemo(
+    () =>
+      serverOffers.find(
+        (o) =>
+          o.type === "SERVICE" &&
+          (o.name?.toLowerCase().includes("générique") ||
+            o.name?.toLowerCase().includes("generique") ||
+            o.name?.toLowerCase().includes("habillage"))
+      ) || null,
+    [serverOffers]
+  );
 
-    if (currentMatchingOffer) {
-      if (selectedNeed === "AUDIO_PODCAST" || selectedNeed === "VIDEO_PODCAST") {
-        const spaceRate = spaceRatesMap[studioLocation]?.hourly;
-        const base =
-          spaceRate ||
-          parseFcfaAmount(currentMatchingOffer.price) ||
-          (selectedNeed === "VIDEO_PODCAST" ? 35000 : 20000);
-        const total = base * durationHours + teleprompterCost;
-        return `${total.toLocaleString("fr-FR")} FCFA (${durationHours}h • ${
-          base.toLocaleString("fr-FR")
-        } FCFA/h${hasTeleprompter ? " + Téléprompteur dès 7 500 FCFA" : ""})`;
-      }
-      if (selectedNeed === "SNIPPETS") {
-        const base = parseFcfaAmount(currentMatchingOffer.price) || 15000;
-        const packs = Math.ceil(snippetsCount / 3);
-        return `${(base * packs).toLocaleString("fr-FR")} FCFA (${snippetsCount} extraits)`;
-      }
-      return `${currentMatchingOffer.price} ${currentMatchingOffer.unit || "FCFA"}`;
+  const reelOffer = useMemo(
+    () =>
+      serverOffers.find(
+        (o) =>
+          o.type === "SERVICE" &&
+          (o.name?.toLowerCase().includes("reel") ||
+            o.name?.toLowerCase().includes("extrait"))
+      ) || null,
+    [serverOffers]
+  );
+
+  const brutRates = useMemo(
+    () => extractSpaceRatesFromOffer(brutOffer, DEFAULT_BRUT_RATES),
+    [brutOffer]
+  );
+
+  const expressRates = useMemo(
+    () => extractSpaceRatesFromOffer(expressOffer, DEFAULT_EXPRESS_RATES),
+    [expressOffer]
+  );
+
+  const activeSpaceRates = baseFormula === "EXPRESS" ? expressRates : brutRates;
+  const brandingPrice = useMemo(
+    () => parseFcfaAmount(brandingOffer?.price) || DEFAULT_BRANDING_PRICE,
+    [brandingOffer]
+  );
+  const reelUnitPrice = useMemo(
+    () => parseFcfaAmount(reelOffer?.price) || DEFAULT_REEL_UNIT_PRICE,
+    [reelOffer]
+  );
+
+  // Calcul tarifaire réel en direct (toujours chiffré, ligne par ligne)
+  const pricing = useMemo(() => {
+    const items: Array<{ id: string; label: string; detail: string; amount: number }> = [];
+
+    const activeFormulaTitle =
+      baseFormula === "EXPRESS"
+        ? expressOffer?.name || "Formule Express — Prêt à diffuser"
+        : baseFormula === "BRUT"
+        ? brutOffer?.name || "Enregistrement Brut"
+        : "Option seule (sans session studio)";
+
+    const activeSpace =
+      STUDIO_LOCATIONS.find((l) => l.id === studioLocation) || STUDIO_LOCATIONS[0];
+    const hourlyRate = isStudioSession
+      ? activeSpaceRates[studioLocation] ||
+        (baseFormula === "EXPRESS" ? 35000 : 20000)
+      : 0;
+
+    if (isStudioSession) {
+      const sessionAmount = hourlyRate * durationHours;
+      items.push({
+        id: "session",
+        label: `${activeFormulaTitle} — ${activeSpace.title}`,
+        detail: `${durationHours}h × ${formatFcfa(hourlyRate)}/h`,
+        amount: sessionAmount,
+      });
     }
-    if (hasTeleprompter) {
-      return `À partir de ${TELEPROMPTER_MIN_PRICE.toLocaleString("fr-FR")} FCFA (Téléprompteur inclus)`;
+
+    if (effectiveTeaser) {
+      const teaserAmount = EXPRESS_TEASER_HOURLY_EXTRA * durationHours;
+      items.push({
+        id: "teaser",
+        label: "Option Teaser",
+        detail: `${durationHours}h × +${formatFcfa(EXPRESS_TEASER_HOURLY_EXTRA)}/h`,
+        amount: teaserAmount,
+      });
     }
-    return "Estimation fournie par l'équipe";
+
+    if (includeBranding) {
+      items.push({
+        id: "branding",
+        label: "Générique & Habillage animé personnalisé",
+        detail: "Forfait unique",
+        amount: brandingPrice,
+      });
+    }
+
+    if (reelsCount > 0) {
+      const reelsAmount = reelUnitPrice * reelsCount;
+      items.push({
+        id: "reels",
+        label: `Extraits / Reels supplémentaires (×${reelsCount})`,
+        detail: `${reelsCount} × ${formatFcfa(reelUnitPrice)}`,
+        amount: reelsAmount,
+      });
+    }
+
+    const total = items.reduce((acc, item) => acc + item.amount, 0);
+
+    return {
+      items,
+      total,
+      hourlyRate,
+      activeFormulaTitle,
+      activeSpace,
+      formattedTotal: formatFcfa(total),
+    };
   }, [
-    selectedNeed,
-    currentMatchingOffer,
-    spaceRatesMap,
+    baseFormula,
+    brutOffer,
+    expressOffer,
     studioLocation,
+    activeSpaceRates,
+    isStudioSession,
     durationHours,
-    snippetsCount,
-    shootingNeeds,
+    effectiveTeaser,
+    includeBranding,
+    brandingPrice,
+    reelsCount,
+    reelUnitPrice,
   ]);
+
+  // Offre serveur principale associée (pour le backend)
+  const primaryServerOffer = useMemo(() => {
+    if (baseFormula === "BRUT") return brutOffer;
+    if (baseFormula === "EXPRESS") return expressOffer;
+    if (includeBranding && reelsCount === 0) return brandingOffer;
+    if (!includeBranding && reelsCount > 0) return reelOffer;
+    return brandingOffer || reelOffer || null;
+  }, [baseFormula, brutOffer, expressOffer, brandingOffer, reelOffer, includeBranding, reelsCount]);
+
+  // Type de besoin backend compatible
+  const derivedNeedType: StudioNeedType = useMemo(() => {
+    if (baseFormula === "BRUT") return "AUDIO_PODCAST";
+    if (baseFormula === "EXPRESS") return "VIDEO_PODCAST";
+    if (reelsCount > 0 && !includeBranding) return "SNIPPETS";
+    return "CUSTOM";
+  }, [baseFormula, reelsCount, includeBranding]);
 
   useEscapeDismiss(isOpen, onClose, !isSubmitting);
 
   if (!isOpen) return null;
 
   // Validation par étape
-  const canGoToStep2 = () => Boolean(selectedNeed);
+  const canGoToStep2 = () => {
+    if (isStudioSession) return durationHours > 0;
+    return includeBranding || reelsCount > 0;
+  };
+
   const canGoToStep3 = () => {
-    if (selectedNeed === "AUDIO_PODCAST" || selectedNeed === "VIDEO_PODCAST") {
-      return Boolean(preferredDate && timeSlot && !bookedSlots.includes(timeSlot) && durationHours > 0);
-    }
-    if (selectedNeed === "EDITING") {
-      return Boolean(mediaFilesUrl.trim() || notes.trim());
+    if (isStudioSession && preferredDate) {
+      return Boolean(timeSlot && !bookedSlots.includes(timeSlot));
     }
     return true;
   };
+
   const canSubmit = () => {
     return Boolean(
       contactName.trim() &&
         email.trim() &&
-        isPhoneValidForCountry(phone, countryCode)
+        isPhoneValidForCountry(phone, countryCode) &&
+        pricing.total > 0
     );
   };
 
-  const isCommonAgreement =
-    isWeekendIsoDate(preferredDate) ||
-    timeSlot === "ACCORD_COMMUN" ||
-    preferredHour === "Sur accord commun";
+  const isCommonAgreement = Boolean(
+    preferredDate &&
+      (isWeekendIsoDate(preferredDate) ||
+        (isStudioSession &&
+          (timeSlot === "ACCORD_COMMUN" || preferredHour === "Sur accord commun")))
+  );
 
+  // Message WhatsApp & Email structuré, propre et adapté aux prestations choisies
   const buildExternalSummaryText = (reference?: string) => {
-    const needTitle = NEED_OPTIONS.find((n) => n.type === selectedNeed)?.title || selectedNeed;
-    const offerName = currentMatchingOffer?.name || "Sur mesure";
-    const spaceTitle =
-      STUDIO_LOCATIONS.find((l) => l.id === studioLocation)?.title || studioLocation;
-    const slotLabel = TIME_SLOTS.find((s) => s.id === timeSlot)?.label || timeSlot;
-    const agreementTag = isCommonAgreement ? " (Sur accord commun)" : "";
-    const lines = [
-      `Bonjour Bamako Podcast, voici ma demande de réservation studio :`,
-      reference ? `• Référence : ${reference}` : null,
-      `• Prestation : ${needTitle} (${offerName})`,
-      preferredDate ? `• Date : ${formatDateFr(preferredDate)}${isWeekendIsoDate(preferredDate) ? " (Week-end — sur accord commun)" : ""}` : null,
-      (selectedNeed === "AUDIO_PODCAST" || selectedNeed === "VIDEO_PODCAST")
-        ? `• Créneau : ${slotLabel} • Heure de début : ${preferredHour}${agreementTag}`
-        : null,
-      (selectedNeed === "AUDIO_PODCAST" || selectedNeed === "VIDEO_PODCAST")
-        ? `• Durée : ${durationHours}h | Participants : ${participantsCount}`
-        : null,
-      (selectedNeed === "AUDIO_PODCAST" || selectedNeed === "VIDEO_PODCAST")
-        ? `• Espace : ${spaceTitle}`
-        : null,
-      `• Estimation : ${estimatedPricing}`,
-      `• Nom : ${contactName.trim()}`,
-      podcastName.trim() ? `• Émission : ${podcastName.trim()}` : null,
-      `• Téléphone : ${countryCode} ${phone.trim()}`,
-      `• Email : ${email.trim()}`,
-      notes.trim() ? `• Notes : ${notes.trim()}` : null,
-    ].filter(Boolean);
-    return lines.join("\n");
+    const sections: string[] = [];
+
+    sections.push(
+      isStudioSession
+        ? "Bonjour Bamako Podcast 👋\nJe souhaite réserver une session studio."
+        : "Bonjour Bamako Podcast 👋\nJe souhaite commander une prestation studio."
+    );
+
+    if (reference) {
+      sections.push(`*Référence :* ${reference}`);
+    }
+
+    // 1. Formule & Espace / Durée
+    const prestationLines: string[] = ["*Prestation choisie*"];
+    prestationLines.push(`• Formule : ${pricing.activeFormulaTitle}`);
+    if (isStudioSession) {
+      prestationLines.push(
+        `• Espace : ${pricing.activeSpace.title} (${formatFcfa(pricing.hourlyRate)}/h)`
+      );
+      prestationLines.push(
+        `• Durée : ${durationHours}h • ${participantsCount} participant${
+          participantsCount > 1 ? "s" : ""
+        }`
+      );
+      prestationLines.push(
+        `• Sous-total session : ${formatFcfa(pricing.hourlyRate * durationHours)}`
+      );
+    }
+    sections.push(prestationLines.join("\n"));
+
+    // 2. Options cochées avec quantités
+    const optionLines: string[] = [];
+    const plusPrefix = isStudioSession ? "+" : "";
+
+    if (effectiveTeaser) {
+      const teaserTotal = EXPRESS_TEASER_HOURLY_EXTRA * durationHours;
+      optionLines.push(
+        `• Option Teaser : ${plusPrefix}${formatFcfa(teaserTotal)} (${durationHours}h × ${formatFcfa(
+          EXPRESS_TEASER_HOURLY_EXTRA
+        )}/h)`
+      );
+    }
+
+    if (includeBranding) {
+      optionLines.push(
+        `• Générique & Habillage animé personnalisé : ${plusPrefix}${formatFcfa(
+          brandingPrice
+        )} (forfait unique)`
+      );
+    }
+
+    if (reelsCount > 0) {
+      const reelsTotal = reelUnitPrice * reelsCount;
+      const ratioText = aspectRatios.join(", ");
+      const subText = subtitlesNeeded ? "sous-titres inclus" : "sans sous-titres";
+      optionLines.push(
+        `• Extraits / Reels supplémentaires : ${reelsCount} unité${
+          reelsCount > 1 ? "s" : ""
+        } — ${plusPrefix}${formatFcfa(reelsTotal)} (${formatFcfa(
+          reelUnitPrice
+        )}/unité, format ${ratioText}, ${subText})`
+      );
+    }
+
+    if (optionLines.length > 0) {
+      const optionsTitle = isStudioSession
+        ? "*Options complémentaires*"
+        : "*Options sélectionnées*";
+      sections.push([optionsTitle, ...optionLines].join("\n"));
+    }
+
+    // 3. Date souhaitée (uniquement si renseignée)
+    if (preferredDate) {
+      const dateLines: string[] = ["*Date souhaitée*"];
+      const weekendNote = isWeekendIsoDate(preferredDate)
+        ? " (Week-end — sur accord commun)"
+        : "";
+      dateLines.push(`• Date : ${formatDateFr(preferredDate)}${weekendNote}`);
+
+      if (isStudioSession) {
+        const slotLabel = TIME_SLOTS.find((s) => s.id === timeSlot)?.label || timeSlot;
+        const agreementTag =
+          timeSlot === "ACCORD_COMMUN" || preferredHour === "Sur accord commun"
+            ? " (Sur accord commun)"
+            : "";
+        dateLines.push(
+          preferredHour !== "Sur accord commun"
+            ? `• Créneau : ${slotLabel} • Début : ${preferredHour}${agreementTag}`
+            : `• Créneau : ${slotLabel}`
+        );
+      }
+      sections.push(dateLines.join("\n"));
+    }
+
+    // 4. Total estimé réel
+    sections.push(`*Total estimé : ${pricing.formattedTotal}*`);
+
+    // 5. Coordonnées du client
+    const contactLines: string[] = ["*Coordonnées du client*"];
+    contactLines.push(`• Nom : ${contactName.trim()}`);
+    if (podcastName.trim()) contactLines.push(`• Émission : ${podcastName.trim()}`);
+    if (company.trim()) contactLines.push(`• Organisation : ${company.trim()}`);
+    contactLines.push(`• Téléphone : ${countryCode} ${phone.trim()}`);
+    contactLines.push(`• Email : ${email.trim()}`);
+    sections.push(contactLines.join("\n"));
+
+    // 6. Fichiers & Notes si renseignés
+    const extraLines: string[] = [];
+    if (mediaFilesUrl.trim()) {
+      extraLines.push(`• Lien fichiers : ${mediaFilesUrl.trim()}`);
+    }
+    if (notes.trim()) {
+      extraLines.push(`• Précisions : ${notes.trim()}`);
+    }
+    if (extraLines.length > 0) {
+      sections.push(["*Informations complémentaires*", ...extraLines].join("\n"));
+    }
+
+    return sections.join("\n\n");
   };
 
   const submitBookingWithChannel = async (channel: "EMAIL" | "WHATSAPP") => {
     if (!canSubmit()) {
       const rule = getCountryRule(countryCode);
       setSubmitError(
-        `Veuillez renseigner votre nom, email valide et un numéro ${rule.name} valide (${rule.minDigits} chiffres, ex: ${rule.placeholder}).`
+        `Veuillez renseigner votre nom, un email valide et un numéro ${rule.name} valide (${rule.minDigits} chiffres, ex: ${rule.placeholder}).`
       );
       return;
     }
@@ -523,21 +863,32 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
     setSubmitError("");
 
     try {
-      const isAudioOrVideo =
-        selectedNeed === "AUDIO_PODCAST" || selectedNeed === "VIDEO_PODCAST";
-      const composedNotes = [
-        isAudioOrVideo ? `[Heure de début souhaitée : ${preferredHour}]` : null,
-        isAudioOrVideo && isCommonAgreement
-          ? "[Demande hors ouverture standard — à valider sur accord commun avec le studio]"
-          : null,
-        notes.trim() || null,
-      ]
-        .filter(Boolean)
+      const optionTokens: string[] = [];
+      if (baseFormula === "EXPRESS") optionTokens.push("MULTI_CAM");
+      if (effectiveTeaser) optionTokens.push("TEASER");
+      if (includeBranding) optionTokens.push("CUSTOM_BRANDING");
+      if (reelsCount > 0) optionTokens.push(`REELS_x${reelsCount}`);
+
+      const breakdownSummary = pricing.items
+        .map((item) => `- ${item.label} (${item.detail}) : ${formatFcfa(item.amount)}`)
         .join("\n");
 
+      const composedNotes = [
+        `[Détail prestation]\n${breakdownSummary}\nTotal estimé : ${pricing.formattedTotal}`,
+        isStudioSession && preferredDate
+          ? `[Heure de début souhaitée : ${preferredHour}]`
+          : null,
+        isCommonAgreement
+          ? "[Demande hors ouverture standard — à valider sur accord commun avec le studio]"
+          : null,
+        notes.trim() ? `[Notes client]\n${notes.trim()}` : null,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+
       const payload = {
-        needType: selectedNeed,
-        offerId: currentMatchingOffer?.id || undefined,
+        needType: derivedNeedType,
+        offerId: primaryServerOffer?.id || undefined,
         contactName: contactName.trim(),
         podcastName: podcastName.trim() || undefined,
         company: company.trim() || undefined,
@@ -545,21 +896,17 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
         phone: extractDigits(phone),
         countryCode,
         preferredDate: preferredDate || undefined,
-        timeSlot: timeSlot || undefined,
-        durationHours: isAudioOrVideo ? durationHours : undefined,
-        participantsCount: isAudioOrVideo ? participantsCount : undefined,
-        studioLocation: isAudioOrVideo ? studioLocation : undefined,
-        shootingNeeds: selectedNeed === "VIDEO_PODCAST" ? shootingNeeds : undefined,
-        mediaFilesUrl: selectedNeed === "EDITING" || selectedNeed === "SNIPPETS" ? mediaFilesUrl : undefined,
-        targetDeadline: targetDeadline || undefined,
-        expectedResult: expectedResult || undefined,
-        snippetsCount: selectedNeed === "SNIPPETS" ? snippetsCount : undefined,
-        aspectRatios: selectedNeed === "SNIPPETS" ? aspectRatios : undefined,
-        subtitlesNeeded: selectedNeed === "SNIPPETS" ? subtitlesNeeded : undefined,
-        coachingGoal: selectedNeed === "COACHING" ? coachingGoal : undefined,
-        projectStage: selectedNeed === "COACHING" ? projectStage : undefined,
+        timeSlot: isStudioSession && preferredDate ? timeSlot : undefined,
+        durationHours: isStudioSession ? durationHours : undefined,
+        participantsCount: isStudioSession ? participantsCount : undefined,
+        studioLocation: isStudioSession ? studioLocation : undefined,
+        shootingNeeds: optionTokens.length > 0 ? optionTokens.join(",") : undefined,
+        mediaFilesUrl: mediaFilesUrl.trim() || undefined,
+        snippetsCount: reelsCount > 0 ? reelsCount : undefined,
+        aspectRatios: reelsCount > 0 ? aspectRatios : undefined,
+        subtitlesNeeded: reelsCount > 0 ? subtitlesNeeded : undefined,
         notes: composedNotes || undefined,
-        estimatedPrice: estimatedPricing,
+        estimatedPrice: pricing.formattedTotal,
       };
 
       const res = await fetchApi("/studio/bookings", {
@@ -568,7 +915,11 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
       });
 
       if (!res.success || !res.data) {
-        throw new Error(res.error?.message || res.message || "Impossible d'enregistrer votre demande Studio.");
+        throw new Error(
+          res.error?.message ||
+            res.message ||
+            "Impossible d'enregistrer votre demande Studio."
+        );
       }
 
       captureEvent("studio_booking_submitted");
@@ -584,7 +935,9 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
         );
       }
     } catch (err: any) {
-      setSubmitError(err.message || "Une erreur est survenue lors de l'enregistrement de votre demande.");
+      setSubmitError(
+        err.message || "Une erreur est survenue lors de l'enregistrement de votre demande."
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -617,31 +970,46 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
     onClose();
   };
 
+  const handleSelectBaseFormula = (formulaId: BaseFormulaId) => {
+    setBaseFormula(formulaId);
+    if (formulaId !== "EXPRESS") {
+      setIncludeTeaser(false);
+    }
+    if (formulaId === "OPTIONS_ONLY" && !includeBranding && reelsCount === 0) {
+      setIncludeBranding(true);
+    }
+  };
+
+  const toggleReelsOption = () => {
+    setReelsCount((prev) => (prev > 0 ? 0 : 1));
+  };
+
   return (
     <ClientPortal>
       <div
         onPointerDown={backdropPointerDown(handleCloseAndReset, !isSubmitting)}
         className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-sm animate-fade-in select-none overflow-y-auto"
       >
-        <div className="relative w-full max-w-2xl bg-[#121212] border border-[#262626] rounded-3xl p-6 sm:p-8 text-white shadow-2xl my-auto space-y-6">
+        <div className="relative w-full max-w-2xl bg-[#121212] border border-[#262626] rounded-3xl p-5 sm:p-7 text-white shadow-2xl my-auto space-y-5">
           {/* Header & Fil d'ariane */}
-          <div className="flex items-start justify-between border-b border-[#202020] pb-5">
-            <div className="space-y-1.5">
+          <div className="flex items-start justify-between border-b border-[#202020] pb-4 gap-3">
+            <div className="space-y-1.5 min-w-0">
               <div className="flex items-center gap-2.5">
-                <span className="p-2 rounded-xl bg-[#1C1C1C] text-[#FFBF00] border border-[#2E2E2E]">
+                <span className="p-2 rounded-xl bg-[#1C1C1C] text-[#FFBF00] border border-[#2E2E2E] shrink-0">
                   <Mic className="w-5 h-5" />
                 </span>
-                <div>
-                  <h2 className="text-xl font-bold text-white">Réserver le Studio Bamako Podcast</h2>
+                <div className="min-w-0">
+                  <h2 className="text-lg sm:text-xl font-bold text-white leading-tight">
+                    Réserver le Studio Bamako Podcast
+                  </h2>
                   <p className="text-xs text-[#8E8E8E]">
-                    Production professionnelle, enregistrement broadcast et accompagnement sur mesure.
+                    Composez votre formule sur mesure avec estimation immédiate.
                   </p>
                 </div>
               </div>
 
-              {/* Indicateur d'étapes */}
               {currentStep !== 4 && (
-                <div className="flex items-center gap-2 pt-2 text-xs">
+                <div className="flex flex-wrap items-center gap-1.5 pt-2 text-[11px] sm:text-xs">
                   <span
                     className={`flex items-center gap-1.5 font-semibold px-2.5 py-1 rounded-lg ${
                       currentStep === 1
@@ -649,7 +1017,7 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
                         : "bg-[#1E1E1E] text-[#8E8E8E]"
                     }`}
                   >
-                    1. Votre besoin
+                    1. Formule & Options
                   </span>
                   <ChevronRight className="w-3.5 h-3.5 text-[#555]" />
                   <span
@@ -659,7 +1027,7 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
                         : "bg-[#1E1E1E] text-[#8E8E8E]"
                     }`}
                   >
-                    2. Organisation
+                    2. Planning & Détails
                   </span>
                   <ChevronRight className="w-3.5 h-3.5 text-[#555]" />
                   <span
@@ -669,15 +1037,16 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
                         : "bg-[#1E1E1E] text-[#8E8E8E]"
                     }`}
                   >
-                    3. Récapitulatif
+                    3. Coordonnées
                   </span>
                 </div>
               )}
             </div>
 
             <button
+              type="button"
               onClick={handleCloseAndReset}
-              className="p-2 rounded-xl text-[#777] hover:text-white hover:bg-[#202020] transition-colors"
+              className="p-2 rounded-xl text-[#777] hover:text-white hover:bg-[#202020] transition-colors shrink-0 cursor-pointer"
               aria-label="Fermer la modal"
             >
               <X className="w-5 h-5" />
@@ -693,73 +1062,386 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
           )}
 
           {/* ========================================================================= */}
-          {/* ÉTAPE 1 : DE QUOI AVEZ-VOUS BESOIN ?                                      */}
+          {/* ÉTAPE 1 : FORMULE DE BASE + ESPACE & DURÉE + OPTIONS COMPLÉMENTAIRES     */}
           {/* ========================================================================= */}
           {currentStep === 1 && (
             <div className="space-y-5 animate-fade-in">
-              <div>
-                <h3 className="text-sm font-bold text-white mb-1">De quoi avez-vous besoin ?</h3>
-                <p className="text-xs text-[#8E8E8E]">
-                  Sélectionnez le type de prestation. Le questionnaire s'adaptera automatiquement à votre projet.
-                </p>
+              {/* 1A. Formule de base */}
+              <div className="space-y-2">
+                <div>
+                  <h3 className="text-sm font-bold text-white">1. Choisissez votre formule de base</h3>
+                  <p className="text-xs text-[#8E8E8E]">
+                    Sélectionnez une captation studio ou commandez uniquement des options à la carte.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {BASE_FORMULAS.map((formula) => {
+                    const isSelected = baseFormula === formula.id;
+                    const IconComp =
+                      formula.id === "BRUT"
+                        ? Mic
+                        : formula.id === "EXPRESS"
+                        ? Video
+                        : Sparkles;
+                    return (
+                      <button
+                        key={formula.id}
+                        type="button"
+                        onClick={() => handleSelectBaseFormula(formula.id)}
+                        className={`relative p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between gap-2.5 cursor-pointer ${
+                          isSelected
+                            ? "bg-[#1C1810] border-[#FFBF00] ring-1 ring-[#FFBF00]/30 shadow-lg"
+                            : "bg-[#161616] border-[#262626] hover:bg-[#1B1B1B] hover:border-[#3A3A3A]"
+                        }`}
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`p-2 rounded-xl ${
+                                isSelected
+                                  ? "bg-[#FFBF00]/20 text-[#FFBF00]"
+                                  : "bg-[#222222] text-[#AAA]"
+                              }`}
+                            >
+                              <IconComp className="w-4 h-4" />
+                            </span>
+                            {formula.badge && (
+                              <span className="px-2 py-0.5 rounded-full bg-[#FFBF00] text-[#0B0B0B] text-[10px] font-black uppercase tracking-wide">
+                                {formula.badge}
+                              </span>
+                            )}
+                          </div>
+                          <div>
+                            <p className="text-xs font-bold text-white leading-snug">
+                              {formula.shortTitle}
+                            </p>
+                            <p className="text-[11px] text-[#8A8A8A] mt-1 leading-snug">
+                              {formula.tagline}
+                            </p>
+                          </div>
+                        </div>
+
+                        <span className="text-[11px] font-mono font-bold text-[#FFBF00] pt-1 border-t border-[#262626]">
+                          {formula.startingLabel}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {NEED_OPTIONS.map((opt) => {
-                  const isSelected = selectedNeed === opt.type;
-                  return (
-                    <button
-                      key={opt.type}
-                      type="button"
-                      onClick={() => setSelectedNeed(opt.type)}
-                      className={`p-4 rounded-2xl border text-left transition-all flex flex-col justify-between ${
-                        isSelected
-                          ? "bg-[#1B1B1B] border-[#FFBF00] ring-1 ring-[#FFBF00]/30 shadow-lg"
-                          : "bg-[#151515] border-[#262626] hover:bg-[#1A1A1A] hover:border-[#383838]"
-                      }`}
-                    >
-                      <div className="flex items-start gap-3">
-                        <div
-                          className={`p-2 rounded-xl shrink-0 ${
-                            isSelected ? "bg-[#FFBF00]/20 text-[#FFBF00]" : "bg-[#202020] text-[#AAA]"
+              {/* 1B. Espace & Durée (uniquement pour Brut ou Express) */}
+              {isStudioSession && (
+                <div className="space-y-4 pt-1">
+                  {/* Choix de l'espace */}
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-white flex items-center gap-1.5">
+                      <Building2 className="w-3.5 h-3.5 text-[#FFBF00]" />
+                      <span>2. Espace de tournage</span>
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {STUDIO_LOCATIONS.map((loc) => {
+                        const rate = activeSpaceRates[loc.id];
+                        const isSelected = studioLocation === loc.id;
+                        return (
+                          <button
+                            key={loc.id}
+                            type="button"
+                            onClick={() => setStudioLocation(loc.id)}
+                            className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between gap-1.5 cursor-pointer ${
+                              isSelected
+                                ? "bg-[#1C1810] border-[#FFBF00] text-white"
+                                : "bg-[#171717] border-[#2A2A2A] text-[#CCCCCC] hover:border-[#444444]"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="flex items-center gap-2 min-w-0">
+                                <span className="p-1 rounded-lg bg-[#222222] shrink-0">
+                                  {getSpaceIcon(loc.id)}
+                                </span>
+                                <span className="text-xs font-bold text-white leading-snug">
+                                  {loc.title}
+                                </span>
+                              </span>
+                              <span className="text-xs font-mono font-black text-[#FFBF00] shrink-0 whitespace-nowrap">
+                                {formatFcfa(rate)}/h
+                              </span>
+                            </div>
+                            <p className="text-[10px] text-[#888888] leading-snug pl-7">
+                              {loc.subtitle}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Choix de la durée */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-bold text-white flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#FFBF00]" />
+                        <span>3. Durée de la session</span>
+                      </label>
+                      <span className="text-[11px] font-mono text-[#FFBF00] font-semibold">
+                        {durationHours}h × {formatFcfa(pricing.hourlyRate)}/h ={" "}
+                        {formatFcfa(pricing.hourlyRate * durationHours)}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {DURATION_CHOICES.map((d) => (
+                        <button
+                          key={d.v}
+                          type="button"
+                          onClick={() => setDurationHours(d.v)}
+                          className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                            durationHours === d.v
+                              ? "bg-[#FFBF00] text-black border-[#FFBF00]"
+                              : "bg-[#181818] text-[#CCCCCC] border-[#2E2E2E] hover:border-[#4A4A4A]"
                           }`}
                         >
-                          {opt.icon}
-                        </div>
-                        <div>
-                          <p className={`text-xs font-bold ${isSelected ? "text-white" : "text-[#DDD]"}`}>
-                            {opt.title}
-                          </p>
-                          <p className="text-[11px] text-[#7E7E7E] mt-1 leading-snug">{opt.tagline}</p>
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Offre serveur associée & tarif indicatif */}
-              {currentMatchingOffer && (
-                <div className="p-3.5 rounded-2xl bg-[#161616] border border-[#2A2A2A] flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
-                    <DollarSign className="w-4 h-4 text-[#FFBF00]" />
-                    <span className="text-[#AAA]">Formule recommandée :</span>
-                    <strong className="text-white font-semibold">{currentMatchingOffer.name}</strong>
+                          {d.l}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <span className="font-bold text-[#FFBF00]">
-                    {currentMatchingOffer.price} {currentMatchingOffer.unit || "FCFA"}
-                  </span>
                 </div>
               )}
 
-              <div className="pt-3 flex justify-end">
+              {/* 1C. Options complémentaires (multi-sélection cohérente) */}
+              <div className="space-y-2.5 pt-1">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#FFBF00]" />
+                    <span>
+                      {isStudioSession
+                        ? "4. Options complémentaires (cumulables)"
+                        : "2. Sélectionnez vos options (cumulables)"}
+                    </span>
+                  </label>
+                  <span className="text-[10px] text-[#888888]">
+                    {isStudioSession ? "Facultatif" : "Au moins 1 option requise"}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  {/* Option Teaser — uniquement si Formule Express */}
+                  {baseFormula === "EXPRESS" && (
+                    <button
+                      type="button"
+                      onClick={() => setIncludeTeaser((prev) => !prev)}
+                      className={`w-full p-3.5 rounded-2xl border text-left transition-all flex items-start justify-between gap-3 cursor-pointer ${
+                        includeTeaser
+                          ? "bg-[#1C1810] border-[#FFBF00]"
+                          : "bg-[#161616] border-[#282828] hover:border-[#3D3D3D]"
+                      }`}
+                    >
+                      <div className="flex items-start gap-3 min-w-0">
+                        <span
+                          className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                            includeTeaser
+                              ? "bg-[#FFBF00] border-[#FFBF00] text-black"
+                              : "bg-[#1F1F1F] border-[#3B3B3B] text-transparent"
+                          }`}
+                        >
+                          <Check className="w-3.5 h-3.5 stroke-[3]" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-white">
+                            Option Teaser (Formule Express)
+                          </p>
+                          <p className="text-[11px] text-[#8E8E8E] mt-0.5 leading-snug">
+                            Teaser dynamique livré avec votre épisode prêt à diffuser.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="text-xs font-mono font-bold text-[#FFBF00] block whitespace-nowrap">
+                          +{formatFcfa(EXPRESS_TEASER_HOURLY_EXTRA)}/h
+                        </span>
+                        <span className="text-[10px] text-[#9A9A9A] block mt-0.5 whitespace-nowrap">
+                          +{formatFcfa(EXPRESS_TEASER_HOURLY_EXTRA * durationHours)} ({durationHours}h)
+                        </span>
+                      </div>
+                    </button>
+                  )}
+
+                  {/* Générique & Habillage animé personnalisé */}
+                  <button
+                    type="button"
+                    onClick={() => setIncludeBranding((prev) => !prev)}
+                    className={`w-full p-3.5 rounded-2xl border text-left transition-all flex items-start justify-between gap-3 cursor-pointer ${
+                      includeBranding
+                        ? "bg-[#1C1810] border-[#FFBF00]"
+                        : "bg-[#161616] border-[#282828] hover:border-[#3D3D3D]"
+                    }`}
+                  >
+                    <div className="flex items-start gap-3 min-w-0">
+                      <span
+                        className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                          includeBranding
+                            ? "bg-[#FFBF00] border-[#FFBF00] text-black"
+                            : "bg-[#1F1F1F] border-[#3B3B3B] text-transparent"
+                        }`}
+                      >
+                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-white">
+                          Générique & Habillage animé personnalisé
+                        </p>
+                        <p className="text-[11px] text-[#8E8E8E] mt-0.5 leading-snug">
+                          Intro/outro animée, synthés et transitions réutilisables sur tous vos épisodes.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="text-xs font-mono font-bold text-[#FFBF00] block whitespace-nowrap">
+                        {isStudioSession ? "+" : ""}
+                        {formatFcfa(brandingPrice)}
+                      </span>
+                      <span className="text-[10px] text-[#9A9A9A] block mt-0.5 whitespace-nowrap">
+                        Forfait unique
+                      </span>
+                    </div>
+                  </button>
+
+                  {/* Extraits / Reels supplémentaires avec quantité */}
+                  <div
+                    className={`p-3.5 rounded-2xl border transition-all space-y-3 ${
+                      reelsCount > 0
+                        ? "bg-[#1C1810] border-[#FFBF00]"
+                        : "bg-[#161616] border-[#282828] hover:border-[#3D3D3D]"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={toggleReelsOption}
+                        className="flex items-start gap-3 text-left min-w-0 flex-1 cursor-pointer"
+                      >
+                        <span
+                          className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                            reelsCount > 0
+                              ? "bg-[#FFBF00] border-[#FFBF00] text-black"
+                              : "bg-[#1F1F1F] border-[#3B3B3B] text-transparent"
+                          }`}
+                        >
+                          <Check className="w-3.5 h-3.5 stroke-[3]" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-white">
+                            Extraits / Reels supplémentaires
+                          </p>
+                          <p className="text-[11px] text-[#8E8E8E] mt-0.5 leading-snug">
+                            Format vertical 9:16 avec sous-titres dynamiques (TikTok, Reels, Shorts).
+                          </p>
+                        </div>
+                      </button>
+
+                      <div className="text-right shrink-0">
+                        <span className="text-xs font-mono font-bold text-[#FFBF00] block whitespace-nowrap">
+                          {formatFcfa(reelUnitPrice)} / unité
+                        </span>
+                        {reelsCount > 0 && (
+                          <span className="text-[10px] text-[#E6C766] font-semibold block mt-0.5 whitespace-nowrap">
+                            {isStudioSession ? "+" : ""}
+                            {formatFcfa(reelUnitPrice * reelsCount)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Contrôle quantité */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pl-8 pt-2 border-t border-[#262626]">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[11px] text-[#AAAAAA] mr-1">Quantité :</span>
+                        <button
+                          type="button"
+                          onClick={() => setReelsCount((c) => Math.max(0, c - 1))}
+                          disabled={reelsCount === 0}
+                          className="w-7 h-7 rounded-lg bg-[#222222] hover:bg-[#2F2F2F] disabled:opacity-40 text-white flex items-center justify-center transition-colors cursor-pointer"
+                          aria-label="Diminuer le nombre d'extraits"
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="w-8 text-center font-mono text-xs font-black text-white">
+                          {reelsCount}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setReelsCount((c) => Math.min(30, c + 1))}
+                          className="w-7 h-7 rounded-lg bg-[#222222] hover:bg-[#2F2F2F] text-white flex items-center justify-center transition-colors cursor-pointer"
+                          aria-label="Augmenter le nombre d'extraits"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        {[1, 3, 5, 10].map((qty) => (
+                          <button
+                            key={qty}
+                            type="button"
+                            onClick={() => setReelsCount(qty)}
+                            className={`px-2 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                              reelsCount === qty
+                                ? "bg-[#FFBF00] text-black border-[#FFBF00]"
+                                : "bg-[#1B1B1B] text-[#BBBBBB] border-[#2E2E2E] hover:border-[#4A4A4A]"
+                            }`}
+                          >
+                            {qty}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bandeau Total estimé en direct */}
+              <div className="p-4 rounded-2xl bg-[#161616] border border-[#2B2B2B] space-y-2.5">
+                {pricing.items.length > 0 ? (
+                  <>
+                    <div className="space-y-1.5">
+                      {pricing.items.map((item) => (
+                        <div
+                          key={item.id}
+                          className="flex items-center justify-between gap-3 text-[11px]"
+                        >
+                          <span className="text-[#BDBDBD] min-w-0 truncate">
+                            {item.label}{" "}
+                            <span className="text-[#7A7A7A]">({item.detail})</span>
+                          </span>
+                          <span className="font-mono font-semibold text-white shrink-0">
+                            {formatFcfa(item.amount)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="pt-2.5 border-t border-[#262626] flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#CCCCCC]">Total estimé en direct</span>
+                      <span className="text-base sm:text-lg font-mono font-black text-[#FFBF00]">
+                        {pricing.formattedTotal}
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-xs text-amber-300 font-medium">
+                    Sélectionnez au moins une option (Générique & Habillage ou Extraits/Reels) pour continuer.
+                  </p>
+                )}
+              </div>
+
+              <div className="pt-1 flex justify-end">
                 <button
                   type="button"
                   onClick={handleNext}
                   disabled={!canGoToStep2()}
-                  className="px-6 py-2.5 rounded-xl bg-[#FFBF00] hover:bg-[#E6AC00] text-black font-bold text-xs transition-colors flex items-center gap-2"
+                  className="px-6 py-2.5 rounded-xl bg-[#FFBF00] hover:bg-[#E6AC00] disabled:opacity-40 text-black font-black text-xs transition-colors flex items-center gap-2 cursor-pointer"
                 >
-                  <span>Étape suivante : Organisation</span>
+                  <span>Étape suivante : Planning & Détails</span>
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
@@ -767,545 +1449,281 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
           )}
 
           {/* ========================================================================= */}
-          {/* ÉTAPE 2 : QUESTIONS ADAPTÉES AU BESOIN SÉLECTIONNÉ                        */}
+          {/* ÉTAPE 2 : PLANNING & DÉTAILS PRATIQUES                                    */}
           {/* ========================================================================= */}
           {currentStep === 2 && (
             <div className="space-y-5 animate-fade-in">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-bold text-white mb-0.5">
-                    Organisation & Paramètres du projet
+                    Planning & Détails pratiques
                   </h3>
                   <p className="text-xs text-[#8E8E8E]">
-                    Précisez les détails pratiques selon votre besoin.
+                    Indiquez une date si vous en avez une, sinon nous conviendrons ensemble du créneau.
                   </p>
                 </div>
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#202020] text-[#FFBF00] border border-[#2E2E2E]">
-                  {NEED_OPTIONS.find((n) => n.type === selectedNeed)?.title}
+                <span className="text-xs font-mono font-bold px-3 py-1 rounded-lg bg-[#1C1810] text-[#FFBF00] border border-[#FFBF00]/40">
+                  Total : {pricing.formattedTotal}
                 </span>
               </div>
 
-              {/* CAS 1 : ENREGISTREMENT AUDIO OU VIDÉO */}
-              {(selectedNeed === "AUDIO_PODCAST" || selectedNeed === "VIDEO_PODCAST") && (
-                <div className="space-y-4">
-                  {/* Sélecteur de formule dynamique (Brut vs Express) */}
-                  {serverOffers.filter((o) => o.type === "PACKAGE").length > 0 && (
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-[#CCC]">Formule de captation</label>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {serverOffers
-                          .filter((o) => o.type === "PACKAGE")
-                          .map((pkg) => {
-                            const active = currentMatchingOffer?.id === pkg.id;
-                            return (
-                              <button
-                                key={pkg.id}
-                                type="button"
-                                onClick={() => {
-                                  setSelectedOfferId(pkg.id);
-                                  if (pkg.name.toLowerCase().includes("express")) {
-                                    setSelectedNeed("VIDEO_PODCAST");
-                                  } else {
-                                    setSelectedNeed("AUDIO_PODCAST");
-                                  }
-                                }}
-                                className={`p-3 rounded-xl border text-left transition-colors flex items-center justify-between gap-2 ${
-                                  active
-                                    ? "bg-[#1C1810] border-[#FFBF00] text-white"
-                                    : "bg-[#181818] border-[#2E2E2E] text-[#AAA] hover:border-[#444]"
-                                }`}
-                              >
-                                <span className="text-xs font-bold truncate">{pkg.name}</span>
-                                <span className="text-[11px] font-mono font-bold text-[#FFBF00] shrink-0">
-                                  Dès {pkg.price} {pkg.unit || "FCFA"}
-                                </span>
-                              </button>
-                            );
-                          })}
-                      </div>
-                    </div>
+              {/* Date souhaitée (optionnelle) */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-semibold text-[#CCC] flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#FFBF00]" />
+                    <span>
+                      {isStudioSession
+                        ? "Date de session souhaitée (optionnelle • Lun — Ven standard)"
+                        : "Date / échéance souhaitée (optionnelle)"}
+                    </span>
+                  </label>
+                  {preferredDate && (
+                    <button
+                      type="button"
+                      onClick={() => setPreferredDate("")}
+                      className="text-[11px] text-[#999] hover:text-white underline cursor-pointer"
+                    >
+                      Effacer la date
+                    </button>
                   )}
+                </div>
+                <StudioDatePicker
+                  value={preferredDate}
+                  onChange={(iso) => setPreferredDate(iso)}
+                />
+                {!preferredDate && (
+                  <p className="text-[11px] text-[#7E7E7E]">
+                    Vous pouvez laisser la date vide : notre équipe vous proposera les prochains créneaux disponibles.
+                  </p>
+                )}
+              </div>
 
-                  {/* Date souhaitée (Calendrier custom Lundi au Vendredi + week-end sur accord commun) */}
-                  <div className="space-y-1.5">
+              {/* Créneau horaire (uniquement si session studio + date choisie) */}
+              {isStudioSession && preferredDate && (
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
                     <label className="text-xs font-semibold text-[#CCC] flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-[#FFBF00]" />
-                      <span>Date souhaitée (Lun — Ven en standard) *</span>
+                      <Clock className="w-3.5 h-3.5 text-[#FFBF00]" />
+                      <span>Créneau horaire (09h00 — 18h00 en standard)</span>
                     </label>
-                    <StudioDatePicker
-                      value={preferredDate}
-                      onChange={(iso) => setPreferredDate(iso)}
-                    />
+                    {loadingAvailability && (
+                      <span className="text-[10px] text-[#FFBF00]">
+                        Vérification des disponibilités...
+                      </span>
+                    )}
                   </div>
 
-                  {/* Créneau horaire (09h00 - 18h00) avec disponibilité temps réel */}
-                  <div className="space-y-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {TIME_SLOTS.map((slot) => {
+                      const isBooked = bookedSlots.includes(slot.id);
+                      const isSelected = timeSlot === slot.id && !isBooked;
+                      return (
+                        <button
+                          key={slot.id}
+                          type="button"
+                          disabled={isBooked}
+                          onClick={() => {
+                            setTimeSlot(slot.id);
+                            if (!slot.hours.includes(preferredHour)) {
+                              setPreferredHour(slot.hours[0]);
+                            }
+                          }}
+                          className={`px-3 py-2.5 rounded-xl border text-left text-xs transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                            isBooked
+                              ? "bg-[#141414] border-[#222222] text-[#555555] cursor-not-allowed line-through"
+                              : isSelected
+                              ? "bg-[#1C1810] border-[#FFBF00] text-white font-bold"
+                              : "bg-[#181818] border-[#2E2E2E] text-[#CCCCCC] hover:border-[#444]"
+                          }`}
+                        >
+                          <span className="truncate">{slot.label}</span>
+                          {isBooked && (
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-950/60 text-red-400 border border-red-900/50 no-underline shrink-0">
+                              Réservé
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="space-y-1.5 pt-1">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-[#CCC] flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-[#FFBF00]" />
-                        <span>Créneau horaire (09h00 — 18h00 en standard) *</span>
-                      </label>
-                      {loadingAvailability && (
-                        <span className="text-[10px] text-[#FFBF00]">Vérification des disponibilités...</span>
-                      )}
+                      <span className="text-[11px] font-semibold text-[#AAA]">
+                        Heure de début souhaitée
+                      </span>
+                      <span className="text-[10px] text-[#777]">Standard : 09h00 — 18h00</span>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {TIME_SLOTS.map((slot) => {
-                        const isBooked = bookedSlots.includes(slot.id);
-                        const isSelected = timeSlot === slot.id && !isBooked;
+                    <div className="flex flex-wrap gap-1.5">
+                      {STUDIO_START_HOURS.map((hour) => {
+                        const mappedSlot = slotIdForHour(hour);
+                        const isBooked =
+                          bookedSlots.includes(mappedSlot) ||
+                          bookedSlots.includes("JOURNEE");
+                        const isSelected = preferredHour === hour && !isBooked;
                         return (
                           <button
-                            key={slot.id}
+                            key={hour}
                             type="button"
                             disabled={isBooked}
                             onClick={() => {
-                              setTimeSlot(slot.id);
-                              if (!slot.hours.includes(preferredHour)) {
-                                setPreferredHour(slot.hours[0]);
+                              setPreferredHour(hour);
+                              if (timeSlot !== "JOURNEE") {
+                                setTimeSlot(mappedSlot);
                               }
                             }}
-                            className={`px-3 py-2.5 rounded-xl border text-left text-xs transition-colors flex items-center justify-between gap-2 ${
+                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
                               isBooked
-                                ? "bg-[#141414] border-[#222222] text-[#555555] cursor-not-allowed line-through"
+                                ? "bg-[#141414] border-[#222222] text-[#4A4A4A] cursor-not-allowed line-through"
                                 : isSelected
-                                ? "bg-[#1C1810] border-[#FFBF00] text-white font-bold"
-                                : "bg-[#181818] border-[#2E2E2E] text-[#CCCCCC] hover:border-[#444]"
+                                ? "bg-[#FFBF00] text-black border-[#FFBF00]"
+                                : "bg-[#181818] text-[#CCCCCC] border-[#2E2E2E] hover:border-[#444]"
                             }`}
                           >
-                            <span className="truncate">{slot.label}</span>
-                            {isBooked && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-950/60 text-red-400 border border-red-900/50 no-underline shrink-0">
-                                Réservé
-                              </span>
-                            )}
+                            {hour}
                           </button>
                         );
                       })}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTimeSlot("ACCORD_COMMUN");
+                          setPreferredHour("Sur accord commun");
+                        }}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                          preferredHour === "Sur accord commun" || timeSlot === "ACCORD_COMMUN"
+                            ? "bg-[#FFBF00] text-black border-[#FFBF00]"
+                            : "bg-[#181818] text-amber-300 border-dashed border-amber-500/40 hover:border-amber-400"
+                        }`}
+                      >
+                        Autre heure (accord commun)
+                      </button>
                     </div>
 
-                    {/* Sélection d'heure précise entre 09h00 et 18h00 + option accord commun */}
-                    <div className="space-y-1.5 pt-1">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-semibold text-[#AAA]">
-                          Heure de début souhaitée (09h00 — 18h00)
-                        </span>
-                        <span className="text-[10px] text-[#777]">Fin max standard : 18h00</span>
+                    {isCommonAgreement && (
+                      <div className="p-2.5 rounded-xl bg-amber-950/30 border border-amber-500/30 text-[11px] text-amber-300">
+                        Demande hors plage standard : ce jour ou cet horaire fera l&apos;objet d&apos;un accord commun avec notre régisseur.
                       </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {STUDIO_START_HOURS.map((hour) => {
-                          const mappedSlot = slotIdForHour(hour);
-                          const isBooked =
-                            bookedSlots.includes(mappedSlot) ||
-                            bookedSlots.includes("JOURNEE");
-                          const isSelected = preferredHour === hour && !isBooked;
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Participants (si session studio) */}
+              {isStudioSession && (
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#CCC] flex items-center gap-1.5">
+                    <Users className="w-3.5 h-3.5 text-[#FFBF00]" />
+                    <span>Participants autour du micro</span>
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { v: 1, l: "1 (Solo)" },
+                      { v: 2, l: "2" },
+                      { v: 3, l: "3" },
+                      { v: 4, l: "4" },
+                      { v: 6, l: "5-6" },
+                      { v: 8, l: "6+" },
+                    ].map((p) => (
+                      <button
+                        key={p.v}
+                        type="button"
+                        onClick={() => setParticipantsCount(p.v)}
+                        className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                          participantsCount === p.v
+                            ? "bg-[#FFBF00] text-black border-[#FFBF00]"
+                            : "bg-[#181818] text-[#CCC] border-[#2E2E2E] hover:border-[#444]"
+                        }`}
+                      >
+                        {p.l}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Préférences Reels (si au moins 1 extrait sélectionné) */}
+              {reelsCount > 0 && (
+                <div className="p-3.5 rounded-2xl bg-[#161616] border border-[#262626] space-y-3">
+                  <p className="text-xs font-bold text-white">
+                    Préférences pour vos {reelsCount} extrait{reelsCount > 1 ? "s" : ""} / Reel
+                    {reelsCount > 1 ? "s" : ""}
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-semibold text-[#CCC]">Format d&apos;export</label>
+                      <div className="flex gap-1.5">
+                        {["9:16", "1:1", "16:9"].map((ratio) => {
+                          const active = aspectRatios.includes(ratio);
                           return (
                             <button
-                              key={hour}
+                              key={ratio}
                               type="button"
-                              disabled={isBooked}
                               onClick={() => {
-                                setPreferredHour(hour);
-                                if (timeSlot !== "JOURNEE") {
-                                  setTimeSlot(mappedSlot);
+                                if (active) {
+                                  if (aspectRatios.length > 1) {
+                                    setAspectRatios(aspectRatios.filter((r) => r !== ratio));
+                                  }
+                                } else {
+                                  setAspectRatios([...aspectRatios, ratio]);
                                 }
                               }}
-                              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${
-                                isBooked
-                                  ? "bg-[#141414] border-[#222222] text-[#4A4A4A] cursor-not-allowed line-through"
-                                  : isSelected
+                              className={`flex-1 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                                active
                                   ? "bg-[#FFBF00] text-black border-[#FFBF00]"
-                                  : "bg-[#181818] text-[#CCCCCC] border-[#2E2E2E] hover:border-[#444]"
+                                  : "bg-[#181818] text-[#AAA] border-[#2E2E2E] hover:border-[#444]"
                               }`}
                             >
-                              {hour}
+                              {ratio}
                             </button>
                           );
                         })}
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setTimeSlot("ACCORD_COMMUN");
-                            setPreferredHour("Sur accord commun");
-                          }}
-                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${
-                            preferredHour === "Sur accord commun" || timeSlot === "ACCORD_COMMUN"
-                              ? "bg-[#FFBF00] text-black border-[#FFBF00]"
-                              : "bg-[#181818] text-amber-300 border-dashed border-amber-500/40 hover:border-amber-400"
-                          }`}
-                        >
-                          Autre heure (sur accord commun)
-                        </button>
                       </div>
-
-                      <p className="text-[10px] text-[#8E8E8E]">
-                        Ouverture standard : Lundi au Vendredi de 09h00 à 18h00. Les autres jours ou heures doivent faire l&apos;objet d&apos;un accord commun.
-                      </p>
-
-                      {isCommonAgreement && (
-                        <div className="p-2.5 rounded-xl bg-amber-950/30 border border-amber-500/30 text-[11px] text-amber-300">
-                          Demande hors plage standard : ce jour ou cet horaire fera l&apos;objet d&apos;un accord commun avec notre régisseur (précisez votre horaire idéal dans les notes ci-dessous si besoin).
-                        </div>
-                      )}
                     </div>
-                  </div>
 
-                  {/* Durée & Participants */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-[#CCC] flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-[#FFBF00]" />
-                        <span>Durée de la session</span>
+                      <label className="text-[11px] font-semibold text-[#CCC]">
+                        Sous-titres dynamiques
                       </label>
-                      <div className="flex flex-wrap gap-1.5">
-                        {[
-                          { v: 1, l: "1h" },
-                          { v: 2, l: "2h (Reco)" },
-                          { v: 3, l: "3h" },
-                          { v: 4, l: "4h" },
-                          { v: 8, l: "8h" },
-                        ].map((d) => (
-                          <button
-                            key={d.v}
-                            type="button"
-                            onClick={() => setDurationHours(d.v)}
-                            className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${
-                              durationHours === d.v
-                                ? "bg-[#FFBF00] text-black border-[#FFBF00]"
-                                : "bg-[#181818] text-[#CCC] border-[#2E2E2E] hover:border-[#444]"
-                            }`}
-                          >
-                            {d.l}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-[#CCC] flex items-center gap-1.5">
-                        <Users className="w-3.5 h-3.5 text-[#FFBF00]" />
-                        <span>Participants autour du micro</span>
-                      </label>
-                      <div className="flex flex-wrap gap-1.5">
-                        {[
-                          { v: 1, l: "1 (Solo)" },
-                          { v: 2, l: "2" },
-                          { v: 3, l: "3" },
-                          { v: 4, l: "4" },
-                          { v: 6, l: "5-6" },
-                          { v: 8, l: "6+" },
-                        ].map((p) => (
-                          <button
-                            key={p.v}
-                            type="button"
-                            onClick={() => setParticipantsCount(p.v)}
-                            className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${
-                              participantsCount === p.v
-                                ? "bg-[#FFBF00] text-black border-[#FFBF00]"
-                                : "bg-[#181818] text-[#CCC] border-[#2E2E2E] hover:border-[#444]"
-                            }`}
-                          >
-                            {p.l}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Espace de tournage avec tarif horaire exact */}
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#CCC] flex items-center gap-1.5">
-                      <Building2 className="w-3.5 h-3.5 text-[#FFBF00]" />
-                      <span>Espace de tournage souhaité</span>
-                    </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {STUDIO_LOCATIONS.filter((l) => l.id !== "DISTANCIEL").map((loc) => {
-                        const rateInfo = spaceRatesMap[loc.id];
-                        const isSelected = studioLocation === loc.id;
-                        return (
-                          <button
-                            key={loc.id}
-                            type="button"
-                            onClick={() => setStudioLocation(loc.id)}
-                            className={`p-3 rounded-xl border text-left transition-colors flex items-center justify-between gap-2 ${
-                              isSelected
-                                ? "bg-[#1C1810] border-[#FFBF00] text-white"
-                                : "bg-[#181818] border-[#2E2E2E] text-[#CCC] hover:border-[#444]"
-                            }`}
-                          >
-                            <div className="min-w-0">
-                              <p className="text-xs font-bold truncate">{loc.title}</p>
-                              <p className="text-[10px] text-[#888] truncate">{loc.label}</p>
-                            </div>
-                            {rateInfo && (
-                              <span className="text-[11px] font-mono font-bold text-[#FFBF00] shrink-0">
-                                {rateInfo.hourly.toLocaleString("fr-FR")} F/h
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Estimation live visible dès l'étape 2 */}
-                  <div className="p-3 rounded-xl bg-[#161616] border border-[#2A2A2A] flex items-center justify-between text-xs">
-                    <span className="text-[#AAA]">Estimation en direct :</span>
-                    <strong className="text-[#FFBF00] font-bold">{estimatedPricing}</strong>
-                  </div>
-
-                  {selectedNeed === "VIDEO_PODCAST" && (
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-[#CCC]">Besoins spécifiques de captation</label>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                        {[
-                          { id: "MULTI_CAM", label: "Multi-caméras 4K avec réalisation en direct" },
-                          {
-                            id: "PROMPTER",
-                            label: "Téléprompteur professionnel",
-                            priceBadge: "À partir de 7 500 FCFA",
-                          },
-                          { id: "CUSTOM_BRANDING", label: "Incrustation de logo et habillage graphique live" },
-                          { id: "RAW_FOOTAGE", label: "Livraison des rushs bruts séparés sur disque" },
-                        ].map((b) => {
-                          const isChecked = shootingNeeds.split(",").filter(Boolean).includes(b.id);
-                          return (
-                            <label
-                              key={b.id}
-                              className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 cursor-pointer transition-colors ${
-                                isChecked
-                                  ? "bg-[#1C1810] border-[#FFBF00]/70"
-                                  : "bg-[#181818] border-[#282828] hover:border-[#3A3A3A]"
-                              }`}
-                            >
-                              <span className="flex items-center gap-2 min-w-0">
-                                <input
-                                  type="checkbox"
-                                  checked={isChecked}
-                                  onChange={(e) => {
-                                    if (e.target.checked) {
-                                      setShootingNeeds((prev) =>
-                                        prev ? `${prev},${b.id}` : b.id
-                                      );
-                                    } else {
-                                      setShootingNeeds((prev) =>
-                                        prev
-                                          .split(",")
-                                          .filter((x) => x !== b.id)
-                                          .join(",")
-                                      );
-                                    }
-                                  }}
-                                  className="accent-[#FFBF00] shrink-0"
-                                />
-                                <span className="text-[#DDD] text-[11px]">{b.label}</span>
-                              </span>
-                              {"priceBadge" in b && b.priceBadge && (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#222222] text-[#FFBF00] border border-[#FFBF00]/30 shrink-0 whitespace-nowrap">
-                                  {b.priceBadge}
-                                </span>
-                              )}
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* CAS 2 : MONTAGE & POST-PRODUCTION */}
-              {selectedNeed === "EDITING" && (
-                <div className="space-y-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#CCC]">
-                      Lien vers vos fichiers sources bruts (Google Drive, Dropbox, WeTransfer...)
-                    </label>
-                    <input
-                      type="url"
-                      placeholder="https://drive.google.com/drive/folders/..."
-                      value={mediaFilesUrl}
-                      onChange={(e) => setMediaFilesUrl(e.target.value)}
-                      className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
-                    />
-                    <p className="text-[11px] text-[#7E7E7E]">
-                      Si vos fichiers ne sont pas encore prêts, vous pouvez laisser ce champ vide et nous les envoyer ultérieurement.
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-[#CCC]">Durée approximative des rushs</label>
-                      <input
-                        type="text"
-                        placeholder="Ex: 45 min, 1h30..."
-                        value={sourceDuration}
-                        onChange={(e) => setSourceDuration(e.target.value)}
-                        className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-[#CCC]">Échéance de livraison souhaitée</label>
-                      <input
-                        type="date"
-                        min={new Date().toISOString().split("T")[0]}
-                        value={targetDeadline}
-                        onChange={(e) => setTargetDeadline(e.target.value)}
-                        className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#CCC]">Résultat & Format attendu</label>
-                    <input
-                      type="text"
-                      placeholder="Ex: Épisode MP3 masterisé + vidéo 1080p avec transitions"
-                      value={expectedResult}
-                      onChange={(e) => setExpectedResult(e.target.value)}
-                      className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* CAS 3 : CRÉATION D'EXTRAITS (SHORTS & REELS) */}
-              {selectedNeed === "SNIPPETS" && (
-                <div className="space-y-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#CCC]">
-                      Lien de l'épisode ou des rushs à découper
-                    </label>
-                    <input
-                      type="url"
-                      placeholder="Lien YouTube, Drive ou Bamako Podcast..."
-                      value={mediaFilesUrl}
-                      onChange={(e) => setMediaFilesUrl(e.target.value)}
-                      className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-[#CCC]">Nombre d'extraits souhaités</label>
-                      <select
-                        value={snippetsCount}
-                        onChange={(e) => setSnippetsCount(Number(e.target.value))}
-                        className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
-                      >
-                        <option value={3}>Pack 3 extraits (15 000 FCFA)</option>
-                        <option value={5}>Pack 5 extraits</option>
-                        <option value={10}>Pack 10 extraits (Campagne mensuelle)</option>
-                      </select>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-[#CCC]">Sous-titres animés mot-à-mot</label>
                       <select
                         value={subtitlesNeeded ? "YES" : "NO"}
                         onChange={(e) => setSubtitlesNeeded(e.target.value === "YES")}
                         className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
                       >
-                        <option value="YES">Oui, sous-titres dynamiques inclus (recommandé)</option>
-                        <option value="NO">Non, extraits sans sous-titres</option>
+                        <option value="YES">Oui, sous-titres dynamiques inclus</option>
+                        <option value="NO">Non, sans sous-titres</option>
                       </select>
                     </div>
                   </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#CCC]">Ratio et format d'export</label>
-                    <div className="flex gap-2">
-                      {[
-                        { id: "9:16", label: "9:16 Vertical (TikTok, Reels, Shorts)" },
-                        { id: "1:1", label: "1:1 Carré (Instagram feed, LinkedIn)" },
-                        { id: "16:9", label: "16:9 Paysage (YouTube standard)" },
-                      ].map((ratio) => (
-                        <button
-                          key={ratio.id}
-                          type="button"
-                          onClick={() => {
-                            if (aspectRatios.includes(ratio.id)) {
-                              if (aspectRatios.length > 1) {
-                                setAspectRatios(aspectRatios.filter((r) => r !== ratio.id));
-                              }
-                            } else {
-                              setAspectRatios([...aspectRatios, ratio.id]);
-                            }
-                          }}
-                          className={`flex-1 p-2.5 rounded-xl border text-xs font-semibold transition-all ${
-                            aspectRatios.includes(ratio.id)
-                              ? "bg-[#1F1F1F] border-[#FFBF00] text-white"
-                              : "bg-[#151515] border-[#2A2A2A] text-[#888]"
-                          }`}
-                        >
-                          {ratio.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                 </div>
               )}
 
-              {/* CAS 4 : COACHING & ACCOMPAGNEMENT */}
-              {selectedNeed === "COACHING" && (
-                <div className="space-y-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#CCC]">Objectif principal de la session</label>
-                    <select
-                      value={coachingGoal}
-                      onChange={(e) => setCoachingGoal(e.target.value)}
-                      className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
-                    >
-                      <option value="Lancement et positionnement d'une nouvelle émission">
-                        Lancement & positionnement d'une nouvelle émission
-                      </option>
-                      <option value="Direction éditoriale et préparation d'interviews">
-                        Direction éditoriale & préparation d'interviews
-                      </option>
-                      <option value="Optimisation de la diffusion et croissance d'audience">
-                        Optimisation de la diffusion & croissance d'audience
-                      </option>
-                      <option value="Monétisation, sponsoring et partenariats marques">
-                        Monétisation, sponsoring & partenariats marques
-                      </option>
-                    </select>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#CCC]">Stade actuel de votre projet</label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {[
-                        { id: "IDEE", label: "Simple idée / Concept" },
-                        { id: "EN_COURS", label: "En cours de lancement" },
-                        { id: "DEJA_LANCE", label: "Déjà lancé & diffusé" },
-                      ].map((st) => (
-                        <button
-                          key={st.id}
-                          type="button"
-                          onClick={() => setProjectStage(st.id)}
-                          className={`p-2.5 rounded-xl border text-xs font-semibold transition-all ${
-                            projectStage === st.id
-                              ? "bg-[#1F1F1F] border-[#FFBF00] text-white"
-                              : "bg-[#151515] border-[#2A2A2A] text-[#888]"
-                          }`}
-                        >
-                          {st.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+              {/* Lien fichiers si Option seule ou Reels */}
+              {(baseFormula === "OPTIONS_ONLY" || reelsCount > 0) && (
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#CCC]">
+                    Lien vers vos fichiers / logo / épisode existant (Optionnel)
+                  </label>
+                  <input
+                    type="url"
+                    placeholder="https://drive.google.com/... ou lien YouTube / WeTransfer"
+                    value={mediaFilesUrl}
+                    onChange={(e) => setMediaFilesUrl(e.target.value)}
+                    className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] transition-colors"
+                  />
                 </div>
               )}
 
-              {/* CAS 5 : SUR MESURE / REMARQUES */}
-              <div className="space-y-1.5 pt-1">
+              {/* Précisions libres */}
+              <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-[#CCC]">
-                  Précisions complémentaires / Vos attentes (Optionnel)
+                  Précisions complémentaires (Optionnel)
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="Besoins particuliers, questions techniques, équipement additionnel..."
+                  placeholder="Charte graphique, ambiance souhaitée, matériel spécifique ou horaire idéal..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] transition-colors resize-none"
@@ -1313,11 +1731,11 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
               </div>
 
               {/* Navigation étape 2 */}
-              <div className="pt-2 flex items-center justify-between">
+              <div className="pt-2 flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="px-4 py-2.5 rounded-xl bg-[#1E1E1E] hover:bg-[#282828] text-white text-xs font-semibold transition-colors flex items-center gap-1.5"
+                  className="px-4 py-2.5 rounded-xl bg-[#1E1E1E] hover:bg-[#282828] text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Retour</span>
@@ -1326,7 +1744,7 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
                   type="button"
                   onClick={handleNext}
                   disabled={!canGoToStep3()}
-                  className="px-6 py-2.5 rounded-xl bg-[#FFBF00] hover:bg-[#E6AC00] text-black font-bold text-xs transition-colors flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-6 py-2.5 rounded-xl bg-[#FFBF00] hover:bg-[#E6AC00] text-black font-black text-xs transition-colors flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                 >
                   <span>Étape suivante : Coordonnées</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -1341,42 +1759,67 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
           {currentStep === 3 && (
             <form onSubmit={handleSubmit} className="space-y-5 animate-fade-in">
               <div>
-                <h3 className="text-sm font-bold text-white mb-0.5">Vos coordonnées & Récapitulatif</h3>
+                <h3 className="text-sm font-bold text-white mb-0.5">
+                  Récapitulatif & Coordonnées
+                </h3>
                 <p className="text-xs text-[#8E8E8E]">
-                  Indiquez qui contacter pour valider la disponibilité et finaliser la réservation.
+                  Vérifiez votre estimation puis validez via WhatsApp ou Email.
                 </p>
               </div>
 
-              {/* Bloc récapitulatif synthétique */}
-              <div className="p-4 rounded-2xl bg-[#161616] border border-[#262626] space-y-2 text-xs">
-                <div className="flex items-center justify-between text-[#AAA]">
-                  <span>Prestation choisie :</span>
-                  <strong className="text-white font-semibold">
-                    {NEED_OPTIONS.find((n) => n.type === selectedNeed)?.title}
-                  </strong>
+              {/* Bloc récapitulatif détaillé */}
+              <div className="p-4 rounded-2xl bg-[#161616] border border-[#262626] space-y-2.5 text-xs">
+                <div className="space-y-1.5">
+                  {pricing.items.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-start justify-between gap-3 text-[#D0D0D0]"
+                    >
+                      <div className="min-w-0">
+                        <span className="font-semibold text-white block">{item.label}</span>
+                        <span className="text-[11px] text-[#8A8A8A]">{item.detail}</span>
+                      </div>
+                      <span className="font-mono font-bold text-white shrink-0">
+                        {formatFcfa(item.amount)}
+                      </span>
+                    </div>
+                  ))}
                 </div>
 
-                {preferredDate && (
-                  <div className="flex items-center justify-between gap-2 text-[#AAA]">
-                    <span>Date & Créneau :</span>
+                {preferredDate ? (
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#222222] text-[#AAA]">
+                    <span>Date souhaitée :</span>
                     <span className="text-white text-right">
-                      <span className="capitalize">{formatDateFr(preferredDate)}</span> —{" "}
-                      {TIME_SLOTS.find((s) => s.id === timeSlot)?.label.split("(")[0].trim()}
-                      {preferredHour !== "Sur accord commun" ? ` • ${preferredHour}` : ""}
+                      <span className="capitalize">{formatDateFr(preferredDate)}</span>
+                      {isStudioSession && (
+                        <>
+                          {" — "}
+                          {TIME_SLOTS.find((s) => s.id === timeSlot)?.label.split("(")[0].trim()}
+                          {preferredHour !== "Sur accord commun" ? ` • ${preferredHour}` : ""}
+                        </>
+                      )}
                       {isCommonAgreement && (
-                        <span className="ml-1.5 text-amber-300 font-semibold">(Sur accord commun)</span>
+                        <span className="ml-1.5 text-amber-300 font-semibold">
+                          (Sur accord commun)
+                        </span>
                       )}
                     </span>
                   </div>
+                ) : (
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#222222] text-[#AAA]">
+                    <span>Date souhaitée :</span>
+                    <span className="text-[#CCCCCC]">À convenir avec l&apos;équipe</span>
+                  </div>
                 )}
 
-                <div className="flex items-center justify-between text-[#AAA]">
-                  <span>Estimation tarifaire :</span>
-                  <strong className="text-[#FFBF00] font-bold">{estimatedPricing}</strong>
+                <div className="flex items-center justify-between pt-2.5 border-t border-[#282828]">
+                  <span className="font-bold text-[#CCCCCC]">Total estimé :</span>
+                  <strong className="text-base font-mono font-black text-[#FFBF00]">
+                    {pricing.formattedTotal}
+                  </strong>
                 </div>
               </div>
 
-              {/* Message d'aide préremplissage si connecté */}
               {isAuthenticated && user && (
                 <div className="px-3 py-2 rounded-xl bg-[#1C1C1C] border border-[#2C2C2C] flex items-center justify-between text-xs text-[#8E8E8E]">
                   <span>Coordonnées préremplies depuis votre compte</span>
@@ -1384,7 +1827,7 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
                 </div>
               )}
 
-              {/* Champs de contact distincts */}
+              {/* Champs de contact */}
               <div className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
@@ -1403,7 +1846,7 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
 
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-[#CCC]">
-                      Nom de l'émission / podcast <span className="text-[#666]">(Optionnel)</span>
+                      Nom de l&apos;émission / podcast <span className="text-[#666]">(Optionnel)</span>
                     </label>
                     <input
                       type="text"
@@ -1444,14 +1887,15 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
                   </div>
                 </div>
 
-                {/* Téléphone avec sélecteur d'indicatif international & formatage strict par pays */}
+                {/* Téléphone */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-semibold text-[#CCC]">
                       Numéro Téléphone / WhatsApp <span className="text-[#FFBF00]">*</span>
                     </label>
                     <span className="text-[10px] text-[#888]">
-                      Format {getCountryRule(countryCode).name} : {getCountryRule(countryCode).maxDigits} chiffres max
+                      Format {getCountryRule(countryCode).name} :{" "}
+                      {getCountryRule(countryCode).maxDigits} chiffres max
                     </span>
                   </div>
                   <div className="flex gap-2">
@@ -1462,7 +1906,7 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
                         setCountryCode(nextDial);
                         setPhone((prev) => formatPhoneForCountry(prev, nextDial));
                       }}
-                      className="w-44 bg-[#181818] border border-[#2E2E2E] rounded-xl px-2.5 py-2 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors shrink-0"
+                      className="w-40 sm:w-44 bg-[#181818] border border-[#2E2E2E] rounded-xl px-2.5 py-2 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors shrink-0"
                     >
                       {PHONE_COUNTRIES.map((c) => (
                         <option key={c.code} value={c.dial}>
@@ -1483,23 +1927,24 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
                   </div>
                   {phone && !isPhoneValidForCountry(phone, countryCode) && (
                     <p className="text-[11px] text-amber-400">
-                      Veuillez saisir {getCountryRule(countryCode).minDigits} chiffres pour {getCountryRule(countryCode).name} (ex: {getCountryRule(countryCode).placeholder}).
+                      Veuillez saisir {getCountryRule(countryCode).minDigits} chiffres pour{" "}
+                      {getCountryRule(countryCode).name} (ex:{" "}
+                      {getCountryRule(countryCode).placeholder}).
                     </p>
                   )}
                 </div>
               </div>
 
-              {/* Mention transparente de non-facturation immédiate */}
               <div className="p-3 bg-[#181818] border border-[#262626] rounded-xl text-[11px] text-[#888] leading-relaxed">
-                ℹ️ <strong>Processus de validation :</strong> L'envoi de cette demande ne constitue pas un paiement immédiat. Notre équipe technique vérifie la disponibilité effective du studio physique et vous confirme le créneau par WhatsApp ou Email dans un délai de 24 heures.
+                ℹ️ <strong>Processus de validation :</strong> Aucun paiement immédiat. Notre équipe vérifie la disponibilité et vous confirme votre demande sous 24h par WhatsApp ou Email.
               </div>
 
-              {/* Actions de validation : Email / Plateforme ou WhatsApp */}
+              {/* Actions */}
               <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="px-4 py-2.5 rounded-xl bg-[#1E1E1E] hover:bg-[#282828] text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
+                  className="px-4 py-2.5 rounded-xl bg-[#1E1E1E] hover:bg-[#282828] text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Retour</span>
@@ -1510,7 +1955,7 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
                     type="button"
                     disabled={!canSubmit() || isSubmitting}
                     onClick={() => submitBookingWithChannel("WHATSAPP")}
-                    className="px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] text-black font-black text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] text-black font-black text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                   >
                     <Phone className="w-3.5 h-3.5" />
                     <span>Réserver via WhatsApp</span>
@@ -1519,7 +1964,7 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
                   <button
                     type="submit"
                     disabled={!canSubmit() || isSubmitting}
-                    className="px-5 py-2.5 rounded-xl bg-[#FFBF00] hover:bg-[#E6AC00] text-black font-black text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="px-5 py-2.5 rounded-xl bg-[#FFBF00] hover:bg-[#E6AC00] text-black font-black text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                   >
                     <Mail className="w-3.5 h-3.5" />
                     <span>{isSubmitting ? "Envoi..." : "Réserver par Email / Plateforme"}</span>
@@ -1533,70 +1978,92 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
           {/* ÉTAPE 4 : CONFIRMATION RÉELLE DU SERVEUR                                  */}
           {/* ========================================================================= */}
           {currentStep === 4 && createdBooking && (
-            <div className="py-6 text-center space-y-4 animate-fade-in">
+            <div className="py-5 text-center space-y-4 animate-fade-in">
               <div className="w-16 h-16 rounded-full bg-emerald-500/10 border-2 border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
 
               <div className="space-y-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                  Demande reçue — Créneau pré-réservé
+                  Demande reçue — Dossier enregistré
                 </span>
                 <h3 className="text-xl font-bold text-white">Merci pour votre confiance !</h3>
                 <p className="text-xs text-[#8E8E8E] max-w-md mx-auto leading-relaxed">
-                  Votre demande pour <strong className="text-white font-medium">{contactName}</strong> a été enregistrée avec succès. Notre régisseur vous contactera très rapidement.
+                  Votre demande pour{" "}
+                  <strong className="text-white font-medium">{contactName}</strong> a été enregistrée. Notre équipe vous répondra très rapidement.
                 </p>
               </div>
 
-              {/* Récapitulatif ticket réel */}
               <div className="bg-[#161616] border border-[#262626] rounded-2xl p-4 text-left text-xs space-y-2 max-w-md mx-auto">
                 <div className="flex items-center justify-between text-[#8E8E8E]">
-                  <span>Référence de dossier :</span>
-                  <span className="font-mono text-[#FFBF00] font-bold">{createdBooking.reference}</span>
-                </div>
-                <div className="flex items-center justify-between text-[#8E8E8E]">
-                  <span>Statut :</span>
-                  <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-400 font-semibold text-[11px]">
-                    En cours d'examen
+                  <span>Référence :</span>
+                  <span className="font-mono text-[#FFBF00] font-bold">
+                    {createdBooking.reference}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-[#8E8E8E]">
-                  <span>Service demandé :</span>
-                  <span className="text-white font-medium">
-                    {NEED_OPTIONS.find((n) => n.type === createdBooking.needType)?.title}
+                  <span>Formule :</span>
+                  <span className="text-white font-medium text-right">
+                    {pricing.activeFormulaTitle}
                   </span>
                 </div>
-                {createdBooking.studioLocation && (
+                {isStudioSession && (
                   <div className="flex items-center justify-between text-[#8E8E8E]">
-                    <span>Espace :</span>
-                    <span className="text-white font-medium">
-                      {STUDIO_LOCATIONS.find((l) => l.id === createdBooking.studioLocation)?.title || createdBooking.studioLocation}
+                    <span>Espace & Durée :</span>
+                    <span className="text-white font-medium text-right">
+                      {pricing.activeSpace.title} • {durationHours}h
                     </span>
                   </div>
                 )}
-                {createdBooking.preferredDate && (
+                {(effectiveTeaser || includeBranding || reelsCount > 0) && (
+                  <div className="flex items-start justify-between gap-2 text-[#8E8E8E]">
+                    <span className="shrink-0">Options :</span>
+                    <span className="text-white font-medium text-right">
+                      {[
+                        effectiveTeaser ? "Teaser" : null,
+                        includeBranding ? "Générique & Habillage" : null,
+                        reelsCount > 0
+                          ? `${reelsCount} Extrait${reelsCount > 1 ? "s" : ""}/Reel${
+                              reelsCount > 1 ? "s" : ""
+                            }`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" • ")}
+                    </span>
+                  </div>
+                )}
+                {preferredDate && (
                   <div className="flex items-center justify-between text-[#8E8E8E]">
                     <span>Date souhaitée :</span>
-                    <span className="text-white font-medium capitalize">{formatDateFr(createdBooking.preferredDate) || createdBooking.preferredDate}</span>
+                    <span className="text-white font-medium capitalize">
+                      {formatDateFr(preferredDate)}
+                    </span>
                   </div>
                 )}
-                {createdBooking.estimatedPrice && (
-                  <div className="flex items-center justify-between text-[#8E8E8E]">
-                    <span>Tarif estimé :</span>
-                    <span className="text-[#FFBF00] font-bold">{createdBooking.estimatedPrice}</span>
-                  </div>
-                )}
+                <div className="flex items-center justify-between pt-2 border-t border-[#242424] text-[#8E8E8E]">
+                  <span>Total estimé :</span>
+                  <span className="font-mono text-[#FFBF00] font-black">
+                    {pricing.formattedTotal}
+                  </span>
+                </div>
                 <div className="flex items-center justify-between text-[#8E8E8E]">
-                  <span>Contact WhatsApp :</span>
+                  <span>Contact :</span>
                   <span className="text-white font-medium">
-                    {createdBooking.countryCode} {formatPhoneForCountry(createdBooking.phone, createdBooking.countryCode || "+223")}
+                    {createdBooking.countryCode}{" "}
+                    {formatPhoneForCountry(
+                      createdBooking.phone,
+                      createdBooking.countryCode || "+223"
+                    )}
                   </span>
                 </div>
               </div>
 
               <div className="pt-3 flex flex-wrap justify-center gap-2.5">
                 <a
-                  href={`https://wa.me/${STUDIO_WHATSAPP_NUMBER}?text=${encodeURIComponent(buildExternalSummaryText(createdBooking.reference))}`}
+                  href={`https://wa.me/${STUDIO_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                    buildExternalSummaryText(createdBooking.reference)
+                  )}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] text-black font-bold text-xs transition-colors flex items-center gap-1.5"
@@ -1605,7 +2072,11 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
                   <span>Envoyer sur WhatsApp</span>
                 </a>
                 <a
-                  href={`mailto:${STUDIO_CONTACT_EMAIL}?subject=${encodeURIComponent(`Réservation Studio ${createdBooking.reference}`)}&body=${encodeURIComponent(buildExternalSummaryText(createdBooking.reference))}`}
+                  href={`mailto:${STUDIO_CONTACT_EMAIL}?subject=${encodeURIComponent(
+                    `Réservation Studio ${createdBooking.reference}`
+                  )}&body=${encodeURIComponent(
+                    buildExternalSummaryText(createdBooking.reference)
+                  )}`}
                   className="px-4 py-2.5 rounded-xl bg-[#1E1E1E] hover:bg-[#2A2A2A] border border-[#333] text-white font-bold text-xs transition-colors flex items-center gap-1.5"
                 >
                   <Mail className="w-3.5 h-3.5 text-[#FFBF00]" />
@@ -1614,7 +2085,7 @@ export function StudioBookingModal({ isOpen, onClose, preselectedService }: Stud
                 <button
                   type="button"
                   onClick={handleCloseAndReset}
-                  className="px-6 py-2.5 rounded-xl bg-[#FFBF00] hover:bg-[#E6AC00] text-black font-bold text-xs transition-colors"
+                  className="px-6 py-2.5 rounded-xl bg-[#FFBF00] hover:bg-[#E6AC00] text-black font-bold text-xs transition-colors cursor-pointer"
                 >
                   Fermer
                 </button>

@@ -1,0 +1,13 @@
+const fs = require('fs');
+function edit(file, fn) { fs.writeFileSync(file, fn(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'))); }
+edit('src/components/modals/SubscriptionCheckoutModal.tsx', s => s.replace('  plan,\n  episode,', '  plan: initialPlan,\n  episode: initialEpisode,')
+ .replace('  const { visible, close: onClose } = useAuthModal("checkout", isOpen, closeParent, "continuer vers le paiement");', '  const { visible, close: onClose, payload } = useAuthModal("checkout", isOpen, closeParent, "continuer vers le paiement", { plan: initialPlan, episode: initialEpisode });\n  const { plan, episode } = payload || {};\n  useEscapeDismiss(visible, onClose, step !== "PROCESSING");')
+ .replace('  useEscapeDismiss(isOpen, onClose, step !== "PROCESSING");\n', ''));
+edit('src/app/page.tsx', s => s.replace('like: (id: string) => handleToggleLike(id)', 'like: (id: string) => isLiked(id) ? undefined : handleToggleLike(id)'));
+edit('src/app/explore/page.tsx', s => s.replace('like: (id: string) => handleToggleLike(id)', 'like: (id: string) => isLiked(id) ? undefined : handleToggleLike(id)').replace('save: (ep: any) => handleToggleSave(ep)', 'save: (ep: any) => savedEpisodeIds.has(ep.id) ? undefined : handleToggleSave(ep)'));
+edit('src/app/podcasts/[slug]/page.tsx', s => s.replace('follow: () => toggleFollow(), save: (ep: Episode) => toggleSave(ep)', 'follow: () => following ? undefined : toggleFollow(), save: (ep: Episode) => saved.has(ep.id) ? undefined : toggleSave(ep)'));
+edit('src/app/podcasts/[slug]/episodes/[episodeSlug]/page.tsx', s => s.replace('save: () => toggleSave(), like: () => toggleLike()', 'save: () => saved ? undefined : toggleSave(), like: () => ep && isGloballyLiked(ep.id) ? undefined : toggleLike()'));
+edit('src/components/player/PersistentPlayer.tsx', s => s.replace('like: async (id: string) => { await toggleLike(id); }', 'like: async (id: string) => { if (!checkIsLiked(id)) await toggleLike(id); }'));
+edit('src/components/PodcastRating.tsx', s => s.replace('rate: (score: number) => handleRate(score)', 'rate: (score: number) => currentRating === score ? undefined : handleRate(score)'));
+// Avoid leaving an empty cached view when another filter changes at offset zero.
+edit('src/app/explore/page.tsx', s => s.replace('}, [episodesResponse, episodeOffset]);', '}, [episodesResponse, episodeOffset, activeView, formatFilter, sortOrder, selectedLang, selectedCat, selectedCountry, selectedDuration]);').replace('}, [podcastsResponse, podcastOffset]);', '}, [podcastsResponse, podcastOffset, activeView, sortOrder, selectedLang, selectedCat, selectedCountry]);'));

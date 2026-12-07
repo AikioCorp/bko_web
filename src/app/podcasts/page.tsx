@@ -1,20 +1,31 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import useSWR from "swr";
 import { Mic, Search, Loader2 } from "lucide-react";
 import { fetchApi } from "@/lib/api";
+import { useRouter, useSearchParams } from "next/navigation";
+import { matchesLanguage, normalizeLanguage } from "@/lib/catalog-filters";
+import { scoreCandidate } from "@/lib/search-utils";
+import { decodeHtmlEntities } from "@/lib/utils";
 import SuggestBanner from "@/components/ui/SuggestBanner";
 
 const fetcher = (url: string) => fetchApi(url).then((r) => r.data);
 
-export default function PodcastsCatalogPage() {
+function PodcastsCatalogContent() {
   const [searchFilter, setSearchFilter] = useState("");
-  const [selectedLanguage, setSelectedLanguage] = useState("ALL");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const selectedLanguage = normalizeLanguage(searchParams.get("lang"));
+  const setSelectedLanguage = (code: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (code === "ALL") params.delete("lang"); else params.set("lang", code);
+    router.replace(`/podcasts${params.size ? `?${params}` : ""}`, { scroll: false });
+  };
 
-  const { data, isLoading, error } = useSWR("/podcasts?limit=60", fetcher);
+  const { data, isLoading, error } = useSWR(`/podcasts?limit=60${selectedLanguage !== "ALL" ? `&language=${encodeURIComponent(selectedLanguage)}` : ""}`, fetcher);
 
   const catalogPodcasts = useMemo(() => {
     if (Array.isArray(data)) return data;
@@ -24,20 +35,18 @@ export default function PodcastsCatalogPage() {
   }, [data]);
 
   const filtered = catalogPodcasts.filter((p: any) => {
-    const q = searchFilter.trim().toLowerCase();
+    const q = searchFilter.trim();
     const authorName = p.organization?.name || p.country?.name || "";
+    const categoryNames = (p.categories || []).map((c: any) => c?.category?.name || c?.name || "").join(" ");
     const matchesSearch =
       !q ||
-      (p.name || "").toLowerCase().includes(q) ||
-      (p.description || "").toLowerCase().includes(q) ||
-      authorName.toLowerCase().includes(q);
-    const langCode = (p.primaryLanguageCode || p.primaryLanguage?.code || "").toLowerCase();
-    const hasSecondaryLang = Array.isArray(p.secondaryLanguages) && p.secondaryLanguages.some((sl: any) => (sl.languageCode || "").toLowerCase() === selectedLanguage);
-    const matchesLang =
-      selectedLanguage === "ALL" ||
-      langCode === selectedLanguage ||
-      hasSecondaryLang;
-    return matchesSearch && matchesLang;
+      scoreCandidate(q, [
+        { text: p.name, weight: 3 },
+        { text: categoryNames, weight: 2 },
+        { text: authorName, weight: 1.5 },
+        { text: p.shortDescription || p.description, weight: 1 },
+      ]) > 0;
+    return matchesSearch && matchesLanguage(p, selectedLanguage);
   });
 
   return (
@@ -95,6 +104,7 @@ export default function PodcastsCatalogPage() {
             >
               🇫🇷 Français
             </button>
+            <button onClick={() => setSelectedLanguage("en")} aria-pressed={selectedLanguage === "en"} className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${selectedLanguage === "en" ? "bg-[#FFBF00] text-black" : "text-[#888888] hover:text-white"}`}>English</button>
           </div>
         </div>
       </div>
@@ -140,7 +150,7 @@ export default function PodcastsCatalogPage() {
 
                 <div className="space-y-1">
                   <h2 className="text-sm font-bold text-white truncate group-hover:text-[#FFBF00] transition-colors">
-                    {podcast.name}
+                    {decodeHtmlEntities(podcast.name)}
                   </h2>
                   <p className="text-xs text-[#757575]">{authorLabel}</p>
                   <p className="text-xs text-[#B8B8B8] line-clamp-2 mt-1 leading-relaxed">
@@ -161,4 +171,9 @@ export default function PodcastsCatalogPage() {
       </div>
     </div>
   );
+}
+
+
+export default function PodcastsCatalogPage() {
+  return <Suspense fallback={null}><PodcastsCatalogContent /></Suspense>;
 }

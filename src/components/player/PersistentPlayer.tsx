@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuthActions } from "@/hooks/useAuthActions";
+
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -123,11 +125,12 @@ export const PersistentPlayer = () => {
 
   const isCurrentEpisodeLiked = currentEpisode ? checkIsLiked(currentEpisode.id) : false;
 
+  const promptAuth = useAuthActions("player", { like: async (id: string) => { if (!checkIsLiked(id)) await toggleLike(id); } }, !isAuthenticated || likesLoaded);
   const handleToggleLike = async (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!currentEpisode) return;
     if (!isAuthenticated) {
-      router.push(`/login?redirect=${encodeURIComponent(typeof window !== "undefined" ? window.location.pathname : "/")}`);
+      promptAuth("like", [currentEpisode.id], "aimer cet épisode");
       return;
     }
     try {
@@ -313,7 +316,7 @@ export const PersistentPlayer = () => {
 
       {/* Lecteur vidéo / embed miniature visible (Picture-in-Picture ancré) lorsque le grand lecteur est réduit */}
       {currentEpisode && !isExpanded && mounted && (kind === "video" || (kind === "embed" && embedUrl)) && (
-        <div className="fixed bottom-20 md:bottom-24 right-4 z-50 w-72 sm:w-80 bg-[#0B0B0B] border border-[#262626] rounded-2xl overflow-hidden shadow-2xl">
+        <div className="fixed bottom-[148px] lg:bottom-24 right-4 z-50 w-72 sm:w-80 bg-[#0B0B0B] border border-[#262626] rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between px-3 py-1.5 bg-[#141414] border-b border-[#242424] text-[11px] text-gray-300">
             <span className="truncate font-bold">{currentEpisode.title}</span>
             <div className="flex items-center gap-1.5 shrink-0">
@@ -807,114 +810,168 @@ export const PersistentPlayer = () => {
         </div>
       )}
 
-      {/* Floating Mini Player Pill */}
-      <div className={`fixed bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-2xl transition-all duration-300 ${isExpanded ? 'opacity-0 pointer-events-none translate-y-10' : 'opacity-100 translate-y-0'}`}>
-        <div className="flex items-center gap-2 sm:gap-4 bg-[#141414]/95 backdrop-blur-xl border border-[#262626] rounded-full pl-3 sm:pl-5 pr-3 py-2 shadow-2xl text-white">
-          {/* Controls: Speed + 15s + Play/Pause + 30s */}
-          <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
-            <div className="relative hidden sm:block">
-              <button onClick={() => setShowSpeedMenu(!showSpeedMenu)} className="text-xs font-bold w-6 text-center hover:text-[#FFBF00] transition-colors">x{playbackRate}</button>
-              {showSpeedMenu && (
-                <div className="absolute bottom-full left-0 mb-4 bg-[#1C1C1C] rounded-xl shadow-2xl border border-[#2C2C2E] py-1.5 w-36 overflow-hidden z-50">
-                  {[0.8, 1, 1.25, 1.5, 2].map(r => (<button key={r} onClick={() => { setPlaybackRate(r); setShowSpeedMenu(false); }} className="w-full text-left px-3.5 py-1.5 hover:bg-[#282828] text-xs font-medium flex justify-between">x{r} {playbackRate === r && <span className="text-[#FFBF00]">✓</span>}</button>))}
-                </div>
-              )}
-            </div>
-            <button onClick={() => seek(Math.max(0, currentTime - 15))} className="hover:text-[#FFBF00] transition-colors relative" aria-label="Reculer de 15s">
-              <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5" />
-              <span className="absolute inset-0 flex items-center justify-center text-[7px] font-bold mt-0.5">15</span>
-            </button>
-            <button onClick={() => { if (!isPlaying && kind === 'audio' && audioRef.current) { audioRef.current.play().catch(e => console.log(e)); } togglePlay(); }} className="w-8 h-8 rounded-full bg-[#FFBF00] text-[#0B0B0B] flex items-center justify-center hover:scale-105 active:scale-95 transition-transform" aria-label={isPlaying ? "Pause" : "Lecture"}>
-              {isPlaying ? <Pause className="w-4 h-4 fill-current stroke-none" /> : <Play className="w-4 h-4 fill-current stroke-none ml-0.5" />}
-            </button>
-            <button onClick={() => seek(Math.min(total, currentTime + 30))} className="hover:text-[#FFBF00] transition-colors relative" aria-label="Avancer de 30s">
-              <RotateCw className="w-4 h-4 sm:w-5 sm:h-5" />
-              <span className="absolute inset-0 flex items-center justify-center text-[7px] font-bold mt-0.5">30</span>
-            </button>
+      {/* Mini-lecteur épuré (style Apple Podcasts / Bko Mobile) */}
+      <div
+        role="region"
+        aria-label="Mini-lecteur"
+        className={`fixed bottom-[70px] lg:bottom-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1rem)] sm:w-[calc(100%-2rem)] max-w-3xl transition-all duration-300 ${
+          isExpanded ? "opacity-0 pointer-events-none translate-y-10" : "opacity-100 translate-y-0"
+        }`}
+      >
+        <div className="relative bg-[#141414]/95 backdrop-blur-xl border border-[#262626] rounded-2xl overflow-hidden text-white">
+          {/* Barre de progression fine en bord supérieur */}
+          <div className="h-[3px] w-full bg-[#242424] relative overflow-hidden" aria-hidden="true">
+            <div
+              className="absolute left-0 top-0 bottom-0 bg-[#FFBF00] transition-all duration-300"
+              style={{ width: `${progressPercent}%` }}
+            />
           </div>
 
-          {/* Episode Info & Scrub bar */}
-          <div className="flex flex-col flex-1 min-w-0 mx-1 sm:mx-3 cursor-pointer group" onMouseEnter={() => setHoverCover(true)} onMouseLeave={() => setHoverCover(false)} onClick={() => setIsExpanded(true)}>
-            <div className="flex items-center gap-2.5">
-              <div className="relative w-8 h-8 rounded-lg shrink-0 overflow-hidden bg-[#242424] border border-[#333]">
-                <img src={currentEpisode.cover || currentEpisode.podcast.cover} alt="" className={`w-full h-full object-cover transition-opacity ${hoverCover ? 'opacity-30' : 'opacity-100'}`} />
-                {hoverCover && <Maximize2 className="absolute inset-0 m-auto w-3.5 h-3.5 text-white" />}
+          <div className="flex items-center gap-2.5 sm:gap-4 px-3 sm:px-4 py-2.5">
+            {/* Infos épisode (bouton accessible ouvrant le lecteur complet) */}
+            <button
+              type="button"
+              onClick={() => setIsExpanded(true)}
+              onMouseEnter={() => setHoverCover(true)}
+              onMouseLeave={() => setHoverCover(false)}
+              aria-label={`Ouvrir le lecteur complet pour ${decodeHtmlEntities(currentEpisode.title)}`}
+              className="flex items-center gap-3 flex-1 min-w-0 text-left group rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+            >
+              <div className="relative w-11 h-11 rounded-xl shrink-0 overflow-hidden bg-[#1E1E1E] border border-[#2B2B2B]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={currentEpisode.cover || currentEpisode.podcast.cover}
+                  alt=""
+                  className={`w-full h-full object-cover transition-opacity ${
+                    hoverCover ? "opacity-35" : "opacity-100"
+                  }`}
+                />
+                {hoverCover && (
+                  <Maximize2 className="absolute inset-0 m-auto w-4 h-4 text-white" />
+                )}
               </div>
+
               <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <ScrollingTitle title={decodeHtmlEntities(currentEpisode.title)} className="text-xs font-bold text-white group-hover:text-[#FFBF00] transition-colors" />
-                  <span className="text-[10px] font-mono font-bold text-[#FFBF00] shrink-0">
-                    {fmt(currentTime)} / {fmt(total)}
-                  </span>
+                <ScrollingTitle
+                  title={decodeHtmlEntities(currentEpisode.title)}
+                  className="text-xs sm:text-sm font-bold text-white group-hover:text-[#FFBF00] transition-colors"
+                />
+                <div className="flex items-center gap-1.5 text-[11px] text-[#9A9A9A] mt-0.5 min-w-0">
+                  <span className="truncate">{currentEpisode.podcast.name}</span>
+                  {total > 0 && (
+                    <span className="hidden sm:inline shrink-0 font-mono text-[11px] text-[#FFBF00] tabular-nums">
+                      • {fmt(currentTime)} / {fmt(total)}
+                    </span>
+                  )}
                 </div>
-                <Link
-                  href={`/podcasts/${currentEpisode.podcast.slug}`}
-                  onClick={(e) => e.stopPropagation()}
-                  className="text-[10px] text-[#888888] hover:text-[#FFBF00] hover:underline truncate block transition-colors cursor-pointer"
-                  title={`Voir la page de l'émission ${currentEpisode.podcast.name}`}
-                >
-                  {currentEpisode.podcast.name}
-                </Link>
               </div>
-            </div>
-            <div className="mt-1 h-1.5 bg-[#262626] rounded-full w-full relative overflow-hidden">
-              <div className="absolute left-0 top-0 bottom-0 bg-[#FFBF00] rounded-full transition-all duration-300" style={{ width: `${progressPercent}%` }}></div>
-            </div>
-          </div>
+            </button>
 
-          {/* Secondary Actions: Mode Switch (Dual source) + Like + Queue + Volume + Close */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 border-l border-[#242424] pl-2 sm:pl-3 shrink-0">
-            {hasDualSources && (
+            {/* Commandes principales agrandies : -15s / Play-Pause / +30s */}
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setMode(mode === "AUDIO" ? "VIDEO" : "AUDIO");
-                }}
-                className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#1C1C1C] hover:bg-[#282828] text-white flex items-center gap-1.5 border border-[#333] transition shrink-0"
-                title={mode === "AUDIO" ? "Basculer vers la vidéo synchronisée" : "Basculer vers l'audio synchronisé"}
+                type="button"
+                onClick={() => seek(Math.max(0, currentTime - 15))}
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-[#D4D4D4] hover:text-[#FFBF00] hover:bg-[#1F1F1F] active:scale-95 transition-all relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                aria-label="Reculer de 15 secondes"
+                title="Reculer de 15 s"
               >
-                {mode === "AUDIO" ? (
-                  <>
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FFBF00]" />
-                    <span>Vidéo</span>
-                  </>
+                <RotateCcw className="w-5 h-5 sm:w-[22px] sm:h-[22px]" />
+                <span className="absolute inset-0 flex items-center justify-center text-[8px] sm:text-[9px] font-extrabold mt-0.5">
+                  15
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleTogglePlay}
+                className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] flex items-center justify-center active:scale-95 transition-all shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                aria-label={isPlaying ? "Mettre en pause" : "Lancer la lecture"}
+                title={isPlaying ? "Pause" : "Lecture"}
+              >
+                {isPlaying ? (
+                  <Pause className="w-5 h-5 fill-current stroke-none" />
                 ) : (
-                  <>
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF0000]" />
-                    <span>Audio</span>
-                  </>
+                  <Play className="w-5 h-5 fill-current stroke-none ml-0.5" />
                 )}
               </button>
-            )}
-            <button
-              onClick={handleToggleLike}
-              className={`p-1.5 rounded-full transition-colors ${
-                isCurrentEpisodeLiked ? "text-[#FFBF00]" : "text-[#888] hover:text-[#FFBF00]"
-              } hover:bg-[#202020]`}
-              title={isCurrentEpisodeLiked ? "Retirer des favoris" : "Aimer cet épisode"}
-            >
-              <Heart className={`w-4 h-4 ${isCurrentEpisodeLiked ? "fill-[#FFBF00] text-[#FFBF00]" : ""}`} />
-            </button>
-            <button onClick={toggleRightPanel} className="p-1.5 rounded-full text-[#888] hover:text-[#FFBF00] hover:bg-[#202020] transition-colors relative" title="File d'attente">
-              <ListMusic className="w-4 h-4" />
-              {queue.length > 0 && (
-                <span className="absolute -top-1 -right-1 px-1 min-w-[16px] h-4 bg-[#FFBF00] text-[#0B0B0B] text-[9px] font-black rounded-full flex items-center justify-center">
-                  {queue.length}
+
+              <button
+                type="button"
+                onClick={() => seek(Math.min(total, currentTime + 30))}
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-[#D4D4D4] hover:text-[#FFBF00] hover:bg-[#1F1F1F] active:scale-95 transition-all relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                aria-label="Avancer de 30 secondes"
+                title="Avancer de 30 s"
+              >
+                <RotateCw className="w-5 h-5 sm:w-[22px] sm:h-[22px]" />
+                <span className="absolute inset-0 flex items-center justify-center text-[8px] sm:text-[9px] font-extrabold mt-0.5">
+                  30
                 </span>
+              </button>
+            </div>
+
+            {/* Actions secondaires minimales (le reste est dans le lecteur complet) */}
+            <div className="flex items-center gap-1 sm:gap-1.5 border-l border-[#242424] pl-2 sm:pl-3 shrink-0">
+              {hasDualSources && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setMode(mode === "AUDIO" ? "VIDEO" : "AUDIO");
+                  }}
+                  className="hidden md:inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-full text-xs font-bold bg-[#1C1C1C] hover:bg-[#262626] text-white border border-[#2E2E2E] transition-colors shrink-0"
+                  title={mode === "AUDIO" ? "Passer en vidéo" : "Passer en audio"}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      mode === "AUDIO" ? "bg-[#FFBF00]" : "bg-[#FF0000]"
+                    }`}
+                  />
+                  <span>{mode === "AUDIO" ? "Vidéo" : "Audio"}</span>
+                </button>
               )}
-            </button>
-            <button onClick={() => setVolume(volume === 0 ? 0.8 : 0)} className="hidden sm:inline-flex p-1.5 rounded-full text-[#888] hover:text-white hover:bg-[#202020] transition-colors" title="Volume">
-              {volume === 0 ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-            </button>
-            <button onClick={close} className="p-1.5 rounded-full text-[#888] hover:text-white hover:bg-[#242424] transition-colors" title="Fermer le lecteur">
-              <X className="w-4 h-4" />
-            </button>
+
+              <button
+                type="button"
+                onClick={toggleRightPanel}
+                className="hidden md:flex w-10 h-10 rounded-full items-center justify-center text-[#9A9A9A] hover:text-[#FFBF00] hover:bg-[#1F1F1F] transition-colors relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                aria-label="Afficher la file d'attente"
+                title="File d'attente"
+              >
+                <ListMusic className="w-4 h-4" />
+                {queue.length > 0 && (
+                  <span className="absolute top-1 right-1 px-1 min-w-[16px] h-4 bg-[#FFBF00] text-[#0B0B0B] text-[9px] font-black rounded-full flex items-center justify-center">
+                    {queue.length}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsExpanded(true)}
+                className="hidden sm:flex w-10 h-10 rounded-full items-center justify-center text-[#9A9A9A] hover:text-white hover:bg-[#1F1F1F] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                aria-label="Agrandir le lecteur"
+                title="Agrandir le lecteur"
+              >
+                <Maximize2 className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={close}
+                className="flex w-9 h-9 sm:w-10 sm:h-10 rounded-full items-center justify-center text-[#9A9A9A] hover:text-white hover:bg-[#1F1F1F] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                aria-label="Fermer le lecteur"
+                title="Fermer le lecteur"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Right Panel: File d'attente */}
         {showRightPanel && (
-          <div className={`absolute bottom-full right-0 mb-3 w-80 max-h-96 bg-[#141414]/95 backdrop-blur-xl border border-[#242424] rounded-2xl shadow-2xl flex flex-col overflow-hidden ${isExpanded ? 'z-[70]' : 'z-50'}`}>
+          <div className={`absolute bottom-full right-0 mb-3 w-80 max-h-96 bg-[#141414]/95 backdrop-blur-xl border border-[#262626] rounded-2xl flex flex-col overflow-hidden ${isExpanded ? 'z-[70]' : 'z-50'}`}>
             <div className="p-3 border-b border-[#242424] flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ListMusic className="w-4 h-4 text-[#FFBF00]" />

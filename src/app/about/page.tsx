@@ -79,7 +79,7 @@ export default function AboutPage() {
               </div>
               <h3 className="font-bold text-white text-base">Studio Acoustique Physique</h3>
               <p className="text-xs text-[#888888]">
-                Un complexe d'enregistrement insonorisé et climatisé à Badalabougou avec micros broadcast Shure SM7B, régie vidéo multi-caméras 4K et ingénieurs du son dédiés.
+                Un complexe d'enregistrement insonorisé et climatisé à Faladié Sema (Bamako) avec micros broadcast Shure SM7B, régie vidéo multi-caméras 4K et ingénieurs du son dédiés.
               </p>
             </div>
 
@@ -95,14 +95,14 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Le Studio Physique à Badalabougou */}
+        {/* Le Studio Physique à Faladié Sema */}
         <section className="space-y-4 border border-[#262626] bg-[#121212] rounded-xl p-6 sm:p-8">
           <div className="flex items-center gap-2.5 text-white font-bold text-base sm:text-lg">
             <Building2 className="w-5 h-5 text-[#FFBF00]" />
             <h3>2. Le Studio Physique de Bamako Podcast</h3>
           </div>
           <p className="text-xs sm:text-sm text-[#AAAAAA]">
-            Vous êtes podcasteur, entreprise, ONG ou créateur indépendant ? Notre studio situé à Badalabougou vous ouvre ses portes pour des sessions d'enregistrement audio et vidéo dans des conditions acoustiques optimales :
+            Vous êtes podcasteur, entreprise, ONG ou créateur indépendant ? Notre studio situé à Faladié Sema vous ouvre ses portes pour des sessions d'enregistrement audio et vidéo dans des conditions acoustiques optimales :
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
             <div className="bg-[#181818] p-3.5 rounded-lg border border-[#2A2A2A] flex items-center gap-2.5">
@@ -157,7 +157,7 @@ export default function AboutPage() {
                 </Link>
               </li>
               <li>
-                <strong className="text-white">Localisation :</strong> Rue 114, Porte 245, Badalabougou, Bamako, Mali.
+                <strong className="text-white">Localisation :</strong> Faladié Sema, Rue 826, Porte 272, Bamako, Mali.
               </li>
             </ul>
           </div>

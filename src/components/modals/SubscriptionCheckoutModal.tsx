@@ -1,4 +1,5 @@
 "use client";
+import { useAuthModal } from "@/hooks/useAuthModal";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -82,9 +83,9 @@ const PAYMENT_METHODS = [
 
 export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps> = ({
   isOpen,
-  onClose,
-  plan,
-  episode,
+  onClose: closeParent,
+  plan: initialPlan,
+  episode: initialEpisode,
   onSuccess,
 }) => {
   const router = useRouter();
@@ -110,7 +111,10 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [completedTxRef, setCompletedTxRef] = useState<string>("");
 
-  if (!isOpen) return null;
+  const { visible, close: onClose, payload } = useAuthModal("checkout", isOpen, closeParent, "continuer vers le paiement", { plan: initialPlan, episode: initialEpisode });
+  const { plan, episode } = payload || {};
+  useEscapeDismiss(visible, onClose, step !== "PROCESSING");
+  if (!visible) return null;
 
   // Calcul du montant (avec remise code promo si appliqué)
   const isEpisodePurchase = Boolean(episode && !plan);
@@ -130,12 +134,6 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
     e.preventDefault();
     setErrorMessage("");
 
-    if (!isAuthenticated) {
-      // Rediriger vers login avec retour
-      onClose();
-      router.push(`/login?redirect=/premium`);
-      return;
-    }
 
     if (paymentMethod !== "CARD" && !phoneNumber.trim()) {
       setErrorMessage("Veuillez renseigner votre numéro Mobile Money.");
@@ -187,7 +185,6 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
     }
   };
 
-  useEscapeDismiss(isOpen, onClose, step !== "PROCESSING");
 
   return (
     <ClientPortal>

@@ -46,7 +46,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link href="/tarifs" className="hover:text-[#FFBF00] transition-colors">
-                  Studio Badalabougou
+                  Studio Bamako Podcast
                 </Link>
               </li>
               <li>

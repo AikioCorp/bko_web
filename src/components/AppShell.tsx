@@ -1,7 +1,9 @@
 "use client";
 
 import React, { Suspense, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Home, Compass, Bookmark, User } from "lucide-react";
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
 import { Footer } from "./Footer";
@@ -9,6 +11,7 @@ import { PersistentPlayer } from "./player/PersistentPlayer";
 import { StudioShell } from "./studio/StudioShell";
 import { AdminShell } from "./admin/AdminShell";
 import { useAuthStore } from "@/store/authStore";
+import { readPendingAction } from "@/store/authPromptStore";
 import { fetchApi } from "@/lib/api";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -51,26 +54,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const container = scrollRef.current;
     if (!container) return;
 
-    const saved = sessionStorage.getItem(`scroll-${pathname}`);
-    if (saved) {
-      container.scrollTop = parseInt(saved, 10);
-    } else {
-      container.scrollTop = 0;
-    }
-
-    let timeoutId: NodeJS.Timeout;
-    const handleScroll = () => {
-      clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => {
-        sessionStorage.setItem(`scroll-${pathname}`, container.scrollTop.toString());
-      }, 100);
-    };
-
-    container.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      clearTimeout(timeoutId);
-      container.removeEventListener("scroll", handleScroll);
-    };
+    const pending = readPendingAction();
+    const currentUrl = window.location.pathname + window.location.search + window.location.hash;
+    const top = pending?.returnUrl === currentUrl ? pending.scrollTop : 0;
+    container.scrollTop = top;
+    window.scrollTo(0, 0);
   }, [pathname]);
   
   if (pathname.startsWith("/admin") || pathname.startsWith("/studio")) {
@@ -96,7 +84,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setMobileMenuOpen(false)}
               aria-hidden="true"
             />
-            <div className="relative z-10 h-full bg-[#0F0F0F] shadow-2xl">
+            <div className="relative z-10 h-full bg-[#0F0F0F] border-r border-[#1F1F1F]">
               <Suspense fallback={null}>
                 <Sidebar />
               </Suspense>
@@ -106,16 +94,59 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Right Main Column with Sticky Header & Scrollable Content */}
         <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#0B0B0B]">
-          <Header onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)} />
+          <Suspense fallback={null}><Header onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)} /></Suspense>
 
-          <div ref={scrollRef} className="flex-1 overflow-y-auto relative scrollbar-thin scrollbar-thumb-[#262626] scrollbar-track-transparent">
-            <main className="min-h-full pb-28 md:pb-24">
+          <div data-app-scroll ref={scrollRef} className="flex-1 overflow-y-auto relative scrollbar-thin scrollbar-thumb-[#262626] scrollbar-track-transparent">
+            <main className="min-h-full pb-40 lg:pb-28">
               {children}
             </main>
             <Footer />
           </div>
         </div>
       </div>
+
+      {/* Navigation basse mobile (4 destinations alignées sur Bko_app) */}
+      <nav
+        aria-label="Navigation mobile"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-[#0F0F0F]/95 backdrop-blur-xl border-t border-[#1F1F1F] px-2 flex items-center justify-around select-none"
+      >
+        {[
+          { label: "Accueil", href: "/", icon: Home, active: pathname === "/" },
+          {
+            label: "Explorer",
+            href: "/explore",
+            icon: Compass,
+            active: pathname.startsWith("/explore") || pathname.startsWith("/search"),
+          },
+          {
+            label: "Bibliothèque",
+            href: "/library",
+            icon: Bookmark,
+            active: pathname.startsWith("/library"),
+          },
+          {
+            label: "Profil",
+            href: "/profile",
+            icon: User,
+            active: pathname.startsWith("/profile"),
+          },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={item.active ? "page" : undefined}
+              className={`flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] rounded-xl px-2 py-1 text-[11px] transition-colors ${
+                item.active ? "text-[#FFBF00] font-bold" : "text-[#8E8E8E] font-medium hover:text-white"
+              }`}
+            >
+              <Icon className="w-5 h-5" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
 
       {/* Global Persistent Player */}
       <PersistentPlayer />

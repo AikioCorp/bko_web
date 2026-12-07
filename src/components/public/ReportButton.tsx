@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuthActions } from "@/hooks/useAuthActions";
+
 import React, { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Flag } from "lucide-react";
@@ -27,6 +29,7 @@ export function ReportButton({ targetType, targetId }: { targetType: "PODCAST" |
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const [error, setError] = useState("");
 
+  const promptAuth = useAuthActions(`report:${targetType}:${targetId}`, { open: () => setOpen(true) });
   const submit = async () => {
     setState("busy");
     setError("");
@@ -45,7 +48,7 @@ export function ReportButton({ targetType, targetId }: { targetType: "PODCAST" |
   return (
     <>
       <button
-        onClick={() => (isAuthenticated ? setOpen(true) : router.push(`/login?redirect=${encodeURIComponent(pathname || "/")}`))}
+        onClick={() => (isAuthenticated ? setOpen(true) : promptAuth("open", [], "signaler ce contenu"))}
         className="inline-flex items-center gap-1.5 text-xs text-[#B8B8B8] hover:text-white"
       >
         <Flag className="w-3.5 h-3.5" /> Signaler

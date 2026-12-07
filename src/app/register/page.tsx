@@ -7,7 +7,9 @@ export default function RegisterRedirect() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace("/login?tab=register");
+    const params = new URLSearchParams(window.location.search);
+    params.set("tab", "register");
+    router.replace(`/login?${params}`);
   }, [router]);
 
   return (

@@ -8,7 +8,8 @@ export function getPostHog() {
   if (typeof window === "undefined" || !key) return null;
   if (!initialized) {
     posthog.init(key, {
-      api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
+      api_host: "/ingest",
+      ui_host: "https://us.posthog.com",
       capture_pageview: false,
       capture_pageleave: true,
       autocapture: false,

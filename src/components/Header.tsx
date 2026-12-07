@@ -2,14 +2,16 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { Search, Plus, User, LogIn, UserPlus, LogOut, Radio, Menu, ShieldCheck, Bookmark, Smartphone, Crown } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Search, Plus, Menu, ShieldCheck, Smartphone, X } from "lucide-react";
 import { useAuthStore } from "../store/authStore";
 import { BkoLogo } from "./ui/BkoLogo";
 import { NotificationBell } from "./NotificationBell";
 import { UserDropdown } from "./UserDropdown";
 import { useConsoleAccess } from "@/hooks/useConsoleAccess";
-import { API_BASE_URL } from "@/lib/api";
+import { normalizeLanguage } from "@/lib/catalog-filters";
+import { buildExploreSearchUrl, saveRecentSearch } from "@/lib/search-utils";
+import { NetflixSearchPanel } from "./search/NetflixSearchPanel";
 import { AppDownloadModal } from "./modals/AppDownloadModal";
 
 interface HeaderProps {
@@ -24,58 +26,63 @@ interface LanguageItem {
 export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, isAuthenticated, logout, checkAuth } = useAuthStore();
+  const { user, isAuthenticated, checkAuth } = useAuthStore();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeLang, setActiveLang] = useState<string>("ALL");
-  const [languages, setLanguages] = useState<LanguageItem[]>([
-    { code: "ALL", name: "Tous" },
-    { code: "fr", name: "Français" },
-    { code: "bm", name: "Bamanankan" },
-  ]);
-  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const searchParams = useSearchParams();
+  const activeLang = normalizeLanguage(searchParams.get("lang"));
+  const languages: LanguageItem[] = [
+    { code: "ALL", name: "Tout" }, { code: "fr", name: "Français" },
+    { code: "en", name: "English" }, { code: "bm", name: "Bamanakan" },
+  ];
   const [isAppModalOpen, setIsAppModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const { hasConsole, landing } = useConsoleAccess();
-  const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const { hasConsole } = useConsoleAccess();
+  const searchAreaRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => setMounted(true), []);
 
-  // Sync active language from URL query if present
+  useEffect(() => { setSearchQuery(searchParams.get("q") || ""); }, [searchParams]);
+
+  // Fermer le panneau de recherche lors d'un changement de page
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const langParam = params.get("lang");
-      if (langParam) {
-        setActiveLang(langParam);
-      }
-    }
+    setIsSearchOpen(false);
   }, [pathname]);
+
+  // Raccourcis clavier : Ctrl+K / Cmd+K pour ouvrir, Échap pour fermer
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsSearchOpen(true);
+        searchInputRef.current?.focus();
+      } else if (e.key === "Escape" && isSearchOpen) {
+        setIsSearchOpen(false);
+        searchInputRef.current?.blur();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isSearchOpen]);
+
+  // Fermer sur clic extérieur
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (searchAreaRef.current && !searchAreaRef.current.contains(e.target as Node)) {
+        setIsSearchOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
+  }, [isSearchOpen]);
 
   // Check user authentication status on mount
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
-
-  // Fetch languages dynamically from API
-  useEffect(() => {
-    fetch(`${API_BASE_URL}/languages`)
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-          const activeLangs = json.data.filter((l: any) => l._count?.primaryPodcasts > 0);
-            const sortedLangs = activeLangs.sort((a: any, b: any) => (b._count?.primaryPodcasts || 0) - (a._count?.primaryPodcasts || 0));
-            const apiLangs = sortedLangs.map((l: any) => ({
-              code: l.code || l.id,
-              name: l.nativeName || l.name,
-            }));
-            setLanguages([{ code: "ALL", name: "Tous" }, ...apiLangs.slice(0, 3)]);
-        }
-      })
-      .catch(() => {
-        // Fallback already defined
-      });
-  }, []);
 
   const isSuperAdmin = Boolean(
     user?.roles?.some((r) => r.toUpperCase() === "SUPER_ADMIN")
@@ -95,36 +102,37 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const query = searchQuery.trim();
-    const targetUrl = query
-      ? `/explore?q=${encodeURIComponent(query)}&lang=${activeLang}`
-      : `/explore?lang=${activeLang}`;
-    router.push(targetUrl);
+    if (query) saveRecentSearch(query);
+    setIsSearchOpen(false);
+    searchInputRef.current?.blur();
+    const target = buildExploreSearchUrl({
+      query,
+      lang: activeLang,
+      baseParams: pathname === "/explore" ? searchParams : undefined,
+    });
+    router.push(target);
   };
 
   const handleLanguageChange = (code: string) => {
-    setActiveLang(code);
-    let currentQuery = searchQuery.trim();
-    if (!currentQuery && typeof window !== "undefined") {
-      currentQuery = new URLSearchParams(window.location.search).get("q") || "";
-    }
-    router.push(`${pathname}?${currentQuery ? `q=${encodeURIComponent(currentQuery)}&` : ""}lang=${code}`);
+    const normalized = normalizeLanguage(code);
+    const params = new URLSearchParams(searchParams.toString());
+    if (normalized === "ALL") params.delete("lang"); else params.set("lang", normalized);
+    params.delete("offset"); params.delete("page");
+    const destination = ["/", "/explore", "/podcasts"].includes(pathname || "") ? pathname : "/explore";
+    router.push(`${destination}${params.size ? `?${params}` : ""}`, { scroll: false });
   };
 
-  const handleMouseEnterUser = () => {
-    if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
-    setIsUserMenuOpen(true);
+  const handleSelectSuggestion = (term: string) => {
+    setSearchQuery(term);
+    setIsSearchOpen(true);
+    searchInputRef.current?.focus();
   };
-
-  const handleMouseLeaveUser = () => {
-    hoverTimeoutRef.current = setTimeout(() => {
-      setIsUserMenuOpen(false);
-    }, 250);
-  };
-
-
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#0B0B0B]/95 backdrop-blur border-b border-[#1A1A1A] px-4 md:px-8 py-2.5 flex items-center justify-between gap-4 select-none">
+    <header
+      ref={searchAreaRef}
+      className="sticky top-0 z-40 w-full bg-[#0B0B0B]/95 backdrop-blur border-b border-[#1A1A1A] px-4 md:px-8 py-2.5 flex items-center justify-between gap-4 select-none"
+    >
       {/* Left: Mobile Menu + Navigation Links */}
       <div className="flex items-center gap-6 min-w-0">
         <button
@@ -146,16 +154,43 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
       {/* Center: Search Bar with Language Filters inside */}
       <form
         onSubmit={handleSearchSubmit}
-        className="flex-1 max-w-xl flex items-center bg-[#141414] border border-[#242424] rounded-full px-3 py-1.5 focus-within:border-[#FFBF00]/60 transition-colors shadow-inner"
+        className={`flex-1 max-w-2xl flex items-center bg-[#141414] border rounded-full px-3 py-1.5 transition-colors shadow-inner ${
+          isSearchOpen ? "border-[#FFBF00]/80 bg-[#181818]" : "border-[#242424] focus-within:border-[#FFBF00]/60"
+        }`}
       >
-        <Search className="w-4 h-4 text-[#757575] shrink-0 ml-1 mr-2.5" />
+        <Search className={`w-4 h-4 shrink-0 ml-1 mr-2.5 transition-colors ${isSearchOpen ? "text-[#FFBF00]" : "text-[#757575]"}`} />
         <input
+          ref={searchInputRef}
           type="text"
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Rechercher un podcast, un épisode, une personne..."
+          onFocus={() => setIsSearchOpen(true)}
+          onChange={(e) => {
+            setSearchQuery(e.target.value);
+            if (!isSearchOpen) setIsSearchOpen(true);
+          }}
+          placeholder="Rechercher une émission, un épisode, un thème..."
+          aria-label="Rechercher dans Bamako Podcast"
+          aria-expanded={isSearchOpen}
+          autoComplete="off"
           className="w-full bg-transparent text-xs text-white placeholder-[#757575] outline-none"
         />
+
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery("");
+              setIsSearchOpen(true);
+              searchInputRef.current?.focus();
+            }}
+            aria-label="Effacer la recherche"
+            className="p-1 text-[#757575] hover:text-white transition-colors shrink-0"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+
+        <select aria-label="Langue du catalogue" value={activeLang} onChange={e => handleLanguageChange(e.target.value)} className="md:hidden max-w-24 bg-[#141414] text-xs text-white outline-none focus:ring-1 focus:ring-[#FFBF00]">{languages.map(lang => <option key={lang.code} value={lang.code}>{lang.name}</option>)}</select>
 
         {/* Functional Language Filter Pills */}
         <div className="hidden md:flex items-center gap-1 ml-2 shrink-0">
@@ -165,6 +200,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
               <button
                 key={lang.code}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => handleLanguageChange(lang.code)}
                 className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium transition-colors ${
                   isSelected
@@ -216,6 +252,26 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
 
         <UserDropdown />
       </div>
+
+      {/* Voile sombre + Panneau de recherche instantanée façon Netflix */}
+      {isSearchOpen && (
+        <>
+          <div
+            onClick={() => setIsSearchOpen(false)}
+            aria-hidden="true"
+            className="fixed inset-0 top-[57px] z-30 bg-black/65 backdrop-blur-[2px]"
+          />
+          <div className="absolute top-full left-3 right-3 md:left-8 md:right-8 mt-2 z-50 max-w-5xl mx-auto">
+            <NetflixSearchPanel
+              query={searchQuery}
+              language={activeLang}
+              isOpen={isSearchOpen}
+              onClose={() => setIsSearchOpen(false)}
+              onSelectQuery={handleSelectSuggestion}
+            />
+          </div>
+        </>
+      )}
 
       <AppDownloadModal isOpen={isAppModalOpen} onClose={() => setIsAppModalOpen(false)} />
     </header>

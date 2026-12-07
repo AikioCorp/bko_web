@@ -64,13 +64,13 @@ export default function LegalPage() {
                   <span>
                     <strong className="text-white">Siège social & Studio :</strong>
                     <br />
-                    Rue 114, Porte 245, Quartier Badalabougou, Commune V, Bamako, République du Mali
+                    Faladié Sema, Rue 826, Porte 272, Bamako, République du Mali
                   </span>
                 </p>
                 <p className="flex items-center gap-2">
                   <Phone className="w-4 h-4 text-[#FFBF00] shrink-0" />
                   <span>
-                    <strong className="text-white">Téléphone :</strong> +223 70 00 00 00 / +223 20 22 00 00
+                    <strong className="text-white">Téléphone :</strong> +223 90 75 90 90
                   </span>
                 </p>
                 <p className="flex items-center gap-2">

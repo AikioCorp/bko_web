@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuthActions } from "@/hooks/useAuthActions";
+
 import React, { useState, useRef, useEffect } from "react";
 import useSWRInfinite from "swr/infinite";
 import { fetchApi } from "@/lib/api";
@@ -58,7 +60,7 @@ const WHATSAPP_EXTENDED_EMOJIS = ["🔥", "👏", "💡", "🎙️", "💯", "�
 export function CommentsSection({ episodeId, allowComments }: Props) {
   const router = useRouter();
   const pathname = usePathname();
-  const login = () => router.push(`/login?redirect=${encodeURIComponent(pathname)}`);
+
   const { isAuthenticated, user } = useAuthStore();
 
   const [draft, setDraft] = useState("");
@@ -122,6 +124,14 @@ export function CommentsSection({ episodeId, allowComments }: Props) {
   const isEmpty = data?.[0]?.length === 0;
   const isReachingEnd = isEmpty || (data && data[data.length - 1]?.length < LIMIT);
 
+  const promptAuth = useAuthActions(`comments:${episodeId}`, {
+    compose: () => textareaRef.current?.focus(),
+    reply: (target: Comment, rootId?: string) => handleReplyTo(target, rootId),
+    like: (comment: Comment) => handleToggleLike(comment),
+    reaction: (comment: Comment, emoji: string) => handleToggleReaction(comment, emoji),
+  }, !!data);
+  const login = () => promptAuth("compose", [], "commenter cet épisode");
+
   const getCommentAuthor = (c: { user: { fullName?: string | null; username?: string | null } }) =>
     c.user.fullName || c.user.username || "Auditeur";
 
@@ -139,7 +149,7 @@ export function CommentsSection({ episodeId, allowComments }: Props) {
 
   // Répondre à un commentaire ou une sous-réponse (TikTok / Facebook style)
   const handleReplyTo = (target: Comment, rootId?: string) => {
-    if (!isAuthenticated) return login();
+    if (!isAuthenticated) return promptAuth("reply", [target, rootId], "répondre à ce commentaire");
     const effectiveRootId = rootId || target.parentId || target.id;
     const authorName = getCommentAuthor(target);
 
@@ -162,7 +172,7 @@ export function CommentsSection({ episodeId, allowComments }: Props) {
   };
 
   const handleToggleLike = async (comment: Comment) => {
-    if (!isAuthenticated) return login();
+    if (!isAuthenticated) return promptAuth("like", [comment], "aimer ce commentaire");
 
     const currentLiked = getIsLiked(comment);
     const currentCount = getLikeCount(comment);
@@ -185,7 +195,7 @@ export function CommentsSection({ episodeId, allowComments }: Props) {
   };
 
   const handleDoubleClickComment = (comment: Comment) => {
-    if (!isAuthenticated) return login();
+    if (!isAuthenticated) return promptAuth("like", [comment], "aimer ce commentaire");
 
     setBurstHeartCommentId(comment.id);
     setTimeout(() => setBurstHeartCommentId(null), 800);
@@ -196,7 +206,7 @@ export function CommentsSection({ episodeId, allowComments }: Props) {
   };
 
   const handleToggleReaction = async (comment: Comment, emoji: string) => {
-    if (!isAuthenticated) return login();
+    if (!isAuthenticated) return promptAuth("reaction", [comment, emoji], "réagir à ce commentaire");
 
     const currentReaction = getUserReaction(comment);
     const prevReactions = { ...getReactions(comment) };

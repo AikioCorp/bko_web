@@ -2,16 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
-import { Play, Pause, MoreVertical, EyeOff, ThumbsDown } from "lucide-react";
 import { usePlayerStore } from "@/store/playerStore";
-import { formatDate, formatDuration, toPlayerEpisode } from "@/lib/playback";
+import { toPlayerEpisode } from "@/lib/playback";
 import { fetchApi } from "@/lib/api";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { UnifiedEpisodeCard } from "@/components/public/UnifiedEpisodeCard";
 
 export type PodcastLite = {
   id?: string;
@@ -99,9 +93,8 @@ export function EpisodeCard({
   progressPct?: number;
   onFeedback?: () => void;
 }) {
-  const { currentEpisode, isPlaying, playEpisode, togglePlay } = usePlayerStore();
+  const { currentEpisode, isPlaying, playEpisode, togglePlay, addToQueue } = usePlayerStore();
   const current = currentEpisode?.id === ep.id;
-  const playable = ep.mediaSources.length > 0;
   const [hidden, setHidden] = React.useState(false);
 
   const play = () => {
@@ -110,8 +103,7 @@ export function EpisodeCard({
     playEpisode(toPlayerEpisode(ep, ep.podcast), mode, resumeAt);
   };
 
-  const handleNotInterested = async (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleNotInterested = async () => {
     try {
       await fetchApi("/recommendations/feedback", {
         method: "POST",
@@ -122,8 +114,7 @@ export function EpisodeCard({
     } catch (_) {}
   };
 
-  const handleHidePodcast = async (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleHidePodcast = async () => {
     if (!ep.podcast?.id) return;
     try {
       await fetchApi("/recommendations/feedback", {
@@ -138,64 +129,17 @@ export function EpisodeCard({
   if (hidden) return null;
 
   return (
-    <div className={`relative group/card flex gap-4 p-3 rounded-2xl border ${current ? "border-[#FFBF00]/40 bg-[#FFBF00]/5" : "border-[#1F1F1F] bg-[#121212]"}`}>
-      <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-[#1C1C1C] shrink-0">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={ep.cover || ep.podcast.cover} alt="" loading="lazy" className="w-full h-full object-cover" />
-        <button
-          onClick={play}
-          disabled={!playable}
-          aria-label={current && isPlaying ? `Mettre en pause ${ep.title}` : `Lire ${ep.title}`}
-          className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 hover:opacity-100 focus:opacity-100 transition-opacity disabled:hidden"
-        >
-          <span className="w-9 h-9 rounded-full bg-[#FFBF00] text-[#0B0B0B] flex items-center justify-center">
-            {current && isPlaying ? <Pause className="w-4 h-4 fill-current stroke-none" /> : <Play className="w-4 h-4 fill-current stroke-none ml-0.5" />}
-          </span>
-        </button>
-      </div>
-      <div className="min-w-0 flex-1 space-y-1 pr-6">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <p className="text-[11px] text-[#8A8A8A] truncate">
-            <Link href={`/podcasts/${ep.podcast.slug}`} className="hover:text-white">{ep.podcast.name}</Link>
-            {ep.publishedAt ? ` • ${formatDate(ep.publishedAt)}` : ""}
-            {ep.durationSeconds ? ` • ${formatDuration(ep.durationSeconds)}` : ""}
-          </p>
-          {ep.recommendationReason && (
-            <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-medium bg-[#1F1F1F] text-[#FFBF00] border border-[#2A2A2A]">
-              {ep.recommendationReason}
-            </span>
-          )}
-        </div>
-        <Link href={`/podcasts/${ep.podcast.slug}/episodes/${ep.slug}`} className="block text-sm font-bold text-white hover:text-[#FFBF00] line-clamp-2">
-          {ep.title}
-        </Link>
-        {progressPct !== undefined && progressPct > 0 && (
-          <div className="h-1 bg-[#262626] rounded-full overflow-hidden" aria-label="Progression">
-            <div className="h-full bg-[#FFBF00]" style={{ width: `${Math.min(100, progressPct)}%` }} />
-          </div>
-        )}
-      </div>
-
-      <div className="absolute top-2 right-2 opacity-0 group-hover/card:opacity-100 focus-within:opacity-100 transition-opacity">
-        <DropdownMenu>
-          <DropdownMenuTrigger className="p-1 rounded-lg text-[#888888] hover:text-white hover:bg-[#1F1F1F] outline-none">
-            <MoreVertical className="w-4 h-4" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="bg-[#141414] border-[#2A2A2A] text-white">
-            <DropdownMenuItem onClick={handleNotInterested} className="text-xs cursor-pointer hover:bg-[#202020] gap-2">
-              <ThumbsDown className="w-3.5 h-3.5 text-[#888888]" />
-              Pas intéressé
-            </DropdownMenuItem>
-            {ep.podcast?.id && (
-              <DropdownMenuItem onClick={handleHidePodcast} className="text-xs cursor-pointer hover:bg-[#202020] gap-2 text-red-400">
-                <EyeOff className="w-3.5 h-3.5" />
-                Masquer cette émission
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </div>
+    <UnifiedEpisodeCard
+      episode={ep}
+      isCurrent={current}
+      isPlaying={isPlaying}
+      reason={ep.recommendationReason}
+      progressPercent={progressPct}
+      onPlay={play}
+      onAddToQueue={() => addToQueue(toPlayerEpisode(ep, ep.podcast))}
+      onNotInterested={handleNotInterested}
+      onHidePodcast={ep.podcast?.id ? handleHidePodcast : undefined}
+    />
   );
 }
 

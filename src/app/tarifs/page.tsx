@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import Link from "next/link";
 import useSWR from "swr";
 import { fetchApi } from "@/lib/api";
 import {
@@ -8,13 +9,10 @@ import {
   Mic,
   Video,
   Edit3,
-  Share2,
   Headphones,
   Sparkles,
   Phone,
-  ShieldCheck,
   Clock,
-  Layers,
   ChevronDown,
   ArrowRight,
   Radio,
@@ -22,12 +20,18 @@ import {
   Users2,
   Crown,
   Trees,
-  Loader2
+  Compass,
+  Calendar,
 } from "lucide-react";
-import { StudioBookingModal } from "@/components/modals/StudioBookingModal";
+import { StudioBookingModal, StudioNeedType } from "@/components/modals/StudioBookingModal";
+import { MyStudioBookingsPanel } from "@/components/studio/MyStudioBookingsPanel";
 import { useAuthStore } from "@/store/authStore";
-import { API_BASE_URL } from "@/lib/api";
-import { getAccessToken } from "@/lib/token";
+import {
+  FALLBACK_STUDIO_SPACES,
+  StudioBookingItem,
+  StudioSpaceInfo,
+  findStudioSpace,
+} from "@/lib/studioBooking";
 
 // Données de secours fiables si l'API est en cours de chargement ou hors ligne
 const FALLBACK_OFFERS = [
@@ -37,15 +41,17 @@ const FALLBACK_OFFERS = [
     name: "Enregistrement Brut",
     price: "20 000",
     unit: "FCFA / h",
-    description: "Pour ceux qui souhaitent récupérer leurs fichiers audio et vidéo afin de réaliser leur propre montage.",
+    description:
+      "Captation haute fidélité avec ingénieur du son dédié. Récupérez vos fichiers audio WAV et vidéo MP4 bruts pour réaliser votre propre montage.",
     features: [
-      "Studio Principal / Annexe : 20 000 FCFA / h",
+      "Studio Principal : 20 000 FCFA / h",
       "Salle de Conférence : 25 000 FCFA / h",
       "Salle VIP : 25 000 FCFA / h",
-      "Extérieur : 60 000 FCFA / h",
-      "Fichiers audio bruts WAV & vidéo MP4 (Full HD / 4K) remis immédiatement",
-      "Micros Shure SM7B broadcast & cabine insonorisée",
-      "Ingénieur du son dédié pour le monitoring et la prise de voix",
+      "Extérieur (Hors studio) : 60 000 FCFA / h",
+      "Fichiers audio WAV & vidéo MP4 remis immédiatement après la session",
+      "Ingénieur du son dédié pour la prise de voix et le monitoring",
+      "Micros Shure SM7B broadcast & cabine traitée acoustiquement",
+      "Facturation stricte par heure (dépassement > 15 min = +1h)",
     ],
     isPopular: false,
     iconName: "raw",
@@ -55,18 +61,21 @@ const FALLBACK_OFFERS = [
   {
     id: "fallback-express",
     type: "PACKAGE",
-    name: "Formule Express",
+    name: "Formule Express — Prêt à diffuser",
     price: "35 000",
     unit: "FCFA / h",
-    description: "Une captation dynamique avec plusieurs angles de vue et une réalisation en direct. Repartez avec une vidéo prête à être diffusée dès la fin de votre session.",
+    description:
+      "Réalisation multi-caméras live, habillage standard et mixage temps réel. Repartez avec une vidéo prête à diffuser dès la fin de votre session (option teaser +10 000 FCFA / h).",
     features: [
-      "Studio Principal / Annexe : 35 000 FCFA / h",
-      "Salle de Conférence : 40 000 FCFA / h",
-      "Salle VIP : 50 000 FCFA / h",
+      "Studio Principal : 35 000 FCFA / h | Avec teaser 45 000 FCFA / h",
+      "Salle de Conférence : 40 000 FCFA / h | Avec teaser 50 000 FCFA / h",
+      "Salle VIP : 50 000 FCFA / h | Avec teaser 60 000 FCFA / h",
+      "Extérieur (Hors studio) : 75 000 FCFA / h | Avec teaser 85 000 FCFA / h",
       "Réalisation multi-caméras en direct (commutation live des plans)",
-      "Vidéo finalisée et exportée prête à publier dès la fin de votre session",
-      "Habillage visuel personnalisé (logos, synthés, titres des invités)",
-      "Mastering et mixage son professionnel en temps réel",
+      "Habillage standard inclus et mixage audio en temps réel",
+      "Vidéo finalisée prête à diffuser dès la fin de votre session",
+      "Option Teaser (+10 000 FCFA / h) disponible sur tous les espaces",
+      "Facturation stricte par heure (dépassement > 15 min = +1h)",
     ],
     isPopular: true,
     iconName: "express",
@@ -74,55 +83,40 @@ const FALLBACK_OFFERS = [
     order: 2,
   },
   {
-    id: "fallback-service-1",
+    id: "fallback-option-branding",
     type: "SERVICE",
-    name: "Montage & Post-production complète",
-    price: "25 000",
-    unit: "FCFA / épisode",
-    description: "Dérushage, découpe des hésitations, synchronisation audio/vidéo et colorimétrie professionnelle.",
+    name: "Générique & Habillage animé personnalisé",
+    price: "35 000",
+    unit: "FCFA (forfait unique)",
+    description:
+      "Création sur mesure de votre identité visuelle et sonore : générique animé et habillage graphique personnalisé pour votre émission.",
     features: [
-      "Étalonnage vidéo & nettoyage des bruits parasites",
-      "Ajout générique, virgules sonores et transitions",
-      "2 allers-retours de retouches inclus",
+      "Générique d'introduction et de conclusion animé sur mesure",
+      "Habillage personnalisé (logos, synthés, titres et transitions)",
+      "Forfait unique réutilisable sur tous vos épisodes",
     ],
     isPopular: false,
-    iconName: "edit",
+    iconName: "sparkles",
     isActive: true,
     order: 3,
   },
   {
-    id: "fallback-service-2",
+    id: "fallback-option-reel",
     type: "SERVICE",
-    name: "Pack Shorts & Reels (3 extraits)",
-    price: "15 000",
-    unit: "FCFA / pack",
-    description: "3 extraits percutants verticaux (format 9:16) avec sous-titres animés pour maximiser votre visibilité.",
+    name: "Extrait / Reel supplémentaire",
+    price: "5 000",
+    unit: "FCFA / unité",
+    description:
+      "Extrait vertical percutant avec sous-titres dynamiques, prêt à être publié sur TikTok, Instagram Reels et YouTube Shorts.",
     features: [
-      "Format vertical 9:16 (TikTok, Reels, Shorts)",
-      "Sous-titres mot-à-mot dynamiques",
-      "Accroches et teasers viraux calibrés",
+      "Format vertical 9:16 (Reels, TikTok, Shorts)",
+      "Sous-titres dynamiques synchronisés",
+      "Tarif à l'unité sans minimum de commande",
     ],
     isPopular: false,
     iconName: "video",
     isActive: true,
     order: 4,
-  },
-  {
-    id: "fallback-service-3",
-    type: "SERVICE",
-    name: "Coaching & Direction Éditoriale",
-    price: "30 000",
-    unit: "FCFA / session",
-    description: "Session de cadrage d'1h30 avec un producteur pour affûter votre concept et structurer vos interviews.",
-    features: [
-      "Positionnement et ligne éditoriale du podcast",
-      "Grille de questions d'interview percutantes",
-      "Conseils de prise de parole et présence au micro",
-    ],
-    isPopular: false,
-    iconName: "coach",
-    isActive: true,
-    order: 5,
   },
 ];
 
@@ -152,11 +146,19 @@ function getServiceIcon(iconName?: string) {
 export default function TarifsPage() {
   const { isAuthenticated } = useAuthStore();
   const fetcher = (url: string) => fetchApi(url).then((res) => res.data);
-  const { data: apiOffers, isLoading } = useSWR("/studio-offers", fetcher);
-  const { data: myBookings, mutate: mutateMyBookings } = useSWR(
-    isAuthenticated ? "/studio/bookings/my" : null,
+  const { data: apiOffers } = useSWR("/studio-offers", fetcher);
+  const { data: apiSpaces } = useSWR<StudioSpaceInfo[]>("/studio/spaces", fetcher);
+  const { data: myBookings, mutate: mutateMyBookings } = useSWR<StudioBookingItem[]>(
+    isAuthenticated ? "/studio/bookings/me" : null,
     fetcher
   );
+
+  const studioSpaces = useMemo<StudioSpaceInfo[]>(() => {
+    if (Array.isArray(apiSpaces) && apiSpaces.length > 0) {
+      return apiSpaces;
+    }
+    return FALLBACK_STUDIO_SPACES;
+  }, [apiSpaces]);
 
   const offers = useMemo(() => {
     if (apiOffers && Array.isArray(apiOffers) && apiOffers.length > 0) {
@@ -173,12 +175,20 @@ export default function TarifsPage() {
     return offers.filter((o: any) => o.type === "SERVICE");
   }, [offers]);
 
-  const [selectedService, setSelectedService] = useState<string>("Enregistrement Brut - Studio Principal / Annexe (20 000 FCFA/h)");
+  const [selectedService, setSelectedService] = useState<string>("Enregistrement Brut - Studio Principal (20 000 FCFA / h)");
+  const [selectedNeedType, setSelectedNeedType] = useState<StudioNeedType | undefined>(undefined);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
-  const openBooking = (serviceName: string) => {
+  const openBooking = (serviceName: string, needType?: StudioNeedType) => {
     setSelectedService(serviceName);
+    setSelectedNeedType(needType);
+    setIsModalOpen(true);
+  };
+
+  const openStudioVisit = () => {
+    setSelectedService("Visite du studio (Gratuit)");
+    setSelectedNeedType("STUDIO_VISIT");
     setIsModalOpen(true);
   };
 
@@ -189,7 +199,11 @@ export default function TarifsPage() {
     },
     {
       q: "Quelle est la différence entre l'Enregistrement Brut et la Formule Express ?",
-      a: "L'Enregistrement Brut est conçu pour les créateurs qui souhaitent monter eux-mêmes leur émission : nous vous remettons immédiatement les fichiers audio WAV et vidéo MP4 en haute fidélité. La Formule Express comprend quant à elle une réalisation multi-caméras en direct et un habillage complet : vous repartez avec votre épisode monté et prêt à être publié dès la fin de votre session.",
+      a: "L'Enregistrement Brut est conçu pour les créateurs qui souhaitent monter eux-mêmes leur émission : nous vous remettons immédiatement les fichiers audio WAV et vidéo MP4 avec un ingénieur du son dédié. La Formule Express — Prêt à diffuser comprend quant à elle une réalisation multi-caméras en direct, un habillage standard et un mixage temps réel (avec option teaser à +10 000 FCFA / h) : vous repartez avec votre épisode prêt à être publié dès la fin de la session.",
+    },
+    {
+      q: "Comment fonctionne la facturation horaire en cas de dépassement ?",
+      a: "La facturation est stricte par heure. Tout dépassement supérieur à 15 minutes au-delà du créneau réservé entraîne la facturation d'une heure supplémentaire.",
     },
     {
       q: "Quel matériel est mis à disposition lors des sessions ?",
@@ -244,16 +258,26 @@ export default function TarifsPage() {
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
           <button
-            onClick={() => openBooking("Formule Express - Studio Principal / Annexe (35 000 FCFA/h)")}
-            className="px-8 py-3.5 rounded-full bg-[#FFBF00] hover:bg-[#e6ac00] text-[#0B0B0B] font-black text-xs sm:text-sm transition-all shadow-md active:scale-95 cursor-pointer"
+            type="button"
+            onClick={() => openBooking("Formule Express — Prêt à diffuser - Studio Principal (35 000 FCFA / h)")}
+            className="px-7 py-3.5 rounded-full bg-[#FFBF00] hover:bg-[#e6ac00] text-[#0B0B0B] font-black text-xs sm:text-sm transition-all shadow-md active:scale-95 cursor-pointer flex items-center gap-2"
           >
-            Réserver un créneau studio
+            <Calendar className="w-4 h-4" />
+            <span>Réserver un créneau studio</span>
+          </button>
+          <button
+            type="button"
+            onClick={openStudioVisit}
+            className="px-6 py-3.5 rounded-full bg-[#19160E] hover:bg-[#241E12] border border-[#FFBF00]/50 hover:border-[#FFBF00] text-[#FFBF00] font-black text-xs sm:text-sm transition-all active:scale-95 cursor-pointer flex items-center gap-2"
+          >
+            <Compass className="w-4 h-4" />
+            <span>Réserver une visite du studio (gratuit)</span>
           </button>
           <a
-            href="https://wa.me/22370000000?text=Bonjour%20Bamako%20Podcast,%20je%20souhaite%20r%C3%A9server%20un%20cr%C3%A9neau%20au%20studio"
+            href="https://wa.me/22390759090?text=Bonjour%20Bamako%20Podcast,%20je%20souhaite%20r%C3%A9server%20un%20cr%C3%A9neau%20au%20studio"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-6 py-3.5 rounded-full bg-[#141414] hover:bg-[#1E1E1E] border border-[#262626] text-white font-bold text-xs sm:text-sm transition-colors flex items-center gap-2"
+            className="px-5 py-3.5 rounded-full bg-[#141414] hover:bg-[#1E1E1E] border border-[#262626] text-white font-bold text-xs sm:text-sm transition-colors flex items-center gap-2"
           >
             <Phone className="w-4 h-4 text-[#25D366]" />
             <span>Discuter sur WhatsApp</span>
@@ -312,11 +336,11 @@ export default function TarifsPage() {
                   <div className="space-y-6">
                     {/* Header de la formule */}
                     <div className="border-b border-[#242424] pb-5">
-                      <div className="flex items-center justify-between gap-3 mb-2">
-                        <h3 className="text-2xl font-headline font-black text-white">
+                      <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
+                        <h3 className="text-xl sm:text-2xl font-headline font-black text-white leading-snug">
                           {pkg.name}
                         </h3>
-                        <span className="px-2.5 py-1 rounded-lg bg-[#1F1F1F] border border-[#2B2B2B] text-[11px] font-bold text-[#FFBF00]">
+                        <span className="px-2.5 py-1 rounded-lg bg-[#1F1F1F] border border-[#2B2B2B] text-[11px] font-bold text-[#FFBF00] shrink-0 whitespace-nowrap">
                           Dès {pkg.price} {pkg.unit}
                         </span>
                       </div>
@@ -330,31 +354,90 @@ export default function TarifsPage() {
                       <h4 className="text-[11px] font-bold text-[#777777] uppercase tracking-wider">
                         Tarifs par salle & espace de tournage
                       </h4>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {spaceRates.map((space, sIdx) => (
-                          <div
-                            key={sIdx}
-                            onClick={() => openBooking(`${pkg.name} - ${space.label} (${space.price})`)}
-                            className="p-3 rounded-2xl bg-[#1A1A1A] hover:bg-[#222222] border border-[#262626] hover:border-[#FFBF00]/60 transition-all cursor-pointer group flex items-center justify-between gap-2"
-                          >
-                            <div className="flex items-center gap-2 min-w-0">
-                              <span className="p-1.5 rounded-lg bg-[#222222] group-hover:bg-[#FFBF00]/20 transition-colors shrink-0">
-                                {getSpaceIcon(space.label)}
-                              </span>
-                              <div className="min-w-0">
-                                <p className="text-xs font-bold text-white group-hover:text-[#FFBF00] transition-colors truncate">
-                                  {space.label}
-                                </p>
-                                <span className="text-[10px] text-[#7A7A7A] block">
-                                  Cliquer pour réserver
-                                </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {spaceRates.map((space, sIdx) => {
+                          const [basePrice, rawTeaserPrice] = space.price
+                            .split(/\s*\|\s*/)
+                            .map((part) => part.trim());
+                          const formattedTeaser = rawTeaserPrice
+                            ? rawTeaserPrice.includes(":")
+                              ? rawTeaserPrice
+                              : rawTeaserPrice.replace(/^Avec teaser\s+/i, "Avec teaser : ")
+                            : "";
+                          const spaceInfo = findStudioSpace(studioSpaces, space.label);
+                          const isComingSoon =
+                            spaceInfo ? !spaceInfo.bookable || spaceInfo.status === "COMING_SOON" : space.label.toLowerCase().includes("vip");
+
+                          if (isComingSoon) {
+                            return (
+                              <div
+                                key={sIdx}
+                                aria-disabled="true"
+                                title={spaceInfo?.unavailableReason || "En cours d'aménagement — non réservable"}
+                                className="w-full p-3.5 rounded-2xl bg-[#151515] border border-[#242424] opacity-60 cursor-not-allowed select-none flex flex-col justify-between gap-2.5 text-left overflow-hidden"
+                              >
+                                <div className="flex items-start justify-between gap-2 w-full">
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <span className="p-1.5 rounded-lg bg-[#1F1F1F] shrink-0 grayscale opacity-70">
+                                      {getSpaceIcon(space.label)}
+                                    </span>
+                                    <span className="text-xs font-bold text-[#9A9A9A] leading-snug break-words">
+                                      {space.label}
+                                    </span>
+                                  </div>
+                                  <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-black uppercase tracking-wide shrink-0 whitespace-nowrap">
+                                    En cours
+                                  </span>
+                                </div>
+
+                                <div className="space-y-1.5 w-full pt-1 border-t border-[#202020]">
+                                  <span className="text-sm font-black text-[#777777] font-mono block leading-tight line-through">
+                                    {basePrice}
+                                  </span>
+                                  <span className="text-[10px] text-[#8E8E8E] block">
+                                    {spaceInfo?.statusLabel || "En cours d'aménagement"} • Non réservable
+                                  </span>
+                                </div>
                               </div>
-                            </div>
-                            <span className="text-xs font-black text-[#FFBF00] shrink-0 font-mono">
-                              {space.price}
-                            </span>
-                          </div>
-                        ))}
+                            );
+                          }
+
+                          return (
+                            <button
+                              key={sIdx}
+                              type="button"
+                              onClick={() => openBooking(`${pkg.name} - ${space.label} (${basePrice})`)}
+                              className="w-full p-3.5 rounded-2xl bg-[#1A1A1A] hover:bg-[#222222] border border-[#262626] hover:border-[#FFBF00]/60 transition-all cursor-pointer group flex flex-col justify-between gap-2.5 text-left overflow-hidden"
+                            >
+                              <div className="flex items-start justify-between gap-2 w-full">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span className="p-1.5 rounded-lg bg-[#222222] group-hover:bg-[#FFBF00]/20 transition-colors shrink-0">
+                                    {getSpaceIcon(space.label)}
+                                  </span>
+                                  <span className="text-xs font-bold text-white group-hover:text-[#FFBF00] transition-colors leading-snug break-words">
+                                    {space.label}
+                                  </span>
+                                </div>
+                                <ArrowRight className="w-3.5 h-3.5 text-[#666666] group-hover:text-[#FFBF00] group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+                              </div>
+
+                              <div className="space-y-1.5 w-full pt-1 border-t border-[#242424]">
+                                <span className="text-sm font-black text-[#FFBF00] font-mono block leading-tight">
+                                  {basePrice}
+                                </span>
+                                {formattedTeaser ? (
+                                  <span className="inline-flex items-center rounded-lg bg-[#121212] border border-[#2B2B2B] px-2 py-1 text-[11px] font-medium text-[#CFCFCF] leading-snug max-w-full break-words">
+                                    {formattedTeaser}
+                                  </span>
+                                ) : (
+                                  <span className="text-[10px] text-[#7A7A7A] block">
+                                    Cliquer pour réserver
+                                  </span>
+                                )}
+                              </div>
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 
@@ -395,25 +478,38 @@ export default function TarifsPage() {
               );
             })}
           </div>
+          {/* Règle de facturation horaire */}
+          <div className="flex items-center justify-center gap-2 text-xs text-[#A0A0A0] bg-[#141414] border border-[#242424] rounded-2xl px-4 py-3 max-w-2xl mx-auto text-center">
+            <Clock className="w-4 h-4 text-[#FFBF00] shrink-0" />
+            <span>
+              <strong className="text-white">Règle de facturation :</strong> facturation stricte par heure (tout dépassement &gt; 15 min = +1h).
+            </span>
+          </div>
         </div>
       </section>
 
-      {/* 3. SERVICES COMPLÉMENTAIRES & POST-PRODUCTION */}
+      {/* 3. OPTIONS PODCAST & PRESTATIONS À LA CARTE */}
       <section className="px-4 sm:px-6 md:px-10 py-20 max-w-6xl mx-auto space-y-12">
         <div className="text-center space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#141414] border border-[#242424] text-[11px] font-bold text-[#A0A0A0]">
             <Sparkles className="w-3.5 h-3.5 text-[#FFBF00]" />
-            <span>Prestations à la Carte</span>
+            <span>Options Podcast</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-headline font-black text-white tracking-tight">
-            Services Additionnels & Post-production
+            Options Podcast & Habillage Sur Mesure
           </h2>
           <p className="text-xs sm:text-sm text-[#888888] max-w-lg mx-auto">
-            Complétez votre session d'enregistrement selon vos besoins spécifiques pour sublimer vos contenus.
+            Complétez votre session d'enregistrement avec un habillage animé personnalisé ou des extraits verticaux prêts à publier.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div
+          className={
+            services.length === 2
+              ? "grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-6"
+              : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          }
+        >
           {services.map((service: any) => (
             <div
               key={service.id}
@@ -473,143 +569,32 @@ export default function TarifsPage() {
 
       {/* 3.5 MES RÉSERVATIONS STUDIO (SI CONNECTÉ & EXISTANTES) */}
       {isAuthenticated && Array.isArray(myBookings) && myBookings.length > 0 && (
-        <section className="px-4 sm:px-6 md:px-10 pb-16 max-w-6xl mx-auto space-y-6">
-          <div className="flex items-center justify-between gap-4">
+        <section className="px-4 sm:px-6 md:px-10 pb-16 max-w-6xl mx-auto space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xl sm:text-2xl font-headline font-black text-white tracking-tight">
                 Mes réservations studio
               </h2>
               <p className="text-xs text-[#888888]">
-                Suivez en direct le statut de vos demandes de session.
+                Suivez en direct le statut de vos demandes, votre interlocuteur et les réponses de notre équipe.
               </p>
             </div>
+            <Link
+              href="/profile?tab=bookings"
+              className="text-xs font-bold text-[#FFBF00] hover:underline inline-flex items-center gap-1"
+            >
+              <span>Voir tout dans mon profil</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {myBookings.slice(0, 6).map((b: any) => {
-              const statusMap: Record<string, { label: string; cls: string }> = {
-                PENDING: { label: "En attente", cls: "bg-amber-500/10 text-amber-400 border-amber-500/30" },
-                REVIEWING: { label: "En examen", cls: "bg-blue-500/10 text-blue-400 border-blue-500/30" },
-                CONFIRMED: { label: "Confirmée", cls: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
-                CANCELLED: { label: "Annulée", cls: "bg-red-500/10 text-red-400 border-red-500/30" },
-                COMPLETED: { label: "Terminée", cls: "bg-zinc-500/10 text-zinc-300 border-zinc-500/30" },
-              };
-              const st = statusMap[b.status] || statusMap.PENDING;
-              return (
-                <div
-                  key={b.id}
-                  className="p-4 rounded-2xl bg-[#141414] border border-[#242424] flex flex-col justify-between gap-3"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-bold text-[#FFBF00]">
-                      {b.reference}
-                    </span>
-                    <span className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${st.cls}`}>
-                      {st.label}
-                    </span>
-                  </div>
-                  <div className="text-xs text-[#D0D0D0] space-y-1">
-                    {b.offer?.name && <p className="font-bold text-white">{b.offer.name}</p>}
-                    <p className="text-[#999]">
-                      {b.preferredDate ? `Date : ${b.preferredDate}` : "Date à convenir"}
-                      {b.timeSlot ? ` • ${b.timeSlot}` : ""}
-                      {b.studioLocation ? ` • ${b.studioLocation}` : ""}
-                    </p>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#1F1F1F]">
-                      {b.estimatedPrice ? (
-                        <p className="text-[#FFBF00] font-semibold">{b.estimatedPrice}</p>
-                      ) : <span />}
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        {b.depositStatus !== "PAID" && b.status !== "CANCELLED" && (
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              const rawMatch = (b.estimatedPrice || "").replace(/\s/g, "").match(/\d+/);
-                              const est = rawMatch ? parseInt(rawMatch[0], 10) : 20000;
-                              const depositAmount = Math.max(5000, Math.round(est * 0.3));
-                              if (
-                                !confirm(
-                                  `Régler un acompte de 30% (${depositAmount.toLocaleString("fr-FR")} FCFA) via Orange Money pour confirmer immédiatement votre créneau ?`
-                                )
-                              ) {
-                                return;
-                              }
-                              try {
-                                await fetchApi(`/studio/bookings/${b.id}/deposit`, {
-                                  method: "POST",
-                                  body: JSON.stringify({ depositAmount, paymentMethod: "ORANGE_MONEY" }),
-                                });
-                                await mutateMyBookings();
-                              } catch (e) {}
-                            }}
-                            className="px-2.5 py-1 rounded-lg bg-[#FFBF00] hover:bg-[#E6AC00] text-black text-[11px] font-black cursor-pointer"
-                          >
-                            Acompte 30%
-                          </button>
-                        )}
-
-                        {b.depositStatus === "PAID" && (
-                          <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold">
-                            Acompte réglé
-                          </span>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const token = getAccessToken();
-                            const res = await fetch(`${API_BASE_URL}/studio/bookings/${b.id}/invoice`, {
-                              credentials: "include",
-                              headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-                            });
-                            if (!res.ok) return;
-                            const blob = await res.blob();
-                            const url = URL.createObjectURL(blob);
-                            const a = document.createElement("a");
-                            a.href = url;
-                            a.download = `facture-${b.reference}.pdf`;
-                            a.click();
-                            URL.revokeObjectURL(url);
-                          }}
-                          className="px-2.5 py-1 rounded-lg bg-[#1F1F1F] hover:bg-[#2A2A2A] border border-[#333] text-white text-[11px] font-semibold cursor-pointer"
-                        >
-                          Facture PDF
-                        </button>
-
-                        {b.deliverablesUrl && (
-                          <a
-                            href={b.deliverablesUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold"
-                          >
-                            Télécharger fichiers
-                          </a>
-                        )}
-
-                        {(b.status === "PENDING" || b.status === "REVIEWING") && (
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              if (!confirm("Voulez-vous annuler cette demande de réservation ?")) return;
-                              try {
-                                await fetchApi(`/studio/bookings/${b.id}/cancel`, { method: "PATCH" });
-                                await mutateMyBookings();
-                              } catch (e) {}
-                            }}
-                            className="text-[11px] font-semibold text-red-400 hover:text-red-300 underline cursor-pointer"
-                          >
-                            Annuler
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <MyStudioBookingsPanel
+            compact
+            maxItems={6}
+            showHeader={false}
+            bookingsOverride={myBookings}
+            onMutateOverride={mutateMyBookings}
+          />
         </section>
       )}
 
@@ -663,9 +648,11 @@ export default function TarifsPage() {
         isOpen={isModalOpen}
         onClose={() => {
           setIsModalOpen(false);
+          setSelectedNeedType(undefined);
           if (isAuthenticated) mutateMyBookings();
         }}
         preselectedService={selectedService}
+        initialNeedType={selectedNeedType}
       />
     </div>
   );
