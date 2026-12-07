@@ -280,7 +280,7 @@ export default function AdminPodcastDetailsPage() {
     try {
       const res = await adminApi(`/admin/users?search=${encodeURIComponent(trimmed)}&limit=10`);
       if (requestId !== searchRequestIdRef.current) return;
-      const items = Array.isArray(res?.data) ? res.data : (res?.data?.users || []);
+      const items = Array.isArray(res?.data) ? res.data : (res?.data?.items || res?.data?.users || []);
       setUserSearchResults(items);
       setHasSearchedUsers(true);
     } catch (err: any) {
