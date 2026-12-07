@@ -2,7 +2,7 @@
 import { AdminPageAccess } from "@/components/admin/AdminAccess";
 import { AdminAction } from "@/components/admin/AdminAccess";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -84,6 +84,9 @@ export default function AdminPodcastDetailsPage() {
   const [userSearchQuery, setUserSearchQuery] = useState("");
   const [userSearchResults, setUserSearchResults] = useState<any[]>([]);
   const [isSearchingUsers, setIsSearchingUsers] = useState(false);
+  const [userSearchError, setUserSearchError] = useState<string | null>(null);
+  const [hasSearchedUsers, setHasSearchedUsers] = useState(false);
+  const searchRequestIdRef = useRef(0);
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
   const [selectedRole, setSelectedRole] = useState("EDITOR");
   const [isAddingMember, setIsAddingMember] = useState(false);
@@ -262,19 +265,33 @@ export default function AdminPodcastDetailsPage() {
 
   const handleSearchUsers = async (query: string) => {
     setUserSearchQuery(query);
-    if (!query || query.trim().length < 2) {
+    if (selectedUser) setSelectedUser(null);
+    setUserSearchError(null);
+    const trimmed = query.trim();
+    if (!trimmed || trimmed.length < 2) {
+      searchRequestIdRef.current += 1;
       setUserSearchResults([]);
+      setHasSearchedUsers(false);
+      setIsSearchingUsers(false);
       return;
     }
+    const requestId = ++searchRequestIdRef.current;
     setIsSearchingUsers(true);
     try {
-      const res = await adminApi(`/admin/users?search=${encodeURIComponent(query.trim())}&limit=10`);
-      const items = Array.isArray(res.data) ? res.data : (res.data?.users || res.users || []);
+      const res = await adminApi(`/admin/users?search=${encodeURIComponent(trimmed)}&limit=10`);
+      if (requestId !== searchRequestIdRef.current) return;
+      const items = Array.isArray(res?.data) ? res.data : (res?.data?.users || res?.users || []);
       setUserSearchResults(items);
-    } catch {
+      setHasSearchedUsers(true);
+    } catch (err: any) {
+      if (requestId !== searchRequestIdRef.current) return;
       setUserSearchResults([]);
+      setHasSearchedUsers(true);
+      setUserSearchError(err?.message || "Erreur lors de la recherche d'utilisateur.");
     } finally {
-      setIsSearchingUsers(false);
+      if (requestId === searchRequestIdRef.current) {
+        setIsSearchingUsers(false);
+      }
     }
   };
 
@@ -1373,6 +1390,18 @@ export default function AdminPodcastDetailsPage() {
                         <Search className="w-4 h-4 text-[#757575] absolute right-3 top-3" />
                       )}
                     </div>
+
+                    {/* Erreur ou aucun résultat */}
+                    {userSearchError && !selectedUser && (
+                      <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-xs text-red-400">
+                        {userSearchError}
+                      </div>
+                    )}
+                    {!isSearchingUsers && hasSearchedUsers && !userSearchError && userSearchResults.length === 0 && !selectedUser && userSearchQuery.trim().length >= 2 && (
+                      <div className="p-3 bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl text-xs text-[#A0A0A0]">
+                        Aucun utilisateur actif trouvé pour « {userSearchQuery.trim()} ».
+                      </div>
+                    )}
 
                     {/* Résultats de recherche */}
                     {userSearchResults.length > 0 && !selectedUser && (
