@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { normalizeLanguage } from "@/lib/catalog-filters";
 import {
   Home,
   Compass,
@@ -23,6 +24,13 @@ import { useAuthStore } from "@/store/authStore";
 
 export const Sidebar: React.FC = () => {
   const pathname = usePathname() || "";
+  const searchParams = useSearchParams();
+  const activeLang = normalizeLanguage(searchParams.get("lang"));
+  const withActiveLang = (href: string) => {
+    if (activeLang === "ALL") return href;
+    if (!["/", "/explore", "/podcasts"].includes(href)) return href;
+    return `${href}?lang=${encodeURIComponent(activeLang)}`;
+  };
   const { hasConsole, landing } = useConsoleAccess();
   const { user, isAuthenticated } = useAuthStore();
 
@@ -76,7 +84,7 @@ export const Sidebar: React.FC = () => {
       <div className="space-y-6">
         {/* Marque */}
         <div className="px-2 pt-1 pb-1">
-          <Link href="/" className="inline-block focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-lg">
+          <Link href={withActiveLang("/")} className="inline-block focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-lg">
             <Image
               src="/brand/logo.webp"
               alt="Bamako Podcast"
@@ -97,7 +105,7 @@ export const Sidebar: React.FC = () => {
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={withActiveLang(item.href)}
                 aria-current={active ? "page" : undefined}
                 className={`flex items-center gap-3 min-h-[42px] px-3.5 py-2.5 rounded-xl text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] ${
                   active

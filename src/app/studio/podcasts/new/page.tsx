@@ -20,7 +20,10 @@ import {
 } from "lucide-react";
 import { getAccessToken } from "@/lib/token";
 import { API_BASE_URL, fetchApi } from "@/lib/api";
-import { Field, inputCls, uploadImage } from "@/components/studio/bits";
+import { Field, inputCls } from "@/components/studio/bits";
+import { CoverImageUploader } from "@/components/media/CoverImageUploader";
+import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
+import { buildLanguagePayload, getLanguageLabel } from "@/lib/languages";
 
 const FORMAT_OPTIONS = [
   {
@@ -60,7 +63,7 @@ export default function NewPodcastPage() {
   const [countryId, setCountryId] = useState("");
   const [countries, setCountries] = useState<Array<{ id: string; name: string }>>([]);
   const [uploadingCover, setUploadingCover] = useState(false);
-  const [primaryLanguageCode, setPrimaryLanguageCode] = useState("fr");
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>(["fr"]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -73,23 +76,6 @@ export default function NewPodcastPage() {
         setError("Impossible de charger les pays. Rechargez la page.")
       );
   }, []);
-
-  const handleCoverFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setError("");
-    setUploadingCover(true);
-    try {
-      const publicUrl = await uploadImage(file, "covers");
-      setCover(publicUrl);
-    } catch (err: any) {
-      setError(
-        err.message || "Impossible de téléverser l'image de couverture."
-      );
-    } finally {
-      setUploadingCover(false);
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,7 +107,7 @@ export default function NewPodcastPage() {
           format,
           status: "DRAFT",
           countryId,
-          primaryLanguageCode,
+          ...buildLanguagePayload(selectedLanguages, "fr"),
         }),
       });
       const json = await res.json();
@@ -304,7 +290,7 @@ export default function NewPodcastPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-4">
               <Field label="Pays de l'émission" required htmlFor="podcast-country">
                 <select
                   id="podcast-country"
@@ -322,18 +308,11 @@ export default function NewPodcastPage() {
                 </select>
               </Field>
 
-              <Field label="Langue principale" htmlFor="podcast-lang">
-                <select
-                  id="podcast-lang"
-                  value={primaryLanguageCode}
-                  onChange={(e) => setPrimaryLanguageCode(e.target.value)}
-                  className={inputCls}
-                >
-                  <option value="fr">Français</option>
-                  <option value="bm">Bamanankan (Bambara)</option>
-                  <option value="ff">Fulfulde (Peul)</option>
-                  <option value="en">English</option>
-                </select>
+              <Field label="Langues de l'émission" required>
+                <LanguageMultiSelect
+                  value={selectedLanguages}
+                  onChange={setSelectedLanguages}
+                />
               </Field>
             </div>
           </section>
@@ -354,35 +333,12 @@ export default function NewPodcastPage() {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="relative flex-1">
-                <input
-                  type="text"
-                  value={cover}
-                  onChange={(e) => setCover(e.target.value)}
-                  placeholder="Coller un lien d'image https://..."
-                  className={`${inputCls} pl-10`}
-                />
-                <ImageIcon className="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2" />
-              </div>
-              <label className="px-4 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] hover:border-[#FFBF00]/40 text-white text-xs font-semibold cursor-pointer flex items-center justify-center gap-2 shrink-0 transition-colors">
-                {uploadingCover ? (
-                  <Loader2 className="w-4 h-4 text-[#FFBF00] animate-spin" />
-                ) : (
-                  <UploadCloud className="w-4 h-4 text-[#FFBF00]" />
-                )}
-                <span>
-                  {uploadingCover ? "Téléversement…" : "Importer une image"}
-                </span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/gif"
-                  onChange={handleCoverFile}
-                  disabled={uploadingCover}
-                  className="hidden"
-                />
-              </label>
-            </div>
+            <CoverImageUploader
+              value={cover}
+              onChange={setCover}
+              folder="covers"
+              onUploadingChange={setUploadingCover}
+            />
           </section>
 
           {/* Submit Bar */}
@@ -454,7 +410,7 @@ export default function NewPodcastPage() {
                     {selectedFormatMeta?.label || "Audio & Vidéo"}
                   </span>
                   <span className="px-2 py-0.5 rounded-md bg-[#18181B] border border-[#27272A] text-[10px] font-medium text-[#A1A1AA]">
-                    {LANGUAGE_LABELS[primaryLanguageCode] || primaryLanguageCode}
+                    {selectedLanguages.map((code) => LANGUAGE_LABELS[code] || getLanguageLabel(code)).join(" · ")}
                   </span>
                   {selectedCountry && (
                     <span className="px-2 py-0.5 rounded-md bg-[#18181B] border border-[#27272A] text-[10px] font-medium text-[#A1A1AA]">

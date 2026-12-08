@@ -23,6 +23,9 @@ import {
 } from "lucide-react";
 import { fetchApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
+import { buildLanguagePayload, extractLanguageCodes } from "@/lib/languages";
+import { CoverImageUploader } from "@/components/media/CoverImageUploader";
 
 export default function StudioImportRss() {
   const router = useRouter();
@@ -45,7 +48,7 @@ export default function StudioImportRss() {
   const [description, setDescription] = useState("");
   const [cover, setCover] = useState("");
   const [countryId, setCountryId] = useState("ML");
-  const [primaryLanguageCode, setPrimaryLanguageCode] = useState("fr");
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>(["fr"]);
   const [createdPodcastId, setCreatedPodcastId] = useState<string | null>(null);
 
   // Étape 3 : Réglages d'importation
@@ -105,7 +108,7 @@ export default function StudioImportRss() {
       setDescription(data.description || "");
       setCover(data.image || "");
       if (data.language) {
-        setPrimaryLanguageCode(data.language.substring(0, 2).toLowerCase());
+        setSelectedLanguages(extractLanguageCodes({ language: data.language }, "fr"));
       }
 
       setStep(2);
@@ -136,7 +139,7 @@ export default function StudioImportRss() {
             description: description.trim(),
             cover: cover.trim(),
             countryId,
-            primaryLanguageCode,
+            ...buildLanguagePayload(selectedLanguages, "fr"),
             status: "DRAFT",
           }),
         });
@@ -316,10 +319,10 @@ export default function StudioImportRss() {
           <div className="bg-[#111111] border border-[#222222] rounded-2xl p-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#222222] pb-5">
               <div className="flex items-center gap-4">
-                {previewData.image ? (
+                {cover || previewData.image ? (
                   <img
-                    src={previewData.image}
-                    alt={previewData.title}
+                    src={cover || previewData.image}
+                    alt={name || previewData.title}
                     className="w-16 h-16 rounded-xl object-cover border border-[#333]"
                   />
                 ) : (
@@ -448,6 +451,14 @@ export default function StudioImportRss() {
                       </div>
                     </div>
                     <div>
+                      <label className="text-xs text-[#888] block mb-2">Langues de l&apos;émission</label>
+                      <LanguageMultiSelect
+                        compact
+                        value={selectedLanguages}
+                        onChange={setSelectedLanguages}
+                      />
+                    </div>
+                    <div>
                       <label className="text-xs text-[#888] block mb-1">Description</label>
                       <textarea
                         rows={2}
@@ -456,6 +467,13 @@ export default function StudioImportRss() {
                         className="w-full bg-[#181818] border border-[#333] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
                       />
                     </div>
+                    <CoverImageUploader
+                      label="Logo / Image de couverture"
+                      value={cover}
+                      onChange={setCover}
+                      folder="covers"
+                      compact
+                    />
                   </div>
                 ) : (
                   <div className="mt-4 p-5 rounded-xl bg-[#141414] border border-[#222222] space-y-3">

@@ -24,10 +24,14 @@ import {
   ListVideo,
   ExternalLink,
   X,
+  GitMerge,
 } from "lucide-react";
 import { fetchApi, API_BASE_URL } from "@/lib/api";
 import { getAccessToken } from "@/lib/token";
 import { Button } from "@/components/ui/button";
+import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
+import { buildLanguagePayload } from "@/lib/languages";
+import { CoverImageUploader } from "@/components/media/CoverImageUploader";
 
 export default function StudioImportYoutube() {
   const router = useRouter();
@@ -50,7 +54,7 @@ export default function StudioImportYoutube() {
   const [description, setDescription] = useState("");
   const [cover, setCover] = useState("");
   const [countryId, setCountryId] = useState("ML");
-  const [primaryLanguageCode, setPrimaryLanguageCode] = useState("fr");
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>(["fr"]);
   const [createdPodcastId, setCreatedPodcastId] = useState<string | null>(null);
 
   // Étape 3 : Réglages d'importation
@@ -299,7 +303,7 @@ export default function StudioImportYoutube() {
             description: description.trim(),
             cover: cover.trim(),
             countryId,
-            primaryLanguageCode,
+            ...buildLanguagePayload(selectedLanguages, "fr"),
             status: "DRAFT",
           }),
         });
@@ -686,10 +690,10 @@ export default function StudioImportYoutube() {
           <div className="bg-[#111111] border border-[#222222] rounded-2xl p-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#222222] pb-5">
               <div className="flex items-center gap-4">
-                {previewData.channel?.thumbnailUrl ? (
+                {cover || previewData.channel?.thumbnailUrl ? (
                   <img
-                    src={previewData.channel.thumbnailUrl}
-                    alt={previewData.channel.title}
+                    src={cover || previewData.channel.thumbnailUrl}
+                    alt={name || previewData.channel?.title}
                     className="w-16 h-16 rounded-full object-cover border border-[#333]"
                   />
                 ) : (
@@ -817,6 +821,14 @@ export default function StudioImportYoutube() {
                       </div>
                     </div>
                     <div>
+                      <label className="text-xs text-[#888] block mb-2">Langues de l&apos;émission</label>
+                      <LanguageMultiSelect
+                        compact
+                        value={selectedLanguages}
+                        onChange={setSelectedLanguages}
+                      />
+                    </div>
+                    <div>
                       <label className="text-xs text-[#888] block mb-1">Description</label>
                       <textarea
                         rows={2}
@@ -825,6 +837,13 @@ export default function StudioImportYoutube() {
                         className="w-full bg-[#181818] border border-[#333] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
                       />
                     </div>
+                    <CoverImageUploader
+                      label="Logo / Image de couverture"
+                      value={cover}
+                      onChange={setCover}
+                      folder="covers"
+                      compact
+                    />
                   </div>
                 ) : (
                   <div className="mt-4 p-5 rounded-xl bg-[#141414] border border-[#222222] space-y-3">
@@ -996,8 +1015,23 @@ export default function StudioImportYoutube() {
                           )}
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-bold text-white truncate">{v.title}</p>
-                            <div className="flex items-center gap-2 text-[11px] text-[#888] mt-0.5">
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#888] mt-0.5">
                               {v.durationLabel && <span>{v.durationLabel}</span>}
+                              {v.willMergeWithAudio && (
+                                <span
+                                  title={
+                                    v.matchedEpisodeTitle
+                                      ? `Fusion avec l'épisode audio : ${v.matchedEpisodeTitle}`
+                                      : "Sera fusionnée avec un épisode audio existant"
+                                  }
+                                  className="inline-flex items-center gap-1 bg-sky-500/15 text-sky-300 border border-sky-500/30 px-1.5 py-0.5 rounded font-semibold text-[10px] max-w-xs truncate"
+                                >
+                                  <GitMerge className="w-3 h-3 shrink-0" />
+                                  <span className="truncate">
+                                    Fusion audio{v.matchedEpisodeTitle ? ` : ${v.matchedEpisodeTitle}` : ""}
+                                  </span>
+                                </span>
+                              )}
                               {v.isLikelyShort && (
                                 <span className="bg-red-500/20 text-red-400 px-1.5 py-0.2 rounded font-black text-[9px]">
                                   SHORT

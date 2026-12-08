@@ -22,6 +22,7 @@ import {
   Play
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
 
 export default function CategoriesLanguagesPage() {
   const {access}=useAdminAccess();
@@ -226,7 +227,12 @@ export default function CategoriesLanguagesPage() {
                 ) : (
                   categories.map((cat: any) => (
                     <tr key={cat.id} className="hover:bg-[#1C1C1C] transition-colors group cursor-pointer" onClick={canEditCatalog?() => setEditingItem({ ...cat, isCategory: true }):undefined}>
-                      <td className="p-4 font-bold text-white text-sm">{cat.icon} {cat.name}</td>
+                      <td className="p-4 font-bold text-white text-sm">
+                        <span className="inline-flex items-center gap-2">
+                          <CategoryIcon icon={cat.icon} name={cat.name} className="w-4 h-4 text-[#FFBF00] shrink-0" />
+                          <span>{cat.name}</span>
+                        </span>
+                      </td>
                       <td className="p-4 text-sm text-[#B8B8B8] max-w-md truncate">{cat.description || "—"}</td>
                       <td className="p-4 text-center text-sm font-bold text-[#FFBF00]">{cat._count?.podcasts || 0}</td>
                       <td className="p-4">

@@ -29,6 +29,10 @@ import {
   Info
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
+import { buildLanguagePayload, extractLanguageCodes } from "@/lib/languages";
+import { CoverImageUploader } from "@/components/media/CoverImageUploader";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
 
 type FormatChoice = "AUDIO" | "VIDEO" | "HYBRID";
 
@@ -53,6 +57,7 @@ export default function NewPodcastWizard() {
     banner: "",
     primaryLanguageCode: "fr",
     secondaryLanguageCodes: [] as string[],
+    languages: ["fr"] as string[],
     categoryIds: [] as string[],
     countryId: "ML",
     city: "",
@@ -71,6 +76,9 @@ export default function NewPodcastWizard() {
           const clean = { ...parsed.formData };
           if (clean.cover?.startsWith("data:")) clean.cover = "";
           if (clean.banner?.startsWith("data:")) clean.banner = "";
+          if (!Array.isArray(clean.languages) || clean.languages.length === 0) {
+            clean.languages = extractLanguageCodes(clean, "fr");
+          }
           setFormData(clean);
         }
         if (parsed.selectedFormat) setSelectedFormat(parsed.selectedFormat);
@@ -119,58 +127,13 @@ export default function NewPodcastWizard() {
     }));
   };
 
-  const handleSecondaryLangToggle = (code: string) => {
+  const handleLanguagesChange = (next: string[]) => {
     setFormData(prev => ({
       ...prev,
-      secondaryLanguageCodes: prev.secondaryLanguageCodes.includes(code)
-        ? prev.secondaryLanguageCodes.filter(c => c !== code)
-        : [...prev.secondaryLanguageCodes, code]
+      languages: next,
+      primaryLanguageCode: next[0] || "fr",
+      secondaryLanguageCodes: next.slice(1),
     }));
-  };
-
-  // Upload image direct vers Cloudflare R2
-  const handleImageFile = async (file: File, folder: "covers" | "banners") => {
-    if (!file) return;
-    if (folder === "covers") setUploadingCover(true);
-    else setUploadingBanner(true);
-    setError(null);
-
-    try {
-      const initRes = await adminApi("/media/images/upload-url", {
-        method: "POST",
-        body: JSON.stringify({
-          mimeType: file.type || "image/jpeg",
-          folder,
-          sizeBytes: file.size
-        })
-      });
-
-      if (!initRes.success || !initRes.data?.uploadUrl) {
-        throw new Error(initRes.message || "Impossible d'obtenir l'URL de téléversement R2.");
-      }
-
-      const { uploadUrl, publicUrl } = initRes.data;
-
-      const uploadHttp = await fetch(uploadUrl, {
-        method: "PUT",
-        headers: { "Content-Type": file.type || "image/jpeg" },
-        body: file,
-      });
-
-      if (!uploadHttp.ok) {
-        throw new Error(`Échec de l'envoi vers Cloudflare R2 (${uploadHttp.status})`);
-      }
-
-      setFormData(prev => ({
-        ...prev,
-        [folder === "covers" ? "cover" : "banner"]: publicUrl
-      }));
-    } catch (err: any) {
-      setError(err.message || "Erreur de téléversement de l'image.");
-    } finally {
-      if (folder === "covers") setUploadingCover(false);
-      else setUploadingBanner(false);
-    }
   };
 
   // Enregistrement (Brouillon ou avec redirection)
@@ -198,8 +161,7 @@ export default function NewPodcastWizard() {
         shortDescription: formData.descriptionShort.trim() || undefined,
         cover: formData.cover.trim(),
         banner: formData.banner.trim() || undefined,
-        primaryLanguageCode: formData.primaryLanguageCode || "fr",
-        secondaryLanguageCodes: formData.secondaryLanguageCodes,
+        ...buildLanguagePayload(formData.languages, "fr"),
         categoryIds: formData.categoryIds,
         countryId: formData.countryId || "ML",
         city: formData.city.trim() || undefined,
@@ -512,86 +474,25 @@ export default function NewPodcastWizard() {
 
             <div className="space-y-6">
               {/* Pochette */}
-              <div>
-                <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
-                  Pochette carrée (1:1, min 1400×1400 px) <span className="text-[#FFBF00]">*</span>
-                </label>
-                <div className="flex flex-col sm:flex-row gap-5 items-start">
-                  <div className="w-28 h-28 shrink-0 bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl overflow-hidden flex items-center justify-center relative group">
-                    {formData.cover ? (
-                      <img src={formData.cover} alt="Aperçu pochette" className="w-full h-full object-cover" />
-                    ) : (
-                      <ImageIcon className="w-8 h-8 text-[#444444]" />
-                    )}
-                    {uploadingCover && (
-                      <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-                        <Loader2 className="w-6 h-6 text-[#FFBF00] animate-spin" />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex-1 space-y-3 w-full">
-                    <input
-                      type="text"
-                      name="cover"
-                      value={formData.cover}
-                      onChange={handleChange}
-                      placeholder="URL directe de l'image (https://...)"
-                      className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white placeholder-[#555555]"
-                    />
-                    <label className="w-full flex items-center justify-center bg-[#0B0B0B] border border-[#2A2A2A] border-dashed text-white hover:bg-[#202020] rounded-lg h-10 px-4 cursor-pointer text-xs font-semibold transition-colors">
-                      {uploadingCover ? (
-                        <><Loader2 className="w-4 h-4 mr-2 animate-spin text-[#FFBF00]" /> Téléversement vers Cloudflare R2...</>
-                      ) : (
-                        <><UploadCloud className="w-4 h-4 mr-2 text-[#FFBF00]" /> Importer un fichier image (JPG, PNG, WebP)</>
-                      )}
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        className="hidden"
-                        disabled={uploadingCover}
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) handleImageFile(file, "covers");
-                        }}
-                      />
-                    </label>
-                  </div>
-                </div>
-              </div>
+              <CoverImageUploader
+                label="Pochette carrée (1:1, min 1400×1400 px)"
+                value={formData.cover}
+                onChange={(url) => setFormData((prev) => ({ ...prev, cover: url }))}
+                folder="covers"
+                required
+                onUploadingChange={setUploadingCover}
+              />
 
               {/* Bannière */}
               <div className="pt-4 border-t border-[#2A2A2A]">
-                <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
-                  Bannière de couverture (Optionnel, format paysage 16:9)
-                </label>
-                <div className="space-y-3">
-                  <input
-                    type="text"
-                    name="banner"
-                    value={formData.banner}
-                    onChange={handleChange}
-                    placeholder="URL directe de la bannière (https://...)"
-                    className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white placeholder-[#555555]"
-                  />
-                  <label className="w-full flex items-center justify-center bg-[#0B0B0B] border border-[#2A2A2A] border-dashed text-white hover:bg-[#202020] rounded-lg h-10 px-4 cursor-pointer text-xs font-semibold transition-colors">
-                    {uploadingBanner ? (
-                      <><Loader2 className="w-4 h-4 mr-2 animate-spin text-[#FFBF00]" /> Téléversement de la bannière...</>
-                    ) : (
-                      <><UploadCloud className="w-4 h-4 mr-2 text-[#FFBF00]" /> Importer une bannière</>
-                    )}
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      className="hidden"
-                      disabled={uploadingBanner}
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handleImageFile(file, "banners");
-                      }}
-                    />
-                  </label>
-                </div>
+                <CoverImageUploader
+                  label="Bannière de couverture (Optionnel, format paysage 16:9)"
+                  value={formData.banner}
+                  onChange={(url) => setFormData((prev) => ({ ...prev, banner: url }))}
+                  folder="banners"
+                  aspect="banner"
+                  onUploadingChange={setUploadingBanner}
+                />
               </div>
             </div>
           </div>
@@ -604,67 +505,32 @@ export default function NewPodcastWizard() {
             </div>
 
             <div className="space-y-5">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
-                    Langue principale <span className="text-[#FFBF00]">*</span>
-                  </label>
-                  <select
-                    name="primaryLanguageCode"
-                    value={formData.primaryLanguageCode}
-                    onChange={handleChange}
-                    className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-white appearance-none"
-                  >
-                    {languages.map((l: any) => (
-                      <option key={l.code} value={l.code}>{l.name} ({l.nativeName})</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
-                    Pays d'origine
-                  </label>
-                  <select
-                    name="countryId"
-                    value={formData.countryId}
-                    onChange={handleChange}
-                    className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-white appearance-none"
-                  >
-                    {countries.length === 0 && <option value="ML">Mali</option>}
-                    {countries.map((c: any) => (
-                      <option key={c.id} value={c.id}>{c.flagEmoji ? `${c.flagEmoji} ` : ""}{c.name}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Langues secondaires */}
               <div>
                 <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
-                  Langues secondaires (Optionnel)
+                  Langues de l&apos;émission <span className="text-[#FFBF00]">*</span>
                 </label>
-                <div className="flex flex-wrap gap-2">
-                  {languages
-                    .filter((l: any) => l.code !== formData.primaryLanguageCode)
-                    .map((l: any) => {
-                      const isSelected = formData.secondaryLanguageCodes.includes(l.code);
-                      return (
-                        <button
-                          key={l.code}
-                          type="button"
-                          onClick={() => handleSecondaryLangToggle(l.code)}
-                          className={`text-xs px-3 py-1.5 rounded-lg border font-medium transition-colors ${
-                            isSelected
-                              ? "bg-[#FFBF00]/15 border-[#FFBF00] text-[#FFBF00]"
-                              : "bg-[#0B0B0B] border-[#2A2A2A] text-[#888888] hover:text-white"
-                          }`}
-                        >
-                          {l.name}
-                        </button>
-                      );
-                    })}
-                </div>
+                <LanguageMultiSelect
+                  value={formData.languages}
+                  options={languages}
+                  onChange={handleLanguagesChange}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
+                  Pays d&apos;origine
+                </label>
+                <select
+                  name="countryId"
+                  value={formData.countryId}
+                  onChange={handleChange}
+                  className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-white appearance-none"
+                >
+                  {countries.length === 0 && <option value="ML">Mali</option>}
+                  {countries.map((c: any) => (
+                    <option key={c.id} value={c.id}>{c.flagEmoji ? `${c.flagEmoji} ` : ""}{c.name}</option>
+                  ))}
+                </select>
               </div>
 
               {/* Catégories */}
@@ -686,7 +552,7 @@ export default function NewPodcastWizard() {
                             : "bg-[#0B0B0B] border-[#2A2A2A] text-white hover:border-[#555555]"
                         }`}
                       >
-                        {c.icon && <span className="text-base">{c.icon}</span>}
+                        <CategoryIcon icon={c.icon} name={c.name} />
                         <span className="truncate">{c.name}</span>
                       </button>
                     );
@@ -863,8 +729,10 @@ export default function NewPodcastWizard() {
               {/* Badges d'information */}
               <div className="pt-3 border-t border-[#2A2A2A] space-y-2 text-xs">
                 <div className="flex items-center justify-between text-[#888888]">
-                  <span>Langue</span>
-                  <span className="text-white font-semibold">{formData.primaryLanguageCode.toUpperCase()}</span>
+                  <span>Langues</span>
+                  <span className="text-white font-semibold">
+                    {formData.languages.map((c) => c.toUpperCase()).join(" · ")}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between text-[#888888]">
                   <span>Pays / Ville</span>

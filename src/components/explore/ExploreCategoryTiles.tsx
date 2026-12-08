@@ -1,30 +1,33 @@
 "use client";
 
 import React, { useMemo } from "react";
+import Link from "next/link";
+import { Check, ArrowUpRight, type LucideIcon } from "lucide-react";
 import {
-  Trophy,
-  Video,
-  Newspaper,
-  Briefcase,
-  Sparkles,
-  GraduationCap,
-  Flame,
-  Languages,
-  Cpu,
-  Music,
-  Globe,
-  BookOpen,
-  Mic,
-  HeartPulse,
-  Radio,
-  Check,
-  type LucideIcon,
-} from "lucide-react";
+  normalizeExploreText,
+  pickCategoryVisual,
+  pickLanguageVisual,
+  SPECIAL_EXPLORE_VISUALS,
+} from "@/lib/explore-visuals";
+import { normalizeLanguageCode } from "@/lib/languages";
 
 type CategoryItem = {
   id?: string;
   slug: string;
   name: string;
+  _count?: { podcasts?: number };
+};
+
+type LanguageItem = {
+  code: string;
+  name: string;
+  nativeName?: string | null;
+  _count?: {
+    primaryPodcasts?: number;
+    secondaryPodcasts?: number;
+    episodes?: number;
+    secondaryEpisodes?: number;
+  };
 };
 
 type TileItem = {
@@ -33,64 +36,23 @@ type TileItem = {
   subtitle: string;
   gradient: string;
   Icon: LucideIcon;
-  isActive: boolean;
-  onClick: () => void;
+  href?: string;
+  isActive?: boolean;
+  onClick?: () => void;
 };
 
-function normalizeText(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-}
-
-function pickCategoryVisual(name: string, index: number): { gradient: string; Icon: LucideIcon } {
-  const n = normalizeText(name);
-  if (n.includes("actualit") || n.includes("news") || n.includes("info") || n.includes("politique")) {
-    return { gradient: "from-[#2563EB] via-[#1D4ED8] to-[#1E3A8A]", Icon: Newspaper };
-  }
-  if (n.includes("business") || n.includes("econom") || n.includes("entrepre") || n.includes("finance")) {
-    return { gradient: "from-[#4F46E5] via-[#4338CA] to-[#312E81]", Icon: Briefcase };
-  }
-  if (n.includes("culture") || n.includes("societ") || n.includes("art")) {
-    return { gradient: "from-[#9333EA] via-[#7E22CE] to-[#581C87]", Icon: Sparkles };
-  }
-  if (n.includes("educat") || n.includes("savoir") || n.includes("science") || n.includes("apprent")) {
-    return { gradient: "from-[#0891B2] via-[#0E7490] to-[#164E63]", Icon: GraduationCap };
-  }
-  if (n.includes("sport") || n.includes("foot")) {
-    return { gradient: "from-[#EA580C] via-[#C2410C] to-[#7C2D12]", Icon: Flame };
-  }
-  if (n.includes("tech") || n.includes("innov") || n.includes("numerique")) {
-    return { gradient: "from-[#0284C7] via-[#0369A1] to-[#0C4A6E]", Icon: Cpu };
-  }
-  if (n.includes("musiq") || n.includes("son") || n.includes("concert")) {
-    return { gradient: "from-[#DB2777] via-[#BE185D] to-[#831843]", Icon: Music };
-  }
-  if (n.includes("diaspora") || n.includes("afrique") || n.includes("monde")) {
-    return { gradient: "from-[#0D9488] via-[#0F766E] to-[#134E4A]", Icon: Globe };
-  }
-  if (n.includes("histoire") || n.includes("tradition") || n.includes("conte") || n.includes("relig")) {
-    return { gradient: "from-[#B45309] via-[#92400E] to-[#78350F]", Icon: BookOpen };
-  }
-  if (n.includes("sante") || n.includes("bien-etre") || n.includes("vie")) {
-    return { gradient: "from-[#16A34A] via-[#15803D] to-[#14532D]", Icon: HeartPulse };
-  }
-  if (n.includes("humour") || n.includes("comedie") || n.includes("divertis")) {
-    return { gradient: "from-[#C026D3] via-[#A21CAF] to-[#701A75]", Icon: Mic };
-  }
-
-  const fallbackPalette: { gradient: string; Icon: LucideIcon }[] = [
-    { gradient: "from-[#0D9488] via-[#0F766E] to-[#115E59]", Icon: Radio },
-    { gradient: "from-[#7C3AED] via-[#6D28D9] to-[#4C1D95]", Icon: Sparkles },
-    { gradient: "from-[#E11D48] via-[#BE123C] to-[#881337]", Icon: Mic },
-    { gradient: "from-[#2563EB] via-[#1D4ED8] to-[#1E3A8A]", Icon: Globe },
-  ];
-  return fallbackPalette[index % fallbackPalette.length];
-}
+const PRIORITY_CATEGORY_TERMS = [
+  ["actualit", "news", "info"],
+  ["business", "econom", "entrepre"],
+  ["culture", "societ"],
+  ["educat", "savoir", "science"],
+  ["sport", "foot"],
+  ["relig", "spirit"],
+];
 
 export function ExploreCategoryTiles({
   categories,
+  languages = [],
   selectedCategory,
   selectedLang,
   formatFilter,
@@ -102,27 +64,32 @@ export function ExploreCategoryTiles({
   onSelectView,
 }: {
   categories: CategoryItem[];
+  languages?: LanguageItem[];
   selectedCategory: string;
   selectedLang: string;
   formatFilter: "ALL" | "AUDIO" | "VIDEO";
   sortOrder: "recent" | "oldest" | "popular";
-  onSelectCategory: (slug: string) => void;
-  onSelectLang: (lang: string) => void;
+  onSelectCategory?: (slug: string) => void;
+  onSelectLang?: (lang: string) => void;
   onSelectFormat: (format: "ALL" | "AUDIO" | "VIDEO") => void;
   onSelectSort: (sort: "recent" | "oldest" | "popular") => void;
   onSelectView: (view: "episodes" | "podcasts") => void;
 }) {
+  // Suppress unused prop warnings while keeping backwards-compatible signature
+  void onSelectCategory;
+  void onSelectLang;
+
   const tiles = useMemo<TileItem[]>(() => {
     const list: TileItem[] = [];
     const usedSlugs = new Set<string>();
 
-    // 1. Tuiles formats & repères éditoriaux (façon Spotify / Apple Podcasts)
+    // 1. Tuiles formats & repères rapides (restent des filtres sur /explore)
     list.push({
       key: "special-charts",
       title: "Classements",
       subtitle: "Les plus écoutés",
-      gradient: "from-[#D97706] via-[#B45309] to-[#78350F]",
-      Icon: Trophy,
+      gradient: SPECIAL_EXPLORE_VISUALS.charts.gradient,
+      Icon: SPECIAL_EXPLORE_VISUALS.charts.Icon,
       isActive: sortOrder === "popular" && !selectedCategory && formatFilter === "ALL" && !selectedLang,
       onClick: () => {
         onSelectSort(sortOrder === "popular" ? "recent" : "popular");
@@ -133,8 +100,8 @@ export function ExploreCategoryTiles({
       key: "special-video",
       title: "Vidéo",
       subtitle: "Podcasts filmés",
-      gradient: "from-[#E11D48] via-[#BE123C] to-[#881337]",
-      Icon: Video,
+      gradient: SPECIAL_EXPLORE_VISUALS.video.gradient,
+      Icon: SPECIAL_EXPLORE_VISUALS.video.Icon,
       isActive: formatFilter === "VIDEO",
       onClick: () => {
         onSelectView("episodes");
@@ -142,109 +109,47 @@ export function ExploreCategoryTiles({
       },
     });
 
+    // 2. Tuile langue phare (Bamanakan -> vraie page dédiée /explore/lang/bm)
+    const bmVisual = pickLanguageVisual("bm");
     list.push({
-      key: "special-bamanakan",
+      key: "lang-bm",
       title: "Bamanakan",
-      subtitle: "Voix du Mali",
-      gradient: "from-[#059669] via-[#047857] to-[#064E3B]",
-      Icon: Languages,
+      subtitle: bmVisual.defaultSubtitle,
+      gradient: bmVisual.gradient,
+      Icon: bmVisual.Icon,
+      href: "/explore/lang/bm",
       isActive: selectedLang.toLowerCase() === "bm",
-      onClick: () => {
-        onSelectLang(selectedLang.toLowerCase() === "bm" ? "" : "bm");
-      },
     });
 
-    // 2. Catégories clés mises en avant (associées aux slugs réels de l'API si présents)
-    const featuredPresets: {
-      key: string;
-      title: string;
-      subtitle: string;
-      matchTerms: string[];
-      fallbackSlug: string;
-      gradient: string;
-      Icon: LucideIcon;
-    }[] = [
-      {
-        key: "cat-actualite",
-        title: "Actualité",
-        subtitle: "Débats & infos",
-        matchTerms: ["actualit", "news", "info"],
-        fallbackSlug: "actualite",
-        gradient: "from-[#2563EB] via-[#1D4ED8] to-[#1E3A8A]",
-        Icon: Newspaper,
-      },
-      {
-        key: "cat-business",
-        title: "Business",
-        subtitle: "Entreprendre & finance",
-        matchTerms: ["business", "econom", "entrepre"],
-        fallbackSlug: "business",
-        gradient: "from-[#4F46E5] via-[#4338CA] to-[#312E81]",
-        Icon: Briefcase,
-      },
-      {
-        key: "cat-culture",
-        title: "Culture",
-        subtitle: "Société & arts",
-        matchTerms: ["culture", "societ"],
-        fallbackSlug: "culture",
-        gradient: "from-[#9333EA] via-[#7E22CE] to-[#581C87]",
-        Icon: Sparkles,
-      },
-      {
-        key: "cat-education",
-        title: "Éducation",
-        subtitle: "Savoir & idées",
-        matchTerms: ["educat", "savoir", "science"],
-        fallbackSlug: "education",
-        gradient: "from-[#0891B2] via-[#0E7490] to-[#164E63]",
-        Icon: GraduationCap,
-      },
-      {
-        key: "cat-sport",
-        title: "Sport",
-        subtitle: "Matchs & coulisses",
-        matchTerms: ["sport", "foot"],
-        fallbackSlug: "sport",
-        gradient: "from-[#EA580C] via-[#C2410C] to-[#7C2D12]",
-        Icon: Flame,
-      },
-    ];
+    // 3. Catégories réelles de la plateforme (-> vraies pages dédiées /categories/[slug])
+    const sortedCategories = [...categories].sort((a, b) => {
+      const normA = normalizeExploreText(`${a.name} ${a.slug}`);
+      const normB = normalizeExploreText(`${b.name} ${b.slug}`);
+      const prioA = PRIORITY_CATEGORY_TERMS.findIndex((terms) =>
+        terms.some((t) => normA.includes(t))
+      );
+      const prioB = PRIORITY_CATEGORY_TERMS.findIndex((terms) =>
+        terms.some((t) => normB.includes(t))
+      );
+      if (prioA !== -1 && prioB !== -1) return prioA - prioB;
+      if (prioA !== -1) return -1;
+      if (prioB !== -1) return 1;
+      return (b._count?.podcasts || 0) - (a._count?.podcasts || 0);
+    });
 
-    for (const preset of featuredPresets) {
-      const matched = categories.find((cat) => {
-        const normName = normalizeText(cat.name);
-        const normSlug = normalizeText(cat.slug);
-        return preset.matchTerms.some((term) => normName.includes(term) || normSlug.includes(term));
-      });
-      const targetSlug = matched?.slug || preset.fallbackSlug;
-      usedSlugs.add(targetSlug);
-
-      list.push({
-        key: preset.key,
-        title: matched?.name || preset.title,
-        subtitle: preset.subtitle,
-        gradient: preset.gradient,
-        Icon: preset.Icon,
-        isActive: selectedCategory === targetSlug,
-        onClick: () => onSelectCategory(selectedCategory === targetSlug ? "" : targetSlug),
-      });
-    }
-
-    // 3. Compléter avec les autres catégories réelles renvoyées par l'API (jusqu'à 12 tuiles max)
-    categories.forEach((cat, idx) => {
-      if (list.length >= 12) return;
+    sortedCategories.forEach((cat, idx) => {
       if (!cat?.slug || usedSlugs.has(cat.slug)) return;
       usedSlugs.add(cat.slug);
-      const { gradient, Icon } = pickCategoryVisual(cat.name, idx);
+      const visual = pickCategoryVisual(cat.name || cat.slug, idx);
+      const count = cat._count?.podcasts || 0;
       list.push({
         key: `cat-${cat.slug}`,
         title: cat.name,
-        subtitle: "Explorer la catégorie",
-        gradient,
-        Icon,
+        subtitle: count > 0 ? `${count} émission${count > 1 ? "s" : ""}` : visual.defaultSubtitle,
+        gradient: visual.gradient,
+        Icon: visual.Icon,
+        href: `/categories/${encodeURIComponent(cat.slug)}`,
         isActive: selectedCategory === cat.slug,
-        onClick: () => onSelectCategory(selectedCategory === cat.slug ? "" : cat.slug),
       });
     });
 
@@ -255,39 +160,53 @@ export function ExploreCategoryTiles({
     selectedLang,
     formatFilter,
     sortOrder,
-    onSelectCategory,
-    onSelectLang,
     onSelectFormat,
     onSelectSort,
     onSelectView,
   ]);
 
+  // Autres langues actives (en plus de Bamanakan) avec du vrai contenu
+  const activeLanguageChips = useMemo(() => {
+    return languages
+      .filter((lang) => {
+        const code = normalizeLanguageCode(lang?.code);
+        if (!code || code === "bm") return false;
+        const count =
+          (lang._count?.primaryPodcasts || 0) +
+          (lang._count?.secondaryPodcasts || 0) +
+          (lang._count?.episodes || 0) +
+          (lang._count?.secondaryEpisodes || 0);
+        return count > 0;
+      })
+      .sort((a, b) => {
+        const countB = (b._count?.primaryPodcasts || 0) + (b._count?.episodes || 0);
+        const countA = (a._count?.primaryPodcasts || 0) + (a._count?.episodes || 0);
+        return countB - countA;
+      });
+  }, [languages]);
+
   return (
-    <section aria-label="Explorer par catégorie et format" className="space-y-3">
+    <section aria-label="Explorer par catégorie et langue" className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-black uppercase tracking-wider text-[#9A9A9A]">
-          Parcourir par catégorie et format
+          Parcourir par catégorie et langue
         </h2>
         <span className="text-[11px] font-medium text-[#6E6E6E]">
-          Cliquez sur une tuile pour filtrer
+          Ouvrez une catégorie ou une langue
         </span>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5">
         {tiles.map((tile) => {
           const IconComponent = tile.Icon;
-          return (
-            <button
-              key={tile.key}
-              type="button"
-              onClick={tile.onClick}
-              aria-pressed={tile.isActive}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br ${tile.gradient} p-4 sm:p-5 h-[104px] sm:h-[118px] text-left transition-all duration-200 hover:scale-[1.02] hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] ${
-                tile.isActive
-                  ? "ring-2 ring-[#FFBF00] ring-offset-2 ring-offset-[#0B0B0B] shadow-lg shadow-black/40"
-                  : "border border-white/10"
-              }`}
-            >
+          const cardClasses = `group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br ${tile.gradient} p-4 sm:p-5 h-[104px] sm:h-[118px] text-left transition-all duration-200 hover:scale-[1.02] hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] ${
+            tile.isActive
+              ? "ring-2 ring-[#FFBF00] ring-offset-2 ring-offset-[#0B0B0B] shadow-lg shadow-black/40"
+              : "border border-white/10"
+          }`;
+
+          const content = (
+            <>
               {/* Effet lumière douce en haut à gauche */}
               <span
                 aria-hidden="true"
@@ -306,20 +225,67 @@ export function ExploreCategoryTiles({
                 <span className="text-base sm:text-lg font-black tracking-tight text-white leading-tight drop-shadow-sm line-clamp-2">
                   {tile.title}
                 </span>
-                {tile.isActive && (
+                {tile.isActive ? (
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FFBF00] text-[#0B0B0B] shadow">
                     <Check className="h-3 w-3 stroke-[3]" />
                   </span>
-                )}
+                ) : tile.href ? (
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 text-white/60 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
+                  />
+                ) : null}
               </div>
 
               <span className="relative z-10 text-[11px] font-semibold text-white/80 truncate max-w-[78%]">
                 {tile.subtitle}
               </span>
+            </>
+          );
+
+          if (tile.href) {
+            return (
+              <Link key={tile.key} href={tile.href} className={cardClasses}>
+                {content}
+              </Link>
+            );
+          }
+
+          return (
+            <button
+              key={tile.key}
+              type="button"
+              onClick={tile.onClick}
+              aria-pressed={tile.isActive}
+              className={cardClasses}
+            >
+              {content}
             </button>
           );
         })}
       </div>
+
+      {/* Accès direct aux autres langues actives */}
+      {activeLanguageChips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A7A7A] mr-1">
+            Langues :
+          </span>
+          {activeLanguageChips.map((lang) => {
+            const code = normalizeLanguageCode(lang.code) || lang.code.toLowerCase();
+            return (
+              <Link
+                key={code}
+                href={`/explore/lang/${encodeURIComponent(code)}`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#141414] border border-[#242424] hover:border-[#FFBF00]/60 px-3 py-1.5 text-xs font-semibold text-[#D4D4D4] hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+              >
+                <span>{lang.name}</span>
+                <ArrowUpRight className="h-3 w-3 text-[#FFBF00]" aria-hidden="true" />
+              </Link>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

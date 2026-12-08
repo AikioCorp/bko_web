@@ -24,6 +24,7 @@ import {
   Send,
   ListVideo,
   Loader2,
+  GitMerge,
 } from "lucide-react";
 
 export default function PodcastYoutubePage() {
@@ -1130,6 +1131,14 @@ export default function PodcastYoutubePage() {
                       {(previewData.items || previewData.videos || []).length}
                     </strong>{" "}
                     · {filteredPreviewItems.length} correspondantes
+                    {filteredPreviewItems.some((v: any) => v.willMergeWithAudio) && (
+                      <>
+                        {" · "}
+                        <strong className="text-sky-300">
+                          {filteredPreviewItems.filter((v: any) => v.willMergeWithAudio).length} fusion(s) audio
+                        </strong>
+                      </>
+                    )}
                   </p>
                   <p>
                     Sélectionnées :{" "}
@@ -1366,6 +1375,21 @@ export default function PodcastYoutubePage() {
                                 Short présumé
                               </span>
                             )}
+                            {video.willMergeWithAudio && (
+                              <span
+                                title={
+                                  video.matchedEpisodeTitle
+                                    ? `Fusion avec l'épisode audio : ${video.matchedEpisodeTitle}`
+                                    : "Sera fusionnée avec un épisode audio existant"
+                                }
+                                className="inline-flex items-center gap-1 text-[10px] bg-sky-500/15 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded font-semibold max-w-xs truncate"
+                              >
+                                <GitMerge className="w-3 h-3 shrink-0" />
+                                <span className="truncate">
+                                  Fusion audio{video.matchedEpisodeTitle ? ` : ${video.matchedEpisodeTitle}` : ""}
+                                </span>
+                              </span>
+                            )}
                             <a
                               href={video.canonicalUrl}
                               target="_blank"
@@ -1584,18 +1608,35 @@ export default function PodcastYoutubePage() {
                         <h5 className="font-semibold text-white truncate">
                           {item.title}
                         </h5>
-                        <span className="text-[11px] text-[#71717A]">
-                          {item.publishedAt
-                            ? new Date(item.publishedAt).toLocaleDateString(
-                                "fr-FR"
-                              )
-                            : ""}
-                          {isAlready
-                            ? " • Déjà importé"
-                            : item.embeddable === false
-                            ? " • Intégration désactivée"
-                            : ""}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                          <span className="text-[11px] text-[#71717A]">
+                            {item.publishedAt
+                              ? new Date(item.publishedAt).toLocaleDateString(
+                                  "fr-FR"
+                                )
+                              : ""}
+                            {isAlready
+                              ? " • Déjà importé"
+                              : item.embeddable === false
+                              ? " • Intégration désactivée"
+                              : ""}
+                          </span>
+                          {item.willMergeWithAudio && (
+                            <span
+                              title={
+                                item.matchedEpisodeTitle
+                                  ? `Fusion avec l'épisode audio : ${item.matchedEpisodeTitle}`
+                                  : "Sera fusionnée avec un épisode audio existant"
+                              }
+                              className="inline-flex items-center gap-1 text-[10px] bg-sky-500/15 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded font-semibold max-w-xs truncate"
+                            >
+                              <GitMerge className="w-3 h-3 shrink-0" />
+                              <span className="truncate">
+                                Fusion audio{item.matchedEpisodeTitle ? ` : ${item.matchedEpisodeTitle}` : ""}
+                              </span>
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   );

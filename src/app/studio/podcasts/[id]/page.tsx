@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -12,7 +12,11 @@ import {
   Image as ImageIcon,
   ArrowRightLeft,
   X,
+  Camera,
+  Loader2,
+  CheckCircle2,
 } from "lucide-react";
+import { CoverImageUploader, uploadImageFile } from "@/components/media/CoverImageUploader";
 import { studioApi, timeAgo } from "@/lib/studioApi";
 import {
   Badge,
@@ -32,6 +36,8 @@ import {
   StatusBadge,
   Tabs,
 } from "@/components/studio/bits";
+import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
+import { buildLanguagePayload, extractLanguageCodes } from "@/lib/languages";
 
 type Podcast = {
   id: string;
@@ -42,6 +48,10 @@ type Podcast = {
   cover: string;
   website?: string | null;
   primaryLanguageCode: string;
+  secondaryLanguageCodes?: string[];
+  secondaryLanguages?: Array<{ languageCode?: string; language?: { code?: string; name?: string } }>;
+  languages?: Array<string | { code?: string; languageCode?: string; name?: string }>;
+  languageIds?: string[];
   status: string;
   reviewNote?: string | null;
   userRole: string;
@@ -95,6 +105,10 @@ export default function StudioPodcastPage() {
   const [podcast, setPodcast] = useState<Podcast | null>(null);
   const [error, setError] = useState("");
   const [tab, setTab] = useState("episodes");
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [coverNotice, setCoverNotice] = useState("");
+  const [coverError, setCoverError] = useState("");
+  const headerCoverRef = useRef<HTMLInputElement | null>(null);
 
   const load = useCallback(async () => {
     setError("");
@@ -120,6 +134,28 @@ export default function StudioPodcastPage() {
   const canWrite = ["OWNER", "ADMIN", "EDITOR"].includes(podcast.userRole);
   const canManage = ["OWNER", "ADMIN"].includes(podcast.userRole);
 
+  const handleHeaderCoverUpload = async (file: File) => {
+    if (!canWrite || uploadingCover) return;
+    setUploadingCover(true);
+    setCoverError("");
+    setCoverNotice("");
+    try {
+      const publicUrl = await uploadImageFile(file, "covers");
+      await studioApi(`/creator/podcasts/${podcast.id}`, {
+        method: "PATCH",
+        body: { cover: publicUrl },
+      });
+      setCoverNotice("Logo de l'émission mis à jour.");
+      setTimeout(() => setCoverNotice(""), 3500);
+      await load();
+    } catch (err: any) {
+      setCoverError(err?.message || "Impossible de mettre à jour le logo.");
+    } finally {
+      setUploadingCover(false);
+      if (headerCoverRef.current) headerCoverRef.current.value = "";
+    }
+  };
+
   return (
     <div className="w-full space-y-6 pb-16">
       <Link
@@ -133,7 +169,47 @@ export default function StudioPodcastPage() {
       {/* Hero Header Card */}
       <div className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="flex items-start gap-4 min-w-0">
-          {podcast.cover ? (
+          <input
+            ref={headerCoverRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            className="hidden"
+            disabled={!canWrite || uploadingCover}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void handleHeaderCoverUpload(file);
+            }}
+          />
+          {canWrite ? (
+            <button
+              type="button"
+              onClick={() => headerCoverRef.current?.click()}
+              disabled={uploadingCover}
+              title="Cliquer pour changer le logo de l'émission"
+              className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-[#18181B] border border-[#27272A] hover:border-[#FFBF00] flex items-center justify-center shrink-0 group transition-colors cursor-pointer"
+            >
+              {podcast.cover ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={podcast.cover}
+                  alt={podcast.name}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <ImageIcon className="w-7 h-7 text-[#52525B]" />
+              )}
+              {uploadingCover ? (
+                <span className="absolute inset-0 bg-black/75 flex items-center justify-center">
+                  <Loader2 className="w-5 h-5 text-[#FFBF00] animate-spin" />
+                </span>
+              ) : (
+                <span className="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-white">
+                  <Camera className="w-4 h-4 text-[#FFBF00]" />
+                  <span>Changer</span>
+                </span>
+              )}
+            </button>
+          ) : podcast.cover ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={podcast.cover}
@@ -147,6 +223,15 @@ export default function StudioPodcastPage() {
           )}
 
           <div className="min-w-0 space-y-2">
+            {coverNotice && (
+              <p className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                {coverNotice}
+              </p>
+            )}
+            {coverError && (
+              <p className="text-xs font-semibold text-red-400">{coverError}</p>
+            )}
             <h1 className="text-2xl font-headline font-bold text-white tracking-tight break-words">
               {podcast.name}
             </h1>
@@ -1318,7 +1403,7 @@ function SettingsTab({
   podcast: Podcast;
   canWrite: boolean;
   canManage: boolean;
-  onSaved: () => void;
+  onSaved: () => Promise<void> | void;
 }) {
   const [form, setForm] = useState({
     name: podcast.name,
@@ -1326,28 +1411,42 @@ function SettingsTab({
     shortDescription: podcast.shortDescription ?? "",
     cover: podcast.cover,
     website: podcast.website ?? "",
-    primaryLanguageCode: podcast.primaryLanguageCode,
+    languages: extractLanguageCodes(podcast, "fr"),
   });
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+
+  useEffect(() => {
+    setForm({
+      name: podcast.name,
+      description: podcast.description,
+      shortDescription: podcast.shortDescription ?? "",
+      cover: podcast.cover,
+      website: podcast.website ?? "",
+      languages: extractLanguageCodes(podcast, "fr"),
+    });
+  }, [podcast]);
 
   const save = async (patch?: object) => {
     setBusy(true);
     setError("");
     setMsg("");
     try {
+      const { languages: selectedLangs, ...restForm } = form;
       await studioApi(`/creator/podcasts/${podcast.id}`, {
         method: "PATCH",
         body:
           patch ?? {
-            ...form,
+            ...restForm,
+            ...buildLanguagePayload(selectedLangs, "fr"),
             shortDescription: form.shortDescription || undefined,
             website: form.website || undefined,
           },
       });
       setMsg("Modifications enregistrées.");
-      onSaved();
+      await onSaved();
     } catch (e: any) {
       setError(e.message);
     } finally {
@@ -1416,28 +1515,21 @@ function SettingsTab({
             disabled={!canWrite}
           />
         </Field>
-        <Field label="Image de couverture (URL)">
-          <input
-            className={inputCls}
-            value={form.cover}
-            onChange={set("cover")}
-            disabled={!canWrite}
-          />
-        </Field>
-        <div className="grid sm:grid-cols-2 gap-4">
-          <Field label="Langue principale">
-            <select
-              className={inputCls}
-              value={form.primaryLanguageCode}
-              onChange={set("primaryLanguageCode")}
+        <CoverImageUploader
+          label="Logo / Image de couverture"
+          value={form.cover}
+          onChange={(url) => setForm((prev) => ({ ...prev, cover: url }))}
+          folder="covers"
+          disabled={!canWrite || busy}
+          onUploadingChange={setUploadingCover}
+        />
+        <div className="space-y-4">
+          <Field label="Langues de l'émission">
+            <LanguageMultiSelect
+              value={form.languages}
+              onChange={(next) => setForm((prev) => ({ ...prev, languages: next }))}
               disabled={!canWrite}
-            >
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
+            />
           </Field>
           <Field label="Site web">
             <input
@@ -1453,7 +1545,7 @@ function SettingsTab({
           <Btn
             variant="primary"
             className="rounded-xl px-5 py-2.5"
-            disabled={busy || !form.name.trim() || !form.description.trim()}
+            disabled={busy || uploadingCover || !form.name.trim() || !form.description.trim()}
             onClick={() => save()}
           >
             Enregistrer

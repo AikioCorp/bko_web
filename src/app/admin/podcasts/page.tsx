@@ -1,5 +1,6 @@
 "use client";
 import { AdminAction } from "@/components/admin/AdminAccess";
+import { extractLanguageCodes } from "@/lib/languages";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -547,7 +548,7 @@ export default function AdminPodcastsPage() {
                               {p.name}
                             </p>
                             <p className="text-xs text-[#757575] flex items-center gap-1.5 mt-0.5">
-                              <span>{p.primaryLanguageCode?.toUpperCase() || p.languageCode?.toUpperCase() || "FR"}</span>
+                              <span>{extractLanguageCodes(p, "fr").map((c) => c.toUpperCase()).join(" · ")}</span>
                               <span className="opacity-40">•</span>
                               <span>{p.categories?.[0]?.category?.name || p.category?.name || "Général"}</span>
                             </p>
@@ -638,7 +639,7 @@ export default function AdminPodcastsPage() {
 
               <div className="pt-2 border-t border-[#2A2A2A] flex items-center justify-between" onClick={(e) => e.stopPropagation()}>
                 <span className="text-xs text-[#757575]">
-                  Langue: {p.primaryLanguageCode?.toUpperCase() || "FR"}
+                  Langues: {extractLanguageCodes(p, "fr").map((c) => c.toUpperCase()).join(" · ")}
                 </span>
                 <div className="flex items-center gap-1">
                   <Button

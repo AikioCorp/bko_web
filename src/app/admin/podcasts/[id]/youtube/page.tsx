@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import useSWR from "swr";
@@ -21,10 +21,15 @@ import {
   Sliders,
   X,
   Image as ImageIcon,
+  Camera,
 } from "lucide-react";
 import { fetchApi } from "@/lib/api";
 import { AdminAction, useAdminAccess } from "@/components/admin/AdminAccess";
 import { hasPermission } from "@/lib/admin-permissions";
+import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
+import { buildLanguagePayload, extractLanguageCodes } from "@/lib/languages";
+import { CoverImageUploader, uploadImageFile } from "@/components/media/CoverImageUploader";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
 
 type ChannelDraft = {
   channelTitle: string;
@@ -41,7 +46,7 @@ type PodcastForm = {
   name: string;
   shortDescription: string;
   description: string;
-  primaryLanguageCode: string;
+  languages: string[];
   status: string;
   cover: string;
   categoryIds: string[];
@@ -62,7 +67,7 @@ const fromPodcast = (p: any): PodcastForm => ({
   name: p?.name || "",
   shortDescription: p?.shortDescription || "",
   description: p?.description || "",
-  primaryLanguageCode: p?.primaryLanguageCode || "",
+  languages: extractLanguageCodes(p, "fr"),
   status: p?.status || "DRAFT",
   cover: p?.cover || "",
   categoryIds: Array.isArray(p?.categories) ? p.categories.map((c: any) => c.categoryId) : [],
@@ -123,6 +128,7 @@ export default function AdminYoutubeChannelPage() {
   const [failure, setFailure] = useState("");
   const [message, setMessage] = useState("");
   const [showPublishModal, setShowPublishModal] = useState(false);
+  const headerCoverInputRef = useRef<HTMLInputElement | null>(null);
 
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
@@ -257,6 +263,29 @@ export default function AdminYoutubeChannelPage() {
     }
   }
 
+  async function handleQuickCoverUpload(file: File) {
+    if (!canEdit || busy) return;
+    setBusy("upload-cover");
+    setFailure("");
+    setMessage("");
+    try {
+      const publicUrl = await uploadImageFile(file, "covers");
+      await fetchApi(`/admin/podcasts/${encodeURIComponent(id)}`, {
+        method: "PUT",
+        body: JSON.stringify({ cover: publicUrl }),
+      });
+      setPodcastForm((prev) => (prev ? { ...prev, cover: publicUrl } : prev));
+      setPodcastBaseline((prev) => (prev ? { ...prev, cover: publicUrl } : prev));
+      await Promise.all([mutatePodcast(), mutate()]);
+      setMessage("Le logo de l'émission a été mis à jour.");
+    } catch (err: any) {
+      setFailure(err?.message || "Impossible de mettre à jour le logo.");
+    } finally {
+      setBusy("");
+      if (headerCoverInputRef.current) headerCoverInputRef.current.value = "";
+    }
+  }
+
   async function savePodcastInfo(e: React.FormEvent) {
     e.preventDefault();
     if (!canEdit || !podcastForm) return;
@@ -270,7 +299,7 @@ export default function AdminYoutubeChannelPage() {
           name: podcastForm.name.trim(),
           shortDescription: podcastForm.shortDescription.trim(),
           description: podcastForm.description.trim(),
-          primaryLanguageCode: podcastForm.primaryLanguageCode || undefined,
+          ...buildLanguagePayload(podcastForm.languages, "fr"),
           status: podcastForm.status,
           cover: podcastForm.cover.trim() || undefined,
           categoryIds: podcastForm.categoryIds,
@@ -440,10 +469,49 @@ export default function AdminYoutubeChannelPage() {
       {/* En-tête */}
       <header className="bg-[#171717] border border-[#2A2A2A] rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="flex items-start gap-4 min-w-0">
-          {channel.thumbnailUrl ? (
+          <input
+            ref={headerCoverInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            className="hidden"
+            disabled={!canEdit || !!busy}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void handleQuickCoverUpload(file);
+            }}
+          />
+          {canEdit ? (
+            <button
+              type="button"
+              onClick={() => headerCoverInputRef.current?.click()}
+              disabled={!!busy}
+              title="Cliquer pour changer le logo de l'émission"
+              className="relative h-20 w-20 rounded-2xl overflow-hidden bg-[#0B0B0B] border border-[#2A2A2A] hover:border-[#FFBF00] flex items-center justify-center shrink-0 group transition-colors cursor-pointer"
+            >
+              {podcastForm?.cover || podcastData?.cover || channel.thumbnailUrl ? (
+                <img
+                  src={podcastForm?.cover || podcastData?.cover || channel.thumbnailUrl}
+                  alt={podcastData?.name || channel.channelTitle}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <Youtube className="h-10 w-10 text-[#FFBF00]" />
+              )}
+              {busy === "upload-cover" ? (
+                <span className="absolute inset-0 bg-black/75 flex items-center justify-center">
+                  <Loader2 className="h-5 w-5 text-[#FFBF00] animate-spin" />
+                </span>
+              ) : (
+                <span className="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-white">
+                  <Camera className="w-4 h-4 text-[#FFBF00]" />
+                  <span>Changer</span>
+                </span>
+              )}
+            </button>
+          ) : podcastForm?.cover || podcastData?.cover || channel.thumbnailUrl ? (
             <img
-              src={channel.thumbnailUrl}
-              alt={channel.channelTitle}
+              src={podcastForm?.cover || podcastData?.cover || channel.thumbnailUrl}
+              alt={podcastData?.name || channel.channelTitle}
               className="h-20 w-20 rounded-2xl object-cover border border-[#2A2A2A] shrink-0"
             />
           ) : (
@@ -789,49 +857,25 @@ export default function AdminYoutubeChannelPage() {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-[#A0A0A0] uppercase tracking-wider">
-                    Image de couverture (URL)
-                  </label>
-                  <div className="mt-2 flex items-center gap-4">
-                    {podcastForm.cover ? (
-                      <img
-                        src={podcastForm.cover}
-                        alt="Aperçu couverture"
-                        className="w-16 h-16 rounded-xl object-cover border border-[#2A2A2A] shrink-0"
-                      />
-                    ) : (
-                      <div className="w-16 h-16 rounded-xl bg-[#0B0B0B] border border-[#2A2A2A] flex items-center justify-center shrink-0">
-                        <ImageIcon className="w-6 h-6 text-[#555555]" />
-                      </div>
-                    )}
-                    <input
-                      type="text"
-                      value={podcastForm.cover}
-                      onChange={(e) => changePodcast("cover", e.target.value)}
-                      placeholder="https://..."
-                      className="w-full rounded-xl border border-[#2A2A2A] bg-[#0B0B0B] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#FFBF00] disabled:opacity-60"
-                    />
-                  </div>
-                </div>
+                <CoverImageUploader
+                  label="Logo / Image de couverture"
+                  value={podcastForm.cover}
+                  onChange={(url) => changePodcast("cover", url)}
+                  folder="covers"
+                  disabled={!canEdit || !!busy}
+                />
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#A0A0A0] uppercase tracking-wider">
-                      Langue principale
+                    <label className="block text-xs font-bold text-[#A0A0A0] uppercase tracking-wider mb-2">
+                      Langues de l&apos;émission
                     </label>
-                    <select
-                      value={podcastForm.primaryLanguageCode}
-                      onChange={(e) => changePodcast("primaryLanguageCode", e.target.value)}
-                      className={inputCls}
-                    >
-                      <option value="">Sélectionner…</option>
-                      {languages?.map((l: any) => (
-                        <option key={l.code} value={l.code}>
-                          {l.name}
-                        </option>
-                      ))}
-                    </select>
+                    <LanguageMultiSelect
+                      value={podcastForm.languages}
+                      options={languages}
+                      disabled={!canEdit || !!busy}
+                      onChange={(next) => changePodcast("languages", next)}
+                    />
                   </div>
 
                   <div>
@@ -869,8 +913,8 @@ export default function AdminYoutubeChannelPage() {
                               : "bg-[#0B0B0B] border-[#2A2A2A] text-[#B8B8B8] hover:border-[#555555]"
                           }`}
                         >
-                          {c.icon && <span>{c.icon}</span>}
-                          {c.name}
+                          <CategoryIcon icon={c.icon} name={c.name} />
+                          <span>{c.name}</span>
                         </button>
                       );
                     })}

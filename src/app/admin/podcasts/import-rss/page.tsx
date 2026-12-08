@@ -28,6 +28,9 @@ import {
   RotateCcw
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
+import { buildLanguagePayload, extractLanguageCodes } from "@/lib/languages";
+import { CoverImageUploader } from "@/components/media/CoverImageUploader";
 
 export default function RssImportPage() {
   const router = useRouter();
@@ -51,6 +54,7 @@ export default function RssImportPage() {
     description: "",
     cover: "",
     languageCode: "fr",
+    languages: ["fr"] as string[],
     categoryIds: [] as string[],
     countryId: "ML",
     organizationId: "",
@@ -103,12 +107,17 @@ export default function RssImportPage() {
 
       // Préremplissage des réglages pour l'étape 3
       if (!res.data.existingPodcast) {
+        const detectedLangs = extractLanguageCodes(
+          { language: res.data.preview?.language },
+          "fr"
+        );
         setFormData(prev => ({
           ...prev,
           name: res.data.preview?.title || "",
           description: res.data.preview?.description || "",
           cover: res.data.preview?.image || "",
-          languageCode: res.data.preview?.language || "fr",
+          languageCode: detectedLangs[0] || "fr",
+          languages: detectedLangs,
         }));
       }
 
@@ -135,6 +144,7 @@ export default function RssImportPage() {
         method: "POST",
         body: JSON.stringify({
           ...formData, // This should contain name, description, cover, etc.
+          ...buildLanguagePayload(formData.languages, "fr"),
           url: url.trim(),
           importSettings: { importAsDraft: true }
         }),
@@ -355,8 +365,8 @@ export default function RssImportPage() {
               <div className="bg-[#171717] border border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
                 <div className="flex flex-col sm:flex-row gap-5 items-start">
                   <div className="w-28 h-28 rounded-xl bg-[#0B0B0B] border border-[#2A2A2A] overflow-hidden shrink-0">
-                    {previewData.preview?.image ? (
-                      <img src={previewData.preview.image} alt="Pochette détectée" className="w-full h-full object-cover" />
+                    {formData.cover || previewData.preview?.image ? (
+                      <img src={formData.cover || previewData.preview.image} alt="Pochette détectée" className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center bg-[#222222]">
                         <ImageIcon className="w-8 h-8 text-[#555555]" />
@@ -487,23 +497,33 @@ export default function RssImportPage() {
                   className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-3 text-sm text-white focus:border-[#FFBF00] outline-none resize-none"
                 />
               </div>
+
+              <CoverImageUploader
+                label="Logo / Image de couverture"
+                value={formData.cover}
+                onChange={(url) => setFormData((prev) => ({ ...prev, cover: url }))}
+                folder="covers"
+                compact
+              />
             </div>
 
             {/* Classification & Responsable */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-4 border-t border-[#2A2A2A]">
+            <div className="space-y-5 pt-4 border-t border-[#2A2A2A]">
               <div>
-                <label className="block text-xs font-bold text-[#888888] uppercase mb-1.5">
-                  Langue principale
+                <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
+                  Langues de l&apos;émission
                 </label>
-                <select
-                  value={formData.languageCode}
-                  onChange={(e) => setFormData({...formData, languageCode: e.target.value})}
-                  className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-3 text-sm text-white outline-none"
-                >
-                  {languages.map((l: any) => (
-                    <option key={l.code} value={l.code}>{l.name} ({l.nativeName})</option>
-                  ))}
-                </select>
+                <LanguageMultiSelect
+                  value={formData.languages}
+                  options={languages}
+                  onChange={(next) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      languages: next,
+                      languageCode: next[0] || "fr",
+                    }))
+                  }
+                />
               </div>
 
               <div>

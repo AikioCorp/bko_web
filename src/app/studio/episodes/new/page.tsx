@@ -21,6 +21,8 @@ import {
 
 import { fetchApi } from "@/lib/api";
 import { Field, inputCls } from "@/components/studio/bits";
+import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
+import { buildLanguagePayload, extractLanguageCodes } from "@/lib/languages";
 
 const fetcher = (url: string) =>
   fetchApi(url).then((res) => {
@@ -43,6 +45,7 @@ export default function NewEpisodePage() {
   const [description, setDescription] = useState("");
   const [seasonNumber, setSeasonNumber] = useState<string>("");
   const [episodeNumber, setEpisodeNumber] = useState<string>("");
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>(["fr"]);
   const [mediaType, setMediaType] = useState<"AUDIO" | "VIDEO">("AUDIO");
   const [file, setFile] = useState<File | null>(null);
 
@@ -59,6 +62,14 @@ export default function NewEpisodePage() {
       setPodcastId(podcasts[0].id);
     }
   }, [podcasts, podcastId]);
+
+  React.useEffect(() => {
+    if (!podcastId) return;
+    const found = podcasts.find((p: any) => p.id === podcastId);
+    if (found) {
+      setSelectedLanguages(extractLanguageCodes(found, "fr"));
+    }
+  }, [podcastId, podcasts]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setErrorMsg("");
@@ -147,6 +158,7 @@ export default function NewEpisodePage() {
               episodeNumber: episodeNumber
                 ? parseInt(episodeNumber, 10)
                 : undefined,
+              ...buildLanguagePayload(selectedLanguages, "fr"),
               status: "DRAFT",
             }),
           }
@@ -167,6 +179,7 @@ export default function NewEpisodePage() {
             description: description.trim(),
             seasonNumber: seasonNumber ? parseInt(seasonNumber, 10) : null,
             episodeNumber: episodeNumber ? parseInt(episodeNumber, 10) : null,
+            ...buildLanguagePayload(selectedLanguages, "fr"),
           }),
         });
         if (!patchRes.success) {
@@ -418,6 +431,14 @@ export default function NewEpisodePage() {
                 />
               </Field>
             </div>
+
+            <Field label="Langues de l'épisode">
+              <LanguageMultiSelect
+                value={selectedLanguages}
+                onChange={setSelectedLanguages}
+                disabled={isSubmitting}
+              />
+            </Field>
           </section>
 
           {/* Card 2: Media Upload */}

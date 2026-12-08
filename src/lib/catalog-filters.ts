@@ -5,23 +5,53 @@ export function normalizeLanguage(value: unknown): string {
   if (["fr", "fra", "fre", "français", "francais", "french"].includes(code) || code.startsWith("fr-")) return "fr";
   if (["en", "eng", "english", "anglais"].includes(code) || code.startsWith("en-")) return "en";
   if (["bm", "bam", "bambara", "bamanakan", "bamanankan"].includes(code)) return "bm";
+  if (["ff", "ful", "fula", "fulfulde", "peul", "peulh", "pulaar"].includes(code)) return "ff";
   return code;
 }
 
 function languageCode(value: any): string {
-  return normalizeLanguage(typeof value === "object" && value ? value.code || value.name : value);
+  if (!value) return "ALL";
+  if (typeof value === "object") {
+    return normalizeLanguage(
+      value.languageCode ||
+        value.code ||
+        value.language?.code ||
+        value.language?.name ||
+        value.name
+    );
+  }
+  return normalizeLanguage(value);
+}
+
+function collectCodes(target: any): string[] {
+  if (!target || typeof target !== "object") return [];
+  const rawList: any[] = [
+    target.languageCode,
+    target.language,
+    target.primaryLanguageCode,
+    target.primaryLanguage,
+    ...(Array.isArray(target.languages) ? target.languages : []),
+    ...(Array.isArray(target.languageIds) ? target.languageIds : []),
+    ...(Array.isArray(target.secondaryLanguageCodes) ? target.secondaryLanguageCodes : []),
+    ...(Array.isArray(target.secondaryLanguages) ? target.secondaryLanguages : []),
+  ];
+  return rawList
+    .map((entry) => languageCode(entry))
+    .filter((code) => code && code !== "ALL");
 }
 
 export function matchesLanguage(item: any, language: string): boolean {
   const expected = normalizeLanguage(language);
   if (expected === "ALL") return true;
-  const own = item?.languageCode || item?.language || item?.primaryLanguageCode || item?.primaryLanguage;
-  // An episode's explicit language takes precedence over its show's language.
-  if (item?.podcast && own) return languageCode(own) === expected;
-  const podcast = item?.podcast || item;
-  return [own, podcast?.primaryLanguageCode, podcast?.primaryLanguage, podcast?.language,
-    ...(podcast?.secondaryLanguages || []).map((entry: any) => entry.languageCode || entry.language)]
-    .some(value => value && languageCode(value) === expected);
+
+  const ownCodes = collectCodes(item);
+  // Si l'épisode possède ses propres langues (une ou plusieurs), elles priment sur l'émission.
+  if (item?.podcast && ownCodes.length > 0) {
+    return ownCodes.includes(expected);
+  }
+
+  const podcastCodes = item?.podcast ? collectCodes(item.podcast) : [];
+  return [...ownCodes, ...podcastCodes].includes(expected);
 }
 
 export function matchesCategory(item: any, category: string): boolean {

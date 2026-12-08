@@ -13,6 +13,8 @@ import {
   uploadImage,
 } from "@/components/studio/bits";
 import { MediaDropzone } from "@/components/media/MediaDropzone";
+import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
+import { buildLanguagePayload } from "@/lib/languages";
 
 type Season = { id: string; number: number; title?: string | null };
 type Preview = {
@@ -57,7 +59,7 @@ export default function NewEpisodePage() {
     cover: "",
     seasonId: "",
     episodeNumber: "",
-    languageCode: "fr",
+    languages: ["fr"] as string[],
   });
   const [seasons, setSeasons] = useState<Season[]>([]);
   const [uploadingCover, setUploadingCover] = useState(false);
@@ -140,7 +142,7 @@ export default function NewEpisodePage() {
               episodeNumber: form.episodeNumber
                 ? Number(form.episodeNumber)
                 : undefined,
-              languageCode: form.languageCode,
+              ...buildLanguagePayload(form.languages, "fr"),
             },
           }
         );
@@ -157,7 +159,7 @@ export default function NewEpisodePage() {
             episodeNumber: form.episodeNumber
               ? Number(form.episodeNumber)
               : null,
-            languageCode: form.languageCode,
+            ...buildLanguagePayload(form.languages, "fr"),
           },
         });
       }
@@ -451,22 +453,13 @@ export default function NewEpisodePage() {
               }
             />
           </Field>
-          <div className="grid sm:grid-cols-3 gap-4">
-            <Field label="Langue">
-              <select
-                className={inputCls}
-                value={form.languageCode}
-                onChange={(e) =>
-                  setForm({ ...form, languageCode: e.target.value })
-                }
-              >
-                {LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
+          <Field label="Langues de l'épisode">
+            <LanguageMultiSelect
+              value={form.languages}
+              onChange={(next) => setForm((prev) => ({ ...prev, languages: next }))}
+            />
+          </Field>
+          <div className="grid sm:grid-cols-2 gap-4">
             <Field label="Saison">
               <select
                 className={inputCls}

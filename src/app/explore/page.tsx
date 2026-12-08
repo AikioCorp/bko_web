@@ -742,10 +742,11 @@ function ExploreMain() {
         </div>
       </div>
 
-      {/* Grille de tuiles colorées par catégorie et format (quand aucune recherche n'est saisie) */}
+      {/* Grille de tuiles colorées par catégorie et langue (quand aucune recherche n'est saisie) */}
       {!debouncedQ && (
         <ExploreCategoryTiles
           categories={categoriesList}
+          languages={languagesList}
           selectedCategory={selectedCat}
           selectedLang={selectedLang}
           formatFilter={formatFilter}

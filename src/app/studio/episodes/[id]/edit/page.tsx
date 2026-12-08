@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { ChevronLeft, FileText } from "lucide-react";
+import { ChevronLeft, FileText, Youtube, ExternalLink, Trash2, CheckCircle2 } from "lucide-react";
 import { studioApi, formatBytes } from "@/lib/studioApi";
 import {
   Badge,
@@ -16,11 +16,12 @@ import {
 import {
   Field,
   inputCls,
-  LANGUAGES,
   ReviewNotice,
   StatusBadge,
 } from "@/components/studio/bits";
 import { MediaDropzone } from "@/components/media/MediaDropzone";
+import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
+import { buildLanguagePayload, extractLanguageCodes } from "@/lib/languages";
 
 type Source = {
   id: string;
@@ -28,7 +29,10 @@ type Source = {
   sourceType: string;
   provider?: string | null;
   playbackMode: string;
+  externalId?: string | null;
   externalUrl?: string | null;
+  status?: string | null;
+  lastError?: string | null;
   isPrimaryAudio: boolean;
   isPrimaryVideo: boolean;
   durationSeconds?: number | null;
@@ -43,11 +47,14 @@ type Episode = {
   seasonId?: string | null;
   episodeNumber?: number | null;
   languageCode?: string | null;
+  languages?: Array<string | { code?: string; languageCode?: string }>;
+  languageIds?: string[];
+  secondaryLanguageCodes?: string[];
   durationSeconds: number;
   status: string;
   publishedAt?: string | null;
   reviewNote?: string | null;
-  podcast: { id: string; name: string; slug: string };
+  podcast: { id: string; name: string; slug: string; primaryLanguageCode?: string | null };
   mediaSources: Source[];
   _count: { transcripts: number; chapters: number };
 };
@@ -70,12 +77,13 @@ export default function EditEpisodePage() {
     cover: "",
     seasonId: "",
     episodeNumber: "",
-    languageCode: "fr",
+    languages: ["fr"] as string[],
   });
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const [youtubeUrl, setYoutubeUrl] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
   const [linkPreview, setLinkPreview] = useState<Preview | null>(null);
   const [uploadType, setUploadType] = useState<"AUDIO" | "VIDEO">("AUDIO");
@@ -94,8 +102,12 @@ export default function EditEpisodePage() {
         cover: e.cover ?? "",
         seasonId: e.seasonId ?? "",
         episodeNumber: e.episodeNumber?.toString() ?? "",
-        languageCode: e.languageCode ?? "fr",
+        languages: extractLanguageCodes(e, e.podcast?.primaryLanguageCode ?? "fr"),
       });
+      const existingYt = e.mediaSources.find(
+        (m) => m.type === "VIDEO" && m.provider === "YOUTUBE"
+      );
+      setYoutubeUrl(existingYt?.externalUrl ?? "");
       studioApi<Season[]>(`/creator/podcasts/${e.podcastId}/seasons`)
         .then(setSeasons)
         .catch(() => {});
@@ -148,11 +160,34 @@ export default function EditEpisodePage() {
             episodeNumber: form.episodeNumber
               ? Number(form.episodeNumber)
               : null,
-            languageCode: form.languageCode,
+            ...buildLanguagePayload(form.languages, "fr"),
           },
         }),
       "Modifications enregistrées."
     );
+
+  const saveYoutubeLink = () => {
+    const trimmed = youtubeUrl.trim();
+    if (!trimmed) return;
+    return act(async () => {
+      await studioApi(`/creator/episodes/${id}/youtube`, {
+        method: "POST",
+        body: { url: trimmed },
+      });
+    }, "Lien YouTube associé à l'épisode (sans modifier l'audio).");
+  };
+
+  const removeYoutubeLink = () => {
+    if (!window.confirm("Retirer la vidéo YouTube de cet épisode ? La version audio sera conservée.")) {
+      return;
+    }
+    return act(async () => {
+      await studioApi(`/creator/episodes/${id}/youtube`, {
+        method: "DELETE",
+      });
+      setYoutubeUrl("");
+    }, "Vidéo YouTube retirée de l'épisode.");
+  };
 
   const analyse = () =>
     act(async () => {
@@ -371,23 +406,14 @@ export default function EditEpisodePage() {
             disabled={readOnly}
           />
         </Field>
-        <div className="grid sm:grid-cols-3 gap-4">
-          <Field label="Langue">
-            <select
-              className={inputCls}
-              value={form.languageCode}
-              onChange={(e) =>
-                setForm({ ...form, languageCode: e.target.value })
-              }
-              disabled={readOnly}
-            >
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
-          </Field>
+        <Field label="Langues de l'épisode">
+          <LanguageMultiSelect
+            value={form.languages}
+            onChange={(next) => setForm((prev) => ({ ...prev, languages: next }))}
+            disabled={readOnly}
+          />
+        </Field>
+        <div className="grid sm:grid-cols-2 gap-4">
           <Field label="Saison">
             <select
               className={inputCls}
@@ -437,6 +463,115 @@ export default function EditEpisodePage() {
           </Btn>
         )}
       </Card>
+
+      {/* Lien YouTube dédié (fusion Vidéo + Audio) */}
+      {(() => {
+        const youtubeSource = ep.mediaSources.find(
+          (m) => m.type === "VIDEO" && m.provider === "YOUTUBE"
+        );
+        return (
+          <Card className="bg-[#111113] border-[#1F1F23] p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/25 flex items-center justify-center text-red-400 shrink-0">
+                  <Youtube className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="font-bold text-base text-white">
+                    Lien YouTube <span className="text-xs font-normal text-[#71717A]">(version vidéo)</span>
+                  </h2>
+                  <p className="text-xs text-[#A1A1AA]">
+                    Associez ou remplacez la vidéo YouTube officielle de cet épisode sans toucher à la source audio.
+                  </p>
+                </div>
+              </div>
+              {youtubeSource && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Vidéo liée
+                </span>
+              )}
+            </div>
+
+            {youtubeSource && (
+              <div className="rounded-xl bg-[#09090B] border border-[#222227] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  {youtubeSource.externalId && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={`https://i.ytimg.com/vi/${youtubeSource.externalId}/mqdefault.jpg`}
+                      alt="Miniature YouTube"
+                      className="w-20 h-12 rounded-lg object-cover bg-black border border-[#27272A] shrink-0"
+                    />
+                  )}
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="text-xs font-semibold text-white truncate">
+                      {youtubeSource.externalUrl || `Vidéo YouTube (${youtubeSource.externalId})`}
+                    </p>
+                    {youtubeSource.status === "EMBED_BLOCKED" ? (
+                      <p className="text-[11px] text-amber-400">
+                        {youtubeSource.lastError || "Intégration YouTube restreinte par le propriétaire."}
+                      </p>
+                    ) : (
+                      <p className="text-[11px] text-[#71717A]">
+                        Lecteur officiel YouTube actif en parallèle de l&apos;audio.
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {youtubeSource.externalUrl && (
+                    <a
+                      href={youtubeSource.externalUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
+                    >
+                      <span>Ouvrir</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                  {!readOnly && (
+                    <Btn
+                      variant="danger"
+                      className="rounded-xl"
+                      disabled={busy}
+                      onClick={removeYoutubeLink}
+                    >
+                      <Trash2 className="w-3.5 h-3.5 mr-1 inline" />
+                      Retirer
+                    </Btn>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {!readOnly && (
+              <Field
+                label={youtubeSource ? "Remplacer le lien YouTube" : "Lien YouTube"}
+                hint="Ex : https://www.youtube.com/watch?v=... ou https://youtu.be/..."
+              >
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="url"
+                    className={inputCls}
+                    value={youtubeUrl}
+                    onChange={(e) => setYoutubeUrl(e.target.value)}
+                    placeholder="https://www.youtube.com/watch?v=..."
+                  />
+                  <Btn
+                    variant="primary"
+                    className="rounded-xl shrink-0 px-4"
+                    disabled={busy || youtubeUrl.trim().length < 8}
+                    onClick={saveYoutubeLink}
+                  >
+                    {youtubeSource ? "Mettre à jour la vidéo" : "Associer la vidéo"}
+                  </Btn>
+                </div>
+              </Field>
+            )}
+          </Card>
+        );
+      })()}
 
       {/* Sources média */}
       <Card className="bg-[#111113] border-[#1F1F23] p-5 sm:p-6 space-y-4">

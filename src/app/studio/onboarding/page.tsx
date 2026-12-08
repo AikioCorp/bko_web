@@ -18,8 +18,11 @@ import {
   Check
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
+import { buildLanguagePayload, getLanguageLabel } from "@/lib/languages";
 import { fetchApi } from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
+import { CoverImageUploader } from "@/components/media/CoverImageUploader";
 
 interface Category {
   id: string;
@@ -47,6 +50,7 @@ export default function CreatorOnboardingPage() {
     description: "",
     categoryId: "",
     primaryLanguageCode: "fr",
+    languages: ["fr"] as string[],
     countryId: "",
     coverUrl: "",
   });
@@ -126,7 +130,7 @@ export default function CreatorOnboardingPage() {
           name: formData.title.trim(),
           description: formData.description.trim() || `Émission animée par ${formData.displayName.trim()}`,
           countryId: formData.countryId,
-          primaryLanguageCode: formData.primaryLanguageCode,
+          ...buildLanguagePayload(formData.languages, "fr"),
           cover: formData.coverUrl.trim(),
           status: 'DRAFT',
           categoryIds: formData.categoryId ? [formData.categoryId] : [],
@@ -185,12 +189,17 @@ export default function CreatorOnboardingPage() {
           onClick={() => handleFinish(false)} className="text-[#FFBF00] mb-4">
           Activer mon Studio et créer mon émission plus tard
         </Button>
-        {step === 2 && <div className="mb-4">
-          <label htmlFor="creator-cover" className="block text-sm mb-2">Lien de couverture (facultatif pour le brouillon)</label>
-          <input id="creator-cover" type="url" value={formData.coverUrl}
-            onChange={e => setFormData({ ...formData, coverUrl: e.target.value })}
-            placeholder="https://…" className="w-full bg-[#0B0B0B] border border-[#262626] rounded-xl p-3" />
-        </div>}
+        {step === 2 && (
+          <div className="mb-4">
+            <CoverImageUploader
+              label="Logo / Pochette (facultatif pour le brouillon)"
+              value={formData.coverUrl}
+              onChange={(url) => setFormData((prev) => ({ ...prev, coverUrl: url }))}
+              folder="covers"
+              compact
+            />
+          </div>
+        )}
         {step === 2 && <div className="mb-4">
           <label htmlFor="creator-country" className="block text-sm mb-2">Pays de l’émission</label>
           <select id="creator-country" value={formData.countryId}
@@ -292,7 +301,7 @@ export default function CreatorOnboardingPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-[#CCCCCC]">
                     Thématique / Catégorie
@@ -312,18 +321,19 @@ export default function CreatorOnboardingPage() {
 
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-[#CCCCCC]">
-                    Langue principale
+                    Langues de l&apos;émission
                   </label>
-                  <select
-                    value={formData.primaryLanguageCode}
-                    onChange={(e) => setFormData({ ...formData, primaryLanguageCode: e.target.value })}
-                    className="w-full bg-[#0B0B0B] border border-[#262626] focus:border-[#FFBF00] text-white rounded-xl p-3.5 text-xs outline-none cursor-pointer"
-                  >
-                    <option value="bm">Bamanankan (Bambara)</option>
-                    <option value="fr">Français</option>
-                    <option value="en">English</option>
-                    <option value="ff">Fulfulde (Peul)</option>
-                  </select>
+                  <LanguageMultiSelect
+                    compact
+                    value={formData.languages}
+                    onChange={(next) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        languages: next,
+                        primaryLanguageCode: next[0] || "fr",
+                      }))
+                    }
+                  />
                 </div>
               </div>
 
@@ -371,9 +381,9 @@ export default function CreatorOnboardingPage() {
                 <span className="font-bold text-[#FFBF00]">{formData.title}</span>
               </div>
               <div className="flex justify-between text-xs">
-                <span className="text-[#666666]">Langue :</span>
+                <span className="text-[#666666]">Langues :</span>
                 <span className="font-medium text-white">
-                  {formData.primaryLanguageCode === "bm" ? "Bamanankan" : "Français"}
+                  {formData.languages.map((code) => getLanguageLabel(code)).join(", ")}
                 </span>
               </div>
             </div>

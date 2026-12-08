@@ -9,6 +9,8 @@ import useSWR from "swr";
 import { ChevronLeft, Save, Upload, Plus, Trash2, Youtube, Headphones, CheckCircle2, Play, Image as ImageIcon, Loader2, Link2, X, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
+import { buildLanguagePayload, extractLanguageCodes } from "@/lib/languages";
 import dynamic from "next/dynamic";
 
 const ReactPlayer = dynamic(() => import("react-player"), { ssr: false });
@@ -20,15 +22,18 @@ export default function AdminEditEpisodePage() {
 
   const fetcher = (url: string) => adminApi(url).then(res => res.data);
   const { data: episode, mutate, error } = useSWR(`/admin/episodes/${id}`, fetcher);
+  const { data: languagesData } = useSWR("/admin/languages", fetcher);
 
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Form states
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [description, setDescription] = useState("");
-  const [language, setLanguage] = useState("");
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>(["fr"]);
   const [seasonNumber, setSeasonNumber] = useState<number | "">("");
   const [episodeNumber, setEpisodeNumber] = useState<number | "">("");
   const [episodeType, setEpisodeType] = useState("FULL");
@@ -65,7 +70,12 @@ export default function AdminEditEpisodePage() {
       setTitle(episode.title || "");
       setSummary(episode.summary || "");
       setDescription(episode.description || "");
-      setLanguage(episode.languageCode || episode.language || episode.podcast?.primaryLanguageCode || episode.podcast?.language || "fr");
+      setSelectedLanguages(
+        extractLanguageCodes(
+          episode,
+          episode.podcast?.primaryLanguageCode || episode.podcast?.language || "fr"
+        )
+      );
       setSeasonNumber(episode.seasonNumber ?? episode.season?.number ?? "");
       setEpisodeNumber(episode.episodeNumber ?? "");
       setEpisodeType(episode.episodeType || "FULL");
@@ -76,12 +86,14 @@ export default function AdminEditEpisodePage() {
       const aUrl = episode.sources?.audio?.url || episode.audioUrl;
       const aStatus = episode.sources?.audioState || episode.audioStatus;
 
-      if (!previewMode) {
-        if (ytId) setPreviewMode("YOUTUBE");
-        else if (aUrl || aStatus === "READY") setPreviewMode("AUDIO");
-      }
+      setPreviewMode((prev) => {
+        if (prev) return prev;
+        if (ytId) return "YOUTUBE";
+        if (aUrl || aStatus === "READY") return "AUDIO";
+        return null;
+      });
     }
-  }, [episode, previewMode]);
+  }, [episode]);
 
   if (!episode && !error) {
     return <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-[#757575]" /></div>;
@@ -92,28 +104,45 @@ export default function AdminEditEpisodePage() {
 
   const podcast = episode?.podcast;
 
-  const handleSaveInfo = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  const handleSaveInfo = async (
+    overrides?: Partial<{
+      languages: string[];
+      episodeType: string;
+      explicit: boolean;
+    }>
+  ) => {
     setSaving(true);
+    setSaveError(null);
+    setSaveMessage(null);
     try {
-      await adminApi(`/admin/episodes/${id}`, {
+      const nextLanguages = overrides?.languages ?? selectedLanguages;
+      const nextEpisodeType = overrides?.episodeType ?? episodeType;
+      const nextExplicit = overrides?.explicit ?? explicit;
+      const langPayload = buildLanguagePayload(nextLanguages, "fr");
+
+      const res = await adminApi(`/admin/episodes/${id}`, {
         method: "PATCH",
         body: JSON.stringify({
           title,
           summary,
           description,
-          languageCode: language,
+          ...langPayload,
           cover: coverUrl,
           seasonNumber: seasonNumber === "" ? null : Number(seasonNumber),
           episodeNumber: episodeNumber === "" ? null : Number(episodeNumber),
-          episodeType,
-          explicit,
+          episodeType: nextEpisodeType,
+          explicit: nextExplicit,
         }),
       });
-      mutate();
+      if (res?.data) {
+        await mutate(res.data, { revalidate: true });
+      } else {
+        await mutate();
+      }
+      setSaveMessage("Modifications enregistrées.");
     } catch (err: any) {
       console.error(err);
-      alert(err.message || "Erreur lors de l'enregistrement");
+      setSaveError(err.message || "Erreur lors de l'enregistrement");
     } finally {
       setSaving(false);
     }
@@ -261,7 +290,7 @@ export default function AdminEditEpisodePage() {
   // Conditions de publication
   const hasTitle = !!title.trim() && title.trim() !== "Nouvel épisode";
   const hasPodcast = !!podcast;
-  const hasLanguage = !!language.trim();
+  const hasLanguage = selectedLanguages.length > 0;
   const canPublish = hasTitle && hasPodcast && hasLanguage && hasSource && !audioProcessing;
 
   return (
@@ -302,36 +331,71 @@ export default function AdminEditEpisodePage() {
 
           {/* 1. Informations de l'épisode */}
           <div className="bg-[#171717] border border-[#2A2A2A] rounded-xl p-6">
-            <h2 className="text-lg font-bold text-white mb-6">1. Informations de l'épisode</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+              <h2 className="text-lg font-bold text-white">1. Informations de l&apos;épisode</h2>
+              <AdminAction permission="catalog.edit">
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={saving}
+                  onClick={() => handleSaveInfo()}
+                  className="bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold text-xs"
+                >
+                  {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <Save className="w-3.5 h-3.5 mr-1.5" />}
+                  {saving ? "Enregistrement..." : "Enregistrer"}
+                </Button>
+              </AdminAction>
+            </div>
+            {saveError && (
+              <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/25 text-xs text-red-400">
+                {saveError}
+              </div>
+            )}
+            {saveMessage && (
+              <div className="mb-4 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-400">
+                {saveMessage}
+              </div>
+            )}
 
             <div className="space-y-5">
               <div>
                 <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Titre *</label>
-                <input type="text" value={title} onChange={e => setTitle(e.target.value)} onBlur={handleSaveInfo} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" />
+                <input type="text" value={title} onChange={e => setTitle(e.target.value)} onBlur={() => handleSaveInfo()} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Résumé court</label>
-                <input type="text" value={summary} onChange={e => setSummary(e.target.value)} onBlur={handleSaveInfo} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" placeholder="Utilisé dans les cartes (optionnel)" />
+                <input type="text" value={summary} onChange={e => setSummary(e.target.value)} onBlur={() => handleSaveInfo()} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" placeholder="Utilisé dans les cartes (optionnel)" />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Description</label>
-                <textarea value={description} onChange={e => setDescription(e.target.value)} onBlur={handleSaveInfo} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white h-32 resize-y" placeholder="Présentation complète, liens et intervenants" />
+                <textarea value={description} onChange={e => setDescription(e.target.value)} onBlur={() => handleSaveInfo()} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white h-32 resize-y" placeholder="Présentation complète, liens et intervenants" />
               </div>
 
-              <div className="grid grid-cols-2 gap-5">
+              <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Langue principale</label>
-                  <select value={language} onChange={e => { setLanguage(e.target.value); handleSaveInfo(); }} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white appearance-none">
-                    <option value="fr">Français</option>
-                    <option value="bm">Bamanankan (Bambara)</option>
-                    <option value="en">English</option>
-                  </select>
+                  <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Langues de l&apos;épisode</label>
+                  <LanguageMultiSelect
+                    value={selectedLanguages}
+                    options={languagesData}
+                    onChange={(next) => {
+                      setSelectedLanguages(next);
+                      void handleSaveInfo({ languages: next });
+                    }}
+                  />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Type d'épisode</label>
-                  <select value={episodeType} onChange={e => { setEpisodeType(e.target.value); handleSaveInfo(); }} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white appearance-none">
+                  <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Type d&apos;épisode</label>
+                  <select
+                    value={episodeType}
+                    onChange={e => {
+                      const nextType = e.target.value;
+                      setEpisodeType(nextType);
+                      void handleSaveInfo({ episodeType: nextType });
+                    }}
+                    className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white appearance-none"
+                  >
                     <option value="FULL">Épisode complet</option>
                     <option value="TRAILER">Bande-annonce</option>
                     <option value="BONUS">Bonus</option>
@@ -342,16 +406,16 @@ export default function AdminEditEpisodePage() {
               <div className="grid grid-cols-2 gap-5">
                 <div>
                   <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Saison (opt.)</label>
-                  <input type="number" value={seasonNumber} onChange={e => setSeasonNumber(e.target.value ? Number(e.target.value) : "")} onBlur={handleSaveInfo} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" />
+                  <input type="number" value={seasonNumber} onChange={e => setSeasonNumber(e.target.value ? Number(e.target.value) : "")} onBlur={() => handleSaveInfo()} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Numéro (opt.)</label>
-                  <input type="number" value={episodeNumber} onChange={e => setEpisodeNumber(e.target.value ? Number(e.target.value) : "")} onBlur={handleSaveInfo} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" />
+                  <input type="number" value={episodeNumber} onChange={e => setEpisodeNumber(e.target.value ? Number(e.target.value) : "")} onBlur={() => handleSaveInfo()} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" />
                 </div>
               </div>
 
               <div className="pt-2 flex items-center gap-3">
-                <input type="checkbox" id="explicit" checked={explicit} onChange={e => { setExplicit(e.target.checked); handleSaveInfo(); }} className="w-4 h-4 bg-[#0B0B0B] border-[#2A2A2A] rounded accent-[#FFBF00]" />
+                <input type="checkbox" id="explicit" checked={explicit} onChange={e => { const nextExplicit = e.target.checked; setExplicit(nextExplicit); void handleSaveInfo({ explicit: nextExplicit }); }} className="w-4 h-4 bg-[#0B0B0B] border-[#2A2A2A] rounded accent-[#FFBF00]" />
                 <label htmlFor="explicit" className="text-sm text-white">Contenu explicite (langage injurieux, etc.)</label>
               </div>
             </div>

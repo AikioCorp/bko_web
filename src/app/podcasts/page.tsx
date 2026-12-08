@@ -10,6 +10,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { matchesLanguage, normalizeLanguage } from "@/lib/catalog-filters";
 import { scoreCandidate } from "@/lib/search-utils";
 import { decodeHtmlEntities } from "@/lib/utils";
+import { extractLanguageCodes, getLanguageLabel } from "@/lib/languages";
 import SuggestBanner from "@/components/ui/SuggestBanner";
 
 const fetcher = (url: string) => fetchApi(url).then((r) => r.data);
@@ -20,9 +21,11 @@ function PodcastsCatalogContent() {
   const searchParams = useSearchParams();
   const selectedLanguage = normalizeLanguage(searchParams.get("lang"));
   const setSelectedLanguage = (code: string) => {
+    const normalized = normalizeLanguage(code);
     const params = new URLSearchParams(searchParams.toString());
-    if (code === "ALL") params.delete("lang"); else params.set("lang", code);
-    router.replace(`/podcasts${params.size ? `?${params}` : ""}`, { scroll: false });
+    if (normalized === "ALL") params.delete("lang"); else params.set("lang", normalized);
+    const qs = params.toString();
+    router.replace(qs ? `/podcasts?${qs}` : "/podcasts", { scroll: false });
   };
 
   const { data, isLoading, error } = useSWR(`/podcasts?limit=60${selectedLanguage !== "ALL" ? `&language=${encodeURIComponent(selectedLanguage)}` : ""}`, fetcher);
@@ -127,7 +130,13 @@ function PodcastsCatalogContent() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           {filtered.map((podcast: any) => {
             const badgeLabel = podcast.categories?.[0]?.category?.name || "Podcast";
-            const languageLabel = podcast.primaryLanguage?.nativeName || podcast.primaryLanguage?.name || podcast.primaryLanguageCode || "FR";
+            const podcastLangCodes = extractLanguageCodes(podcast, "fr");
+            const languageLabel =
+              podcastLangCodes.length > 1
+                ? podcastLangCodes.map((c) => c.toUpperCase()).join(" · ")
+                : podcast.primaryLanguage?.nativeName ||
+                  podcast.primaryLanguage?.name ||
+                  getLanguageLabel(podcastLangCodes[0] || "fr");
             const authorLabel = podcast.organization?.name || podcast.country?.name || "Bamako Podcast";
             const episodesCount = podcast._count?.episodes ?? 0;
             const coverSrc = podcast.cover || "/images/default-cover.jpg";

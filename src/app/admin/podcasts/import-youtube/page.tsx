@@ -24,8 +24,12 @@ import {
   Plus,
   Sliders,
   ChevronLeft,
+  GitMerge,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
+import { buildLanguagePayload } from "@/lib/languages";
+import { CoverImageUploader } from "@/components/media/CoverImageUploader";
 
 export default function AdminYoutubeImportPage() {
   const router=useRouter();
@@ -44,7 +48,7 @@ export default function AdminYoutubeImportPage() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [cover, setCover] = useState("");
-  const [languageCode, setLanguageCode] = useState("fr");
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>(["fr"]);
   const [countryId, setCountryId] = useState("");
   const [autoSyncFuture,setAutoSyncFuture]=useState(true);
   const [initialImportMode,setInitialImportMode]=useState<"SELECT"|"FUTURE_ONLY">("SELECT");
@@ -152,10 +156,19 @@ export default function AdminYoutubeImportPage() {
   };
   useEffect(()=>{
     const query=new URLSearchParams(window.location.search);
-    if(query.get("archives")!=="1"||archivesOpened.current)return;
-    const id=query.get("podcastId");const channel=channelsData?.find((c:any)=>c.podcastId===id);
-    if(channel){archivesOpened.current=true;void openArchives(channel);}
-  },[channelsData]);
+    const qPodcastId=query.get("podcastId");
+    if(query.get("archives")==="1"){
+      if(archivesOpened.current)return;
+      const channel=channelsData?.find((c:any)=>c.podcastId===qPodcastId);
+      if(channel){archivesOpened.current=true;void openArchives(channel);}
+      return;
+    }
+    if(qPodcastId && !existingPodcastId){
+      setTargetMode("existing");
+      setExistingPodcastId(qPodcastId);
+      setActiveTab("new");
+    }
+  },[channelsData, existingPodcastId]);
 
   const handleLaunchImport = async () => {
     if (!previewData) return;
@@ -181,7 +194,7 @@ export default function AdminYoutubeImportPage() {
         payload.name = name.trim();
         payload.description = description.trim();
         payload.cover = cover.trim();
-        payload.languageCode = languageCode;
+        Object.assign(payload, buildLanguagePayload(selectedLanguages, "fr"));
         payload.countryId = countryId;
         payload.categoryIds = selectedCategoryIds;
       }
@@ -521,30 +534,34 @@ export default function AdminYoutubeImportPage() {
                     </select>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                    <div className="space-y-1">
-                      <label className="text-gray-400">Nom de l'émission :</label>
-                      <input
-                        type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        className="w-full bg-[#111111] border border-[#222222] text-white px-3 py-2 rounded-lg outline-none"
-                      />
+                  <div className="space-y-4 pt-2">
+                    <div className="space-y-4">
+                      <div className="space-y-1">
+                        <label className="text-gray-400">Nom de l&apos;émission :</label>
+                        <input
+                          type="text"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          className="w-full bg-[#111111] border border-[#222222] text-white px-3 py-2 rounded-lg outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-gray-400 block">Langues de l&apos;émission :</label>
+                        <LanguageMultiSelect
+                          compact
+                          value={selectedLanguages}
+                          options={languages}
+                          onChange={setSelectedLanguages}
+                        />
+                      </div>
                     </div>
-                    <div className="space-y-1">
-                      <label className="text-gray-400">Langue principale :</label>
-                      <select
-                        value={languageCode}
-                        onChange={(e) => setLanguageCode(e.target.value)}
-                        className="w-full bg-[#111111] border border-[#222222] text-white px-3 py-2 rounded-lg outline-none"
-                      >
-                        {languages.map((l: any) => (
-                          <option key={l.code} value={l.code}>
-                            {l.name} ({l.code})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                    <CoverImageUploader
+                      label="Logo / Image de couverture"
+                      value={cover}
+                      onChange={setCover}
+                      folder="covers"
+                      compact
+                    />
                   </div>
                 )}
 
@@ -576,7 +593,7 @@ export default function AdminYoutubeImportPage() {
               {/* Liste des vidéos sélectionnables */}
               <div className="space-y-3">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs border-b border-[#222222] pb-4">
-                  <div className="md:col-span-2 space-y-3"><label className="block text-sm">Publications recherchées<select value={discoveryMode} onChange={e=>{const mode=e.target.value;setDiscoveryMode(mode);setExcludeShorts(mode==="STANDARD");setSelectedVideoIds(previous=>new Set(Array.from(previous).filter(id=>{const item=(previewData.videos||previewData.items||[]).find((v:any)=>(v.videoId||v.youtubeVideoId)===id);return item&&(mode==="ALL"||(mode==="SHORTS"?item.isLikelyShort:!item.isLikelyShort));})));}} className="ml-3 rounded-lg bg-[#222] p-2"><option value="STANDARD">Vidéos hors Shorts présumés</option><option value="SHORTS">Shorts présumés</option><option value="ALL">Toutes les publications</option></select></label><p className="text-sm text-[#A0A0A0]">{previewData.note}</p><p className="text-gray-400">{(previewData.videos||previewData.items||[]).length} publications parcourues · {(previewData.videos||previewData.items||[]).filter(matchesDiscovery).length} correspondantes · {(previewData.videos||previewData.items||[]).filter((i:any)=>!matchesDiscovery(i)).length} hors filtre · {(previewData.videos||previewData.items||[]).filter((i:any)=>matchesDiscovery(i)&&i.embeddable!==false&&!i.alreadyImported&&!i.isAlreadyImported).length} admissibles · {selectedVideoIds.size} sélectionnées</p><p className="text-gray-500">Identification indicative des Shorts. Chaque chargement parcourt au maximum 5 pages pour trouver 20 vidéos correspondantes. Les nouvelles vidéos restent à sélectionner.</p></div>{archivesMode&&<p className="text-sm text-[#FFBF00]">Cet import conserve les réglages actuels de la chaîne. Les vidéos déjà présentes seront ignorées.</p>}
+                  <div className="md:col-span-2 space-y-3"><label className="block text-sm">Publications recherchées<select value={discoveryMode} onChange={e=>{const mode=e.target.value;setDiscoveryMode(mode);setExcludeShorts(mode==="STANDARD");setSelectedVideoIds(previous=>new Set(Array.from(previous).filter(id=>{const item=(previewData.videos||previewData.items||[]).find((v:any)=>(v.videoId||v.youtubeVideoId)===id);return item&&(mode==="ALL"||(mode==="SHORTS"?item.isLikelyShort:!item.isLikelyShort));})));}} className="ml-3 rounded-lg bg-[#222] p-2"><option value="STANDARD">Vidéos hors Shorts présumés</option><option value="SHORTS">Shorts présumés</option><option value="ALL">Toutes les publications</option></select></label><p className="text-sm text-[#A0A0A0]">{previewData.note}</p><p className="text-gray-400">{(previewData.videos||previewData.items||[]).length} publications parcourues · {(previewData.videos||previewData.items||[]).filter(matchesDiscovery).length} correspondantes · {(previewData.videos||previewData.items||[]).filter((i:any)=>!matchesDiscovery(i)).length} hors filtre · {(previewData.videos||previewData.items||[]).filter((i:any)=>matchesDiscovery(i)&&i.embeddable!==false&&!i.alreadyImported&&!i.isAlreadyImported).length} admissibles{(previewData.videos||previewData.items||[]).some((i:any)=>i.willMergeWithAudio) ? ` · ${(previewData.videos||previewData.items||[]).filter((i:any)=>i.willMergeWithAudio).length} fusion(s) audio` : ""} · {selectedVideoIds.size} sélectionnées</p><p className="text-gray-500">Identification indicative des Shorts. Chaque chargement parcourt au maximum 5 pages pour trouver 20 vidéos correspondantes. Les nouvelles vidéos restent à sélectionner.</p></div>{archivesMode&&<p className="text-sm text-[#FFBF00]">Cet import conserve les réglages actuels de la chaîne. Les vidéos déjà présentes seront ignorées.</p>}
                   {previewData.nextPageToken&&<button type="button" disabled={loadingMore} onClick={()=>void loadMoreVideos()} className="text-sm text-[#FFBF00]">{loadingMore?"Chargement…":"Charger davantage de publications correspondantes"}</button>}
                   <label className="block text-sm">Import initial<select disabled={archivesMode} value={initialImportMode} onChange={e=>setInitialImportMode(e.target.value as any)} className="ml-3 rounded-lg bg-[#222] p-2"><option value="SELECT">Importer les vidéos sélectionnées</option><option value="FUTURE_ONLY">Aucune ancienne vidéo, prochaines publications uniquement</option></select></label>
                   <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={archivesMode} checked={autoSyncFuture} onChange={e=>setAutoSyncFuture(e.target.checked)}/>Importer automatiquement les prochaines publications</label>
@@ -645,7 +662,7 @@ export default function AdminYoutubeImportPage() {
                           )}
                           <div className="min-w-0">
                             <p className="font-bold text-white truncate max-w-lg">{item.title}</p>
-                            <div className="flex items-center gap-2 text-[11px] text-gray-500">
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] text-gray-500 mt-0.5">
                               <span>
                                 {item.publishedAt ? new Date(item.publishedAt).toLocaleDateString("fr-FR") : "Date inconnue"}
                               </span>
@@ -662,6 +679,21 @@ export default function AdminYoutubeImportPage() {
                               ) : (
                                 <span className="text-[10px] bg-emerald-950/50 text-emerald-400 border border-emerald-800/40 px-1.5 py-0.5 rounded font-bold">
                                   Standard
+                                </span>
+                              )}
+                              {item.willMergeWithAudio && (
+                                <span
+                                  title={
+                                    item.matchedEpisodeTitle
+                                      ? `Fusion avec l'épisode audio : ${item.matchedEpisodeTitle}`
+                                      : "Sera fusionnée avec un épisode audio existant"
+                                  }
+                                  className="inline-flex items-center gap-1 text-[10px] bg-sky-500/15 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded font-semibold max-w-xs truncate"
+                                >
+                                  <GitMerge className="w-3 h-3 shrink-0" />
+                                  <span className="truncate">
+                                    Fusion audio{item.matchedEpisodeTitle ? ` : ${item.matchedEpisodeTitle}` : ""}
+                                  </span>
                                 </span>
                               )}
                             </div>

@@ -524,11 +524,39 @@ function HomeContent() {
 
   const fetcher = (url: string) => fetchApi(url).then((json) => json.data);
   const { data: historyData } = useSWR(user ? "/me/continue-listening" : null, fetcher);
+  const homeLangQuery =
+    langFilter !== "ALL"
+      ? `&lang=${encodeURIComponent(langFilter)}&language=${encodeURIComponent(langFilter)}`
+      : "";
   const { data: homeData, isLoading, mutate: mutateHome } = useSWR(
-    [`${API_BASE_URL}/home?country=all&category=${selectedCategory}`, user?.id || "anon"],
-    () => fetcher(`/home?country=all&category=${selectedCategory}`)
+    [`${API_BASE_URL}/home?country=all&category=${selectedCategory}${homeLangQuery}`, user?.id || "anon"],
+    () => fetcher(`/home?country=all&category=${selectedCategory}${homeLangQuery}`)
+  );
+  const { data: langPodcastsData, isLoading: isLoadingLangPodcasts } = useSWR(
+    langFilter !== "ALL"
+      ? `/podcasts?limit=24&language=${encodeURIComponent(langFilter)}${selectedCategory !== "all" ? `&category=${encodeURIComponent(selectedCategory)}` : ""}`
+      : null,
+    fetcher
+  );
+  const { data: langEpisodesData, isLoading: isLoadingLangEpisodes } = useSWR(
+    langFilter !== "ALL"
+      ? `/episodes/catalog?limit=24&lang=${encodeURIComponent(langFilter)}${selectedCategory !== "all" ? `&category=${encodeURIComponent(selectedCategory)}` : ""}`
+      : null,
+    fetcher
   );
   const { data: catData } = useSWR(`${API_BASE_URL}/categories`, fetcher);
+
+  const resetLanguageFilter = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("lang");
+    try {
+      localStorage.removeItem("bko-catalog-lang");
+    } catch {
+      // Ignorer
+    }
+    const qs = params.toString();
+    router.push(qs ? `/?${qs}` : "/", { scroll: false });
+  };
 
   useEffect(() => {
     if (homeData?.feed) {
@@ -544,7 +572,7 @@ function HomeContent() {
     setFeedError(null);
     try {
       const res = await fetcher(
-        `/home/feed?country=all&category=${selectedCategory}&cursor=${feedCursor}&limit=12`
+        `/home/feed?country=all&category=${selectedCategory}${homeLangQuery}&cursor=${feedCursor}&limit=12`
       );
       if (res?.items) {
         setFeedItems((prev) => {
@@ -639,8 +667,27 @@ function HomeContent() {
     })),
   };
 
+  const langCatalogPodcasts: any[] =
+    langFilter === "ALL"
+      ? []
+      : Array.isArray(langPodcastsData)
+      ? langPodcastsData
+      : Array.isArray(langPodcastsData?.items)
+      ? langPodcastsData.items
+      : [];
+
+  const langCatalogEpisodes: any[] =
+    langFilter === "ALL"
+      ? []
+      : Array.isArray(langEpisodesData)
+      ? langEpisodesData
+      : Array.isArray(langEpisodesData?.items)
+      ? langEpisodesData.items
+      : [];
+
   const suggestionEpisodes = [
     ...(data.latestEpisodes || []),
+    ...langCatalogEpisodes.filter(visibleEpisode),
     ...feedItems.filter((item: any) => visibleEpisode(item.episode || item)),
     ...(data.sections || [])
       .filter((section: any) => section.type === "EPISODE_ROW")
@@ -651,8 +698,12 @@ function HomeContent() {
   });
 
   const { heroEpisode, trending } = data;
-  const latestEpisodes = (data.latestEpisodes || []).filter((ep: any) =>
-    matchesLanguage(ep, langFilter)
+  const latestEpisodes = Array.from(
+    new Map(
+      [...(data.latestEpisodes || []), ...langCatalogEpisodes]
+        .filter((ep: any) => ep?.id && visibleEpisode(ep))
+        .map((ep: any) => [ep.id, ep])
+    ).values()
   );
   const categoriesList = catData || [];
 
@@ -671,7 +722,7 @@ function HomeContent() {
   const continueSection = (data.sections || []).find(
     (sec: any) => sec.slug === "continue-listening" && sec.items?.length > 0
   );
-  const resumeItems =
+  const resumeItems = (
     continueSection?.items?.length > 0
       ? continueSection.items
       : user && historyData?.length > 0
@@ -680,18 +731,24 @@ function HomeContent() {
           positionSeconds: h.positionSeconds,
           completed: h.completed,
         }))
-      : [];
+      : []
+  ).filter((item: any) => visibleEpisode(item.episode || item));
 
-  // Top Émissions numéroté : trending podcasts ou fallback sur les étagères/sections podcasts
-  const topShowsList =
-    trending && trending.length > 0
-      ? trending
-      : [
-          ...(data.sections || [])
-            .filter((sec: any) => sec.type === "PODCAST_ROW")
-            .flatMap((sec: any) => (sec.items || []).map((it: any) => it.podcast || it)),
-          ...(data.categoryShelves || []).flatMap((shelf: any) => shelf.podcasts || []),
-        ].filter(visiblePodcast);
+  // Top Émissions numéroté : trending podcasts ou fallback sur les étagères/sections podcasts + catalogue filtré par langue
+  const topShowsList = Array.from(
+    new Map(
+      [
+        ...(trending || []),
+        ...langCatalogPodcasts,
+        ...(data.sections || [])
+          .filter((sec: any) => sec.type === "PODCAST_ROW")
+          .flatMap((sec: any) => (sec.items || []).map((it: any) => it.podcast || it)),
+        ...(data.categoryShelves || []).flatMap((shelf: any) => shelf.podcasts || []),
+      ]
+        .filter((pod: any) => pod && (pod.id || pod.slug) && visiblePodcast(pod))
+        .map((pod: any) => [String(pod.id || pod.slug), pod])
+    ).values()
+  );
 
   // Émissions récentes (depuis Reprendre l'écoute) pour les cartes raccourcis façon Spotify
   const recentShows = resumeItems
@@ -707,11 +764,37 @@ function HomeContent() {
   );
 
   // Déduplication du flux continu par rapport aux blocs supérieurs Pour toi & Tendances
-  const dedupedFeedItems = feedItems.filter((item: any) => {
-    const ep = item.episode || item;
-    if (!ep || !visibleEpisode(ep)) return false;
-    return !topEpisodeIds.has(ep.id);
-  });
+  const dedupedFeedItems = Array.from(
+    new Map(
+      [
+        ...feedItems,
+        ...langCatalogEpisodes.map((ep: any) => ({ episode: ep })),
+      ]
+        .filter((item: any) => {
+          const ep = item.episode || item;
+          if (!ep?.id || !visibleEpisode(ep)) return false;
+          return !topEpisodeIds.has(ep.id);
+        })
+        .map((item: any) => {
+          const ep = item.episode || item;
+          return [ep.id, item];
+        })
+    ).values()
+  );
+
+  const activeLangLabel =
+    langFilter === "fr"
+      ? "Français"
+      : langFilter === "bm"
+      ? "Bamanankan"
+      : langFilter === "en"
+      ? "English"
+      : langFilter === "ff"
+      ? "Fulfulde"
+      : langFilter.toUpperCase();
+  const isLangCatalogLoading = langFilter !== "ALL" && (isLoadingLangPodcasts || isLoadingLangEpisodes);
+  const hasAnyLangResults =
+    topShowsList.length > 0 || latestEpisodes.length > 0 || dedupedFeedItems.length > 0 || dynamicSections.length > 0;
 
   const getCategoryIcon = (name: string) => {
     const n = name.toLowerCase();
@@ -736,6 +819,49 @@ function HomeContent() {
       />
 
       <div className="px-4 md:px-10 space-y-12 pt-8">
+        {/* Bandeau de filtre langue actif */}
+        {langFilter !== "ALL" && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FFBF00]/30 bg-[#17140A] px-4 py-3 text-xs">
+            <div className="flex items-center gap-2.5 text-white">
+              <Globe className="w-4 h-4 text-[#FFBF00] shrink-0" />
+              <span>
+                Langue sélectionnée : <strong className="text-[#FFBF00]">{activeLangLabel}</strong>
+                {!isLangCatalogLoading && (
+                  <span className="text-[#A0A0A0] ml-2">
+                    ({topShowsList.length} émission{topShowsList.length > 1 ? "s" : ""} · {latestEpisodes.length} épisode{latestEpisodes.length > 1 ? "s" : ""})
+                  </span>
+                )}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={resetLanguageFilter}
+              className="px-3 py-1 rounded-full bg-[#242014] hover:bg-[#FFBF00] text-[#FFBF00] hover:text-[#0B0B0B] font-bold transition-colors"
+            >
+              Afficher toutes les langues
+            </button>
+          </div>
+        )}
+
+        {langFilter !== "ALL" && !isLangCatalogLoading && !hasAnyLangResults && (
+          <div className="py-12 px-6 rounded-2xl bg-[#121212] border border-[#222222] text-center space-y-3">
+            <Globe className="w-8 h-8 text-[#666666] mx-auto" />
+            <h3 className="text-base font-bold text-white">
+              Aucun contenu trouvé en {activeLangLabel}
+            </h3>
+            <p className="text-sm text-[#8E8E8E] max-w-md mx-auto">
+              Aucune émission ou épisode publié ne correspond encore à cette langue.
+            </p>
+            <button
+              type="button"
+              onClick={resetLanguageFilter}
+              className="px-5 py-2.5 bg-[#FFBF00] text-[#0B0B0B] font-extrabold text-xs rounded-full hover:bg-[#E5AB00] transition-colors"
+            >
+              Voir tout le catalogue
+            </button>
+          </div>
+        )}
+
         {/* 1b. Grille de raccourcis 1 clic vers les 6 émissions récentes/populaires */}
         <QuickAccessShowsGrid recentShows={recentShows} popularShows={topShowsList} />
 
@@ -1006,11 +1132,12 @@ function HomeContent() {
               </p>
             </div>
             <Link
-              href={
-                selectedCategory === "all"
-                  ? "/explore?view=episodes"
-                  : `/explore?view=episodes&category=${selectedCategory}`
-              }
+              href={(() => {
+                const p = new URLSearchParams({ view: "episodes" });
+                if (selectedCategory !== "all") p.set("category", selectedCategory);
+                if (langFilter !== "ALL") p.set("lang", langFilter);
+                return `/explore?${p.toString()}`;
+              })()}
               className="text-xs font-bold text-[#FFBF00] hover:underline shrink-0 px-1.5 py-1"
             >
               Tout explorer

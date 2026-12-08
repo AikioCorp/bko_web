@@ -44,6 +44,20 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
 
   useEffect(() => setMounted(true), []);
 
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.lang = activeLang === "ALL" ? "fr" : activeLang;
+    try {
+      if (activeLang === "ALL") {
+        localStorage.removeItem("bko-catalog-lang");
+      } else {
+        localStorage.setItem("bko-catalog-lang", activeLang);
+      }
+    } catch {
+      // Ignorer si le stockage local est indisponible
+    }
+  }, [activeLang]);
+
   useEffect(() => { setSearchQuery(searchParams.get("q") || ""); }, [searchParams]);
 
   // Fermer le panneau de recherche lors d'un changement de page
@@ -118,8 +132,15 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
     const params = new URLSearchParams(searchParams.toString());
     if (normalized === "ALL") params.delete("lang"); else params.set("lang", normalized);
     params.delete("offset"); params.delete("page");
+    try {
+      if (normalized === "ALL") localStorage.removeItem("bko-catalog-lang");
+      else localStorage.setItem("bko-catalog-lang", normalized);
+    } catch {
+      // Ignorer si le stockage local est indisponible
+    }
     const destination = ["/", "/explore", "/podcasts"].includes(pathname || "") ? pathname : "/explore";
-    router.push(`${destination}${params.size ? `?${params}` : ""}`, { scroll: false });
+    const qs = params.toString();
+    router.push(qs ? `${destination}?${qs}` : destination, { scroll: false });
   };
 
   const handleSelectSuggestion = (term: string) => {

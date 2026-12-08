@@ -1,6 +1,8 @@
 "use client";
-import { AdminPageAccess } from "@/components/admin/AdminAccess";
-import { AdminAction } from "@/components/admin/AdminAccess";
+import { AdminPageAccess, AdminAction, useAdminAccess } from "@/components/admin/AdminAccess";
+import { hasPermission } from "@/lib/admin-permissions";
+import { CoverImageUploader, uploadImageFile } from "@/components/media/CoverImageUploader";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -37,17 +39,27 @@ import {
   UserCheck,
   X,
   ArrowRightLeft,
-  Crown
+  Crown,
+  Camera,
+  UploadCloud,
+  Youtube
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LanguageBadges, LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
+import { buildLanguagePayload, extractLanguageCodes, getLanguageLabel } from "@/lib/languages";
 import useSWR from "swr";
 import { adminApi } from "@/lib/api";
 
-const TABS = ["Épisodes", "Sources RSS", "Équipe", "Historique", "Informations", "Paramètres"];
+const TABS = ["Épisodes", "Sources RSS", "YouTube", "Équipe", "Historique", "Informations", "Paramètres"];
 
 export default function AdminPodcastDetailsPage() {
   const { id } = useParams();
   const router = useRouter();
+  const { access } = useAdminAccess();
+  const canEdit = hasPermission(access, "catalog.edit");
+  const headerCoverInputRef = useRef<HTMLInputElement | null>(null);
+  const [isUploadingHeaderCover, setIsUploadingHeaderCover] = useState(false);
+  const [coverFeedback, setCoverFeedback] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState("Épisodes");
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -76,6 +88,12 @@ export default function AdminPodcastDetailsPage() {
   const { data: categories } = useSWR('/admin/categories', (url: string) => adminApi(url).then((res: any) => res.data || []));
   const { data: languages } = useSWR('/admin/languages', (url: string) => adminApi(url).then((res: any) => res.data || []));
   const { data: organizations } = useSWR('/admin/organizations', (url: string) => adminApi(url).then((res: any) => res.data || []));
+  const { data: ytChannel, isLoading: isLoadingYt, mutate: mutateYt } = useSWR(
+    id ? `/admin/podcasts/${id}/youtube` : null,
+    (url: string) => adminApi(url).then((res: any) => (res?.success ? res.data : null)).catch(() => null)
+  );
+  const [isSyncingYt, setIsSyncingYt] = useState(false);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const { data: teamMembersData, mutate: mutateTeamMembers, isLoading: isLoadingTeam } = useSWR(
     id && (activeTab === "Équipe" || activeTab === "Paramètres") ? `/admin/podcasts/${id}/members` : null,
     (url: string) => adminApi(url).then((res: any) => res.data || [])
@@ -118,29 +136,48 @@ export default function AdminPodcastDetailsPage() {
   const [editData, setEditData] = useState<any>({});
   const [isEditingInfo, setIsEditingInfo] = useState(false);
 
+  const buildInitialEditData = (source: any) => {
+    const langs = extractLanguageCodes(source, "fr");
+    return {
+      name: source.name || "",
+      description: source.description || "",
+      shortDescription: source.shortDescription || "",
+      cover: source.cover || "",
+      banner: source.banner || "",
+      primaryLanguageCode: langs[0] || "fr",
+      secondaryLanguageCodes: langs.slice(1),
+      languages: langs,
+      countryId: source.countryId || "",
+      website: source.website || "",
+      status: source.status || "DRAFT",
+      categoryIds: source.categories?.map((c: any) => c.categoryId) || [],
+      organizationId: source.organizationId || "",
+      ownershipStatus: source.ownershipStatus || "UNCLAIMED",
+      managedByBamakoPodcast: source.managedByBamakoPodcast ?? true,
+      isOfficial: source.isOfficial ?? false,
+      redirectUrl: source.redirectUrl || ""
+    };
+  };
+
   useEffect(() => {
     if (raw) {
-      setEditData({
-        name: raw.name || "",
-        description: raw.description || "",
-        shortDescription: raw.shortDescription || "",
-        primaryLanguageCode: raw.primaryLanguageCode || "",
-        countryId: raw.countryId || "",
-        website: raw.website || "",
-        status: raw.status || "DRAFT",
-        categoryIds: raw.categories?.map((c: any) => c.categoryId) || [],
-        organizationId: raw.organizationId || "",
-        ownershipStatus: raw.ownershipStatus || "UNCLAIMED",
-        managedByBamakoPodcast: raw.managedByBamakoPodcast ?? true,
-        isOfficial: raw.isOfficial ?? false,
-        redirectUrl: raw.redirectUrl || ""
-      });
+      setEditData(buildInitialEditData(raw));
       setHasUnsavedChanges(false);
     }
   }, [raw]);
 
-  const handleChange = (field: string, value: string) => {
+  const handleChange = (field: string, value: any) => {
     setEditData((prev: any) => ({ ...prev, [field]: value }));
+    setHasUnsavedChanges(true);
+  };
+
+  const handleLanguagesChange = (next: string[]) => {
+    setEditData((prev: any) => ({
+      ...prev,
+      languages: next,
+      primaryLanguageCode: next[0] || "fr",
+      secondaryLanguageCodes: next.slice(1),
+    }));
     setHasUnsavedChanges(true);
   };
 
@@ -156,24 +193,54 @@ export default function AdminPodcastDetailsPage() {
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-    const handlePublish = async () => {
+  const handleQuickCoverUpload = async (file: File) => {
+    if (!id || !canEdit || isUploadingHeaderCover) return;
+    setIsUploadingHeaderCover(true);
+    setErrorMsg(null);
+    setCoverFeedback(null);
+    try {
+      const publicUrl = await uploadImageFile(file, "covers");
+      const nextPayload = { ...editData, cover: publicUrl };
+      const res = await adminApi(`/admin/podcasts/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(nextPayload),
+      });
+      if (!res.success) {
+        throw new Error(res.message || "Erreur lors de l'enregistrement du logo.");
+      }
+      setEditData((prev: any) => ({ ...prev, cover: publicUrl }));
+      setCoverFeedback("Logo de l'émission mis à jour.");
+      setTimeout(() => setCoverFeedback(null), 3500);
+      await mutate();
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Impossible de mettre à jour le logo.");
+    } finally {
+      setIsUploadingHeaderCover(false);
+      if (headerCoverInputRef.current) headerCoverInputRef.current.value = "";
+    }
+  };
+
+  const handlePublish = async () => {
     if (!id) return;
     setIsSaving(true);
     setErrorMsg(null);
+    setSuccessMsg(null);
     try {
+      const langPayload = buildLanguagePayload(editData.languages || [editData.primaryLanguageCode || "fr"], "fr");
       const res = await adminApi(`/admin/podcasts/${id}`, {
         method: "PUT",
-        body: JSON.stringify({ ...editData, status: "PUBLISHED" }),
+        body: JSON.stringify({ ...editData, ...langPayload, status: "PUBLISHED" }),
       });
       if (res.success) {
         setHasUnsavedChanges(false);
         setIsEditingInfo(false);
-        mutate();
+        await mutate();
+        setSuccessMsg("Émission publiée avec succès.");
       } else {
         setErrorMsg(res.message || "Erreur lors de la publication");
       }
     } catch (e: any) {
-      setErrorMsg("Erreur de connexion");
+      setErrorMsg(e?.message || "Erreur de connexion");
     } finally {
       setIsSaving(false);
     }
@@ -183,22 +250,42 @@ export default function AdminPodcastDetailsPage() {
     if (!id) return;
     setIsSaving(true);
     setErrorMsg(null);
+    setSuccessMsg(null);
     try {
+      const langPayload = buildLanguagePayload(editData.languages || [editData.primaryLanguageCode || "fr"], "fr");
       const res = await adminApi(`/admin/podcasts/${id}`, {
         method: "PUT",
-        body: JSON.stringify(editData),
+        body: JSON.stringify({ ...editData, ...langPayload }),
       });
       if (res.success) {
         setHasUnsavedChanges(false);
         setIsEditingInfo(false);
-        mutate();
+        await mutate();
+        setSuccessMsg("Modifications enregistrées.");
       } else {
         setErrorMsg(res.message || "Erreur lors de l'enregistrement");
       }
     } catch (e: any) {
-      setErrorMsg("Erreur de connexion");
+      setErrorMsg(e?.message || "Erreur de connexion");
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleSyncYoutubeNow = async () => {
+    if (!id || isSyncingYt) return;
+    setIsSyncingYt(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const res = await adminApi(`/admin/podcasts/${id}/youtube/sync`, { method: "POST" });
+      if (!res.success) throw new Error(res.message || "Impossible de lancer la synchronisation YouTube.");
+      await mutateYt();
+      setSuccessMsg("Synchronisation YouTube lancée en arrière-plan.");
+    } catch (e: any) {
+      setErrorMsg(e?.message || "Erreur lors de la synchronisation YouTube.");
+    } finally {
+      setIsSyncingYt(false);
     }
   };
 
@@ -530,6 +617,7 @@ export default function AdminPodcastDetailsPage() {
     );
   }
 
+  const podcastLanguageCodes = extractLanguageCodes(raw, "fr");
   const podcast = {
     id: raw.id as string,
     name: raw.name as string,
@@ -537,10 +625,11 @@ export default function AdminPodcastDetailsPage() {
     creatorName: raw.organization?.name || "—",
     status: raw.status as string,
     slug: raw.slug as string,
-    language: raw.primaryLanguage?.name || raw.primaryLanguageCode || "—",
+    language: podcastLanguageCodes.map((code) => getLanguageLabel(code, languages)).join(", ") || "—",
+    languageCodes: podcastLanguageCodes,
     category: raw.categories?.[0]?.category?.name || "Sans catégorie",
     country: raw.country?.name || "—",
-    origin: raw.rssFeed ? "Flux RSS" : "Contenu hébergé",
+    origin: raw.rssFeed ? "Flux RSS" : ytChannel ? "YouTube" : "Contenu hébergé",
     visibility: raw.status === "PUBLISHED" ? "Publique" : "Non publique",
     publishedAt: raw.createdAt ? new Date(raw.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "—",
     collection: "—",
@@ -824,6 +913,18 @@ export default function AdminPodcastDetailsPage() {
         </div>
       )}
 
+      {successMsg && (
+        <div className="fixed top-24 right-6 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 p-4 rounded-lg flex items-start gap-3 z-50 animate-in slide-in-from-right-4">
+          <CheckCircle className="w-5 h-5 shrink-0 mt-0.5 text-emerald-400" />
+          <div className="flex-1">
+            <p className="text-sm font-medium">{successMsg}</p>
+          </div>
+          <button onClick={() => setSuccessMsg(null)} className="text-emerald-400 hover:text-white">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {errorMsg && (
         <div className="fixed top-24 right-6 bg-red-500/10 border border-red-500/20 text-red-500 p-4 rounded-lg flex items-start gap-3 z-50 animate-in slide-in-from-right-4">
           <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
@@ -842,15 +943,7 @@ export default function AdminPodcastDetailsPage() {
           <span className="text-sm font-medium text-[#B8B8B8]">Modifications non enregistrées</span>
           <div className="flex items-center gap-3">
             <Button variant="ghost" className="text-[#B8B8B8] hover:text-white" onClick={() => {
-              setEditData({
-                name: raw.name || "",
-                description: raw.description || "",
-                shortDescription: raw.shortDescription || "",
-                primaryLanguageCode: raw.primaryLanguageCode || "",
-                countryId: raw.countryId || "",
-                website: raw.website || "",
-                status: raw.status || "DRAFT"
-              });
+              setEditData(buildInitialEditData(raw));
               setHasUnsavedChanges(false);
             }}>Annuler les modifications</Button>
             <AdminAction permission="catalog.edit"><Button className="bg-[#FFBF00] text-[#0B0B0B] hover:bg-[#E5AB00] font-bold" onClick={handleSave} disabled={isSaving}>
@@ -872,8 +965,50 @@ export default function AdminPodcastDetailsPage() {
         {/* Podcast Identity Header */}
         <div className="bg-[#171717] border border-[#2A2A2A] rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-5">
-            <img src={podcast.cover || "/default-cover.png"} alt={podcast.name} className="w-16 h-16 md:w-20 md:h-20 rounded-xl object-cover border border-[#2A2A2A]" />
+            <input
+              ref={headerCoverInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="hidden"
+              disabled={!canEdit || isUploadingHeaderCover}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void handleQuickCoverUpload(file);
+              }}
+            />
+            {canEdit ? (
+              <button
+                type="button"
+                onClick={() => headerCoverInputRef.current?.click()}
+                disabled={isUploadingHeaderCover}
+                title="Cliquer pour changer le logo de l'émission"
+                className="relative w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden border border-[#2A2A2A] hover:border-[#FFBF00] shrink-0 group transition-colors cursor-pointer"
+              >
+                <img
+                  src={editData.cover || podcast.cover || "/default-cover.png"}
+                  alt={podcast.name}
+                  className="w-full h-full object-cover"
+                />
+                {isUploadingHeaderCover ? (
+                  <span className="absolute inset-0 bg-black/75 flex items-center justify-center">
+                    <Loader2 className="w-5 h-5 text-[#FFBF00] animate-spin" />
+                  </span>
+                ) : (
+                  <span className="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-white">
+                    <Camera className="w-4 h-4 text-[#FFBF00]" />
+                    <span>Changer</span>
+                  </span>
+                )}
+              </button>
+            ) : (
+              <img src={podcast.cover || "/default-cover.png"} alt={podcast.name} className="w-16 h-16 md:w-20 md:h-20 rounded-xl object-cover border border-[#2A2A2A]" />
+            )}
             <div>
+              {coverFeedback && (
+                <p className="text-xs font-semibold text-emerald-400 mb-1 flex items-center gap-1">
+                  <CheckCircle className="w-3.5 h-3.5" /> {coverFeedback}
+                </p>
+              )}
               <div className="flex items-center gap-3">
                 <h1 className="text-xl md:text-2xl font-extrabold text-white">{podcast.name}</h1>
                 {raw.isOfficial && (
@@ -893,7 +1028,20 @@ export default function AdminPodcastDetailsPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() =>
+                ytChannel
+                  ? router.push(`/admin/podcasts/${podcast.id}/youtube`)
+                  : setActiveTab("YouTube")
+              }
+              className="bg-[#171717] hover:bg-[#262626] border-[#2A2A2A] text-white text-xs font-semibold"
+            >
+              <Youtube className="w-4 h-4 mr-1.5 text-red-500" />
+              {ytChannel ? "Gérer YouTube" : "YouTube"}
+            </Button>
             {podcast.status === "PUBLISHED" && (
               <Link href={`/podcasts/${podcast.slug}`}>
                 <Button variant="outline" className="bg-[#171717] hover:bg-[#262626] border-[#2A2A2A] text-white hidden md:flex">
@@ -963,6 +1111,36 @@ export default function AdminPodcastDetailsPage() {
                 {!isEditingInfo ? (
                   <div className="space-y-6">
                     <div>
+                      <p className="text-xs font-bold text-[#757575] uppercase mb-2">Logo / Pochette de l&apos;émission</p>
+                      <div className="flex flex-wrap items-center gap-4">
+                        <img
+                          src={editData.cover || raw.cover || "/default-cover.png"}
+                          alt={raw.name || "Logo"}
+                          className="w-20 h-20 rounded-xl object-cover border border-[#2A2A2A] bg-[#0B0B0B]"
+                        />
+                        {canEdit && (
+                          <div className="space-y-1.5">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              disabled={isUploadingHeaderCover}
+                              onClick={() => headerCoverInputRef.current?.click()}
+                              className="h-9 text-xs bg-[#0B0B0B] border-[#2A2A2A] text-white hover:border-[#FFBF00] hover:bg-[#1E1E1E]"
+                            >
+                              {isUploadingHeaderCover ? (
+                                <><Loader2 className="w-3.5 h-3.5 mr-2 animate-spin text-[#FFBF00]" /> Envoi en cours…</>
+                              ) : (
+                                <><UploadCloud className="w-3.5 h-3.5 mr-2 text-[#FFBF00]" /> Changer le logo</>
+                              )}
+                            </Button>
+                            <p className="text-[11px] text-[#757575]">
+                              JPG, PNG ou WebP • Ou cliquez sur « Modifier » pour coller une URL ou gérer la bannière.
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div>
                       <p className="text-xs font-bold text-[#757575] uppercase mb-1">Nom</p>
                       <p className="text-sm text-white">{raw.name || "-"}</p>
                     </div>
@@ -977,8 +1155,8 @@ export default function AdminPodcastDetailsPage() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       <div>
-                        <p className="text-xs font-bold text-[#757575] uppercase mb-1">Langue</p>
-                        <p className="text-sm text-white">{raw.primaryLanguage?.name || raw.primaryLanguageCode || "-"}</p>
+                        <p className="text-xs font-bold text-[#757575] uppercase mb-1.5">Langues</p>
+                        <LanguageBadges codes={podcast.languageCodes} options={languages} />
                       </div>
                       <div>
                         <p className="text-xs font-bold text-[#757575] uppercase mb-1">Pays</p>
@@ -991,8 +1169,8 @@ export default function AdminPodcastDetailsPage() {
                       <div className="flex flex-wrap gap-2">
                         {raw.categories?.length > 0 ? raw.categories.map((c: any) => (
                           <span key={c.categoryId} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-[#2A2A2A] text-white">
-                            {c.category?.icon && <span>{c.category.icon}</span>}
-                            {c.category?.name || "Catégorie"}
+                            <CategoryIcon icon={c.category?.icon} name={c.category?.name} />
+                            <span>{c.category?.name || "Catégorie"}</span>
                           </span>
                         )) : <span className="text-sm text-[#757575]">-</span>}
                       </div>
@@ -1007,6 +1185,21 @@ export default function AdminPodcastDetailsPage() {
                   </div>
                 ) : (
                   <div className="space-y-5">
+                    <CoverImageUploader
+                      label="Logo / Pochette de l'émission"
+                      value={editData.cover || ""}
+                      onChange={(url) => handleChange("cover", url)}
+                      folder="covers"
+                      required
+                    />
+                    <CoverImageUploader
+                      label="Bannière d'en-tête (Optionnel)"
+                      value={editData.banner || ""}
+                      onChange={(url) => handleChange("banner", url)}
+                      folder="banners"
+                      aspect="banner"
+                      compact
+                    />
                     <div>
                       <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Nom</label>
                       <input type="text" value={editData.name || ""} onChange={e => handleChange("name", e.target.value)} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" />
@@ -1020,15 +1213,14 @@ export default function AdminPodcastDetailsPage() {
                       <textarea rows={5} value={editData.description || ""} onChange={e => handleChange("description", e.target.value)} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white resize-none" />
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div className="space-y-5">
                       <div>
-                        <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Langue</label>
-                        <select value={editData.primaryLanguageCode || ""} onChange={e => handleChange("primaryLanguageCode", e.target.value)} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white appearance-none">
-                          <option value="">Sélectionner...</option>
-                          {languages?.map((l: any) => (
-                            <option key={l.code} value={l.code}>{l.name}</option>
-                          ))}
-                        </select>
+                        <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Langues de l&apos;émission</label>
+                        <LanguageMultiSelect
+                          value={editData.languages || []}
+                          options={languages}
+                          onChange={handleLanguagesChange}
+                        />
                       </div>
                       <div>
                         <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Pays</label>
@@ -1057,8 +1249,8 @@ export default function AdminPodcastDetailsPage() {
                                   : "bg-[#0B0B0B] border-[#2A2A2A] text-white hover:border-[#757575]"
                               }`}
                             >
-                              {c.icon && <span>{c.icon}</span>}
-                              {c.name}
+                              <CategoryIcon icon={c.icon} name={c.name} />
+                              <span>{c.name}</span>
                             </button>
                           );
                         })}
@@ -1078,6 +1270,32 @@ export default function AdminPodcastDetailsPage() {
                         <option value="PUBLISHED">Publié</option>
                         <option value="SUSPENDED">Suspendu</option>
                       </select>
+                    </div>
+
+                    <div className="pt-4 border-t border-[#2A2A2A] flex items-center justify-end gap-3">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        className="text-xs text-[#888888] hover:text-white"
+                        onClick={() => {
+                          setEditData(buildInitialEditData(raw));
+                          setHasUnsavedChanges(false);
+                          setIsEditingInfo(false);
+                        }}
+                      >
+                        Annuler
+                      </Button>
+                      <AdminAction permission="catalog.edit">
+                        <Button
+                          type="button"
+                          onClick={handleSave}
+                          disabled={isSaving}
+                          className="bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold text-xs px-5"
+                        >
+                          {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : <Save className="w-4 h-4 mr-1.5" />}
+                          Enregistrer les modifications
+                        </Button>
+                      </AdminAction>
                     </div>
                   </div>
                 )}
@@ -1553,6 +1771,128 @@ export default function AdminPodcastDetailsPage() {
                   >
                     Connecter un flux RSS
                   </Button></AdminAction>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ONGLET: YOUTUBE */}
+        {activeTab === "YouTube" && (
+          <div className="space-y-6 max-w-4xl animate-in fade-in">
+            <div className="bg-[#171717] border border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2A2A2A] pb-5">
+                <div>
+                  <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                    <Youtube className="w-5 h-5 text-red-500" />
+                    Chaîne YouTube & Fusion Vidéo / Audio
+                  </h2>
+                  <p className="text-xs text-[#888888] mt-1">
+                    Connectez la chaîne ou playlist YouTube de cette émission pour associer automatiquement les vidéos aux épisodes audio existants.
+                  </p>
+                </div>
+                {ytChannel && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <CheckCircle className="w-3.5 h-3.5" /> Chaîne connectée
+                  </span>
+                )}
+              </div>
+
+              {isLoadingYt ? (
+                <div className="py-12 flex items-center justify-center text-[#757575]">
+                  <Loader2 className="w-6 h-6 animate-spin mr-2 text-[#FFBF00]" />
+                  <span className="text-xs">Vérification de la connexion YouTube…</span>
+                </div>
+              ) : ytChannel ? (
+                <div className="space-y-5">
+                  <div className="bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-4 min-w-0">
+                      {ytChannel.thumbnailUrl ? (
+                        <img
+                          src={ytChannel.thumbnailUrl}
+                          alt={ytChannel.channelTitle}
+                          className="w-14 h-14 rounded-xl object-cover border border-[#2A2A2A] shrink-0"
+                        />
+                      ) : (
+                        <div className="w-14 h-14 rounded-xl bg-[#171717] border border-[#2A2A2A] flex items-center justify-center shrink-0">
+                          <Youtube className="w-7 h-7 text-red-500" />
+                        </div>
+                      )}
+                      <div className="min-w-0 space-y-1">
+                        <p className="text-sm font-bold text-white truncate">{ytChannel.channelTitle}</p>
+                        <p className="text-xs text-[#757575] font-mono truncate">
+                          ID : {ytChannel.channelId}
+                        </p>
+                        <p className="text-xs text-[#A0A0A0]">
+                          Statut : <strong className="text-white">{ytChannel.syncStatus || "IDLE"}</strong>
+                          {" • "}
+                          Dernière synchro :{" "}
+                          <strong className="text-white">
+                            {ytChannel.lastSyncAt
+                              ? new Date(ytChannel.lastSyncAt).toLocaleString("fr-FR")
+                              : "Jamais"}
+                          </strong>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <AdminAction permission="catalog.edit">
+                        <Button
+                          type="button"
+                          onClick={handleSyncYoutubeNow}
+                          disabled={isSyncingYt}
+                          variant="outline"
+                          className="bg-[#171717] border-[#2A2A2A] hover:bg-[#242424] text-white text-xs font-semibold h-9"
+                        >
+                          <RefreshCw className={`w-3.5 h-3.5 mr-1.5 text-[#FFBF00] ${isSyncingYt ? "animate-spin" : ""}`} />
+                          {isSyncingYt ? "Synchronisation…" : "Synchroniser"}
+                        </Button>
+                      </AdminAction>
+                      <Link href={`/admin/podcasts/${podcast.id}/youtube`}>
+                        <Button
+                          type="button"
+                          className="bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold text-xs h-9 px-4"
+                        >
+                          Ouvrir la gestion YouTube
+                          <ExternalLink className="w-3.5 h-3.5 ml-1.5" />
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-[#141414] border border-[#2A2A2A] rounded-xl flex items-start gap-3 text-xs text-[#A0A0A0]">
+                    <GitMerge className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
+                    <span>
+                      La fusion automatique associe chaque vidéo YouTube à son épisode audio correspondant sans créer de doublon, permettant aux auditeurs de basculer entre Audio et Vidéo sur le même épisode.
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center p-12 bg-[#0B0B0B] border border-[#2A2A2A] border-dashed rounded-xl text-center space-y-3">
+                  <div className="w-14 h-14 rounded-2xl bg-[#171717] border border-[#2A2A2A] flex items-center justify-center text-red-500">
+                    <Youtube className="w-7 h-7" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-white">Aucune chaîne YouTube connectée</h3>
+                    <p className="text-xs text-[#757575] mt-1 max-w-md">
+                      Associez une chaîne ou playlist YouTube à <strong className="text-white">{podcast.name}</strong> pour importer les vidéos et les fusionner automatiquement avec vos épisodes audio existants.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                    <AdminAction permission="catalog.edit">
+                      <Button
+                        type="button"
+                        onClick={() =>
+                          router.push(`/admin/podcasts/import-youtube?podcastId=${encodeURIComponent(podcast.id)}`)
+                        }
+                        className="bg-[#FF0000] hover:bg-[#CC0000] text-white font-bold text-xs h-10 px-5"
+                      >
+                        <Youtube className="w-4 h-4 mr-2" />
+                        Connecter une chaîne YouTube
+                      </Button>
+                    </AdminAction>
+                  </div>
                 </div>
               )}
             </div>

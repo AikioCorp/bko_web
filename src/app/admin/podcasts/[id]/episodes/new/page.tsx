@@ -34,6 +34,8 @@ import {
   Image as ImageIcon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
+import { buildLanguagePayload, extractLanguageCodes } from "@/lib/languages";
 import dynamic from "next/dynamic";
 
 const ReactPlayer = dynamic(() => import("react-player"), { ssr: false });
@@ -66,6 +68,7 @@ export default function NewEpisodeWizard() {
     podcastId ? `/admin/podcasts/${podcastId}` : null,
     (url: string) => adminApi(url).then(res => res.data)
   );
+  const { data: languagesData } = useSWR("/admin/languages", (url: string) => adminApi(url).then(res => res.data));
   const podcast = podcastData || null;
 
   // Wizard Steps: 1 (Format), 2 (Source), 3 (Infos & Cross-media), 4 (Aperçu & Publication)
@@ -107,7 +110,7 @@ export default function NewEpisodeWizard() {
   const [description, setDescription] = useState("");
   const [cover, setCover] = useState("");
   const [useCustomCover, setUseCustomCover] = useState(false);
-  const [languageCode, setLanguageCode] = useState("fr");
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>(["fr"]);
   const [seasonNumber, setSeasonNumber] = useState<number | "">("");
   const [episodeNumber, setEpisodeNumber] = useState<number | "">("");
   const [episodeType, setEpisodeType] = useState<"FULL" | "TRAILER" | "BONUS">("FULL");
@@ -127,7 +130,7 @@ export default function NewEpisodeWizard() {
       if (podcast.defaultFormat === "VIDEO" || podcast.format === "VIDEO") {
         setSelectedFormat("VIDEO");
       }
-      setLanguageCode(podcast.primaryLanguageCode || podcast.languageCode || "fr");
+      setSelectedLanguages(extractLanguageCodes(podcast, "fr"));
       setCover(podcast.cover || "");
     }
   }, [podcast]);
@@ -247,7 +250,7 @@ export default function NewEpisodeWizard() {
     { label: "Titre de l'épisode renseigné", valid: !!title.trim() },
     { label: "Description renseignée", valid: !!description.trim() },
     { label: "Émission parente rattachée", valid: !!podcast },
-    { label: "Langue de diffusion définie", valid: !!languageCode },
+    { label: "Langue de diffusion définie", valid: selectedLanguages.length > 0 },
     { label: "Au moins une source média utilisable", valid: primarySource.status === "READY" || secondarySource.status === "READY" },
     { label: "Traitement de la source terminé", valid: primarySource.status === "READY" },
     { label: "Émission autorisée à publier", valid: podcast?.status !== "SUSPENDED" && podcast?.status !== "ARCHIVED" },
@@ -288,7 +291,7 @@ export default function NewEpisodeWizard() {
         summary: summary.trim() || undefined,
         description: description.trim(),
         cover: useCustomCover && cover ? cover.trim() : podcast?.cover,
-        languageCode,
+        ...buildLanguagePayload(selectedLanguages, "fr"),
         seasonNumber: seasonNumber !== "" ? Number(seasonNumber) : undefined,
         episodeNumber: episodeNumber !== "" ? Number(episodeNumber) : undefined,
         episodeType,
@@ -816,6 +819,18 @@ export default function NewEpisodeWizard() {
                     )}
                   </div>
                 </div>
+              </div>
+
+              {/* Langues */}
+              <div className="pt-4 border-t border-[#2A2A2A]">
+                <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
+                  Langues de l&apos;épisode <span className="text-[#FFBF00]">*</span>
+                </label>
+                <LanguageMultiSelect
+                  value={selectedLanguages}
+                  options={languagesData}
+                  onChange={setSelectedLanguages}
+                />
               </div>
 
               {/* Saison, Numéro, Type, Explicite */}
