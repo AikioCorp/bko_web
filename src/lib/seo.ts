@@ -208,6 +208,15 @@ export function buildGlobalJsonLd() {
     addressCountry: "ML",
   };
 
+  const studioOpeningHoursSpecification = [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "09:00",
+      closes: "18:00",
+    },
+  ];
+
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -266,6 +275,16 @@ export function buildGlobalJsonLd() {
             contactType: "customer service",
             areaServed: ["ML", "FR", "CI", "SN", "BF"],
             availableLanguage: ["French", "Bambara"],
+            hoursAvailable: studioOpeningHoursSpecification,
+          },
+          {
+            "@type": "ContactPoint",
+            telephone: "+223 90 75 90 90",
+            email: "studio@bamakopodcast.studio",
+            contactType: "reservations",
+            areaServed: ["ML", "FR", "CI", "SN", "BF"],
+            availableLanguage: ["French", "Bambara"],
+            hoursAvailable: studioOpeningHoursSpecification,
           },
         ],
       },
@@ -274,13 +293,17 @@ export function buildGlobalJsonLd() {
         "@id": localBusinessId,
         name: "Studio Bamako Podcast",
         description:
-          "Studio professionnel d'enregistrement podcast audio et vidéo 4K à Faladié Sema, Bamako (Mali) : micros Shure SM7B, multi-caméras, montage et diffusion.",
+          "Studio professionnel d'enregistrement podcast audio et vidéo 4K à Faladié Sema, Bamako (Mali), ouvert du lundi au vendredi de 09h à 18h : micros Shure SM7B, multi-caméras, montage et diffusion.",
         url: canonicalUrl("/tarifs"),
         image: toAbsoluteUrl(STUDIO_OG_IMAGE),
         logo: toAbsoluteUrl(BRAND_LOGO_IMAGE),
         telephone: "+223 90 75 90 90",
         email: "studio@bamakopodcast.studio",
-        priceRange: "FCFA",
+        priceRange: "20 000 FCFA - 60 000 FCFA / h",
+        currenciesAccepted: "XOF",
+        paymentAccepted: "Orange Money, Moov Money, Wave, Virement bancaire, Espèces",
+        openingHours: "Mo-Fr 09:00-18:00",
+        openingHoursSpecification: studioOpeningHoursSpecification,
         address: studioAddress,
         areaServed: {
           "@type": "City",
@@ -513,5 +536,86 @@ export function buildPodcastEpisodeJsonLd(episode: SeoEpisodeData, podcastSlug: 
     publisher: {
       "@id": `${SITE_URL}/#organization`,
     },
+  };
+}
+
+export function buildStudioBookingJsonLd() {
+  const pageUrl = canonicalUrl("/tarifs");
+  const localBusinessId = `${SITE_URL}/#localbusiness`;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": `${pageUrl}#studio-service`,
+        name: "Enregistrement Podcast Audio & Vidéo 4K — Studio Bamako Podcast",
+        description:
+          "Sessions d'enregistrement podcast audio et vidéo 4K à Faladié Sema, Bamako (lun–ven 09h–18h) : micros Shure SM7B, caméras 4K, ingénieur du son dédié, Formule Express et Packs Podcast.",
+        url: pageUrl,
+        image: toAbsoluteUrl(STUDIO_OG_IMAGE),
+        provider: {
+          "@id": localBusinessId,
+        },
+        areaServed: {
+          "@type": "City",
+          name: "Bamako",
+        },
+        offers: {
+          "@type": "AggregateOffer",
+          priceCurrency: "XOF",
+          lowPrice: "20000",
+          highPrice: "60000",
+          availability: "https://schema.org/InStock",
+          url: pageUrl,
+        },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${pageUrl}#faq`,
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: "Où se situe le studio et comment y accéder ?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Notre studio est situé à Faladié Sema, Rue 826, Porte 272, Bamako, Mali. Le lieu est calme, facile d'accès et dispose d'un stationnement à proximité. Pour toute indication en direct le jour de votre venue, appelez ou écrivez au +223 90 75 90 90.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "Quels sont les horaires d'ouverture et le délai minimum pour réserver ?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Le studio est ouvert du lundi au vendredi, de 09h00 à 18h00 (toute session doit se terminer au plus tard à 18h00). Les réservations le jour même ne sont pas ouvertes : il faut réserver au minimum 7 heures à l'avance afin que l'équipe prépare le plateau et l'ingénieur du son.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "Puis-je visiter le studio gratuitement avant de réserver ?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Oui. Nous proposons une visite gratuite sur rendez-vous d'une durée de 15 à 30 minutes maximum, du lundi au vendredi entre 09h et 18h.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "Comment fonctionnent les modifications et annulations de créneaux ?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Vous pouvez modifier votre créneau gratuitement jusqu'à 72 heures ouvrées avant le début de la séance (samedi et dimanche non comptés). Toute annulation effectuée à moins de 48 heures ouvrées avant la séance est décomptée.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "Quels moyens de paiement sont acceptés ?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Nous acceptons Orange Money, Moov Money, Wave, le virement bancaire et le règlement en espèces sur place. Les Packs Podcast font l'objet d'un paiement d'avance à la validation.",
+            },
+          },
+        ],
+      },
+    ],
   };
 }

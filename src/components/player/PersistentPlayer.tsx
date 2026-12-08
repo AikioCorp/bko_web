@@ -9,11 +9,19 @@ import dynamic from "next/dynamic";
 import { 
   Play, Maximize2, Minimize2, MoreHorizontal, RotateCw, Rabbit, Turtle, 
   Share, Code, Pause, Volume2, VolumeX, ListMusic, RotateCcw, X, ExternalLink,
-  Check, Copy, Radio, ChevronDown, Sparkles, SkipForward, Heart, Headphones, Youtube
+  Check, Copy, Radio, ChevronDown, Sparkles, SkipForward, Heart, Headphones, Youtube,
+  ThumbsDown
 } from "lucide-react";
 import { usePlayerStore } from "../../store/playerStore";
 import { useAuthStore } from "../../store/authStore";
 import { useLikesStore } from "../../store/likesStore";
+import { isLocallyHidden, useVisitorPreferencesStore } from "@/store/visitorPreferencesStore";
+import {
+  fetchUpNext,
+  RecommendedEpisode,
+  resolvePlayableEpisode,
+  submitRecommendationFeedback,
+} from "@/lib/recommendations";
 import { ListenTracker } from "@/lib/playTracking";
 import { captureEvent } from "@/lib/posthog";
 import { decodeHtmlEntities } from "@/lib/utils";
@@ -80,6 +88,9 @@ export const PersistentPlayer = () => {
     removeFromQueue,
     clearQueue,
     playEpisode,
+    autoPlayUpNext,
+    toggleAutoPlayUpNext,
+    hydratePlayerPrefs,
   } = usePlayerStore();
 
   const { isAuthenticated } = useAuthStore();
@@ -111,6 +122,9 @@ export const PersistentPlayer = () => {
   const [copiedLink, setCopiedLink] = useState(false);
   const [artworkTapEffect, setArtworkTapEffect] = useState(false);
   const [videoError, setVideoError] = useState<string | null>(null);
+  const [upNextItems, setUpNextItems] = useState<RecommendedEpisode[]>([]);
+  const [loadingUpNext, setLoadingUpNext] = useState(false);
+  const autoPlayBusyRef = useRef(false);
 
   useEffect(() => {
     setVideoError(null);
@@ -118,10 +132,42 @@ export const PersistentPlayer = () => {
 
   useEffect(() => {
     setMounted(true);
+    hydratePlayerPrefs();
+    useVisitorPreferencesStore.getState().hydrate();
     if (isAuthenticated && !likesLoaded) {
       loadLikes();
     }
-  }, [isAuthenticated, likesLoaded, loadLikes]);
+  }, [isAuthenticated, likesLoaded, loadLikes, hydratePlayerPrefs]);
+
+  // Préchargement discret des suggestions « À suivre » pour l'auto-play et le panneau File d'attente
+  useEffect(() => {
+    if (!currentEpisode?.id || (!autoPlayUpNext && !showRightPanel)) {
+      setUpNextItems([]);
+      return;
+    }
+    let cancelled = false;
+    setLoadingUpNext(true);
+    const prefs = useVisitorPreferencesStore.getState();
+    fetchUpNext(currentEpisode.id, {
+      recentEpisodeIds: prefs.episodeHistory,
+      topics: [...prefs.selectedTopics, ...prefs.topicHistory],
+      limit: 5,
+    })
+      .then((items) => {
+        if (cancelled) return;
+        const latestPrefs = useVisitorPreferencesStore.getState();
+        const filtered = items.filter(
+          (ep) => ep.id !== currentEpisode.id && !isLocallyHidden(ep, "EPISODE", latestPrefs)
+        );
+        setUpNextItems(filtered);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingUpNext(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentEpisode?.id, autoPlayUpNext, showRightPanel]);
 
   const isCurrentEpisodeLiked = currentEpisode ? checkIsLiked(currentEpisode.id) : false;
 
@@ -277,9 +323,62 @@ export const PersistentPlayer = () => {
     setProgress(t, d);
     tracker.current?.tick(t, d || total, playbackRate);
   };
-  const onMediaEnded = () => {
+  const playUpNextCandidate = async (candidate: RecommendedEpisode) => {
+    const playable = await resolvePlayableEpisode(candidate);
+    if (playable) {
+      playEpisode(playable);
+      setUpNextItems((prev) => prev.filter((item) => item.id !== candidate.id));
+    } else if (candidate.podcast?.slug && candidate.slug) {
+      router.push(`/podcasts/${encodeURIComponent(candidate.podcast.slug)}/episodes/${encodeURIComponent(candidate.slug)}`);
+    }
+  };
+
+  const onMediaEnded = async () => {
     tracker.current?.end(total);
-    usePlayerStore.getState().playNext();
+    const state = usePlayerStore.getState();
+    if (state.queue.length > 0) {
+      state.playNext();
+      return;
+    }
+
+    const endedId = state.currentEpisode?.id;
+    if (!state.autoPlayUpNext || !endedId || autoPlayBusyRef.current) {
+      state.playNext();
+      return;
+    }
+
+    autoPlayBusyRef.current = true;
+    try {
+      const prefs = useVisitorPreferencesStore.getState();
+      let candidates = upNextItems.filter(
+        (ep) => ep.id !== endedId && !isLocallyHidden(ep, "EPISODE", prefs)
+      );
+      if (candidates.length === 0) {
+        const fetched = await fetchUpNext(endedId, {
+          recentEpisodeIds: prefs.episodeHistory,
+          topics: [...prefs.selectedTopics, ...prefs.topicHistory],
+          limit: 5,
+        });
+        candidates = fetched.filter(
+          (ep) => ep.id !== endedId && !isLocallyHidden(ep, "EPISODE", prefs)
+        );
+      }
+
+      for (const candidate of candidates) {
+        const playable = await resolvePlayableEpisode(candidate);
+        if (usePlayerStore.getState().currentEpisode?.id !== endedId) return;
+        if (playable) {
+          usePlayerStore.getState().playEpisode(playable);
+          return;
+        }
+      }
+
+      if (usePlayerStore.getState().currentEpisode?.id === endedId) {
+        usePlayerStore.getState().playNext();
+      }
+    } finally {
+      autoPlayBusyRef.current = false;
+    }
   };
 
   const close = () => {
@@ -676,6 +775,34 @@ export const PersistentPlayer = () => {
                       <span>Partager</span>
                       <Share className="w-4 h-4 text-[#888888]" />
                     </button>
+                    <div className="h-px bg-[#262626] my-1" />
+                    <button
+                      className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#222222] transition-colors"
+                      onClick={() => {
+                        toggleAutoPlayUpNext();
+                        setShowOptionsMenu(false);
+                      }}
+                    >
+                      <span>Lecture auto · À suivre</span>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${autoPlayUpNext ? "bg-[#FFBF00]/20 text-[#FFBF00]" : "bg-[#262626] text-[#888888]"}`}>
+                        {autoPlayUpNext ? "Activée" : "Désactivée"}
+                      </span>
+                    </button>
+                    <button
+                      className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold text-[#B8B8B8] hover:text-white hover:bg-[#222222] transition-colors"
+                      onClick={() => {
+                        const epId = currentEpisode.id;
+                        useVisitorPreferencesStore.getState().hide("EPISODE", epId);
+                        if (isAuthenticated) {
+                          submitRecommendationFeedback("EPISODE", epId, "NOT_INTERESTED").catch(() => {});
+                        }
+                        setShowOptionsMenu(false);
+                        void onMediaEnded();
+                      }}
+                    >
+                      <span>Moins de contenus comme ça</span>
+                      <ThumbsDown className="w-4 h-4 text-[#888888]" />
+                    </button>
                   </div>
                 )}
               </div>
@@ -1015,20 +1142,67 @@ export const PersistentPlayer = () => {
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-2 mt-4">
-                  <p className="text-[10px] font-bold text-[#888] uppercase tracking-wider">À suivre</p>
-                  {queue.length > 0 && (
-                    <span className="text-[10px] text-[#666]">{queue.length} épisode{queue.length > 1 ? "s" : ""}</span>
-                  )}
+                <div className="flex items-center justify-between gap-2 mb-2 mt-4">
+                  <div className="flex items-center gap-2">
+                    <p className="text-[10px] font-bold text-[#888] uppercase tracking-wider">À suivre</p>
+                    {queue.length > 0 && (
+                      <span className="text-[10px] text-[#666]">{queue.length} épisode{queue.length > 1 ? "s" : ""}</span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={toggleAutoPlayUpNext}
+                    aria-pressed={autoPlayUpNext}
+                    title={autoPlayUpNext ? "Désactiver l'enchaînement automatique" : "Activer l'enchaînement automatique"}
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold border transition-colors ${
+                      autoPlayUpNext
+                        ? "border-[#FFBF00]/40 bg-[#1B170A] text-[#FFBF00]"
+                        : "border-[#2B2B2B] bg-[#1A1A1A] text-[#888888] hover:text-white"
+                    }`}
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    <span>Auto {autoPlayUpNext ? "ON" : "OFF"}</span>
+                  </button>
                 </div>
 
                 {queue.length === 0 ? (
-                  <div className="py-6 px-4 text-center rounded-xl bg-[#181818]/50 border border-[#222222] space-y-1">
-                    <p className="text-xs font-semibold text-white/80">File d'attente vide</p>
-                    <p className="text-[10px] text-[#777]">
-                      Ajoutez des épisodes avec l'icône « + File » pour les enchaîner sans interruption.
-                    </p>
-                  </div>
+                  autoPlayUpNext && (upNextItems.length > 0 || loadingUpNext) ? (
+                    <div className="space-y-1.5">
+                      {loadingUpNext && upNextItems.length === 0 ? (
+                        <p className="text-[11px] text-[#777] py-4 text-center">
+                          Recherche des épisodes à suivre…
+                        </p>
+                      ) : (
+                        upNextItems.slice(0, 4).map((ep) => (
+                          <div
+                            key={ep.id}
+                            onClick={() => void playUpNextCandidate(ep)}
+                            className="flex items-center gap-3 p-2 hover:bg-[#1E1E1E] rounded-xl border border-transparent hover:border-[#282828] group transition-colors cursor-pointer"
+                            title="Cliquer pour lancer cet épisode immédiatement"
+                          >
+                            <img src={ep.effectiveCover || ep.cover || ep.podcast?.cover || ""} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0 bg-[#1A1A1A]" />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-medium text-white truncate group-hover:text-[#FFBF00] transition-colors">
+                                {decodeHtmlEntities(ep.title)}
+                              </p>
+                              <span className="text-[10px] text-[#888] truncate block">
+                                {ep.podcast?.name}
+                              </span>
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  ) : (
+                    <div className="py-6 px-4 text-center rounded-xl bg-[#181818]/50 border border-[#222222] space-y-1">
+                      <p className="text-xs font-semibold text-white/80">File d'attente vide</p>
+                      <p className="text-[10px] text-[#777]">
+                        {autoPlayUpNext
+                          ? "Ajoutez des épisodes avec « + File » ou laissez la lecture auto enchaîner."
+                          : "La lecture automatique est désactivée. Ajoutez des épisodes avec « + File »."}
+                      </p>
+                    </div>
+                  )
                 ) : (
                   <div className="space-y-1.5">
                     {queue.map((ep, i) => (

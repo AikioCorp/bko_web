@@ -24,6 +24,7 @@ export function VisitorSuggestions({
   currentId,
   isPlaying,
   language = "ALL",
+  visitSeed,
   isLiked,
   onToggleLike,
   onSave,
@@ -38,6 +39,7 @@ export function VisitorSuggestions({
   currentId?: string;
   isPlaying: boolean;
   language?: string;
+  visitSeed?: string;
   isLiked?: (episodeId: string) => boolean;
   onToggleLike?: (episodeId: string) => void;
   onSave?: (episodeId: string) => void;
@@ -52,11 +54,13 @@ export function VisitorSuggestions({
 
   const path = forYouPath(
     [...preferences.selectedTopics, ...preferences.topicHistory],
-    preferences.episodeHistory
+    preferences.episodeHistory,
+    visitSeed
   );
   const { data } = useSWR(
     preferences.hydrated ? [path, userId || "anon"] : null,
-    ([url]) => fetchRecommendations(url)
+    ([url]) => fetchRecommendations(url),
+    { revalidateOnFocus: false }
   );
 
   const suggestions = useMemo(() => {
@@ -107,6 +111,7 @@ export function VisitorSuggestions({
   }, [displayedKey, onDisplayedIdsChange]);
 
   const selectedCount = preferences.selectedTopics.length;
+  const localListenCount = preferences.guestListens.length || preferences.episodeHistory.length;
 
   return (
     <section aria-labelledby="visitor-suggestions-title" className="space-y-4">
@@ -121,6 +126,8 @@ export function VisitorSuggestions({
           <p className="mt-0.5 text-xs sm:text-sm text-[#8E8E8E]">
             {selectedCount > 0
               ? `Affiné selon ${selectedCount} thème${selectedCount > 1 ? "s" : ""} choisi${selectedCount > 1 ? "s" : ""}`
+              : !userId && localListenCount > 0
+              ? "Personnalisé selon tes premières écoutes sur cet appareil"
               : "Une sélection rapide d'épisodes à lancer maintenant"}
           </p>
         </div>

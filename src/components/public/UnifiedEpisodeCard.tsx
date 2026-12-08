@@ -377,7 +377,7 @@ export function UnifiedEpisodeCard({
                   className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[#B8B8B8] hover:bg-[#1F1F1F] focus:bg-[#1F1F1F]"
                 >
                   <ThumbsDown className="h-4 w-4 text-[#888888]" />
-                  <span>Pas intéressé</span>
+                  <span>Moins de contenus comme ça</span>
                 </DropdownMenuItem>
               )}
 

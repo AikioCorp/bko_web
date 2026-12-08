@@ -82,6 +82,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   };
 
+  // Seules les URLs canoniques publiques sont listées ici
+  // (les alias /studio-booking -> /tarifs, /discover -> /explore, /a-propos -> /about,
+  //  /cgu -> /terms et /mentions-legales -> /legal portent déjà une balise canonical dédiée).
   const staticRoutes: Array<{
     path: string;
     changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];

@@ -3,8 +3,10 @@
 import React from "react";
 import Link from "next/link";
 import { usePlayerStore } from "@/store/playerStore";
+import { useAuthStore } from "@/store/authStore";
+import { useVisitorPreferencesStore } from "@/store/visitorPreferencesStore";
 import { toPlayerEpisode } from "@/lib/playback";
-import { fetchApi } from "@/lib/api";
+import { submitRecommendationFeedback } from "@/lib/recommendations";
 import { UnifiedEpisodeCard } from "@/components/public/UnifiedEpisodeCard";
 
 export type PodcastLite = {
@@ -104,25 +106,23 @@ export function EpisodeCard({
   };
 
   const handleNotInterested = async () => {
+    useVisitorPreferencesStore.getState().hide("EPISODE", ep.id);
+    setHidden(true);
+    onFeedback?.();
+    if (!useAuthStore.getState().isAuthenticated) return;
     try {
-      await fetchApi("/recommendations/feedback", {
-        method: "POST",
-        body: JSON.stringify({ targetType: "EPISODE", targetId: ep.id, action: "NOT_INTERESTED" }),
-      });
-      setHidden(true);
-      onFeedback?.();
+      await submitRecommendationFeedback("EPISODE", ep.id, "NOT_INTERESTED");
     } catch (_) {}
   };
 
   const handleHidePodcast = async () => {
     if (!ep.podcast?.id) return;
+    useVisitorPreferencesStore.getState().hide("PODCAST", ep.podcast.id);
+    setHidden(true);
+    onFeedback?.();
+    if (!useAuthStore.getState().isAuthenticated) return;
     try {
-      await fetchApi("/recommendations/feedback", {
-        method: "POST",
-        body: JSON.stringify({ targetType: "PODCAST", targetId: ep.podcast.id, action: "HIDE_PODCAST" }),
-      });
-      setHidden(true);
-      onFeedback?.();
+      await submitRecommendationFeedback("PODCAST", ep.podcast.id, "HIDE_PODCAST");
     } catch (_) {}
   };
 

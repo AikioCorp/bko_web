@@ -7,7 +7,13 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Explorez tout le catalogue Bamako Podcast : filtrez les émissions et épisodes audio ou vidéo par thématique, langue (français, bamanankan), durée et popularité.",
   path: "/explore",
-  keywords: ["explorer podcasts", "catalogue podcasts Mali", "épisodes audio vidéo Bamako"],
+  keywords: [
+    "explorer podcasts",
+    "découvrir podcasts Mali",
+    "catalogue podcasts Mali",
+    "podcasts bambara",
+    "épisodes audio vidéo Bamako",
+  ],
 });
 
 export default function ExploreLayout({ children }: { children: React.ReactNode }) {

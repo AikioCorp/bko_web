@@ -24,6 +24,7 @@ import { useAuthStore } from "../../store/authStore";
 import { useLikesStore } from "../../store/likesStore";
 import { AdBannerSlot } from "@/components/ads/AdBannerSlot";
 import { CreatorCalloutSlot, PromoteCalloutSlot } from "@/components/explore/CalloutSlots";
+import { ExploreCategoryTiles } from "@/components/explore/ExploreCategoryTiles";
 import { AdvertiserInquiryModal } from "@/components/modals/AdvertiserInquiryModal";
 import { AddToPlaylistModal } from "@/components/modals/AddToPlaylistModal";
 
@@ -741,31 +742,20 @@ function ExploreMain() {
         </div>
       </div>
 
-      {/* Raccourcis Thématiques Visuels (quand aucune recherche n'est saisie) */}
-      {!debouncedQ && categoriesList.length > 0 && (
-        <div className="space-y-2">
-          <span className="text-[11px] font-black uppercase tracking-wider text-[#888888] block">
-            Filtres rapides par thématique
-          </span>
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-            {categoriesList.slice(0, 8).map((cat: any) => {
-              const isSelected = selectedCat === cat.slug;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => setSelectedCat(isSelected ? "" : cat.slug)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors shrink-0 ${
-                    isSelected
-                      ? "bg-[#FFBF00] text-[#0B0B0B] font-bold"
-                      : "bg-[#141414] text-[#A0A0A0] hover:text-white border border-[#222222]"
-                  }`}
-                >
-                  {cat.name}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+      {/* Grille de tuiles colorées par catégorie et format (quand aucune recherche n'est saisie) */}
+      {!debouncedQ && (
+        <ExploreCategoryTiles
+          categories={categoriesList}
+          selectedCategory={selectedCat}
+          selectedLang={selectedLang}
+          formatFilter={formatFilter}
+          sortOrder={sortOrder}
+          onSelectCategory={setSelectedCat}
+          onSelectLang={setSelectedLang}
+          onSelectFormat={setFormatFilter}
+          onSelectSort={setSortOrder}
+          onSelectView={setActiveView}
+        />
       )}
 
       {/* 3. CATALOGUE PRINCIPAL */}

@@ -55,8 +55,17 @@ export function toPlayerEpisode(
     mediaSources: any[];
     hasAudio?: boolean;
     hasVideo?: boolean;
+    topics?: { topic: { id?: string; slug?: string; name?: string } }[];
+    categories?: any[];
   },
-  podcast: { id?: string; slug: string; name: string; cover: string }
+  podcast: {
+    id?: string;
+    slug: string;
+    name: string;
+    cover: string;
+    categories?: any[];
+    topics?: { topic: { id?: string; slug?: string; name?: string } }[];
+  }
 ): PlayerEpisode {
   return {
     id: ep.id,
@@ -64,7 +73,16 @@ export function toPlayerEpisode(
     title: ep.title,
     cover: resolveEpisodeCover(ep, podcast) ?? ep.cover ?? null,
     durationSeconds: ep.durationSeconds,
-    podcast: { id: podcast.id, slug: podcast.slug, name: podcast.name, cover: podcast.cover },
+    podcast: {
+      id: podcast.id,
+      slug: podcast.slug,
+      name: podcast.name,
+      cover: podcast.cover,
+      ...(podcast.categories ? { categories: podcast.categories } : {}),
+      ...(podcast.topics ? { topics: podcast.topics } : {}),
+    },
+    ...(ep.topics ? { topics: ep.topics } : {}),
+    ...(ep.categories ? { categories: ep.categories } : {}),
     mediaSources: ep.mediaSources.map((m) => ({
       id: m.id,
       type: m.type,

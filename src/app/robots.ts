@@ -6,11 +6,11 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        allow: ["/", "/studio-booking"],
         disallow: [
           "/admin",
           "/admin/",
-          "/studio",
+          "/studio$",
           "/studio/",
           "/api",
           "/api/",

@@ -11,11 +11,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import { usePlayerStore } from "@/store/playerStore";
 import { HeroBanner } from "@/components/home/HeroBanner";
+import { QuickAccessShowsGrid } from "@/components/home/QuickAccessShowsGrid";
 import { TopShowsCarousel } from "@/components/home/TopShowsCarousel";
 import { AppDownloadModal } from "@/components/modals/AppDownloadModal";
 import { AddToPlaylistModal } from "@/components/modals/AddToPlaylistModal";
 import { VisitorSuggestions } from "@/components/home/VisitorSuggestions";
 import { TrendingEpisodes } from "@/components/home/TrendingEpisodes";
+import { SmartRecommendationShelves } from "@/components/home/SmartRecommendationShelves";
+import { createVisitSeed } from "@/lib/recommendations";
 import { UnifiedEpisodeCard } from "@/components/public/UnifiedEpisodeCard";
 import { isLocallyHidden, useVisitorPreferencesStore } from "@/store/visitorPreferencesStore";
 import SuggestBanner from "@/components/ui/SuggestBanner";
@@ -410,6 +413,7 @@ function HomeContent() {
   const [playlistEpisodeId, setPlaylistEpisodeId] = useState<string | null>(null);
   const [forYouIds, setForYouIds] = useState<string[]>([]);
   const [trendingIds, setTrendingIds] = useState<string[]>([]);
+  const [visitSeed] = useState<string>(() => createVisitSeed());
 
   useEffect(() => {
     if (isAuthenticated && !likesLoaded) {
@@ -579,7 +583,7 @@ function HomeContent() {
       action: "NOT_INTERESTED" | "HIDE_PODCAST"
     ) => {
       preferences.hide(targetType, targetId);
-      showToast(action === "HIDE_PODCAST" ? "Émission masquée" : "Épisode masqué");
+      showToast(action === "HIDE_PODCAST" ? "Émission masquée" : "Compris, moins de contenus comme ça");
       if (!isAuthenticated) return;
       try {
         await fetchApi("/recommendations/feedback", {
@@ -689,6 +693,11 @@ function HomeContent() {
           ...(data.categoryShelves || []).flatMap((shelf: any) => shelf.podcasts || []),
         ].filter(visiblePodcast);
 
+  // Émissions récentes (depuis Reprendre l'écoute) pour les cartes raccourcis façon Spotify
+  const recentShows = resumeItems
+    .map((item: any) => item?.episode?.podcast || item?.podcast)
+    .filter((pod: any) => pod && (pod.id || pod.slug) && visiblePodcast(pod));
+
   const dynamicSections = (data.sections || []).filter(
     (sec: any) =>
       sec.slug !== "for-you" &&
@@ -727,6 +736,9 @@ function HomeContent() {
       />
 
       <div className="px-4 md:px-10 space-y-12 pt-8">
+        {/* 1b. Grille de raccourcis 1 clic vers les 6 émissions récentes/populaires */}
+        <QuickAccessShowsGrid recentShows={recentShows} popularShows={topShowsList} />
+
         {/* 2. Priorité absolue : Reprendre l'écoute si des écoutes sont en cours */}
         {resumeItems.length > 0 && (
           <ContinueListeningShelf
@@ -805,6 +817,7 @@ function HomeContent() {
           currentId={currentEpisode?.id}
           isPlaying={isPlaying}
           language={langFilter}
+          visitSeed={visitSeed}
           isLiked={isLiked}
           onToggleLike={handleToggleLike}
           onSave={handleSaveEpisode}
@@ -829,6 +842,23 @@ function HomeContent() {
           onShareFeedback={showToast}
           onFeedback={handleFeedback}
           onDisplayedIdsChange={handleTrendingIds}
+        />
+
+        {/* 6b. Rangées dynamiques intelligentes (Parce que tu as écouté…, Les auditeurs écoutent aussi…, Selon le moment) */}
+        <SmartRecommendationShelves
+          language={langFilter}
+          selectedCategory={selectedCategory}
+          visitSeed={visitSeed}
+          excludeIds={[...forYouIds, ...trendingIds]}
+          onPlay={handlePlay}
+          currentId={currentEpisode?.id}
+          isPlaying={isPlaying}
+          isLiked={isLiked}
+          onToggleLike={handleToggleLike}
+          onSave={handleSaveEpisode}
+          onAddToQueue={handleAddToQueue}
+          onShareFeedback={showToast}
+          onFeedback={handleFeedback}
         />
 
         {/* 7. Sections éditoriales & moteur de recommandation */}
@@ -951,6 +981,12 @@ function HomeContent() {
                       onSave={() => handleSaveEpisode(ep.id)}
                       onAddToQueue={() => handleAddToQueue(ep)}
                       onShareFeedback={showToast}
+                      onNotInterested={() => handleFeedback("EPISODE", ep.id, "NOT_INTERESTED")}
+                      onHidePodcast={
+                        ep.podcast?.id
+                          ? () => handleFeedback("PODCAST", ep.podcast.id, "HIDE_PODCAST")
+                          : undefined
+                      }
                     />
                   ))}
               </div>

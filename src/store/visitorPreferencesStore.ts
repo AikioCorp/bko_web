@@ -11,6 +11,14 @@ export type PreferenceContent = {
   podcast?: PreferenceContent;
 };
 
+export type GuestListenEntry = {
+  episodeId: string;
+  podcastId?: string;
+  podcastName?: string;
+  topics: string[];
+  listenedAt: string;
+};
+
 type Preferences = {
   selectedTopics: string[];
   topicHistory: string[];
@@ -18,13 +26,14 @@ type Preferences = {
   episodeHistory: string[];
   hiddenEpisodes: string[];
   hiddenPodcasts: string[];
+  guestListens: GuestListenEntry[];
   dismissed: boolean;
 };
 
 const KEY = "bko-visitor-preferences-v1";
 const empty: Preferences = {
   selectedTopics: [], topicHistory: [], podcastHistory: [], episodeHistory: [],
-  hiddenEpisodes: [], hiddenPodcasts: [], dismissed: false,
+  hiddenEpisodes: [], hiddenPodcasts: [], guestListens: [], dismissed: false,
 };
 const recent = (previous: string[], values: string[]) =>
   Array.from(new Set([...values, ...previous])).slice(0, 200);
@@ -70,7 +79,15 @@ export const useVisitorPreferencesStore = create<VisitorPreferencesState>((set, 
         if (raw && typeof raw === "object") {
           for (const key of Object.keys(empty) as (keyof Preferences)[]) {
             if (key === "dismissed") saved.dismissed = raw.dismissed === true;
-            else if (Array.isArray(raw[key])) saved[key] = raw[key].filter((v: unknown) => typeof v === "string").slice(0, 200);
+            else if (key === "guestListens" && Array.isArray(raw.guestListens)) {
+              saved.guestListens = raw.guestListens
+                .filter((entry: unknown): entry is GuestListenEntry =>
+                  Boolean(entry && typeof entry === "object" && typeof (entry as GuestListenEntry).episodeId === "string")
+                )
+                .slice(0, 30);
+            } else if (Array.isArray(raw[key])) {
+              (saved as Record<string, unknown>)[key] = raw[key].filter((v: unknown) => typeof v === "string").slice(0, 200);
+            }
           }
         }
       } catch { /* Invalid or blocked storage starts with empty preferences. */ }
@@ -88,10 +105,25 @@ export const useVisitorPreferencesStore = create<VisitorPreferencesState>((set, 
     remember: (content, kind) => {
       get().hydrate();
       const state = get();
+      const extractedTopics = contentTopics(content);
+      const nextGuestListens =
+        kind === "EPISODE" && content.id
+          ? [
+              {
+                episodeId: content.id,
+                podcastId: content.podcast?.id,
+                podcastName: (content.podcast as { name?: string } | undefined)?.name,
+                topics: Array.from(new Set(extractedTopics)).slice(0, 10),
+                listenedAt: new Date().toISOString(),
+              },
+              ...state.guestListens.filter((item) => item.episodeId !== content.id),
+            ].slice(0, 30)
+          : state.guestListens;
       update({
-        topicHistory: recent(state.topicHistory, contentTopics(content)),
+        topicHistory: recent(state.topicHistory, extractedTopics),
         podcastHistory: recent(state.podcastHistory, contentKeys(kind === "PODCAST" ? content : content.podcast)),
         episodeHistory: kind === "EPISODE" ? recent(state.episodeHistory, contentKeys(content)) : state.episodeHistory,
+        guestListens: nextGuestListens,
       });
     },
     hide: (kind, id) => {

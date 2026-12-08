@@ -25,9 +25,15 @@ export interface PlayerEpisode {
     slug: string;
     name: string;
     cover: string;
+    categories?: any[];
+    topics?: { topic: { id?: string; slug?: string; name?: string } }[];
   };
+  topics?: { topic: { id?: string; slug?: string; name?: string } }[];
+  categories?: any[];
   mediaSources: PlayerMediaSource[];
 }
+
+const AUTOPLAY_STORAGE_KEY = "bko-player-autoplay-v1";
 
 interface PlayerState {
   currentEpisode: PlayerEpisode | null;
@@ -41,6 +47,8 @@ interface PlayerState {
   isExpanded: boolean;
   ecoDataMode: boolean;
   showRightPanel: boolean;
+  /** Enchaînement automatique via /recommendations/up-next à la fin d'un épisode. */
+  autoPlayUpNext: boolean;
   /** Position de reprise appliquée au chargement du média (secondes). */
   startAt: number;
   /** Demande de déplacement explicite (barre de progression, chapitres, transcription). */
@@ -63,6 +71,9 @@ interface PlayerState {
   toggleExpanded: () => void;
   toggleEcoDataMode: () => void;
   toggleRightPanel: () => void;
+  hydratePlayerPrefs: () => void;
+  toggleAutoPlayUpNext: () => void;
+  setAutoPlayUpNext: (enabled: boolean) => void;
 }
 
 function pickSource(episode: PlayerEpisode, mode: "AUDIO" | "VIDEO"): PlayerMediaSource | null {
@@ -85,6 +96,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   isExpanded: false,
   ecoDataMode: false,
   showRightPanel: false,
+  autoPlayUpNext: true,
   startAt: 0,
   seekRequest: null,
   queue: [],
@@ -172,4 +184,31 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   toggleExpanded: () => set((state) => ({ isExpanded: !state.isExpanded })),
   toggleEcoDataMode: () => set((state) => ({ ecoDataMode: !state.ecoDataMode })),
   toggleRightPanel: () => set((state) => ({ showRightPanel: !state.showRightPanel })),
+  hydratePlayerPrefs: () => {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = localStorage.getItem(AUTOPLAY_STORAGE_KEY);
+      if (raw === "false") set({ autoPlayUpNext: false });
+      else if (raw === "true") set({ autoPlayUpNext: true });
+    } catch {
+      /* Ignore storage errors. */
+    }
+  },
+  toggleAutoPlayUpNext: () => {
+    const next = !get().autoPlayUpNext;
+    set({ autoPlayUpNext: next });
+    try {
+      localStorage.setItem(AUTOPLAY_STORAGE_KEY, String(next));
+    } catch {
+      /* Ignore storage errors. */
+    }
+  },
+  setAutoPlayUpNext: (enabled: boolean) => {
+    set({ autoPlayUpNext: enabled });
+    try {
+      localStorage.setItem(AUTOPLAY_STORAGE_KEY, String(enabled));
+    } catch {
+      /* Ignore storage errors. */
+    }
+  },
 }));

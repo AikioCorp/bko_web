@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
   ChevronLeft,
   Plus,
@@ -10,6 +10,8 @@ import {
   Video,
   ExternalLink,
   Image as ImageIcon,
+  ArrowRightLeft,
+  X,
 } from "lucide-react";
 import { studioApi, timeAgo } from "@/lib/studioApi";
 import {
@@ -220,7 +222,12 @@ export default function StudioPodcastPage() {
         />
       )}
       {tab === "team" && (
-        <TeamTab podcastId={podcast.id} role={podcast.userRole} />
+        <TeamTab
+          podcastId={podcast.id}
+          podcastName={podcast.name}
+          role={podcast.userRole}
+          onRoleChanged={load}
+        />
       )}
       {tab === "stats" && <StatsTab podcastId={podcast.id} />}
       {tab === "settings" && (
@@ -449,7 +456,18 @@ function SeasonsTab({
 }
 
 /* ───────────── Équipe ───────────── */
-function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
+function TeamTab({
+  podcastId,
+  podcastName,
+  role,
+  onRoleChanged,
+}: {
+  podcastId: string;
+  podcastName: string;
+  role: string;
+  onRoleChanged: () => void;
+}) {
+  const router = useRouter();
   const canManage = ["OWNER", "ADMIN"].includes(role);
   const isOwner = role === "OWNER";
   const [members, setMembers] = useState<Member[] | null>(null);
@@ -464,6 +482,17 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
   const [directRole, setDirectRole] = useState("EDITOR");
   const [directSuccess, setDirectSuccess] = useState<string | null>(null);
   const [directLoading, setDirectLoading] = useState(false);
+
+  const [showTransferModal, setShowTransferModal] = useState(false);
+  const [transferQuery, setTransferQuery] = useState("");
+  const [transferResults, setTransferResults] = useState<any[]>([]);
+  const [transferSearching, setTransferSearching] = useState(false);
+  const [transferTarget, setTransferTarget] = useState<any | null>(null);
+  const [previousOwnerRole, setPreviousOwnerRole] = useState<
+    "ADMIN" | "EDITOR" | "ANALYST" | "REMOVE"
+  >("ADMIN");
+  const [transferLoading, setTransferLoading] = useState(false);
+  const [transferError, setTransferError] = useState("");
 
   const [email, setEmail] = useState("");
   const [inviteRole, setInviteRole] = useState("EDITOR");
@@ -525,15 +554,30 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
     setError("");
     setDirectSuccess(null);
     try {
-      await studioApi(`/creator/podcasts/${podcastId}/members`, {
-        method: "POST",
-        body: { userId: selectedUser.id, role: directRole },
-      });
-      setDirectSuccess(
-        `Utilisateur ${
-          selectedUser.fullName || selectedUser.email
-        } ajouté avec succès. Ses droits sont immédiatement actifs.`
-      );
+      const existing = (members || []).find((m) => m.userId === selectedUser.id);
+      if (existing) {
+        if (existing.role === directRole) {
+          setError("Cet utilisateur fait déjà partie de l'équipe avec ce rôle.");
+          return;
+        }
+        await studioApi(`/creator/podcasts/${podcastId}/members/${selectedUser.id}`, {
+          method: "PATCH",
+          body: { role: directRole },
+        });
+        setDirectSuccess(
+          `Le rôle de ${selectedUser.fullName || selectedUser.email} a été mis à jour.`
+        );
+      } else {
+        await studioApi(`/creator/podcasts/${podcastId}/members`, {
+          method: "POST",
+          body: { userId: selectedUser.id, role: directRole },
+        });
+        setDirectSuccess(
+          `Utilisateur ${
+            selectedUser.fullName || selectedUser.email
+          } ajouté avec succès. Ses droits sont immédiatement actifs.`
+        );
+      }
       setSelectedUser(null);
       setSearchQuery("");
       setSearchResults([]);
@@ -543,6 +587,64 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
       setError(e.message || "Erreur lors de l'ajout du membre.");
     } finally {
       setDirectLoading(false);
+    }
+  };
+
+  const openTransferModal = () => {
+    setShowTransferModal(true);
+    setTransferQuery("");
+    setTransferResults([]);
+    setTransferTarget(null);
+    setPreviousOwnerRole("ADMIN");
+    setTransferError("");
+  };
+
+  const handleSearchTransferUsers = async (q: string) => {
+    setTransferQuery(q);
+    if (transferTarget) setTransferTarget(null);
+    if (!q || q.trim().length < 2) {
+      setTransferResults([]);
+      return;
+    }
+    setTransferSearching(true);
+    try {
+      const users = await studioApi<any[]>(
+        `/creator/users/search?q=${encodeURIComponent(q.trim())}`
+      );
+      setTransferResults(users || []);
+    } catch {
+      setTransferResults([]);
+    } finally {
+      setTransferSearching(false);
+    }
+  };
+
+  const handleTransferOwnership = async () => {
+    if (!transferTarget) return;
+    setTransferLoading(true);
+    setTransferError("");
+    try {
+      await studioApi(`/creator/podcasts/${podcastId}/transfer-ownership`, {
+        method: "POST",
+        body: {
+          newOwnerUserId: transferTarget.id,
+          previousOwnerRole,
+        },
+      });
+      setShowTransferModal(false);
+      if (previousOwnerRole === "REMOVE") {
+        router.push("/studio/podcasts");
+        return;
+      }
+      setDirectSuccess(
+        `Propriété transférée à ${transferTarget.fullName || transferTarget.email}.`
+      );
+      await load();
+      onRoleChanged();
+    } catch (e: any) {
+      setTransferError(e.message || "Impossible de transférer la propriété.");
+    } finally {
+      setTransferLoading(false);
     }
   };
 
@@ -572,6 +674,25 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
       {directSuccess && (
         <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/25 rounded-2xl text-xs text-emerald-300 font-medium">
           {directSuccess}
+        </div>
+      )}
+
+      {isOwner && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#111113] border border-[#1F1F23] p-4">
+          <div>
+            <p className="text-sm font-bold text-white">Propriété de l&apos;émission</p>
+            <p className="text-xs text-[#71717A] mt-0.5">
+              Vous pouvez ajouter un co-propriétaire ci-dessous ou transférer directement la propriété à un autre compte.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={openTransferModal}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#FFBF00]/35 text-xs font-bold text-[#FFBF00] transition-colors shrink-0"
+          >
+            <ArrowRightLeft className="w-3.5 h-3.5" />
+            Transférer la propriété
+          </button>
         </div>
       )}
 
@@ -722,29 +843,39 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
 
                 {searchResults.length > 0 && !selectedUser && (
                   <div className="bg-[#09090B] border border-[#27272A] rounded-xl max-h-44 overflow-y-auto divide-y divide-[#1C1C20]">
-                    {searchResults.map((u: any) => (
-                      <button
-                        key={u.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedUser(u);
-                          setSearchResults([]);
-                        }}
-                        className="w-full text-left p-3 hover:bg-[#141417] flex items-center justify-between text-xs transition-colors"
-                      >
-                        <div>
-                          <p className="font-semibold text-white">
-                            {u.fullName || "Utilisateur"}
-                          </p>
-                          <p className="text-[11px] text-[#71717A]">
-                            {u.email}
-                          </p>
-                        </div>
-                        <span className="text-[#FFBF00] font-semibold">
-                          Sélectionner →
-                        </span>
-                      </button>
-                    ))}
+                    {searchResults.map((u: any) => {
+                      const existing = (members || []).find((m) => m.userId === u.id);
+                      return (
+                        <button
+                          key={u.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedUser(u);
+                            setSearchResults([]);
+                          }}
+                          className="w-full text-left p-3 hover:bg-[#141417] flex items-center justify-between text-xs transition-colors"
+                        >
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <p className="font-semibold text-white">
+                                {u.fullName || "Utilisateur"}
+                              </p>
+                              {existing && (
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#18181B] text-[#A1A1AA] border border-[#27272A]">
+                                  Déjà {ROLE_LABELS[existing.role] || existing.role}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-[#71717A]">
+                              {u.email}
+                            </p>
+                          </div>
+                          <span className="text-[#FFBF00] font-semibold">
+                            Sélectionner →
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
 
@@ -888,6 +1019,185 @@ function TeamTab({ podcastId, role }: { podcastId: string; role: string }) {
               ))}
             </Card>
           )}
+        </div>
+      )}
+
+      {/* Modal Transfert de propriété */}
+      {showTransferModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => !transferLoading && setShowTransferModal(false)}
+        >
+          <div
+            className="bg-[#111113] border border-[#27272A] rounded-2xl max-w-lg w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[#1F1F23] pb-3">
+              <div className="flex items-center gap-2">
+                <ArrowRightLeft className="w-4 h-4 text-[#FFBF00]" />
+                <h3 className="text-base font-bold text-white">
+                  Transférer la propriété
+                </h3>
+              </div>
+              <button
+                type="button"
+                disabled={transferLoading}
+                onClick={() => setShowTransferModal(false)}
+                className="p-1 rounded-lg text-[#71717A] hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-[#A1A1AA] leading-relaxed">
+              Transférez la propriété de <strong className="text-white">{podcastName}</strong> à un membre de l&apos;équipe ou à un autre utilisateur Bamako Podcast.
+            </p>
+
+            {(members || []).filter((m) => m.role !== "OWNER").length > 0 &&
+              !transferTarget && (
+                <div className="space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#A1A1AA]">
+                    Choisir un membre actuel
+                  </p>
+                  <div className="bg-[#09090B] border border-[#27272A] rounded-xl divide-y divide-[#1C1C20] max-h-40 overflow-y-auto">
+                    {(members || [])
+                      .filter((m) => m.role !== "OWNER")
+                      .map((m) => (
+                        <button
+                          key={m.userId}
+                          type="button"
+                          onClick={() =>
+                            setTransferTarget({
+                              id: m.userId,
+                              fullName: m.user.fullName,
+                              email: m.user.email,
+                            })
+                          }
+                          className="w-full text-left p-3 hover:bg-[#141417] flex items-center justify-between text-xs transition-colors"
+                        >
+                          <div>
+                            <p className="font-semibold text-white">
+                              {m.user.fullName || "Utilisateur"}
+                            </p>
+                            <p className="text-[11px] text-[#71717A]">{m.user.email}</p>
+                          </div>
+                          <span className="text-[#FFBF00] font-semibold">
+                            Sélectionner →
+                          </span>
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              )}
+
+            <div className="space-y-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#A1A1AA]">
+                {(members || []).filter((m) => m.role !== "OWNER").length > 0
+                  ? "Ou rechercher un autre compte"
+                  : "Rechercher le nouveau propriétaire"}
+              </p>
+              {!transferTarget ? (
+                <>
+                  <input
+                    type="text"
+                    value={transferQuery}
+                    onChange={(e) => handleSearchTransferUsers(e.target.value)}
+                    placeholder="Nom, email ou téléphone…"
+                    className={inputCls}
+                  />
+                  {transferSearching && (
+                    <p className="text-xs text-[#FFBF00]">Recherche en cours…</p>
+                  )}
+                  {transferResults.length > 0 && (
+                    <div className="bg-[#09090B] border border-[#27272A] rounded-xl max-h-44 overflow-y-auto divide-y divide-[#1C1C20]">
+                      {transferResults.map((u: any) => (
+                        <button
+                          key={u.id}
+                          type="button"
+                          onClick={() => {
+                            setTransferTarget(u);
+                            setTransferResults([]);
+                          }}
+                          className="w-full text-left p-3 hover:bg-[#141417] flex items-center justify-between text-xs transition-colors"
+                        >
+                          <div>
+                            <p className="font-semibold text-white">
+                              {u.fullName || "Utilisateur"}
+                            </p>
+                            <p className="text-[11px] text-[#71717A]">{u.email}</p>
+                          </div>
+                          <span className="text-[#FFBF00] font-semibold">
+                            Choisir →
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="p-3 bg-[#18181B] border border-[#FFBF00]/35 rounded-xl flex items-center justify-between gap-3 text-xs">
+                  <div>
+                    <p className="font-semibold text-white">
+                      {transferTarget.fullName || "Utilisateur sélectionné"}
+                    </p>
+                    <p className="text-[#A1A1AA] text-[11px]">{transferTarget.email}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setTransferTarget(null)}
+                    className="text-[#FFBF00] hover:underline font-semibold"
+                  >
+                    Changer
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A1AA] block">
+                Votre rôle après le transfert
+              </label>
+              <select
+                value={previousOwnerRole}
+                onChange={(e) => setPreviousOwnerRole(e.target.value as any)}
+                className="w-full bg-[#09090B] border border-[#27272A] rounded-xl px-3 py-2.5 text-xs text-white"
+              >
+                <option value="ADMIN">Administrateur (recommandé)</option>
+                <option value="EDITOR">Éditeur</option>
+                <option value="ANALYST">Analyste</option>
+                <option value="REMOVE">Quitter l&apos;équipe</option>
+              </select>
+            </div>
+
+            {transferTarget && (
+              <div className="p-3.5 bg-[#FFBF00]/10 border border-[#FFBF00]/25 rounded-xl text-xs text-[#E4E4E7]">
+                <strong className="text-[#FFBF00]">Confirmation :</strong>{" "}
+                {transferTarget.fullName || transferTarget.email} deviendra propriétaire de cette émission.{" "}
+                {previousOwnerRole === "REMOVE"
+                  ? "Vous serez retiré de l'équipe."
+                  : `Votre rôle passera à ${ROLE_LABELS[previousOwnerRole] || previousOwnerRole}.`}
+              </div>
+            )}
+
+            {transferError && <ErrorBanner message={transferError} />}
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#1F1F23]">
+              <Btn
+                disabled={transferLoading}
+                onClick={() => setShowTransferModal(false)}
+              >
+                Annuler
+              </Btn>
+              <Btn
+                variant="primary"
+                className="rounded-xl px-4"
+                disabled={!transferTarget || transferLoading}
+                onClick={handleTransferOwnership}
+              >
+                {transferLoading ? "Transfert en cours…" : "Confirmer le transfert"}
+              </Btn>
+            </div>
+          </div>
         </div>
       )}
     </div>
