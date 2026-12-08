@@ -32,7 +32,7 @@ import {
   Lock
 } from "lucide-react";
 import { studioApi } from "@/lib/studioApi";
-import { CreatorTipModal } from "@/components/modals/CreatorTipModal";
+import { CREATOR_TIPS_ENABLED, CreatorTipModal } from "@/components/modals/CreatorTipModal";
 import { formatDate, formatDuration, shareOrCopy, toPlayerEpisode, resolveEpisodeCover } from "@/lib/playback";
 import { usePlayerStore } from "../../../store/playerStore";
 import { useAuthStore } from "../../../store/authStore";
@@ -401,10 +401,15 @@ export default function PodcastPage() {
               <button
                 onClick={() => setIsTipOpen(true)}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1C1810] hover:bg-[#262014] border border-[#FFBF00]/40 text-xs font-bold text-[#FFBF00] transition-colors cursor-pointer"
-                title="Soutenir le créateur"
+                title={CREATOR_TIPS_ENABLED ? "Soutenir le créateur" : "Soutenir le créateur — Bientôt disponible"}
               >
                 <Heart className="w-3.5 h-3.5" />
                 <span>Soutenir</span>
+                {!CREATOR_TIPS_ENABLED && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#FFBF00]/15 border border-[#FFBF00]/30 text-[10px] font-semibold leading-none text-[#FFBF00]">
+                    Bientôt
+                  </span>
+                )}
               </button>
 
               <button

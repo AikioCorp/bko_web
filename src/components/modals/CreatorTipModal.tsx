@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Heart, X, CheckCircle2, AlertCircle, Phone, Loader2 } from "lucide-react";
+import { Heart, X, CheckCircle2, AlertCircle, Phone, Loader2, Sparkles } from "lucide-react";
 import { fetchApi } from "@/lib/api";
 import { ClientPortal } from "@/components/ui/ClientPortal";
 import { useAuthStore } from "@/store/authStore";
@@ -12,6 +12,13 @@ import {
   getCountryRule,
   extractDigits,
 } from "@/lib/phone";
+
+/**
+ * Passer à `true` (ou définir NEXT_PUBLIC_CREATOR_TIPS_ENABLED=true)
+ * dès que le parcours de paiement des dons créateurs est branché.
+ */
+export const CREATOR_TIPS_ENABLED =
+  process.env.NEXT_PUBLIC_CREATOR_TIPS_ENABLED === "true";
 
 interface CreatorTipModalProps {
   isOpen: boolean;
@@ -63,6 +70,7 @@ export function CreatorTipModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!CREATOR_TIPS_ENABLED) return;
     if (!supporterName.trim()) {
       setError("Veuillez indiquer votre nom.");
       return;
@@ -127,7 +135,35 @@ export function CreatorTipModal({
             </button>
           </div>
 
-          {receipt ? (
+          {!CREATOR_TIPS_ENABLED ? (
+            <div className="py-3 text-center space-y-4">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFBF00]/15 border border-[#FFBF00]/30 text-[#FFBF00] text-[11px] font-bold">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Bientôt disponible</span>
+              </div>
+              <div className="space-y-2">
+                <h4 className="text-base font-bold text-white">
+                  Le soutien direct aux créateurs arrive très bientôt
+                </h4>
+                <p className="text-xs text-[#BDBDBD] leading-relaxed">
+                  Bientôt, vous pourrez soutenir directement{" "}
+                  <strong className="text-white">{podcastName}</strong> sur Bamako Podcast
+                  et encourager vos voix préférées par Orange Money, Wave, Moov Money ou carte bancaire.
+                </p>
+                <p className="text-[11px] text-[#888888] leading-relaxed">
+                  Aucun paiement n&apos;est actif pour le moment. En attendant, vous pouvez vous abonner
+                  à l&apos;émission et la partager autour de vous.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleResetAndClose}
+                className="w-full py-2.5 rounded-xl bg-[#FFBF00] hover:bg-[#E6AC00] text-black font-bold text-xs transition-colors cursor-pointer"
+              >
+                Compris
+              </button>
+            </div>
+          ) : receipt ? (
             <div className="py-5 text-center space-y-4">
               <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-8 h-8" />
