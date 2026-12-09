@@ -143,10 +143,10 @@ export default function PrivacyPage() {
               <li>
                 <strong className="text-white">Contact direct Confidentialité :</strong>{" "}
                 <Link
-                  href="mailto:privacy@bamakopodcast.com"
+                  href="mailto:privacy@bamakopodcast.studio"
                   className="text-[#FFBF00] hover:underline"
                 >
-                  privacy@bamakopodcast.com
+                  privacy@bamakopodcast.studio
                 </Link>
               </li>
             </ul>
@@ -477,10 +477,10 @@ export default function PrivacyPage() {
             <p className="text-[#AAAAAA]">
               Contactez notre Délégué à la Protection des Données par email à :{" "}
               <Link
-                href="mailto:privacy@bamakopodcast.com"
+                href="mailto:privacy@bamakopodcast.studio"
                 className="text-[#FFBF00] font-bold hover:underline"
               >
-                privacy@bamakopodcast.com
+                privacy@bamakopodcast.studio
               </Link>{" "}
               ou par courrier postal adressé à : <span className="text-white">Aikio Corp. S.A.S (Bamako Podcast), Service Conformité / DPO, Rue 839 (Rue du Gouverneur), Porte 99, Faladié Sema, Bamako, Mali</span>.
               Nous vous répondrons sous un délai maximum de 30 jours (48 heures pour les demandes de suppression de compte).

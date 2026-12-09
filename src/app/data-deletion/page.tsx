@@ -111,7 +111,7 @@ export default function DataDeletionPage() {
                 <div className="bg-[#1A1A1A] p-4 rounded-xl border border-[#2D2D2D] space-y-2 text-xs">
                   <p className="text-white font-semibold">Envoyez simplement un e-mail à :</p>
                   <p className="text-[#FFBF00] font-mono font-bold text-sm">
-                    privacy@bamakopodcast.com
+                    privacy@bamakopodcast.studio
                   </p>
                   <p className="text-[#888888]">
                     <strong className="text-white">Objet :</strong> Demande de suppression de compte
@@ -124,7 +124,7 @@ export default function DataDeletionPage() {
 
               <div className="pt-2">
                 <Link
-                  href="mailto:privacy@bamakopodcast.com?subject=Demande%20de%20suppression%20de%20compte"
+                  href="mailto:privacy@bamakopodcast.studio?subject=Demande%20de%20suppression%20de%20compte"
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5" />

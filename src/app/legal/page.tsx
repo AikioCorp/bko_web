@@ -171,8 +171,8 @@ export default function LegalPage() {
                 Politique de Confidentialité
               </Link>{" "}
               ou écrivez à{" "}
-              <Link href="mailto:privacy@bamakopodcast.com" className="text-[#FFBF00] font-semibold hover:underline">
-                privacy@bamakopodcast.com
+              <Link href="mailto:privacy@bamakopodcast.studio" className="text-[#FFBF00] font-semibold hover:underline">
+                privacy@bamakopodcast.studio
               </Link>.
             </p>
           </div>

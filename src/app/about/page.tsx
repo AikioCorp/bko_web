@@ -147,14 +147,14 @@ export default function AboutPage() {
             <ul className="space-y-1.5 pl-1">
               <li>
                 <strong className="text-white">Email Direction & Partenariats :</strong>{" "}
-                <Link href="mailto:contact@bamakopodcast.com" className="text-[#FFBF00] hover:underline">
-                  contact@bamakopodcast.com
+                <Link href="mailto:contact@bamakopodcast.studio" className="text-[#FFBF00] hover:underline">
+                  contact@bamakopodcast.studio
                 </Link>
               </li>
               <li>
                 <strong className="text-white">Support & Assistance technique :</strong>{" "}
                 <Link href="/support" className="text-[#FFBF00] hover:underline">
-                  support@bamakopodcast.com
+                  support@bamakopodcast.studio
                 </Link>
               </li>
               <li>

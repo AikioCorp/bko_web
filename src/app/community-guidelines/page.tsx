@@ -138,8 +138,8 @@ export default function CommunityGuidelinesPage() {
             </p>
             <p className="text-[#AAAAAA]">
               Envoyez une notification écrite complète à notre équipe juridique :{" "}
-              <Link href="mailto:copyright@bamakopodcast.com" className="text-[#FFBF00] font-bold hover:underline">
-                copyright@bamakopodcast.com
+              <Link href="mailto:copyright@bamakopodcast.studio" className="text-[#FFBF00] font-bold hover:underline">
+                copyright@bamakopodcast.studio
               </Link>
             </p>
             <p className="text-white font-semibold pt-1">Informations indispensables à joindre :</p>

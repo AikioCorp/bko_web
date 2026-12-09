@@ -101,7 +101,7 @@ export default function StudioClaimsPage() {
 
           <Field
             label="Lien Bamako Podcast ou identifiant de l'émission"
-            hint="Ex : https://bamakopodcast.com/podcasts/mon-emission ou mon-emission"
+            hint="Ex : https://bamakopodcast.studio/podcasts/mon-emission ou mon-emission"
             required
             htmlFor="claim-slug"
           >

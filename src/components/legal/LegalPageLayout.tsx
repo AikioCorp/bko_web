@@ -126,7 +126,7 @@ export function LegalPageLayout({
                   <span>Imprimer</span>
                 </button>
                 <Link
-                  href="mailto:privacy@bamakopodcast.com"
+                  href="mailto:privacy@bamakopodcast.studio"
                   className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5" />
@@ -185,7 +185,7 @@ export function LegalPageLayout({
         {/* Pied de page papier (visible uniquement à l'impression) */}
         <div className="hidden print:flex items-center justify-between border-t border-zinc-300 pt-3 mt-8 text-[10px] text-zinc-600">
           <span>Bamako Podcast — Aikio Corp. S.A.S (RCCM MA.BKO.2017.B.8613 · NIF 084130402C)</span>
-          <span>Contact DPO : privacy@bamakopodcast.com</span>
+          <span>Contact DPO : privacy@bamakopodcast.studio</span>
         </div>
       </div>
 

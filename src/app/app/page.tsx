@@ -31,9 +31,14 @@ function sanitizeStoreUrl(raw?: string): string {
   }
 }
 
+const DEFAULT_PLAY_STORE_URL =
+  "https://play.google.com/store/apps/details?id=studio.bamakopodcast.app";
+
 export default function AppDownloadPage() {
   const appStoreUrl = sanitizeStoreUrl(process.env.NEXT_PUBLIC_APP_STORE_URL);
-  const playStoreUrl = sanitizeStoreUrl(process.env.NEXT_PUBLIC_PLAY_STORE_URL);
+  const playStoreUrl =
+    sanitizeStoreUrl(process.env.NEXT_PUBLIC_PLAY_STORE_URL) ||
+    DEFAULT_PLAY_STORE_URL;
 
   return (
     <AppDownloadClient

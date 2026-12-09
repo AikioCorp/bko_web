@@ -185,7 +185,7 @@ export default function TermsPage() {
           <p className="text-xs sm:text-sm text-[#AAAAAA]">
             Bamako Podcast se réserve le droit de suspendre temporairement ou de résilier définitivement, de plein droit et sans préavis, tout compte utilisateur ou émission en cas de violation avérée des présentes CGU (fraude, piratage, harcèlement, publication de contenus illicites). L'utilisateur peut contester la décision auprès de l'équipe de modération à{" "}
             <Link href="/support" className="text-[#FFBF00] hover:underline">
-              support@bamakopodcast.com
+              support@bamakopodcast.studio
             </Link>.
           </p>
         </section>

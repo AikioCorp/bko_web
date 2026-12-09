@@ -175,10 +175,10 @@ export const Footer: React.FC = () => {
                 <div className="pt-2.5 border-t border-[#1F1F23] space-y-1">
                   <p className="text-white font-semibold">Contact DPO</p>
                   <a
-                    href="mailto:privacy@bamakopodcast.com"
+                    href="mailto:privacy@bamakopodcast.studio"
                     className="text-[#FFBF00] hover:underline break-all inline-block"
                   >
-                    privacy@bamakopodcast.com
+                    privacy@bamakopodcast.studio
                   </a>
                 </div>
               </div>
