@@ -254,6 +254,7 @@
    ============================================================================ */
 html.light .bg-\[\#0B0B0B\],
 html.light .bg-\[\#09090B\],
+html.light .bg-\[\#0D0D0D\],
 html.light .bg-\[\#0F0F0F\],
 html.light .bg-bamako-black {
   background-color: #F8F9FA;
@@ -262,8 +263,13 @@ html.light .bg-bamako-black {
 html.light .bg-\[\#111111\],
 html.light .bg-\[\#111113\],
 html.light .bg-\[\#121212\],
+html.light .bg-\[\#131313\],
 html.light .bg-\[\#141414\],
+html.light .bg-\[\#141416\],
+html.light .bg-\[\#151515\],
 html.light .bg-\[\#161616\],
+html.light .bg-zinc-900,
+html.light .bg-neutral-900,
 html.light .bg-bamako-dark,
 html.light .bg-bamako-surface {
   background-color: #FFFFFF;
@@ -271,11 +277,14 @@ html.light .bg-bamako-surface {
 
 html.light .bg-\[\#171717\],
 html.light .bg-\[\#181818\],
+html.light .bg-\[\#18181C\],
 html.light .bg-\[\#1A1A1A\],
 html.light .bg-\[\#1C1C1C\],
 html.light .bg-\[\#1E1E1E\],
 html.light .bg-\[\#1F1F1F\],
 html.light .bg-\[\#222222\],
+html.light .bg-zinc-800,
+html.light .bg-neutral-800,
 html.light .bg-bamako-card {
   background-color: #F3F4F6;
 }
@@ -283,7 +292,9 @@ html.light .bg-bamako-card {
 html.light .border-\[\#1F1F1F\],
 html.light .border-\[\#1F1F23\],
 html.light .border-\[\#222222\],
+html.light .border-\[\#222228\],
 html.light .border-\[\#242424\],
+html.light .border-\[\#24242A\],
 html.light .border-\[\#262626\],
 html.light .border-\[\#282828\],
 html.light .border-\[\#2A2A2A\],
@@ -291,6 +302,8 @@ html.light .border-\[\#2B2B2B\],
 html.light .border-\[\#2C2C2C\],
 html.light .border-\[\#2E2E2E\],
 html.light .border-\[\#333333\],
+html.light .border-zinc-800,
+html.light .border-neutral-800,
 html.light .border-bamako-border {
   border-color: #E5E7EB;
 }
@@ -302,25 +315,33 @@ html.light .text-\[\#8E8E8E\],
 html.light .text-\[\#8A8A8A\],
 html.light .text-\[\#A0A0A0\],
 html.light .text-\[\#D4D4D8\],
+html.light .text-\[\#D4D4D4\],
+html.light .text-\[\#CCCCCC\],
 html.light .text-\[\#C8C8C8\],
+html.light .text-gray-300,
+html.light .text-zinc-300,
+html.light .text-neutral-300,
 html.light .text-bamako-gray {
-  color: #4B5563;
+  color: #374151;
 }
 
 html.light .text-\[\#757575\],
 html.light .text-\[\#71717A\],
 html.light .text-\[\#666666\],
 html.light .text-\[\#6E6E6E\],
+html.light .text-gray-400,
+html.light .text-zinc-400,
+html.light .text-neutral-400,
 html.light .text-bamako-muted {
   color: #6B7280;
 }
 
-html.light main .text-white {
+html.light .text-white {
   color: #0B0B0B;
 }
 
 /* Readable warm gold for yellow text links on light surfaces */
-html.light main .text-\[\#FFBF00\] {
+html.light .text-\[\#FFBF00\] {
   color: #9E6500;
 }
 
@@ -333,24 +354,29 @@ html.light main .text-\[\#FFBF00\] {
   display: none;
 }
 
-/* Preserve white text on colored tiles, hero overlays, dark badges and video surfaces */
-html.light main [style*="background"] .text-white,
-html.light main [style*="background"].text-white,
-html.light main [class*="bg-gradient"] .text-white,
-html.light main [class*="bg-gradient"].text-white,
-html.light main [class*="bg-black"] .text-white,
-html.light main [class*="bg-black"].text-white,
-html.light main [class*="bg-red-"] .text-white,
-html.light main [class*="bg-red-"].text-white,
-html.light main [class*="bg-\[\#FF0000\]"].text-white,
-html.light main [class*="bg-emerald-"].text-white,
-html.light main [class*="bg-blue-"].text-white,
-html.light main [class*="bg-purple-"].text-white,
-html.light main [class*="bg-indigo-"].text-white,
-html.light main [class*="bg-rose-"].text-white,
-html.light main [class*="bg-teal-"].text-white,
-html.light main [class*="bg-orange-"].text-white,
-html.light main [class*="bg-green-"].text-white,
-html.light main [class*="bg-pink-"].text-white {
+/* Preserve white/gold text on colored tiles, hero overlays, dark badges and video surfaces */
+html.light [style*="background"] .text-white,
+html.light [style*="background"].text-white,
+html.light [class*="bg-gradient"] .text-white,
+html.light [class*="bg-gradient"].text-white,
+html.light [class*="bg-black"] .text-white,
+html.light [class*="bg-black"].text-white,
+html.light [class*="bg-red-"] .text-white,
+html.light [class*="bg-red-"].text-white,
+html.light [class*="bg-\[\#FF0000\]"].text-white,
+html.light [class*="bg-emerald-"].text-white,
+html.light [class*="bg-blue-"].text-white,
+html.light [class*="bg-purple-"].text-white,
+html.light [class*="bg-indigo-"].text-white,
+html.light [class*="bg-rose-"].text-white,
+html.light [class*="bg-teal-"].text-white,
+html.light [class*="bg-orange-"].text-white,
+html.light [class*="bg-green-"].text-white,
+html.light [class*="bg-pink-"].text-white {
   color: #FFFFFF;
+}
+
+html.light [class*="bg-black"] .text-\[\#FFBF00\],
+html.light [class*="bg-black"].text-\[\#FFBF00\] {
+  color: #FFBF00;
 }
