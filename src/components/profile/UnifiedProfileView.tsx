@@ -20,6 +20,7 @@ import {
 import { MyStudioBookingsPanel } from "@/components/studio/MyStudioBookingsPanel";
 import { StudioBookingModal, StudioNeedType } from "@/components/modals/StudioBookingModal";
 import { StudioBookingItem } from "@/lib/studioBooking";
+import { SmartDownloadCard } from "@/components/profile/SmartDownloadCard";
 
 interface UnifiedProfileViewProps {
   portalContext?: "admin" | "studio" | "public";
@@ -1292,6 +1293,11 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                 </button>
               </div>
             </form>
+
+            {/* Carte Smart Téléchargement synchronisée avec l'application mobile */}
+            <div className="mt-6">
+              <SmartDownloadCard />
+            </div>
           </div>
 
           {/* Side Info Cards */}

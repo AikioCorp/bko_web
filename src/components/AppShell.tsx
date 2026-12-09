@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Compass, Bookmark, User } from "lucide-react";
+import { Home, Compass, Folder, CircleUserRound } from "lucide-react";
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
 import { Footer } from "./Footer";
@@ -99,7 +99,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div data-app-scroll ref={scrollRef} className="flex-1 overflow-y-auto relative scrollbar-thin scrollbar-thumb-[#262626] scrollbar-track-transparent print:overflow-visible print:h-auto">
-            <main className="min-h-full pb-40 lg:pb-28 print:min-h-0 print:pb-0">
+            <main className="min-h-full pb-44 lg:pb-28 print:min-h-0 print:pb-0">
               {children}
             </main>
             <Footer />
@@ -107,12 +107,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      {/* Navigation basse mobile (4 destinations alignées sur Bko_app) */}
-      <nav
-        aria-label="Navigation mobile"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-[#0F0F0F]/95 backdrop-blur-xl border-t border-[#1F1F1F] px-2 flex items-center justify-around select-none print:hidden"
-      >
-        {[
+      {/* Navigation basse mobile flottante (AudioLivingBottomBar alignée sur Bko_app) */}
+      {(() => {
+        const navItems = [
           { label: "Accueil", href: "/", icon: Home, active: pathname === "/" },
           {
             label: "Explorer",
@@ -123,32 +120,55 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {
             label: "Bibliothèque",
             href: "/library",
-            icon: Bookmark,
-            active: pathname.startsWith("/library"),
+            icon: Folder,
+            active: pathname.startsWith("/library") || pathname.startsWith("/favorites"),
           },
           {
             label: "Profil",
             href: "/profile",
-            icon: User,
-            active: pathname.startsWith("/profile"),
+            icon: CircleUserRound,
+            active: pathname.startsWith("/profile") || pathname.startsWith("/settings"),
           },
-        ].map((item) => {
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={item.active ? "page" : undefined}
-              className={`flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] rounded-xl px-2 py-1 text-[11px] transition-colors ${
-                item.active ? "text-[#FFBF00] font-bold" : "text-[#8E8E8E] font-medium hover:text-white"
-              }`}
-            >
-              <Icon className="w-5 h-5" />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
+        ];
+        const selectedIndex = navItems.findIndex((item) => item.active);
+
+        return (
+          <nav
+            aria-label="Navigation mobile"
+            className="lg:hidden fixed bottom-[calc(12px+env(safe-area-inset-bottom))] inset-x-3 z-40 mx-auto max-w-[560px] select-none print:hidden"
+          >
+            <div className="h-[68px] rounded-[34px] bg-[#121212]/95 backdrop-blur-xl border border-[#FFBF00]/20 p-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.45)]">
+              <div className="relative grid grid-cols-4 h-full">
+                {selectedIndex >= 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 w-1/4 rounded-[28px] bg-[#FFBF00] transition-transform duration-300 ease-out"
+                    style={{ transform: `translateX(${selectedIndex * 100}%)` }}
+                  />
+                )}
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={item.active ? "page" : undefined}
+                      className={`relative z-10 flex flex-col items-center justify-center gap-0.5 rounded-[28px] px-1 min-h-[48px] transition-colors ${
+                        item.active
+                          ? "text-[#0B0B0B] font-extrabold"
+                          : "text-[#B8B8B8] font-semibold hover:text-white"
+                      }`}
+                    >
+                      <Icon className="w-[21px] h-[21px] shrink-0" strokeWidth={item.active ? 2.2 : 1.8} />
+                      <span className="text-[10px] leading-tight truncate max-w-full">{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </nav>
+        );
+      })()}
 
       {/* Global Persistent Player */}
       <div className="print:hidden">

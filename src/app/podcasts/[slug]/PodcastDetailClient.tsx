@@ -38,6 +38,7 @@ import { usePlayerStore } from "../../../store/playerStore";
 import { useAuthStore } from "../../../store/authStore";
 import { ReportButton } from "@/components/public/ReportButton";
 import { OpenInAppBanner } from "@/components/public/OpenInAppBanner";
+import { RemoteDownloadButton } from "@/components/public/RemoteDownloadButton";
 import { AddToPlaylistModal } from "@/components/modals/AddToPlaylistModal";
 import { ClaimPodcastModal } from "@/components/modals/ClaimPodcastModal";
 import { PodcastRating } from "@/components/PodcastRating";
@@ -648,6 +649,12 @@ export default function PodcastPage() {
                         <Play className="w-4 h-4 fill-current ml-0.5" />
                       )}
                     </button>
+
+                    <RemoteDownloadButton
+                      episodeId={ep.id}
+                      variant="icon"
+                      onFeedback={flash}
+                    />
 
                     <button
                       onClick={() => {

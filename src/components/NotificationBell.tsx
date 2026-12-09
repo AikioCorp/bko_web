@@ -61,9 +61,11 @@ type FilterMode = "ALL" | "UNREAD";
 export function NotificationBell({
   align = "right",
   allHref = "/notifications",
+  minimal = false,
 }: {
   align?: "right" | "left";
   allHref?: string;
+  minimal?: boolean;
 }) {
   const router = useRouter();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -316,15 +318,27 @@ export function NotificationBell({
         aria-label={unread ? `${unread} notification(s) non lue(s)` : "Notifications"}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className={`relative w-9 h-9 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
-          open
-            ? "bg-[#1E1A0F] border-[#FFBF00] text-[#FFBF00]"
-            : "bg-[#161616] border-[#2A2A2A] text-[#B8B8B8] hover:text-white hover:border-[#FFBF00]/50"
-        }`}
+        className={
+          minimal
+            ? `relative w-10 h-11 flex items-center justify-center transition-colors cursor-pointer ${
+                open ? "text-[#FFBF00]" : "text-white hover:text-[#FFBF00]"
+              }`
+            : `relative w-9 h-9 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
+                open
+                  ? "bg-[#1E1A0F] border-[#FFBF00] text-[#FFBF00]"
+                  : "bg-[#161616] border-[#2A2A2A] text-[#B8B8B8] hover:text-white hover:border-[#FFBF00]/50"
+              }`
+        }
       >
-        <Bell className="w-4 h-4" />
+        <Bell className={minimal ? "w-[18px] h-[18px]" : "w-4 h-4"} />
         {unread > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FFBF00] text-[#0B0B0B] text-[10px] font-black flex items-center justify-center shadow-sm ring-2 ring-[#0B0B0B]">
+          <span
+            className={
+              minimal
+                ? "absolute top-2 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#FFBF00] text-[#0B0B0B] text-[9px] font-black flex items-center justify-center ring-2 ring-[#0B0B0B]"
+                : "absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FFBF00] text-[#0B0B0B] text-[10px] font-black flex items-center justify-center shadow-sm ring-2 ring-[#0B0B0B]"
+            }
+          >
             {unread > 99 ? "99+" : unread}
           </span>
         )}

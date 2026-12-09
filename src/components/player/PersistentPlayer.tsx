@@ -415,7 +415,7 @@ export const PersistentPlayer = () => {
 
       {/* Lecteur vidéo / embed miniature visible (Picture-in-Picture ancré) lorsque le grand lecteur est réduit */}
       {currentEpisode && !isExpanded && mounted && (kind === "video" || (kind === "embed" && embedUrl)) && (
-        <div className="fixed bottom-[148px] lg:bottom-24 right-4 z-50 w-72 sm:w-80 bg-[#0B0B0B] border border-[#262626] rounded-2xl overflow-hidden">
+        <div className="fixed bottom-[calc(168px+env(safe-area-inset-bottom))] lg:bottom-24 right-4 z-50 w-72 sm:w-80 bg-[#0B0B0B] border border-[#262626] rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between px-3 py-1.5 bg-[#141414] border-b border-[#242424] text-[11px] text-gray-300">
             <span className="truncate font-bold">{currentEpisode.title}</span>
             <div className="flex items-center gap-1.5 shrink-0">
@@ -941,7 +941,7 @@ export const PersistentPlayer = () => {
       <div
         role="region"
         aria-label="Mini-lecteur"
-        className={`fixed bottom-[70px] lg:bottom-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1rem)] sm:w-[calc(100%-2rem)] max-w-3xl transition-all duration-300 ${
+        className={`fixed bottom-[calc(88px+env(safe-area-inset-bottom))] lg:bottom-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] max-w-3xl transition-all duration-300 ${
           isExpanded ? "opacity-0 pointer-events-none translate-y-10" : "opacity-100 translate-y-0"
         }`}
       >

@@ -5,6 +5,7 @@ import useSWR from "swr";
 import { fetchApi } from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
 import { Sliders, RotateCcw, ShieldCheck, Check } from "lucide-react";
+import { SmartDownloadCard } from "@/components/profile/SmartDownloadCard";
 
 export default function SettingsPersonalizationPage() {
   const { user } = useAuthStore();
@@ -114,6 +115,9 @@ export default function SettingsPersonalizationPage() {
             {isResetting ? "Réinitialisation..." : "Réinitialiser"}
           </button>
         </div>
+
+        {/* Smart Téléchargement synchronisé avec le téléphone */}
+        <SmartDownloadCard />
 
         {/* Onboarding Thématique */}
         <div className="bg-[#141414] border border-[#262626] rounded-2xl p-6 space-y-4">

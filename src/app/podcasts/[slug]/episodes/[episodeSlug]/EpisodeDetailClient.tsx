@@ -7,15 +7,15 @@ import { useVisitorPreferencesStore } from "@/store/visitorPreferencesStore";
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { Play, Pause, Share2, Bookmark, BookmarkCheck, ListMusic, Smartphone, Crown, Lock, Heart, Check, ChevronDown } from "lucide-react";
+import { Play, Pause, Share2, Bookmark, BookmarkCheck, ListMusic, Crown, Lock, Heart, Check, ChevronDown } from "lucide-react";
 import { studioApi } from "@/lib/studioApi";
-import { fetchApi } from "@/lib/api";
 import { formatClock, formatDate, formatDuration, shareOrCopy, toPlayerEpisode } from "@/lib/playback";
 import { usePlayerStore } from "../../../../../store/playerStore";
 import { useAuthStore } from "../../../../../store/authStore";
 import { useLikesStore } from "../../../../../store/likesStore";
 import { ReportButton } from "@/components/public/ReportButton";
 import { OpenInAppBanner } from "@/components/public/OpenInAppBanner";
+import { RemoteDownloadButton } from "@/components/public/RemoteDownloadButton";
 import { AppDownloadModal } from "@/components/modals/AppDownloadModal";
 import { EpisodePaywallCard } from "@/components/player/EpisodePaywallCard";
 import { CommentsSection } from "@/components/CommentsSection";
@@ -68,7 +68,6 @@ export default function EpisodePage() {
   const [tab, setTab] = useState<"about" | "chapters" | "transcript">("about");
   const [notice, setNotice] = useState("");
   const [isAppModalOpen, setIsAppModalOpen] = useState(false);
-  const [isQueueingDownload, setIsQueueingDownload] = useState(false);
   const [descExpanded, setDescExpanded] = useState(false);
 
   const load = useCallback(async () => {
@@ -105,7 +104,7 @@ export default function EpisodePage() {
   };
 
   const promptAuth = useAuthActions(`episode:${slug}:${episodeSlug}`, {
-    save: () => saved ? undefined : toggleSave(), like: () => ep && isGloballyLiked(ep.id) ? undefined : toggleLike(), download: () => handleRemoteDownload(),
+    save: () => saved ? undefined : toggleSave(), like: () => ep && isGloballyLiked(ep.id) ? undefined : toggleLike(),
   }, status === "ready" && !authLoading && (!isAuthenticated || likesLoaded));
 
   if (status === "loading") return <div className="max-w-3xl mx-auto px-4 py-20 text-center text-sm text-gray-500">Chargement…</div>;
@@ -165,28 +164,6 @@ export default function EpisodePage() {
       flash(next ? "Épisode ajouté à vos favoris" : "Épisode retiré de vos favoris");
     } catch (e: any) {
       flash(e?.message || "Impossible de mettre à jour le favori");
-    }
-  };
-
-  const handleRemoteDownload = async () => {
-    if (!isAuthenticated) return promptAuth("download", [], "retrouver cet épisode sur votre téléphone");
-    if (!ep) return;
-    setIsQueueingDownload(true);
-    try {
-      const res = await fetchApi('/downloads/remote-queue', {
-        method: 'POST',
-        body: JSON.stringify({ episodeId: ep.id, clientSource: 'WEB' }),
-      });
-      if (res.data?.hasActiveMobile === false) {
-        setIsAppModalOpen(true);
-        flash("Aucun téléphone connecté. Connectez-vous sur l'application mobile pour lancer le téléchargement !");
-      } else {
-        flash(res.data?.message || "Téléchargement programmé sur votre téléphone !");
-      }
-    } catch (e: any) {
-      flash(e.message || "Impossible de programmer le téléchargement.");
-    } finally {
-      setIsQueueingDownload(false);
     }
   };
 
@@ -316,15 +293,12 @@ export default function EpisodePage() {
             >
               <Share2 className="w-3.5 h-3.5" /> Partager
             </button>
-            <button
-              onClick={handleRemoteDownload}
-              disabled={isQueueingDownload}
-              title="Télécharger sur mon téléphone (Écoute hors-ligne mobile)"
-              className="inline-flex items-center gap-1.5 text-xs text-[#B8B8B8] hover:text-[#FFBF00] bg-[#1C1C1C] hover:bg-[#252525] border border-[#2E2E2E] px-3.5 py-1.5 rounded-full transition-colors"
-            >
-              <Smartphone className="w-3.5 h-3.5 text-[#FFBF00]" />
-              <span>{isQueueingDownload ? "Envoi..." : "Télécharger sur mobile"}</span>
-            </button>
+            <RemoteDownloadButton
+              episodeId={ep.id}
+              variant="pill"
+              onFeedback={flash}
+              onNoMobileDevice={() => setIsAppModalOpen(true)}
+            />
             <ReportButton targetType="EPISODE" targetId={ep.id} />
             {notice && <span className="text-xs text-[#FFBF00]" role="status">{notice}</span>}
           </div>

@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { decodeHtmlEntities } from "@/lib/utils";
 import { formatDuration, shareOrCopy } from "@/lib/playback";
+import { RemoteDownloadButton } from "@/components/public/RemoteDownloadButton";
 
 const FALLBACK_COVER =
   "https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=300&auto=format&fit=crop";
@@ -278,7 +279,15 @@ export function UnifiedEpisodeCard({
             )}
           </div>
 
-          {/* Menu … regroupant les actions secondaires */}
+          {/* Téléchargement sur téléphone + Menu … regroupant les actions secondaires */}
+          <div className="flex items-center gap-1 shrink-0">
+            {episode.id && (
+              <RemoteDownloadButton
+                episodeId={episode.id}
+                variant="icon"
+                onFeedback={onShareFeedback}
+              />
+            )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
@@ -291,8 +300,15 @@ export function UnifiedEpisodeCard({
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="w-56 rounded-xl border border-[#2A2A2A] bg-[#141414] p-1 text-white"
+              className="w-60 rounded-xl border border-[#2A2A2A] bg-[#141414] p-1 text-white"
             >
+              {episode.id && (
+                <RemoteDownloadButton
+                  episodeId={episode.id}
+                  variant="menu-item"
+                  onFeedback={onShareFeedback}
+                />
+              )}
               {onToggleLike && (
                 <DropdownMenuItem
                   onClick={onToggleLike}
@@ -392,6 +408,7 @@ export function UnifiedEpisodeCard({
               )}
             </DropdownMenuContent>
           </DropdownMenu>
+          </div>
         </div>
       </div>
     </article>

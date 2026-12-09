@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Search, Plus, Menu, ShieldCheck, Smartphone, X } from "lucide-react";
+import { Search, Plus, Menu, ShieldCheck, Smartphone, X, Bell, User } from "lucide-react";
 import { useAuthStore } from "../store/authStore";
 import { BkoLogo } from "./ui/BkoLogo";
 import { NotificationBell } from "./NotificationBell";
@@ -149,11 +150,85 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
     searchInputRef.current?.focus();
   };
 
+  const mobileUserName = (user?.fullName || "").trim();
+  const mobileUserInitial = mobileUserName ? mobileUserName.charAt(0).toUpperCase() : "";
+  const mobileAvatarUrl = mounted && isAuthenticated ? (user?.avatar || "").trim() : "";
+
   return (
     <header
       ref={searchAreaRef}
-      className="sticky top-0 z-40 w-full bg-[#0B0B0B]/95 backdrop-blur border-b border-[#1A1A1A] px-4 md:px-8 py-2.5 flex items-center justify-between gap-4 select-none"
+      className="sticky top-0 z-40 w-full bg-[#0B0B0B]/95 backdrop-blur border-b border-[#1A1A1A] select-none"
     >
+      {/* En-tête mobile (< md) aligné 1:1 sur BkoAppHeader de l'application Flutter (sans téléchargement local) */}
+      <div className="flex md:hidden items-center justify-between gap-1 px-2 py-1.5 min-h-[56px]">
+        <div className="flex items-center gap-1 min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={onToggleMobileMenu}
+            aria-label={mounted && isAuthenticated ? "Profil et menu" : "Menu et connexion"}
+            className="w-11 h-11 flex items-center justify-center shrink-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+          >
+            <span className="w-[34px] h-[34px] rounded-full bg-[#1A1A1A] border-[1.5px] border-[#333333] overflow-hidden flex items-center justify-center text-[#FFBF00]">
+              {mobileAvatarUrl ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={mobileAvatarUrl}
+                  alt={mobileUserName || "Profil"}
+                  className="w-full h-full object-cover"
+                />
+              ) : mounted && isAuthenticated && mobileUserInitial ? (
+                <span className="text-[14px] font-bold leading-none">{mobileUserInitial}</span>
+              ) : (
+                <User className="w-[17px] h-[17px]" />
+              )}
+            </span>
+          </button>
+
+          <Link
+            href="/"
+            className="flex items-center gap-1.5 min-w-0 py-1 pr-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+          >
+            <span className="w-6 h-6 rounded-[6px] bg-[#121212] border border-[#262626] overflow-hidden shrink-0 flex items-center justify-center">
+              <Image
+                src="/brand/app-icon.png"
+                alt=""
+                width={24}
+                height={24}
+                className="w-6 h-6 object-cover"
+                priority
+              />
+            </span>
+            <span className="text-[14px] font-bold tracking-[-0.02em] text-white truncate">
+              Bamako Podcast
+            </span>
+          </Link>
+        </div>
+
+        <div className="flex items-center shrink-0">
+          <Link
+            href="/explore"
+            aria-label="Rechercher"
+            className="w-10 h-11 flex items-center justify-center text-white hover:text-[#FFBF00] transition-colors rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+          >
+            <Search className="w-[18px] h-[18px]" />
+          </Link>
+
+          {mounted && isAuthenticated ? (
+            <NotificationBell minimal />
+          ) : (
+            <Link
+              href="/login"
+              aria-label="Notifications"
+              className="w-10 h-11 flex items-center justify-center text-white hover:text-[#FFBF00] transition-colors rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+            >
+              <Bell className="w-[18px] h-[18px]" />
+            </Link>
+          )}
+        </div>
+      </div>
+
+      {/* En-tête tablette & ordinateur (>= md) inchangé */}
+      <div className="hidden md:flex items-center justify-between gap-4 px-4 md:px-8 py-2.5">
       {/* Left: Mobile Menu + Navigation Links */}
       <div className="flex items-center gap-6 min-w-0">
         <button
@@ -272,6 +347,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
         <NotificationBell />
 
         <UserDropdown />
+      </div>
       </div>
 
       {/* Voile sombre + Panneau de recherche instantanée façon Netflix */}
