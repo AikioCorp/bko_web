@@ -78,35 +78,33 @@ export function ExploreCategoryTiles({
   // Suppress unused prop warnings while keeping backwards-compatible signature
   void onSelectCategory;
   void onSelectLang;
+  void onSelectFormat;
+  void onSelectSort;
+  void onSelectView;
 
   const tiles = useMemo<TileItem[]>(() => {
     const list: TileItem[] = [];
     const usedSlugs = new Set<string>();
 
-    // 1. Tuiles formats & repères rapides (restent des filtres sur /explore)
+    // 1. Tuiles spéciales (-> vraies pages dédiées /explore/charts et /explore/videos)
     list.push({
       key: "special-charts",
       title: "Classements",
-      subtitle: "Les plus écoutés",
+      subtitle: SPECIAL_EXPLORE_VISUALS.charts.defaultSubtitle,
       gradient: SPECIAL_EXPLORE_VISUALS.charts.gradient,
       Icon: SPECIAL_EXPLORE_VISUALS.charts.Icon,
+      href: "/explore/charts",
       isActive: sortOrder === "popular" && !selectedCategory && formatFilter === "ALL" && !selectedLang,
-      onClick: () => {
-        onSelectSort(sortOrder === "popular" ? "recent" : "popular");
-      },
     });
 
     list.push({
       key: "special-video",
       title: "Vidéo",
-      subtitle: "Podcasts filmés",
+      subtitle: SPECIAL_EXPLORE_VISUALS.video.defaultSubtitle,
       gradient: SPECIAL_EXPLORE_VISUALS.video.gradient,
       Icon: SPECIAL_EXPLORE_VISUALS.video.Icon,
+      href: "/explore/videos",
       isActive: formatFilter === "VIDEO",
-      onClick: () => {
-        onSelectView("episodes");
-        onSelectFormat(formatFilter === "VIDEO" ? "ALL" : "VIDEO");
-      },
     });
 
     // 2. Tuile langue phare (Bamanakan -> vraie page dédiée /explore/lang/bm)

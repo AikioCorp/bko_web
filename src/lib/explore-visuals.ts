@@ -262,10 +262,12 @@ export const SPECIAL_EXPLORE_VISUALS = {
     gradient: "from-[#D97706] via-[#B45309] to-[#78350F]",
     accentHex: "#FBBF24",
     Icon: Trophy,
+    defaultSubtitle: "Les plus écoutés",
   },
   video: {
     gradient: "from-[#E11D48] via-[#BE123C] to-[#881337]",
     accentHex: "#FB7185",
     Icon: Video,
+    defaultSubtitle: "Podcasts filmés",
   },
 } as const;

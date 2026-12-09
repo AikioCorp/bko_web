@@ -8,6 +8,7 @@ import {
   ArrowRight,
   ChevronRight,
   Clock,
+  Flame,
   Headphones,
   Languages as LanguagesIcon,
   Pause,
@@ -23,6 +24,7 @@ import {
   normalizeExploreText,
   pickCategoryVisual,
   pickLanguageVisual,
+  SPECIAL_EXPLORE_VISUALS,
 } from "@/lib/explore-visuals";
 import { getLanguageLabel, normalizeLanguageCode } from "@/lib/languages";
 import { decodeHtmlEntities, formatPodcastSubtitle } from "@/lib/utils";
@@ -30,11 +32,11 @@ import { usePlayerStore, type PlayerEpisode } from "@/store/playerStore";
 
 const fetcher = (url: string) => fetchApi(url);
 
-type HubMode = "category" | "language";
+type HubMode = "category" | "language" | "charts" | "videos";
 
 interface ExploreTaxonomyHubProps {
   mode: HubMode;
-  identifier: string;
+  identifier?: string;
 }
 
 interface ReligionSubthemeRule {
@@ -269,9 +271,11 @@ function EpisodeCompactRow({
   );
 }
 
-export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps) {
+export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHubProps) {
   const { currentEpisode, isPlaying, playEpisode, togglePlay } = usePlayerStore();
   const [episodeFormat, setEpisodeFormat] = useState<"ALL" | "AUDIO" | "VIDEO">("ALL");
+
+  const isSpecialMode = mode === "charts" || mode === "videos";
 
   const normalizedCode = useMemo(
     () => (mode === "language" ? normalizeLanguageCode(identifier) || identifier.toLowerCase() : identifier),
@@ -281,17 +285,29 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
   const detailEndpoint =
     mode === "category"
       ? `/categories/${encodeURIComponent(identifier)}`
-      : `/languages/${encodeURIComponent(normalizedCode)}`;
+      : mode === "language"
+        ? `/languages/${encodeURIComponent(normalizedCode)}`
+        : null;
 
   const podcastsEndpoint =
     mode === "category"
       ? `/podcasts?category=${encodeURIComponent(identifier)}&sort=popular&limit=50`
-      : `/podcasts?language=${encodeURIComponent(normalizedCode)}&sort=popular&limit=50`;
+      : mode === "language"
+        ? `/podcasts?language=${encodeURIComponent(normalizedCode)}&sort=popular&limit=50`
+        : mode === "videos"
+          ? `/podcasts?sort=popular&limit=100`
+          : `/podcasts?sort=popular&limit=50`;
 
   const episodesEndpoint =
     mode === "category"
       ? `/episodes/catalog?category=${encodeURIComponent(identifier)}&sort=recent&limit=48`
-      : `/episodes/catalog?lang=${encodeURIComponent(normalizedCode)}&sort=recent&limit=48`;
+      : mode === "language"
+        ? `/episodes/catalog?lang=${encodeURIComponent(normalizedCode)}&sort=recent&limit=48`
+        : mode === "videos"
+          ? `/episodes/catalog?mediaType=VIDEO&sort=recent&limit=60`
+          : `/episodes/catalog?sort=popular&limit=48`;
+
+  const trendingEndpoint = mode === "charts" ? "/recommendations/trending?limit=12" : null;
 
   const {
     data: detailRes,
@@ -314,6 +330,8 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
     mutate: mutateEpisodes,
   } = useSWR(episodesEndpoint, fetcher);
 
+  const { data: trendingRes, mutate: mutateTrending } = useSWR(trendingEndpoint, fetcher);
+
   const { data: exploreRes } = useSWR("/explore", fetcher);
 
   const entity = detailRes?.data || null;
@@ -321,10 +339,58 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
   const allCategories: any[] = Array.isArray(exploreData?.categories) ? exploreData.categories : [];
   const allLanguages: any[] = Array.isArray(exploreData?.languages) ? exploreData.languages : [];
 
+  const episodes = useMemo<any[]>(() => {
+    const raw = Array.isArray(episodesRes?.data) ? episodesRes.data : [];
+    if (mode === "videos") {
+      return raw.filter((ep: any) => ep?.videoAvailable !== false);
+    }
+    return raw;
+  }, [episodesRes, mode]);
+
   // Fusionner les podcasts provenant de /podcasts et de la fiche catégorie/langue (dédupliqués)
   const podcasts = useMemo<any[]>(() => {
-    const map = new Map<string, any>();
     const fromList = Array.isArray(podcastsRes?.data) ? podcastsRes.data : [];
+
+    if (mode === "videos") {
+      const catalogById = new Map<string, any>();
+      for (const p of fromList) {
+        if (p?.id) catalogById.set(p.id, p);
+      }
+
+      const videoPodcastMap = new Map<string, any>();
+      const videoCountByPodcast = new Map<string, number>();
+
+      for (const ep of episodes) {
+        const pid = ep?.podcastId || ep?.podcast?.id;
+        if (!pid) continue;
+        videoCountByPodcast.set(pid, (videoCountByPodcast.get(pid) || 0) + 1);
+        if (!videoPodcastMap.has(pid)) {
+          const full = catalogById.get(pid);
+          if (full) {
+            videoPodcastMap.set(pid, full);
+          } else if (ep?.podcast?.id && ep?.podcast?.slug) {
+            videoPodcastMap.set(pid, ep.podcast);
+          }
+        }
+      }
+
+      for (const p of fromList) {
+        if (!p?.id || videoPodcastMap.has(p.id)) continue;
+        const hasVideoFlag =
+          Boolean(p.videoAvailable) ||
+          (Array.isArray(p.episodes) && p.episodes.some((e: any) => e?.videoAvailable));
+        if (hasVideoFlag) {
+          videoPodcastMap.set(p.id, p);
+        }
+      }
+
+      return Array.from(videoPodcastMap.values()).map((p) => ({
+        ...p,
+        _videoEpisodeCount: videoCountByPodcast.get(p.id) || 0,
+      }));
+    }
+
+    const map = new Map<string, any>();
     for (const p of fromList) {
       if (p?.id) map.set(p.id, p);
     }
@@ -345,14 +411,12 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
       }
     }
     return Array.from(map.values());
-  }, [podcastsRes, entity, mode]);
-
-  const episodes = useMemo<any[]>(() => {
-    return Array.isArray(episodesRes?.data) ? episodesRes.data : [];
-  }, [episodesRes]);
+  }, [podcastsRes, entity, mode, episodes]);
 
   const totalPodcasts =
-    (podcastsRes as any)?.meta?.pagination?.total ?? podcasts.length;
+    mode === "videos"
+      ? podcasts.length
+      : ((podcastsRes as any)?.meta?.pagination?.total ?? podcasts.length);
   const totalEpisodes =
     (episodesRes as any)?.meta?.total ?? episodes.length;
 
@@ -365,7 +429,7 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
     () => episodes.some((ep) => ep.videoAvailable),
     [episodes]
   );
-  const showFormatSwitcher = hasAudioEpisodes && hasVideoEpisodes;
+  const showFormatSwitcher = mode !== "videos" && hasAudioEpisodes && hasVideoEpisodes;
 
   const filteredEpisodes = useMemo(() => {
     if (episodeFormat === "ALL") return episodes;
@@ -382,7 +446,7 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
 
   // 2. Émissions populaires / Les indispensables (sans répétition artificielle)
   const essentialPodcasts = useMemo(() => {
-    if (podcasts.length <= 3) return [];
+    if (isSpecialMode || podcasts.length <= 3) return [];
     const topThreeIds = new Set(rankedPodcasts.slice(0, 3).map((p) => p.id));
     const candidates = podcasts
       .filter((p) => !topThreeIds.has(p.id))
@@ -392,7 +456,7 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
         return getPodcastFollowerCount(b) - getPodcastFollowerCount(a);
       });
     return candidates.slice(0, 8);
-  }, [podcasts, rankedPodcasts]);
+  }, [isSpecialMode, podcasts, rankedPodcasts]);
 
   // 3. Épisodes populaires (colonnes de 3, diversifiés par émission)
   const popularEpisodes = useMemo(() => {
@@ -421,6 +485,40 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
     }
     return picked;
   }, [filteredEpisodes]);
+
+  // 3b. Tendances (pour la page Classements)
+  const trendingEpisodes = useMemo(() => {
+    if (mode !== "charts") return [];
+    const trendingPayload = trendingRes as any;
+    const remoteRaw =
+      trendingPayload?.items ||
+      trendingPayload?.data?.items ||
+      (Array.isArray(trendingPayload?.data) ? trendingPayload.data : []);
+    const remote = Array.isArray(remoteRaw)
+      ? Array.from(
+          new Map(
+            remoteRaw
+              .filter((ep: any) => Boolean(ep?.id))
+              .map((ep: any) => [ep.id, ep] as const)
+          ).values()
+        )
+      : [];
+
+    if (remote.length > 0) {
+      return remote.slice(0, 9);
+    }
+
+    // Fallback : épisodes récents et populaires distincts du Top Épisodes
+    const popularIds = new Set(popularEpisodes.map((e) => e.id));
+    return [...filteredEpisodes]
+      .filter((e) => !popularIds.has(e.id))
+      .sort((a, b) => {
+        const dateB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+        const dateA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+        return dateB - dateA;
+      })
+      .slice(0, 9);
+  }, [mode, trendingRes, filteredEpisodes, popularEpisodes]);
 
   // 4. Nouveautés : épisodes récents distincts + nouvelles émissions distinctes
   const newEpisodes = useMemo(() => {
@@ -551,9 +649,9 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
     return list.length >= 2 ? list : [];
   }, [mode, podcasts, allLanguages]);
 
-  // 5c. Pour une page Langue : regroupement par catégories actives
-  const languageCategoryGroups = useMemo(() => {
-    if (mode !== "language") return [];
+  // 5c. Pour une page Langue ou Vidéo : regroupement par catégories actives
+  const activeCategoryGroups = useMemo(() => {
+    if (mode !== "language" && mode !== "videos") return [];
     const map = new Map<string, { slug: string; name: string; podcasts: any[] }>();
     for (const p of podcasts) {
       const cats = Array.isArray(p.categories) ? p.categories : [];
@@ -604,6 +702,8 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
 
   // Visuel de l'en-tête (exactement le même que la tuile sur /explore)
   const displayTitle = useMemo(() => {
+    if (mode === "charts") return "Classements";
+    if (mode === "videos") return "Vidéo";
     if (mode === "category") {
       return entity?.name || identifier.replace(/-/g, " ");
     }
@@ -611,6 +711,8 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
   }, [mode, entity, identifier, normalizedCode, allLanguages]);
 
   const visual = useMemo(() => {
+    if (mode === "charts") return SPECIAL_EXPLORE_VISUALS.charts;
+    if (mode === "videos") return SPECIAL_EXPLORE_VISUALS.video;
     if (mode === "category") {
       return pickCategoryVisual(entity?.name || identifier);
     }
@@ -619,8 +721,11 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
 
   const HeaderIcon = visual.Icon;
 
-  const isLoading = isDetailLoading && isPodcastsLoading && isEpisodesLoading;
+  const isLoading = isSpecialMode
+    ? isPodcastsLoading && isEpisodesLoading
+    : isDetailLoading && isPodcastsLoading && isEpisodesLoading;
   const isNotFound =
+    !isSpecialMode &&
     !isDetailLoading &&
     !entity &&
     podcasts.length === 0 &&
@@ -629,21 +734,22 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
   const hasNetworkError =
     !isLoading &&
     !isNotFound &&
-    Boolean(detailError && podcastsError && episodesError);
+    Boolean((isSpecialMode ? true : detailError) && podcastsError && episodesError);
 
   const handlePlayToggle = (ep: any) => {
     if (currentEpisode?.id === ep.id) {
       togglePlay();
       return;
     }
-    const modePref = ep.videoAvailable ? "VIDEO" : "AUDIO";
+    const modePref = mode === "videos" || ep.videoAvailable ? "VIDEO" : "AUDIO";
     playEpisode(toPlayerEpisode(ep), modePref);
   };
 
   const handleRetryAll = () => {
-    mutateDetail();
+    if (detailEndpoint) mutateDetail();
     mutatePodcasts();
     mutateEpisodes();
+    if (trendingEndpoint) mutateTrending();
   };
 
   // État chargement
@@ -736,9 +842,46 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
   }
 
   const exploreFilterHref =
-    mode === "category"
-      ? `/explore?category=${encodeURIComponent(entity?.slug || identifier)}`
-      : `/explore?lang=${encodeURIComponent(normalizedCode)}`;
+    mode === "charts"
+      ? "/explore?sort=popular"
+      : mode === "videos"
+        ? "/explore?format=VIDEO"
+        : mode === "category"
+          ? `/explore?category=${encodeURIComponent(entity?.slug || identifier)}`
+          : `/explore?lang=${encodeURIComponent(normalizedCode)}`;
+
+  const headerBadgeLabel =
+    mode === "charts"
+      ? "Classements"
+      : mode === "videos"
+        ? "Podcasts filmés"
+        : mode === "category"
+          ? "Catégorie"
+          : "Langue";
+
+  const headerDescription =
+    entity?.description ||
+    (mode === "charts"
+      ? "Les émissions les plus écoutées, les épisodes du moment et les tendances sur Bamako Podcast."
+      : mode === "videos"
+        ? "Les émissions filmées, épisodes vidéo populaires et nouveautés vidéo sur Bamako Podcast."
+        : mode === "category"
+          ? `Émissions, classements et épisodes récents de la catégorie ${displayTitle}.`
+          : `Toutes les émissions et épisodes disponibles en ${displayTitle} sur Bamako Podcast.`);
+
+  const rankingHeading =
+    mode === "charts"
+      ? "Top Émissions"
+      : mode === "videos"
+        ? "Top Émissions Vidéo"
+        : "Classement des séries";
+
+  const popularEpisodesHeading =
+    mode === "charts"
+      ? "Top Épisodes"
+      : mode === "videos"
+        ? "Épisodes Vidéo populaires"
+        : "Épisodes populaires";
 
   const hasAnyContent = podcasts.length > 0 || episodes.length > 0;
 
@@ -783,7 +926,7 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
         <div className="relative z-10 max-w-3xl space-y-4">
           <div className="inline-flex items-center gap-2 rounded-full bg-black/25 backdrop-blur-sm border border-white/15 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-white/95">
             <HeaderIcon className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{mode === "category" ? "Catégorie" : "Langue"}</span>
+            <span>{headerBadgeLabel}</span>
           </div>
 
           <div className="space-y-2">
@@ -794,10 +937,7 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
               <p className="text-sm font-bold text-white/80">{entity.nativeName}</p>
             )}
             <p className="text-sm sm:text-base text-white/85 max-w-2xl leading-relaxed">
-              {entity?.description ||
-                (mode === "category"
-                  ? `Émissions, classements et épisodes récents de la catégorie ${displayTitle}.`
-                  : `Toutes les émissions et épisodes disponibles en ${displayTitle} sur Bamako Podcast.`)}
+              {headerDescription}
             </p>
           </div>
 
@@ -835,9 +975,13 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
           <Radio className="h-12 w-12 text-[#444444] mx-auto" />
           <h2 className="text-lg font-black text-white">Aucun contenu publié pour le moment</h2>
           <p className="text-sm text-[#8E8E8E] max-w-md mx-auto">
-            {mode === "category"
-              ? `Aucune émission n'est encore publiée dans la catégorie ${displayTitle}.`
-              : `Aucune émission n'est encore publiée en ${displayTitle}.`}
+            {mode === "charts"
+              ? "Aucun classement n'est encore disponible."
+              : mode === "videos"
+                ? "Aucun podcast vidéo n'est encore publié pour le moment."
+                : mode === "category"
+                  ? `Aucune émission n'est encore publiée dans la catégorie ${displayTitle}.`
+                  : `Aucune émission n'est encore publiée en ${displayTitle}.`}
           </p>
           <div className="pt-2">
             <Link
@@ -855,9 +999,13 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
         <section aria-labelledby="section-ranking" className="space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <Trophy className="h-5 w-5 text-[#FFBF00]" aria-hidden="true" />
+              {mode === "videos" ? (
+                <Video className="h-5 w-5 text-[#FFBF00]" aria-hidden="true" />
+              ) : (
+                <Trophy className="h-5 w-5 text-[#FFBF00]" aria-hidden="true" />
+              )}
               <h2 id="section-ranking" className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                Classement des séries
+                {rankingHeading}
               </h2>
             </div>
             <span className="text-xs font-semibold text-[#7A7A7A]">
@@ -952,7 +1100,7 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
         <section aria-labelledby="section-popular-episodes" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="section-popular-episodes" className="text-xl sm:text-2xl font-black tracking-tight text-white">
-              Épisodes populaires
+              {popularEpisodesHeading}
             </h2>
 
             {showFormatSwitcher && (
@@ -989,12 +1137,43 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
         </section>
       )}
 
+      {/* 4B. TENDANCES (POUR LA PAGE CLASSEMENTS) */}
+      {mode === "charts" && trendingEpisodes.length > 0 && (
+        <section aria-labelledby="section-trending" className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <Flame className="h-5 w-5 text-[#FFBF00]" aria-hidden="true" />
+              <h2 id="section-trending" className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                Tendances
+              </h2>
+            </div>
+            <Link
+              href="/explore?sort=popular"
+              className="text-xs font-bold text-[#FFBF00] hover:underline"
+            >
+              Voir tout
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            {trendingEpisodes.map((ep) => (
+              <EpisodeCompactRow
+                key={ep.id}
+                episode={ep}
+                isCurrentPlaying={currentEpisode?.id === ep.id && isPlaying}
+                onPlay={handlePlayToggle}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* 5. NOUVEAUTÉS (ÉPISODES & ÉMISSIONS DISTINCTS) */}
-      {(newEpisodes.length > 0 || newPodcasts.length > 0) && (
+      {mode !== "charts" && (newEpisodes.length > 0 || newPodcasts.length > 0) && (
         <section aria-labelledby="section-new" className="space-y-6">
           <div className="flex items-center justify-between gap-2">
             <h2 id="section-new" className="text-xl sm:text-2xl font-black tracking-tight text-white">
-              Nouveautés
+              {mode === "videos" ? "Nouveautés Vidéo" : "Nouveautés"}
             </h2>
             <Link
               href={exploreFilterHref}
@@ -1007,7 +1186,7 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
           {newEpisodes.length > 0 && (
             <div className="space-y-3">
               <h3 className="text-xs font-black uppercase tracking-wider text-[#8E8E8E]">
-                Derniers épisodes publiés
+                {mode === "videos" ? "Derniers épisodes vidéo publiés" : "Derniers épisodes publiés"}
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                 {newEpisodes.map((ep) => (
@@ -1025,7 +1204,7 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
           {newPodcasts.length > 0 && (
             <div className="space-y-3">
               <h3 className="text-xs font-black uppercase tracking-wider text-[#8E8E8E]">
-                Nouvelles émissions
+                {mode === "videos" ? "Nouvelles émissions vidéo" : "Nouvelles émissions"}
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
                 {newPodcasts.map((podcast) => (
@@ -1098,10 +1277,20 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
         </section>
       )}
 
-      {/* 6C. POUR UNE PAGE LANGUE : REGROUPEMENT PAR CATÉGORIES ACTIVES */}
-      {mode === "language" && languageCategoryGroups.length > 0 && (
+      {/* 6C. POUR UNE PAGE LANGUE OU VIDÉO : REGROUPEMENT PAR CATÉGORIES ACTIVES */}
+      {(mode === "language" || mode === "videos") && activeCategoryGroups.length > 0 && (
         <div className="space-y-8">
-          {languageCategoryGroups.map((group, idx) => {
+          {mode === "videos" && (
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                Catégories vidéo actives
+              </h2>
+              <span className="text-xs font-semibold text-[#7A7A7A]">
+                {activeCategoryGroups.length} catégorie{activeCategoryGroups.length > 1 ? "s" : ""}
+              </span>
+            </div>
+          )}
+          {activeCategoryGroups.map((group, idx) => {
             const catVisual = pickCategoryVisual(group.name, idx);
             const CatIcon = catVisual.Icon;
             return (
@@ -1114,9 +1303,9 @@ export function ExploreTaxonomyHub({ mode, identifier }: ExploreTaxonomyHubProps
                       <CatIcon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div>
-                      <h2 className="text-lg sm:text-xl font-black tracking-tight text-white">
-                        {group.name} en {displayTitle}
-                      </h2>
+                      <h3 className="text-lg sm:text-xl font-black tracking-tight text-white">
+                        {mode === "videos" ? `${group.name} en vidéo` : `${group.name} en ${displayTitle}`}
+                      </h3>
                       <p className="text-[11px] text-[#7A7A7A]">
                         {group.podcasts.length} émission{group.podcasts.length > 1 ? "s" : ""}
                       </p>
