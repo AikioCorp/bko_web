@@ -346,8 +346,26 @@ html.light .text-bamako-muted {
   color: #6B7280;
 }
 
-html.light .text-white {
+html.light .text-white,
+html.light .text-gray-100,
+html.light .text-zinc-100,
+html.light .text-neutral-100,
+html.light .text-slate-100,
+html.light .text-white\/95,
+html.light .text-white\/90,
+html.light .text-white\/85,
+html.light .text-white\/80 {
   color: #0B0B0B;
+}
+
+html.light .text-white\/75,
+html.light .text-white\/70,
+html.light .text-white\/65,
+html.light .text-white\/60,
+html.light .text-white\/50,
+html.light .text-white\/45,
+html.light .text-white\/40 {
+  color: #4B5563;
 }
 
 /* Readable warm gold for yellow text links on light surfaces */

@@ -229,11 +229,11 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
                     href={item.href}
                     className={`flex items-center gap-3 px-2 py-1.5 rounded-md transition-colors whitespace-nowrap ${
                       isActive 
-                        ? "bg-[#262626] text-white" 
-                        : "text-[#A0A0A0] hover:bg-[#1C1C1C] hover:text-white"
+                        ? "bg-[#FFBF00] text-[#0B0B0B] font-semibold dark:bg-[#262626] dark:text-white" 
+                        : "text-[#4B5563] dark:text-[#A0A0A0] hover:bg-[#F3F4F6] dark:hover:bg-[#1C1C1C] hover:text-[#0B0B0B] dark:hover:text-white"
                     }`}
                   >
-                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-red-500" : ""}`} />
+                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-[#0B0B0B] dark:text-red-500" : ""}`} />
                     {isSidebarOpen && <span className="text-sm font-medium">{item.name}</span>}
                   </Link>
                 );
