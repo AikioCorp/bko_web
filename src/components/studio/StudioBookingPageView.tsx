@@ -29,6 +29,7 @@ import {
   ShoppingBag,
   Trash2,
   MapPin,
+  ChevronDown,
 } from "lucide-react";
 import { StudioBookingModal, StudioNeedType } from "@/components/modals/StudioBookingModal";
 import { MyStudioBookingsPanel } from "@/components/studio/MyStudioBookingsPanel";
@@ -176,6 +177,59 @@ function getPackIcon(iconName?: string | null, name?: string) {
   return <SlidersHorizontal className="w-4 h-4 text-[#FFBF00]" />;
 }
 
+interface OfferDetailsAccordionProps {
+  id: string;
+  isOpen: boolean;
+  onToggle: () => void;
+  closedLabel?: string;
+  openLabel?: string;
+  children: React.ReactNode;
+}
+
+function OfferDetailsAccordion({
+  id,
+  isOpen,
+  onToggle,
+  closedLabel = "Voir les détails",
+  openLabel = "Masquer les détails",
+  children,
+}: OfferDetailsAccordionProps) {
+  const panelId = `accordion-panel-${id}`;
+  return (
+    <div className="border-t border-[#1F1F23] pt-3">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        className="w-full flex items-center justify-between gap-2 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white transition-colors cursor-pointer group"
+      >
+        <span>{isOpen ? openLabel : closedLabel}</span>
+        <ChevronDown
+          className={`w-4 h-4 text-[#71717A] group-hover:text-[#FFBF00] transition-transform duration-200 ${
+            isOpen ? "rotate-180 text-[#FFBF00]" : ""
+          }`}
+        />
+      </button>
+
+      <div
+        id={panelId}
+        role="region"
+        aria-hidden={!isOpen}
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+          isOpen
+            ? "grid-rows-[1fr] opacity-100 visible"
+            : "grid-rows-[0fr] opacity-0 invisible"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className="pt-4 space-y-4">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function StudioBookingPageView() {
   const { isAuthenticated } = useAuthStore();
   const fetcher = (url: string) => fetchApi(url).then((res) => res.data);
@@ -231,6 +285,12 @@ export function StudioBookingPageView() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [resumeDraftMode, setResumeDraftMode] = useState(false);
   const [savedDraft, setSavedDraft] = useState<StudioBookingDraft | null>(null);
+  const [expandedDetails, setExpandedDetails] = useState<Record<string, boolean>>({});
+  const [showPackConditions, setShowPackConditions] = useState(false);
+
+  const toggleDetails = (key: string) => {
+    setExpandedDetails((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   useEffect(() => {
     let active = true;
@@ -473,24 +533,24 @@ export function StudioBookingPageView() {
       {/* SECTION 01 : FORMULES À L'HEURE & ESPACES */}
       <section
         id="formules"
-        className="px-4 sm:px-6 md:px-10 py-20 border-b border-[#1F1F23] bg-[#0C0C0E]"
+        className="px-4 sm:px-6 md:px-10 py-16 sm:py-20 border-b border-[#1F1F23] bg-[#0C0C0E]"
       >
-        <div className="max-w-6xl mx-auto space-y-10">
+        <div className="max-w-6xl mx-auto space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2">
               <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#FFBF00]">
                 01 / Sessions à l&apos;heure
               </span>
               <h2 className="text-2xl sm:text-3xl font-headline font-bold text-white tracking-tight">
-                Choisissez votre formule et votre espace
+                Choisissez votre formule
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-[#A1A1AA] max-w-md">
-              Cliquez directement sur une salle pour ouvrir le configurateur de créneau avec votre tarif pré-sélectionné.
+              Réservez directement ou dépliez une formule pour consulter les tarifs par salle et le matériel inclus.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
             {packages.map((pkg: any) => {
               const spaceRates: Array<{ label: string; price: string }> = [];
               const inclusions: string[] = [];
@@ -506,170 +566,191 @@ export function StudioBookingPageView() {
                 });
               }
 
+              const detailKey = `pkg-${pkg.id}`;
+              const isOpen = Boolean(expandedDetails[detailKey]);
+
               return (
                 <div
                   key={pkg.id}
-                  className={`rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-colors ${
+                  className={`rounded-2xl p-6 flex flex-col gap-5 transition-colors ${
                     pkg.isPopular
                       ? "bg-[#111113] border border-[#FFBF00]/45"
-                      : "bg-[#111113] border border-[#1F1F23]"
+                      : "bg-[#111113] border border-[#1F1F23] hover:border-[#2E2E34]"
                   }`}
                 >
-                  <div className="space-y-6">
-                    {/* Header formule */}
-                    <div className="border-b border-[#1F1F23] pb-5 space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span
-                          className={`text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded-md border ${
-                            pkg.isPopular
-                              ? "bg-[#FFBF00]/10 border-[#FFBF00]/30 text-[#FFBF00]"
-                              : "bg-[#18181B] border-[#27272A] text-[#A1A1AA]"
-                          }`}
-                        >
-                          {pkg.isPopular ? "Recommandé · Prêt à diffuser" : "Fichiers bruts"}
+                  {/* Résumé compact : badge, nom, prix bien visible, accroche 1 ligne */}
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={`text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded-md border ${
+                          pkg.isPopular
+                            ? "bg-[#FFBF00]/10 border-[#FFBF00]/30 text-[#FFBF00]"
+                            : "bg-[#18181B] border-[#27272A] text-[#A1A1AA]"
+                        }`}
+                      >
+                        {pkg.isPopular ? "Recommandé" : "Fichiers bruts"}
+                      </span>
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-[11px] text-[#71717A]">Dès</span>
+                        <span className="text-xl sm:text-2xl font-headline font-bold text-[#FFBF00] font-mono tabular-nums">
+                          {pkg.price}
                         </span>
-                        <span className="text-xs font-mono font-semibold text-[#FFBF00] tabular-nums">
-                          Dès {pkg.price} {pkg.unit}
+                        <span className="text-xs font-medium text-[#A1A1AA]">
+                          {pkg.unit}
                         </span>
                       </div>
+                    </div>
 
-                      <h3 className="text-xl sm:text-2xl font-headline font-bold text-white leading-snug">
+                    <div className="space-y-1">
+                      <h3 className="text-lg sm:text-xl font-headline font-bold text-white leading-snug">
                         {pkg.name}
                       </h3>
-                      <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
+                      <p className="text-xs sm:text-[13px] text-[#A1A1AA] truncate">
                         {pkg.description}
                       </p>
                     </div>
+                  </div>
 
-                    {/* Liste tactile des espaces */}
-                    <div className="space-y-2.5">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717A] block">
-                        Sélectionner un espace
-                      </span>
-                      <div className="divide-y divide-[#1F1F23] rounded-xl border border-[#1F1F23] bg-[#09090B] overflow-hidden">
-                        {spaceRates.map((space, sIdx) => {
-                          const [basePrice, rawTeaserPrice] = space.price
-                            .split(/\s*\|\s*/)
-                            .map((part) => part.trim());
-                          const formattedTeaser = rawTeaserPrice
-                            ? rawTeaserPrice.includes(":")
-                              ? rawTeaserPrice
-                              : rawTeaserPrice.replace(/^Avec teaser\s+/i, "Avec teaser : ")
-                            : "";
-                          const spaceInfo = findStudioSpace(studioSpaces, space.label);
-                          const isComingSoon = spaceInfo
-                            ? !spaceInfo.bookable || spaceInfo.status === "COMING_SOON"
-                            : space.label.toLowerCase().includes("vip");
+                  {/* Bouton Réserver */}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openBooking(`Formule ${pkg.name} (${pkg.price} ${pkg.unit})`)
+                    }
+                    className={`w-full py-3 rounded-xl font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-2 ${
+                      pkg.isPopular
+                        ? "bg-[#FFBF00] hover:bg-[#E5AC00] text-[#09090B]"
+                        : "bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white"
+                    }`}
+                  >
+                    <span>Réserver</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
 
-                          if (isComingSoon) {
+                  {/* Accordéon détails (fermé par défaut) */}
+                  <OfferDetailsAccordion
+                    id={detailKey}
+                    isOpen={isOpen}
+                    onToggle={() => toggleDetails(detailKey)}
+                  >
+                    <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                      {pkg.description}
+                    </p>
+
+                    {spaceRates.length > 0 && (
+                      <div className="space-y-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717A] block">
+                          Tarifs par espace
+                        </span>
+                        <div className="divide-y divide-[#1F1F23] rounded-xl border border-[#1F1F23] bg-[#09090B] overflow-hidden">
+                          {spaceRates.map((space, sIdx) => {
+                            const [basePrice, rawTeaserPrice] = space.price
+                              .split(/\s*\|\s*/)
+                              .map((part) => part.trim());
+                            const formattedTeaser = rawTeaserPrice
+                              ? rawTeaserPrice.includes(":")
+                                ? rawTeaserPrice
+                                : rawTeaserPrice.replace(/^Avec teaser\s+/i, "Avec teaser : ")
+                              : "";
+                            const spaceInfo = findStudioSpace(studioSpaces, space.label);
+                            const isComingSoon = spaceInfo
+                              ? !spaceInfo.bookable || spaceInfo.status === "COMING_SOON"
+                              : space.label.toLowerCase().includes("vip");
+
+                            if (isComingSoon) {
+                              return (
+                                <div
+                                  key={sIdx}
+                                  aria-disabled="true"
+                                  title={
+                                    spaceInfo?.unavailableReason ||
+                                    "En cours d'aménagement — non réservable"
+                                  }
+                                  className="px-4 py-3 flex items-center justify-between gap-3 opacity-50 cursor-not-allowed select-none"
+                                >
+                                  <div className="flex items-center gap-3 min-w-0">
+                                    <span className="w-8 h-8 rounded-lg bg-[#141417] border border-[#1F1F23] flex items-center justify-center shrink-0 grayscale">
+                                      {getSpaceIcon(space.label)}
+                                    </span>
+                                    <div className="min-w-0">
+                                      <p className="text-xs font-semibold text-[#A1A1AA] truncate">
+                                        {space.label}
+                                      </p>
+                                      <p className="text-[11px] text-[#71717A]">
+                                        {spaceInfo?.statusLabel || "En cours d'aménagement"}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <div className="text-right shrink-0">
+                                    <span className="text-xs font-mono text-[#71717A] line-through block tabular-nums">
+                                      {basePrice}
+                                    </span>
+                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-400">
+                                      Bientôt
+                                    </span>
+                                  </div>
+                                </div>
+                              );
+                            }
+
                             return (
-                              <div
+                              <button
                                 key={sIdx}
-                                aria-disabled="true"
-                                title={
-                                  spaceInfo?.unavailableReason ||
-                                  "En cours d'aménagement — non réservable"
+                                type="button"
+                                onClick={() =>
+                                  openBooking(`${pkg.name} - ${space.label} (${basePrice})`)
                                 }
-                                className="px-4 py-3.5 flex items-center justify-between gap-3 opacity-50 cursor-not-allowed select-none"
+                                className="w-full px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#141417] transition-colors text-left cursor-pointer group"
                               >
                                 <div className="flex items-center gap-3 min-w-0">
-                                  <span className="w-8 h-8 rounded-lg bg-[#141417] border border-[#1F1F23] flex items-center justify-center shrink-0 grayscale">
+                                  <span className="w-8 h-8 rounded-lg bg-[#141417] group-hover:bg-[#FFBF00]/15 border border-[#1F1F23] group-hover:border-[#FFBF00]/30 flex items-center justify-center shrink-0 transition-colors">
                                     {getSpaceIcon(space.label)}
                                   </span>
                                   <div className="min-w-0">
-                                    <p className="text-xs font-semibold text-[#A1A1AA] truncate">
+                                    <p className="text-xs font-semibold text-white group-hover:text-[#FFBF00] transition-colors truncate">
                                       {space.label}
                                     </p>
-                                    <p className="text-[11px] text-[#71717A]">
-                                      {spaceInfo?.statusLabel || "En cours d'aménagement"}
-                                    </p>
+                                    {formattedTeaser ? (
+                                      <p className="text-[11px] text-[#71717A] truncate">
+                                        {formattedTeaser}
+                                      </p>
+                                    ) : (
+                                      <p className="text-[11px] text-[#71717A]">
+                                        Disponible sur créneau
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
-                                <div className="text-right shrink-0">
-                                  <span className="text-xs font-mono text-[#71717A] line-through block tabular-nums">
+
+                                <div className="flex items-center gap-2 shrink-0">
+                                  <span className="text-xs sm:text-sm font-mono font-bold text-white group-hover:text-[#FFBF00] transition-colors tabular-nums">
                                     {basePrice}
                                   </span>
-                                  <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-400">
-                                    Bientôt
-                                  </span>
+                                  <ArrowRight className="w-3.5 h-3.5 text-[#52525B] group-hover:text-[#FFBF00] group-hover:translate-x-0.5 transition-all" />
                                 </div>
-                              </div>
+                              </button>
                             );
-                          }
-
-                          return (
-                            <button
-                              key={sIdx}
-                              type="button"
-                              onClick={() =>
-                                openBooking(`${pkg.name} - ${space.label} (${basePrice})`)
-                              }
-                              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#141417] transition-colors text-left cursor-pointer group"
-                            >
-                              <div className="flex items-center gap-3 min-w-0">
-                                <span className="w-8 h-8 rounded-lg bg-[#141417] group-hover:bg-[#FFBF00]/15 border border-[#1F1F23] group-hover:border-[#FFBF00]/30 flex items-center justify-center shrink-0 transition-colors">
-                                  {getSpaceIcon(space.label)}
-                                </span>
-                                <div className="min-w-0">
-                                  <p className="text-xs font-semibold text-white group-hover:text-[#FFBF00] transition-colors truncate">
-                                    {space.label}
-                                  </p>
-                                  {formattedTeaser ? (
-                                    <p className="text-[11px] text-[#71717A] truncate">
-                                      {formattedTeaser}
-                                    </p>
-                                  ) : (
-                                    <p className="text-[11px] text-[#71717A]">
-                                      Disponible sur créneau
-                                    </p>
-                                  )}
-                                </div>
-                              </div>
-
-                              <div className="flex items-center gap-2.5 shrink-0">
-                                <span className="text-xs sm:text-sm font-mono font-bold text-white group-hover:text-[#FFBF00] transition-colors tabular-nums">
-                                  {basePrice}
-                                </span>
-                                <ArrowRight className="w-3.5 h-3.5 text-[#52525B] group-hover:text-[#FFBF00] group-hover:translate-x-0.5 transition-all" />
-                              </div>
-                            </button>
-                          );
-                        })}
+                          })}
+                        </div>
                       </div>
-                    </div>
+                    )}
 
-                    {/* Inclusions */}
-                    <div className="space-y-2.5">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717A] block">
-                        Inclus dans la session
-                      </span>
-                      <ul className="space-y-2 text-xs text-[#D4D4D8]">
-                        {inclusions.map((inc, iIdx) => (
-                          <li key={iIdx} className="flex items-start gap-2.5 leading-relaxed">
-                            <Check className="w-3.5 h-3.5 text-[#FFBF00] shrink-0 mt-0.5" />
-                            <span>{inc}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-
-                  <div className="pt-6 mt-6 border-t border-[#1F1F23]">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openBooking(`Formule ${pkg.name} (${pkg.price} ${pkg.unit})`)
-                      }
-                      className={`w-full py-3 rounded-xl font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-2 ${
-                        pkg.isPopular
-                          ? "bg-[#FFBF00] hover:bg-[#E5AC00] text-[#09090B]"
-                          : "bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white"
-                      }`}
-                    >
-                      <span>Configurer {pkg.name}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                    {inclusions.length > 0 && (
+                      <div className="space-y-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717A] block">
+                          Inclus dans la session
+                        </span>
+                        <ul className="space-y-2 text-xs text-[#D4D4D8]">
+                          {inclusions.map((inc, iIdx) => (
+                            <li key={iIdx} className="flex items-start gap-2.5 leading-relaxed">
+                              <Check className="w-3.5 h-3.5 text-[#FFBF00] shrink-0 mt-0.5" />
+                              <span>{inc}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </OfferDetailsAccordion>
                 </div>
               );
             })}
@@ -691,8 +772,8 @@ export function StudioBookingPageView() {
       </section>
 
       {/* SECTION 02 : PACKS PODCAST (STUDIO PRINCIPAL) */}
-      <section id="packs" className="px-4 sm:px-6 md:px-10 py-20 border-b border-[#1F1F23]">
-        <div className="max-w-6xl mx-auto space-y-10">
+      <section id="packs" className="px-4 sm:px-6 md:px-10 py-16 sm:py-20 border-b border-[#1F1F23]">
+        <div className="max-w-6xl mx-auto space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2">
               <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#FFBF00]">
@@ -707,7 +788,7 @@ export function StudioBookingPageView() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-start">
             {packs.map((pack) => {
               const meta = getPackMetadata(pack);
               const isPopular = Boolean(pack.isPopular);
@@ -717,17 +798,20 @@ export function StudioBookingPageView() {
                 (meta.isQuote
                   ? "Sur mesure"
                   : `Validité ${meta.validityLabel}`);
+              const detailKey = `pack-${pack.id}`;
+              const isOpen = Boolean(expandedDetails[detailKey]);
 
               return (
                 <div
                   key={pack.id}
-                  className={`rounded-2xl p-5 flex flex-col justify-between transition-colors min-w-0 ${
+                  className={`rounded-2xl p-5 flex flex-col gap-4 transition-colors min-w-0 ${
                     isPopular
                       ? "bg-[#141417] border border-[#FFBF00]/45"
                       : "bg-[#111113] border border-[#1F1F23] hover:border-[#2E2E34]"
                   }`}
                 >
-                  <div className="space-y-4">
+                  {/* Résumé compact */}
+                  <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="w-9 h-9 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center shrink-0">
                         {getPackIcon(pack.iconName, pack.name)}
@@ -743,7 +827,7 @@ export function StudioBookingPageView() {
                       </span>
                     </div>
 
-                    <div className="space-y-2 border-b border-[#1F1F23] pb-4">
+                    <div className="space-y-1.5">
                       <h3 className="text-base font-headline font-bold text-white leading-snug">
                         {pack.name}
                       </h3>
@@ -764,24 +848,49 @@ export function StudioBookingPageView() {
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[10px] font-medium text-[#A1A1AA]">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#09090B] border border-[#1F1F23]">
-                          {isStudioOnly ? (
-                            <Building2 className="w-3 h-3 text-[#FFBF00]" />
-                          ) : (
-                            <Trees className="w-3 h-3 text-emerald-400" />
-                          )}
-                          <span>
-                            {isStudioOnly ? "Studio Principal" : "Studio & Extérieur"}
-                          </span>
-                        </span>
-                        {!meta.isQuote && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#09090B] border border-[#1F1F23]">
-                            <Clock className="w-3 h-3 text-[#71717A]" />
-                            <span>{meta.validityLabel}</span>
-                          </span>
+                      <p className="text-xs text-[#A1A1AA] truncate">
+                        {pack.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Bouton Réserver */}
+                  <button
+                    type="button"
+                    onClick={() => openPackBooking(pack)}
+                    className={`w-full py-2.5 rounded-xl font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                      isPopular
+                        ? "bg-[#FFBF00] hover:bg-[#E5AC00] text-[#09090B]"
+                        : "bg-[#18181B] hover:bg-[#FFBF00] text-white hover:text-[#09090B] border border-[#27272A] hover:border-[#FFBF00]"
+                    }`}
+                  >
+                    <span>{meta.isQuote ? "Demander un devis" : "Réserver"}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+
+                  {/* Accordéon détails (fermé par défaut) */}
+                  <OfferDetailsAccordion
+                    id={detailKey}
+                    isOpen={isOpen}
+                    onToggle={() => toggleDetails(detailKey)}
+                  >
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-medium text-[#A1A1AA]">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#09090B] border border-[#1F1F23]">
+                        {isStudioOnly ? (
+                          <Building2 className="w-3 h-3 text-[#FFBF00]" />
+                        ) : (
+                          <Trees className="w-3 h-3 text-emerald-400" />
                         )}
-                      </div>
+                        <span>
+                          {isStudioOnly ? "Studio Principal" : "Studio & Extérieur"}
+                        </span>
+                      </span>
+                      {!meta.isQuote && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#09090B] border border-[#1F1F23]">
+                          <Clock className="w-3 h-3 text-[#71717A]" />
+                          <span>{meta.validityLabel}</span>
+                        </span>
+                      )}
                     </div>
 
                     <p className="text-xs text-[#A1A1AA] leading-relaxed">
@@ -789,7 +898,7 @@ export function StudioBookingPageView() {
                     </p>
 
                     {Array.isArray(pack.features) && pack.features.length > 0 && (
-                      <ul className="space-y-2 pt-1">
+                      <ul className="space-y-2">
                         {pack.features.map((feat, fIdx) => (
                           <li
                             key={fIdx}
@@ -801,76 +910,94 @@ export function StudioBookingPageView() {
                         ))}
                       </ul>
                     )}
-                  </div>
 
-                  <div className="pt-5 mt-5 border-t border-[#1F1F23] space-y-2">
-                    <button
-                      type="button"
-                      onClick={() => openPackBooking(pack)}
-                      className={`w-full py-2.5 rounded-xl font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
-                        isPopular
-                          ? "bg-[#FFBF00] hover:bg-[#E5AC00] text-[#09090B]"
-                          : "bg-[#18181B] hover:bg-[#FFBF00] text-white hover:text-[#09090B] border border-[#27272A] hover:border-[#FFBF00]"
-                      }`}
-                    >
-                      <span>
-                        {meta.isQuote ? "Demander un devis" : `Choisir ${pack.name}`}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                    <p className="text-[10px] text-center text-[#71717A]">
+                    <p className="text-[11px] text-[#71717A]">
                       {meta.isQuote
                         ? "Tournages hors studio & saisons sur mesure"
                         : meta.maxSessions > 1
                         ? `Planifiez jusqu'à ${meta.maxSessions} séances`
                         : "Choisissez votre créneau dès la commande"}
                     </p>
-                  </div>
+                  </OfferDetailsAccordion>
                 </div>
               );
             })}
           </div>
 
-          {/* Conditions des packs — barre sobre en 4 colonnes */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-            <div className="rounded-xl bg-[#111113] border border-[#1F1F23] p-4 space-y-1.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                <Building2 className="w-3.5 h-3.5 text-[#FFBF00]" />
-                <span>Studio Principal uniquement</span>
-              </div>
-              <p className="text-[11px] text-[#71717A] leading-relaxed">
-                Packs Lancement, Créateur &amp; Business valables en Studio Principal (hors extérieur).
-              </p>
-            </div>
+          {/* Conditions des packs — accordéon discret fermé par défaut */}
+          <div className="rounded-xl bg-[#111113] border border-[#1F1F23] px-4 py-3">
+            <button
+              type="button"
+              onClick={() => setShowPackConditions((prev) => !prev)}
+              aria-expanded={showPackConditions}
+              aria-controls="accordion-panel-pack-conditions"
+              className="w-full flex items-center justify-between gap-2 text-xs font-semibold text-[#D4D4D8] hover:text-white transition-colors cursor-pointer group"
+            >
+              <span>
+                {showPackConditions
+                  ? "Masquer les conditions des packs"
+                  : "Voir les conditions des packs"}
+              </span>
+              <ChevronDown
+                className={`w-4 h-4 text-[#71717A] group-hover:text-[#FFBF00] transition-transform duration-200 ${
+                  showPackConditions ? "rotate-180 text-[#FFBF00]" : ""
+                }`}
+              />
+            </button>
 
-            <div className="rounded-xl bg-[#111113] border border-[#1F1F23] p-4 space-y-1.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                <CalendarClock className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Modif gratuite 72h ouvrées</span>
-              </div>
-              <p className="text-[11px] text-[#71717A] leading-relaxed">
-                Report libre jusqu&apos;à 72h ouvrées avant la séance (samedi &amp; dimanche non comptés).
-              </p>
-            </div>
+            <div
+              id="accordion-panel-pack-conditions"
+              role="region"
+              aria-hidden={!showPackConditions}
+              className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                showPackConditions
+                  ? "grid-rows-[1fr] opacity-100 visible"
+                  : "grid-rows-[0fr] opacity-0 invisible"
+              }`}
+            >
+              <div className="overflow-hidden">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4">
+                  <div className="rounded-xl bg-[#09090B] border border-[#1F1F23] p-4 space-y-1.5">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                      <Building2 className="w-3.5 h-3.5 text-[#FFBF00]" />
+                      <span>Studio Principal uniquement</span>
+                    </div>
+                    <p className="text-[11px] text-[#71717A] leading-relaxed">
+                      Packs Lancement, Créateur &amp; Business valables en Studio Principal (hors extérieur).
+                    </p>
+                  </div>
 
-            <div className="rounded-xl bg-[#111113] border border-[#1F1F23] p-4 space-y-1.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
-                <span>Annulation &lt; 48h ouvrées</span>
-              </div>
-              <p className="text-[11px] text-[#71717A] leading-relaxed">
-                Toute annulation à moins de 48h ouvrées avant la séance (sam./dim. exclus) est décomptée.
-              </p>
-            </div>
+                  <div className="rounded-xl bg-[#09090B] border border-[#1F1F23] p-4 space-y-1.5">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                      <CalendarClock className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>Modif gratuite 72h ouvrées</span>
+                    </div>
+                    <p className="text-[11px] text-[#71717A] leading-relaxed">
+                      Report libre jusqu&apos;à 72h ouvrées avant la séance (samedi &amp; dimanche non comptés).
+                    </p>
+                  </div>
 
-            <div className="rounded-xl bg-[#111113] border border-[#1F1F23] p-4 space-y-1.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                <CreditCard className="w-3.5 h-3.5 text-[#FFBF00]" />
-                <span>Paiement d&apos;avance</span>
+                  <div className="rounded-xl bg-[#09090B] border border-[#1F1F23] p-4 space-y-1.5">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                      <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+                      <span>Annulation &lt; 48h ouvrées</span>
+                    </div>
+                    <p className="text-[11px] text-[#71717A] leading-relaxed">
+                      Toute annulation à moins de 48h ouvrées avant la séance (sam./dim. exclus) est décomptée.
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-[#09090B] border border-[#1F1F23] p-4 space-y-1.5">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                      <CreditCard className="w-3.5 h-3.5 text-[#FFBF00]" />
+                      <span>Paiement d&apos;avance</span>
+                    </div>
+                    <p className="text-[11px] text-[#71717A] leading-relaxed">
+                      Règlement à la validation. Validité 30 jours (Lancement) ou 45 jours (Créateur &amp; Business).
+                    </p>
+                  </div>
+                </div>
               </div>
-              <p className="text-[11px] text-[#71717A] leading-relaxed">
-                Règlement à la validation. Validité 30 jours (Lancement) ou 45 jours (Créateur &amp; Business).
-              </p>
             </div>
           </div>
         </div>
@@ -879,9 +1006,9 @@ export function StudioBookingPageView() {
       {/* SECTION 03 : OPTIONS À LA CARTE */}
       <section
         id="options"
-        className="px-4 sm:px-6 md:px-10 py-20 bg-[#0C0C0E] border-b border-[#1F1F23]"
+        className="px-4 sm:px-6 md:px-10 py-16 sm:py-20 bg-[#0C0C0E] border-b border-[#1F1F23]"
       >
-        <div className="max-w-6xl mx-auto space-y-10">
+        <div className="max-w-6xl mx-auto space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2">
               <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#FFBF00]">
@@ -899,57 +1026,48 @@ export function StudioBookingPageView() {
           <div
             className={
               services.length === 2
-                ? "grid grid-cols-1 md:grid-cols-2 gap-5"
-                : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+                ? "grid grid-cols-1 md:grid-cols-2 gap-5 items-start"
+                : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start"
             }
           >
-            {services.map((service: any) => (
-              <div
-                key={service.id}
-                className="rounded-2xl bg-[#111113] border border-[#1F1F23] hover:border-[#2E2E34] p-6 transition-colors flex flex-col justify-between gap-5"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center shrink-0">
-                      {getServiceIcon(service.iconName)}
-                    </div>
-                    <div className="text-right">
-                      <span className="font-headline font-bold text-base text-[#FFBF00] font-mono tabular-nums">
-                        {service.price}
-                      </span>
-                      {service.unit && (
-                        <span className="text-[11px] text-[#71717A] block">
-                          {service.unit}
+            {services.map((service: any) => {
+              const detailKey = `service-${service.id}`;
+              const isOpen = Boolean(expandedDetails[detailKey]);
+
+              return (
+                <div
+                  key={service.id}
+                  className="rounded-2xl bg-[#111113] border border-[#1F1F23] hover:border-[#2E2E34] p-6 transition-colors flex flex-col gap-4"
+                >
+                  {/* Résumé compact */}
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center shrink-0">
+                        {getServiceIcon(service.iconName)}
+                      </div>
+                      <div className="text-right">
+                        <span className="font-headline font-bold text-lg text-[#FFBF00] font-mono tabular-nums">
+                          {service.price}
                         </span>
-                      )}
+                        {service.unit && (
+                          <span className="text-[11px] text-[#71717A] block">
+                            {service.unit}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <h3 className="text-base font-headline font-bold text-white">
+                        {service.name}
+                      </h3>
+                      <p className="text-xs text-[#A1A1AA] truncate">
+                        {service.description}
+                      </p>
                     </div>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <h3 className="text-base font-headline font-bold text-white">
-                      {service.name}
-                    </h3>
-                    <p className="text-xs text-[#A1A1AA] leading-relaxed">
-                      {service.description}
-                    </p>
-                  </div>
-
-                  {Array.isArray(service.features) && service.features.length > 0 && (
-                    <ul className="space-y-2 pt-3 border-t border-[#1F1F23]">
-                      {service.features.map((feat: string, idx: number) => (
-                        <li
-                          key={idx}
-                          className="flex items-start gap-2 text-xs text-[#D4D4D8]"
-                        >
-                          <Check className="w-3.5 h-3.5 text-[#FFBF00] shrink-0 mt-0.5" />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                <div className="pt-4 border-t border-[#1F1F23]">
+                  {/* Bouton Réserver */}
                   <button
                     type="button"
                     onClick={() =>
@@ -957,12 +1075,36 @@ export function StudioBookingPageView() {
                     }
                     className="w-full py-2.5 rounded-xl bg-[#18181B] hover:bg-[#FFBF00] border border-[#27272A] hover:border-[#FFBF00] text-white hover:text-[#09090B] text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <span>Ajouter cette option</span>
+                    <span>Réserver</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
+
+                  {/* Accordéon détails (fermé par défaut) */}
+                  <OfferDetailsAccordion
+                    id={detailKey}
+                    isOpen={isOpen}
+                    onToggle={() => toggleDetails(detailKey)}
+                  >
+                    <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                      {service.description}
+                    </p>
+                    {Array.isArray(service.features) && service.features.length > 0 && (
+                      <ul className="space-y-2">
+                        {service.features.map((feat: string, idx: number) => (
+                          <li
+                            key={idx}
+                            className="flex items-start gap-2 text-xs text-[#D4D4D8]"
+                          >
+                            <Check className="w-3.5 h-3.5 text-[#FFBF00] shrink-0 mt-0.5" />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </OfferDetailsAccordion>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
