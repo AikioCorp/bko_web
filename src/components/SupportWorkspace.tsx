@@ -410,8 +410,10 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
               </>
             )}
           </h1>
-          <p className="text-xs sm:text-sm text-[#888888] mt-1">
-            {isSuspendedMode
+          <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#888888] mt-1">
+            {admin
+              ? "Gérez les demandes d'assistance des utilisateurs, répondez aux tickets et mettez à jour leur statut."
+              : isSuspendedMode
               ? "Suivez ici vos échanges avec la modération. Chaque message et décision fait l'objet d'une notification par email."
               : "Suivez vos échanges avec notre équipe. Chaque réponse et changement de statut fait l'objet d'un email."}
           </p>
@@ -470,11 +472,11 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
       {/* ========================================================================= */}
       <div className="mt-8 grid gap-8 md:grid-cols-[310px_1fr] items-start">
         {/* COLONNE GAUCHE : LISTE DES DEMANDES & RECOURS */}
-        <aside className="bg-[#121214] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-4 sm:p-5 space-y-4">
+        <aside className="bg-white dark:bg-[#121214] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#888888] flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#FFBF00]" />
-              {isSuspendedMode ? "Mes recours" : "Mes demandes"} ({items.length})
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#888888] flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
+              {admin ? "Tickets utilisateurs" : isSuspendedMode ? "Mes recours" : "Mes demandes"} ({items.length})
             </h3>
             {!admin && (
               <button
@@ -525,8 +527,8 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                   type="button"
                   className={`w-full p-3.5 rounded-xl text-left border transition-all flex flex-col gap-1.5 ${
                     isSelected
-                      ? "bg-[#1E1A11] border-[#FFBF00]/50 text-white"
-                      : "bg-[#161618] hover:bg-[#1A1A1D] border-[#242426] text-[#CCCCCC]"
+                      ? "bg-[#FFFBEB] dark:bg-[#1E1A11] border-[#FFBF00] dark:border-[#FFBF00]/50 text-[#0B0B0B] dark:text-white"
+                      : "bg-[#F8F9FA] dark:bg-[#161618] hover:bg-[#F3F4F6] dark:hover:bg-[#1A1A1D] border-[#E5E7EB] dark:border-[#242426] text-[#374151] dark:text-[#CCCCCC]"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -547,7 +549,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                     </span>
                   </div>
 
-                  <strong className="text-xs font-bold text-white line-clamp-1">
+                  <strong className="text-xs font-bold text-[#0B0B0B] dark:text-white line-clamp-1">
                     {t.subject}
                   </strong>
 
@@ -605,7 +607,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
         </aside>
 
         {/* COLONNE DROITE : AFFICHAGE D'UN TICKET OU DU FORMULAIRE */}
-        <section className="bg-[#121214] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-5 sm:p-7">
+        <section className="bg-white dark:bg-[#121214] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-5 sm:p-7">
           {ticket ? (
             /* ================================================================= */
             /* VUE DU TICKET EN COURS (DISCUSSION ET STATUT) */

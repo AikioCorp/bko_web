@@ -98,8 +98,9 @@ function OnboardingContent() {
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [selectedPodcasts, setSelectedPodcasts] = useState<string[]>([]);
 
-  // Recherche locale de thèmes
+  // Recherche locale de thèmes et d'émissions
   const [topicSearch, setTopicSearch] = useState("");
+  const [podcastSearch, setPodcastSearch] = useState("");
 
   // Statuts de soumission
   const [isSaving, setIsSaving] = useState(false);
@@ -143,6 +144,17 @@ function OnboardingContent() {
         setLanguages(langData);
         setTopics(topData);
         setPodcasts(podData);
+
+        // Pré-sélectionner la langue du navigateur si aucune sélection existante
+        if (langData.length > 0 && typeof navigator !== "undefined") {
+          const navLang = (navigator.language || "fr").slice(0, 2).toLowerCase();
+          const match =
+            langData.find((l: LanguageItem) => l.code?.toLowerCase() === navLang) ||
+            langData.find((l: LanguageItem) => l.code?.toLowerCase() === "fr");
+          if (match) {
+            setSelectedLanguages((prev) => (prev.length === 0 ? [match.code] : prev));
+          }
+        }
       } catch (err: any) {
         if (!isCancelled) {
           setRefError("Impossible de charger les langues et les thèmes depuis le serveur.");
@@ -184,17 +196,58 @@ function OnboardingContent() {
     }
   }, [user]);
 
-  // Filtrage dynamique des podcasts en fonction des langues sélectionnées
+  // Classement et filtrage dynamiques des podcasts selon langues, thèmes et recherche
   const coherentPodcasts = useMemo(() => {
     if (!podcasts || podcasts.length === 0) return [];
-    if (selectedLanguages.length === 0) return podcasts;
     const langSet = new Set(selectedLanguages.map((l) => l.toLowerCase()));
-    const matching = podcasts.filter((p: any) => {
-      const primary = (p.primaryLanguageCode || p.primaryLanguage?.code || "").toLowerCase();
-      return primary && langSet.has(primary);
-    });
-    return matching.length > 0 ? matching : podcasts;
-  }, [podcasts, selectedLanguages]);
+    const topicSet = new Set(selectedTopics);
+    const selectedTopicNames = topics
+      .filter((t) => topicSet.has(t.id))
+      .map((t) => ({ id: t.id, name: t.name, lower: (t.name || "").toLowerCase() }));
+    const q = podcastSearch.trim().toLowerCase();
+
+    const scored = podcasts
+      .map((p: any) => {
+        const primary = (p.primaryLanguageCode || p.primaryLanguage?.code || "").toLowerCase();
+        const langMatch = langSet.size > 0 && primary && langSet.has(primary);
+
+        const pTopicIds = new Set<string>([
+          ...(Array.isArray(p.topics) ? p.topics.map((x: any) => x.topicId || x.topic?.id || x.id) : []),
+          ...(Array.isArray(p.categories) ? p.categories.map((x: any) => x.categoryId || x.category?.id || x.id) : []),
+        ].filter(Boolean));
+        const pTopicText = [
+          p.name || p.title || "",
+          p.shortDescription || p.description || "",
+          ...(Array.isArray(p.categories) ? p.categories.map((x: any) => x.category?.name || x.name || "") : []),
+          ...(Array.isArray(p.topics) ? p.topics.map((x: any) => x.topic?.name || x.name || "") : []),
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        const matchedTopic = selectedTopicNames.find(
+          (t) => pTopicIds.has(t.id) || (t.lower.length >= 3 && pTopicText.includes(t.lower))
+        );
+
+        let score = 0;
+        if (langMatch) score += 3;
+        if (matchedTopic) score += 4;
+        const pop = (p._count?.followers || 0) * 2 + (p._count?.episodes || 0);
+
+        let matchBadge: string | null = null;
+        if (matchedTopic) matchBadge = matchedTopic.name;
+        else if (langMatch && p.primaryLanguage?.name) matchBadge = p.primaryLanguage.name;
+
+        return { podcast: p, score, pop, matchBadge };
+      })
+      .filter(({ podcast }) => {
+        if (!q) return true;
+        const hay = `${podcast.name || ""} ${podcast.title || ""} ${podcast.authorName || ""} ${podcast.author?.name || ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+    scored.sort((a, b) => b.score - a.score || b.pop - a.pop);
+    return scored;
+  }, [podcasts, selectedLanguages, selectedTopics, topics, podcastSearch]);
 
   // Filtrage des thèmes par recherche
   const filteredTopics = useMemo(() => {
@@ -536,15 +589,29 @@ function OnboardingContent() {
         {step === 3 && (
           <div className="space-y-6">
             <div className="space-y-2">
-              <div className="w-12 h-12 rounded-2xl bg-[#1F1B10] border border-[#FFBF00]/30 text-[#FFBF00] flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-[#FFBF00]/15 dark:bg-[#1F1B10] border border-[#FFBF00]/40 text-[#9E6500] dark:text-[#FFBF00] flex items-center justify-center">
                 <Radio className="w-6 h-6" />
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                Découvrez des émissions populaires
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B0B0B] dark:text-white">
+                {selectedTopics.length > 0 || selectedLanguages.length > 0
+                  ? "Émissions sélectionnées pour vous"
+                  : "Découvrez des émissions populaires"}
               </h1>
               <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
-                Suivez dès maintenant vos premiers podcasts pour retrouver automatiquement leurs nouveaux épisodes dans votre bibliothèque.
+                Classées selon vos langues et centres d&apos;intérêt. Suivez vos premiers podcasts pour les retrouver dans votre bibliothèque.
               </p>
+            </div>
+
+            {/* Barre de recherche rapide d'émissions */}
+            <div className="relative">
+              <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={podcastSearch}
+                onChange={(e) => setPodcastSearch(e.target.value)}
+                placeholder="Rechercher une émission..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#242424] text-xs sm:text-sm text-[#0B0B0B] dark:text-white placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#FFBF00]"
+              />
             </div>
 
             {isLoadingRef ? (
@@ -554,11 +621,13 @@ function OnboardingContent() {
               </div>
             ) : coherentPodcasts.length === 0 ? (
               <div className="py-8 text-center text-[#71717A] text-xs bg-[#F8F9FA] dark:bg-[#0E0E0E] rounded-2xl border border-[#E5E7EB] dark:border-[#242424] p-6">
-                Aucune émission disponible pour le moment. Vous pourrez en découvrir sur la page d'accueil !
+                {podcastSearch.trim()
+                  ? "Aucune émission ne correspond à votre recherche."
+                  : "Aucune émission disponible pour le moment. Vous pourrez en découvrir sur la page d'accueil !"}
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[44vh] overflow-y-auto pr-1">
-                {coherentPodcasts.map((podcast) => {
+                {coherentPodcasts.map(({ podcast, matchBadge }) => {
                   const isFollowed = selectedPodcasts.includes(podcast.id);
                   const title = podcast.name || podcast.title || "Émission";
                   const author =
@@ -573,10 +642,10 @@ function OnboardingContent() {
                   return (
                     <div
                       key={podcast.id}
-                      className="p-3 bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl flex items-center justify-between gap-3 hover:border-[#383838] transition-colors"
+                      className="p-3 bg-white dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl flex items-center justify-between gap-3 hover:border-[#FFBF00]/60 transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-12 h-12 rounded-xl bg-[#1C1C1E] overflow-hidden shrink-0 relative flex items-center justify-center border border-[#E5E7EB] dark:border-[#262626]">
+                        <div className="w-12 h-12 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1E] overflow-hidden shrink-0 relative flex items-center justify-center border border-[#E5E7EB] dark:border-[#262626]">
                           {cover ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
@@ -590,14 +659,19 @@ function OnboardingContent() {
                               }}
                             />
                           ) : (
-                            <div className="w-full h-full bg-[#F3F4F6] dark:bg-[#1A1A1A] flex items-center justify-center text-[#FFBF00]">
+                            <div className="w-full h-full bg-[#F3F4F6] dark:bg-[#1A1A1A] flex items-center justify-center text-[#9E6500] dark:text-[#FFBF00]">
                               <Radio className="w-5 h-5" />
                             </div>
                           )}
                         </div>
                         <div className="min-w-0">
-                          <h2 className="text-xs font-bold text-white truncate">{title}</h2>
-                          <p className="text-[11px] text-[#8E8E93] truncate">{author}</p>
+                          <h2 className="text-xs font-bold text-[#0B0B0B] dark:text-white truncate">{title}</h2>
+                          <p className="text-[11px] text-[#6B7280] dark:text-[#8E8E93] truncate">{author}</p>
+                          {matchBadge && (
+                            <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#FFBF00]/15 text-[#9E6500] dark:text-[#FFBF00] text-[10px] font-semibold truncate max-w-full">
+                              {matchBadge}
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -606,7 +680,7 @@ function OnboardingContent() {
                         onClick={() => togglePodcast(podcast.id)}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
                           isFollowed
-                            ? "bg-[#27272A] text-white border border-[#3F3F46]"
+                            ? "bg-[#F3F4F6] dark:bg-[#27272A] text-[#0B0B0B] dark:text-white border border-[#D1D5DB] dark:border-[#3F3F46]"
                             : "bg-[#FFBF00] text-black hover:bg-[#E5AB00]"
                         }`}
                       >

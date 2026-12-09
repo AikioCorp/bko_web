@@ -131,7 +131,7 @@ export default function UsersPage() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [activeTabFilter, setActiveTabFilter] = useState<"all" | "active" | "suspended" | "certified" | "admins">("all");
+  const [activeTabFilter, setActiveTabFilter] = useState<"all" | "active" | "suspended" | "certified" | "admins" | "deleted">("all");
   const limit = 20;
 
   useEffect(() => {
@@ -204,10 +204,22 @@ export default function UsersPage() {
     if (!selectedUser) return;
     try {
       setIsUpdating(true);
+      const nextRoles = userRoles.length > 0 ? userRoles : ["USER"];
       await adminApi(`/admin/users/${selectedUser.id}/roles`, {
         method: "PUT",
-        body: JSON.stringify({ roles: userRoles }),
+        body: JSON.stringify({ roles: nextRoles }),
       });
+      setUserRoles(nextRoles);
+
+      // Si le rôle CREATOR est retiré, retirer aussi la certification créateur
+      if (!nextRoles.includes("CREATOR") && isCreatorVerified) {
+        await adminApi(`/admin/users/${selectedUser.id}/creator-verification`, {
+          method: "POST",
+          body: JSON.stringify({ verified: false }),
+        });
+        setIsCreatorVerified(false);
+      }
+
       await mutate();
       showToast("Rôles mis à jour avec succès.");
     } catch (e: any) {
@@ -327,15 +339,24 @@ export default function UsersPage() {
     }
   };
 
+  const isDeletedAccount = (u: any) =>
+    Boolean(
+      typeof u?.email === "string" &&
+        (u.email.endsWith("@bamakopodcast.deleted") || u.email.startsWith("deleted_"))
+    );
+
   // Filtrage local des données reçues
   const rawItems = usersData?.items || [];
   const filteredUsers = useMemo(() => {
     return rawItems.filter((u: any) => {
+      const isDel = isDeletedAccount(u);
       const isSusp = Boolean(u.isSuspended);
       const isCert = Boolean(u.isCreatorVerified ?? u.creatorProfile?.isVerified);
       const roles = u.roles || u.userRoles?.map((ur: any) => ur.role?.name || ur.role) || [];
       const isAdmin = roles.some((r: string) => ["SUPER_ADMIN", "ADMIN"].includes(r));
 
+      if (activeTabFilter === "deleted") return isDel;
+      if (isDel) return false;
       if (activeTabFilter === "active") return !isSusp;
       if (activeTabFilter === "suspended") return isSusp;
       if (activeTabFilter === "certified") return isCert;
@@ -346,15 +367,17 @@ export default function UsersPage() {
 
   // Statistiques d'ensemble
   const stats = useMemo(() => {
-    const total = usersData?.total || rawItems.length;
-    const suspended = rawItems.filter((u: any) => u.isSuspended).length;
-    const active = rawItems.filter((u: any) => !u.isSuspended).length;
-    const certified = rawItems.filter((u: any) => u.isCreatorVerified ?? u.creatorProfile?.isVerified).length;
-    const admins = rawItems.filter((u: any) => {
+    const deleted = rawItems.filter((u: any) => isDeletedAccount(u)).length;
+    const nonDeleted = rawItems.filter((u: any) => !isDeletedAccount(u));
+    const total = Math.max(0, (usersData?.total || rawItems.length) - deleted);
+    const suspended = nonDeleted.filter((u: any) => u.isSuspended).length;
+    const active = nonDeleted.filter((u: any) => !u.isSuspended).length;
+    const certified = nonDeleted.filter((u: any) => u.isCreatorVerified ?? u.creatorProfile?.isVerified).length;
+    const admins = nonDeleted.filter((u: any) => {
       const roles = u.roles || u.userRoles?.map((ur: any) => ur.role?.name || ur.role) || [];
       return roles.some((r: string) => ["SUPER_ADMIN", "ADMIN"].includes(r));
     }).length;
-    return { total, active, suspended, certified, admins };
+    return { total, active, suspended, certified, admins, deleted };
   }, [rawItems, usersData]);
 
   return (
@@ -510,6 +533,20 @@ export default function UsersPage() {
           <Crown className="w-3.5 h-3.5" />
           Équipe Admin ({stats.admins})
         </button>
+        {stats.deleted > 0 && (
+          <button
+            onClick={() => setActiveTabFilter("deleted")}
+            className={classNames(
+              "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 flex items-center gap-1.5",
+              activeTabFilter === "deleted"
+                ? "bg-[#FFBF00] text-black"
+                : "bg-white dark:bg-[#141414] text-[#4B5563] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white border border-[#E5E7EB] dark:border-[#242424]"
+            )}
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            Supprimés ({stats.deleted})
+          </button>
+        )}
       </div>
 
       {/* Tableau des Utilisateurs */}
@@ -679,7 +716,11 @@ export default function UsersPage() {
                       {/* Statut & Badge */}
                       <td className="px-6 py-4">
                         <div className="flex flex-col gap-1 items-start">
-                          {user.isSuspended ? (
+                          {isDeletedAccount(user) ? (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#F3F4F6] dark:bg-[#222222] text-[#4B5563] dark:text-[#9A9A9A] border border-[#D1D5DB] dark:border-[#333333]">
+                              <Trash2 className="w-3.5 h-3.5" /> Compte Supprimé
+                            </span>
+                          ) : user.isSuspended ? (
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-red-50 dark:bg-[#2E1417] text-red-700 dark:text-[#EF4444] border border-red-200 dark:border-red-900/40">
                               <Ban className="w-3.5 h-3.5" /> Compte Bloqué
                             </span>
@@ -689,16 +730,18 @@ export default function UsersPage() {
                             </span>
                           )}
 
-                          {isCert ? (
-                            <span className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1">
-                              <BadgeCheck className="w-3 h-3" /> Créateur Certifié
-                            </span>
-                          ) : user.isEmailVerified ?? user.isVerified ? (
-                            <span className="text-[10px] text-[#6B7280] dark:text-[#777777] flex items-center gap-1">
-                              <MailCheck className="w-3 h-3 text-emerald-600 dark:text-[#1DB954]" /> Email validé
-                            </span>
-                          ) : (
-                            <span className="text-[10px] text-[#6B7280] dark:text-[#666666]">Non certifié</span>
+                          {!isDeletedAccount(user) && (
+                            isCert ? (
+                              <span className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1">
+                                <BadgeCheck className="w-3 h-3" /> Créateur Certifié
+                              </span>
+                            ) : user.isEmailVerified ?? user.isVerified ? (
+                              <span className="text-[10px] text-[#6B7280] dark:text-[#777777] flex items-center gap-1">
+                                <MailCheck className="w-3 h-3 text-emerald-600 dark:text-[#1DB954]" /> Email validé
+                              </span>
+                            ) : (
+                              <span className="text-[10px] text-[#6B7280] dark:text-[#666666]">Non vérifié</span>
+                            )
                           )}
                         </div>
                       </td>
@@ -1013,46 +1056,52 @@ export default function UsersPage() {
                 </div>
               </div>
 
-              {/* Certification Créateur (MANUELLE UNIQUEMENT) */}
+              {/* Certification Créateur (MANUELLE UNIQUEMENT — RÉSERVÉE AUX CRÉATEURS) */}
               <div className="space-y-3">
                 <h4 className="text-xs font-semibold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider">
                   Certification Officielle Créateur
                 </h4>
                 <div className="p-4 rounded-xl border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#161616]">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1">
-                      <div className="text-sm font-bold text-[#0B0B0B] dark:text-white flex items-center gap-2">
-                        {isCreatorVerified ? (
-                          <>
-                            <BadgeCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                            Créateur Officiellement Certifié
-                          </>
-                        ) : (
-                          "Non certifié"
-                        )}
+                  {userRoles.includes("CREATOR") || isCreatorVerified ? (
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="text-sm font-bold text-[#0B0B0B] dark:text-white flex items-center gap-2">
+                          {isCreatorVerified ? (
+                            <>
+                              <BadgeCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                              Créateur Officiellement Certifié
+                            </>
+                          ) : (
+                            "Non certifié"
+                          )}
+                        </div>
+                        <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-1 leading-relaxed">
+                          Cette certification attribue le badge bleu officiel au créateur. Elle n&apos;est <strong>jamais automatique</strong> et relève exclusivement de la décision de l&apos;administrateur.
+                        </p>
                       </div>
-                      <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-1 leading-relaxed">
-                        Cette certification attribue le badge bleu officiel. Elle n'est <strong>jamais automatique</strong> et relève exclusivement de la décision de l'administrateur.
-                      </p>
-                    </div>
 
-                    <AdminAction permission="users.edit"><button
-                      type="button"
-                      onClick={handleToggleCertification}
-                      disabled={isUpdating}
-                      className={classNames(
-                        "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                        isCreatorVerified ? "bg-blue-500" : "bg-[#D1D5DB] dark:bg-[#333333]"
-                      )}
-                    >
-                      <span
+                      <AdminAction permission="users.edit"><button
+                        type="button"
+                        onClick={handleToggleCertification}
+                        disabled={isUpdating}
                         className={classNames(
-                          "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
-                          isCreatorVerified ? "translate-x-5" : "translate-x-0"
+                          "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
+                          isCreatorVerified ? "bg-blue-500" : "bg-[#D1D5DB] dark:bg-[#333333]"
                         )}
-                      />
-                    </button></AdminAction>
-                  </div>
+                      >
+                        <span
+                          className={classNames(
+                            "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                            isCreatorVerified ? "translate-x-5" : "translate-x-0"
+                          )}
+                        />
+                      </button></AdminAction>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-[#6B7280] dark:text-[#888888] leading-relaxed">
+                      Réservé aux comptes ayant le rôle <strong>Créateur</strong>. Un simple auditeur n&apos;a pas besoin de badge officiel — activez d&apos;abord le rôle <strong>CREATOR</strong> ci-dessus si ce compte est un créateur.
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -1180,7 +1229,7 @@ export default function UsersPage() {
             {/* Détails Utilisateur */}
             <div className="p-3.5 rounded-xl bg-[#F8F9FA] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#282828] mb-4">
               <div className="text-sm font-semibold text-[#0B0B0B] dark:text-white">{userToDelete.fullName}</div>
-              <div className="text-xs text-[#4B5563] dark:text-[#AAAAAA] mt-0.5">{userToDelete.email}</div>
+              <div className="text-xs text-[#4B5563] dark:text-[#AAAAAA] mt-0.5 break-all">{userToDelete.email}</div>
               <div className="text-[10px] text-[#6B7280] dark:text-[#666666] font-mono mt-1">ID: {userToDelete.id}</div>
             </div>
 
@@ -1198,11 +1247,13 @@ export default function UsersPage() {
             {/* Champ de confirmation */}
             <div className="space-y-1.5 mb-5">
               <label className="text-[11px] font-semibold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider">
-                Pour confirmer, saisissez l'adresse email exacte :
+                {isDeletedAccount(userToDelete)
+                  ? "Pour purger ce compte déjà supprimé, tapez SUPPRIMER :"
+                  : "Pour confirmer, saisissez l'adresse email exacte :"}
               </label>
               <input
                 type="text"
-                placeholder={userToDelete.email}
+                placeholder={isDeletedAccount(userToDelete) ? "SUPPRIMER" : userToDelete.email}
                 value={deleteConfirmationInput}
                 onChange={(e) => setDeleteConfirmationInput(e.target.value)}
                 className="w-full bg-[#F8F9FA] dark:bg-[#0D0D0D] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-3 py-2 text-xs text-[#0B0B0B] dark:text-white outline-none focus:border-red-500 font-mono"
@@ -1227,7 +1278,9 @@ export default function UsersPage() {
                 onClick={handleDeleteUser}
                 disabled={
                   isDeleting ||
-                  deleteConfirmationInput.trim().toLowerCase() !== userToDelete.email.trim().toLowerCase()
+                  (isDeletedAccount(userToDelete)
+                    ? deleteConfirmationInput.trim().toUpperCase() !== "SUPPRIMER"
+                    : deleteConfirmationInput.trim().toLowerCase() !== userToDelete.email.trim().toLowerCase())
                 }
                 className="bg-[#EF4444] hover:bg-[#DC2626] text-white text-xs font-bold px-4 py-2 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
               >
