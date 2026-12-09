@@ -84,7 +84,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setMobileMenuOpen(false)}
               aria-hidden="true"
             />
-            <div className="relative z-10 h-full bg-[#0F0F0F] border-r border-[#1F1F1F]">
+            <div className="relative z-10 h-full bg-white dark:bg-[#0F0F0F] border-r border-[#E5E7EB] dark:border-[#1F1F1F]">
               <Suspense fallback={null}>
                 <Sidebar />
               </Suspense>
@@ -93,7 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
 
         {/* Right Main Column with Sticky Header & Scrollable Content */}
-        <div data-app-main-col className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#0B0B0B] print:block print:h-auto print:overflow-visible print:bg-white">
+        <div data-app-main-col className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#F8F9FA] dark:bg-[#0B0B0B] print:block print:h-auto print:overflow-visible print:bg-white">
           <div className="print:hidden">
             <Suspense fallback={null}><Header onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)} /></Suspense>
           </div>
@@ -137,7 +137,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             aria-label="Navigation mobile"
             className="lg:hidden fixed bottom-[calc(12px+env(safe-area-inset-bottom))] inset-x-3 z-40 mx-auto max-w-[560px] select-none print:hidden"
           >
-            <div className="h-[68px] rounded-[34px] bg-[#121212]/95 backdrop-blur-xl border border-[#FFBF00]/20 p-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.45)]">
+            <div className="h-[68px] rounded-[34px] bg-white/95 dark:bg-[#121212]/95 backdrop-blur-xl border border-[#E5E7EB] dark:border-[#FFBF00]/20 p-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.45)]">
               <div className="relative grid grid-cols-4 h-full">
                 {selectedIndex >= 0 && (
                   <span
@@ -156,7 +156,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       className={`relative z-10 flex flex-col items-center justify-center gap-0.5 rounded-[28px] px-1 min-h-[48px] transition-colors ${
                         item.active
                           ? "text-[#0B0B0B] font-extrabold"
-                          : "text-[#B8B8B8] font-semibold hover:text-white"
+                          : "text-[#4B5563] dark:text-[#B8B8B8] font-semibold hover:text-[#0B0B0B] dark:hover:text-white"
                       }`}
                     >
                       <Icon className="w-[21px] h-[21px] shrink-0" strokeWidth={item.active ? 2.2 : 1.8} />

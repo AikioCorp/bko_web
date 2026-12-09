@@ -54,10 +54,10 @@ export const BkoLogo: React.FC<BkoLogoProps> = ({
       </div>
       {showText && (
         <div className="flex flex-col leading-tight">
-          <span className={`font-headline font-extrabold tracking-tight text-white ${dim.text}`}>
+          <span className={`font-headline font-extrabold tracking-tight text-[#0B0B0B] dark:text-white ${dim.text}`}>
             Bamako
           </span>
-          <span className={`font-headline font-bold tracking-widest text-[#FFBF00] uppercase ${dim.sub}`}>
+          <span className={`font-headline font-extrabold tracking-widest uppercase w-fit bg-[#FFBF00] text-[#0B0B0B] px-1.5 py-[1px] rounded dark:bg-transparent dark:text-[#FFBF00] dark:px-0 dark:py-0 ${dim.sub}`}>
             Podcast
           </span>
         </div>

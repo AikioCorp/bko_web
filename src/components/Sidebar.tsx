@@ -21,6 +21,8 @@ import {
 import { useConsoleAccess } from "@/hooks/useConsoleAccess";
 import { AppDownloadModal } from "./modals/AppDownloadModal";
 import { useAuthStore } from "@/store/authStore";
+import { BkoLogo } from "./ui/BkoLogo";
+import { ThemeSwitcher } from "./ThemeSwitcher";
 
 export const Sidebar: React.FC = () => {
   const pathname = usePathname() || "";
@@ -80,11 +82,14 @@ export const Sidebar: React.FC = () => {
   };
 
   return (
-    <aside className="w-60 bg-[#0F0F0F] border-r border-[#1F1F1F] flex flex-col justify-between shrink-0 h-full p-4 overflow-y-auto scrollbar-none select-none">
+    <aside className="w-60 bg-white dark:bg-[#0F0F0F] border-r border-[#E5E7EB] dark:border-[#1F1F1F] flex flex-col justify-between shrink-0 h-full p-4 overflow-y-auto scrollbar-none select-none">
       <div className="space-y-6">
         {/* Marque */}
         <div className="px-2 pt-1 pb-1">
-          <Link href={withActiveLang("/")} className="inline-block focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-lg">
+          <div className="dark:hidden">
+            <BkoLogo size="sm" />
+          </div>
+          <Link href={withActiveLang("/")} className="hidden dark:inline-block focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-lg">
             <Image
               src="/brand/logo.webp"
               alt="Bamako Podcast"
@@ -109,13 +114,13 @@ export const Sidebar: React.FC = () => {
                 aria-current={active ? "page" : undefined}
                 className={`flex items-center gap-3 min-h-[42px] px-3.5 py-2.5 rounded-xl text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] ${
                   active
-                    ? "bg-[#1C1C1C] text-[#FFBF00] font-bold"
-                    : "text-[#C8C8C8] font-medium hover:text-white hover:bg-[#161616]"
+                    ? "bg-[#FFBF00] text-[#0B0B0B] dark:bg-[#1C1C1C] dark:text-[#FFBF00] font-bold shadow-sm dark:shadow-none"
+                    : "text-[#374151] dark:text-[#C8C8C8] font-medium hover:text-[#0B0B0B] dark:hover:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#161616]"
                 }`}
               >
                 <Icon
                   className={`w-[18px] h-[18px] shrink-0 ${
-                    active ? "text-[#FFBF00]" : "text-[#888888]"
+                    active ? "text-[#0B0B0B] dark:text-[#FFBF00]" : "text-[#6B7280] dark:text-[#888888]"
                   }`}
                 />
                 <span className="truncate">{item.label}</span>
@@ -125,8 +130,8 @@ export const Sidebar: React.FC = () => {
         </nav>
 
         {/* Accès secondaires discrets (Studio, Contact) */}
-        <div className="pt-4 border-t border-[#1C1C1C] space-y-1.5">
-          <p className="px-3.5 text-[10px] font-bold uppercase tracking-wider text-[#666666]">
+        <div className="pt-4 border-t border-[#E5E7EB] dark:border-[#1C1C1C] space-y-1.5">
+          <p className="px-3.5 text-[10px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#666666]">
             Studio &amp; Plus
           </p>
           <nav aria-label="Studio et liens secondaires" className="flex flex-col gap-0.5">
@@ -141,13 +146,13 @@ export const Sidebar: React.FC = () => {
                   aria-current={active ? "page" : undefined}
                   className={`flex items-center gap-3 min-h-[38px] px-3.5 py-2 rounded-xl text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] ${
                     active
-                      ? "bg-[#1A1A1A] text-[#FFBF00] font-semibold"
-                      : "text-[#9A9A9A] font-medium hover:text-white hover:bg-[#161616]"
+                      ? "bg-[#FFBF00] text-[#0B0B0B] dark:bg-[#1A1A1A] dark:text-[#FFBF00] font-bold dark:font-semibold"
+                      : "text-[#4B5563] dark:text-[#9A9A9A] font-medium hover:text-[#0B0B0B] dark:hover:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#161616]"
                   }`}
                 >
                   <Icon
                     className={`w-4 h-4 shrink-0 ${
-                      active ? "text-[#FFBF00]" : "text-[#707070]"
+                      active ? "text-[#0B0B0B] dark:text-[#FFBF00]" : "text-[#6B7280] dark:text-[#707070]"
                     }`}
                   />
                   <span className="truncate">{item.label}</span>
@@ -160,37 +165,52 @@ export const Sidebar: React.FC = () => {
               aria-current={isPremiumActive ? "page" : undefined}
               className={`flex items-center justify-between gap-2 min-h-[38px] px-3.5 py-2 rounded-xl text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] ${
                 isPremiumActive
-                  ? "bg-[#1A1A1A] text-[#FFBF00] font-semibold"
-                  : "text-[#9A9A9A] font-medium hover:text-white hover:bg-[#161616]"
+                  ? "bg-[#FFBF00] text-[#0B0B0B] dark:bg-[#1A1A1A] dark:text-[#FFBF00] font-bold dark:font-semibold"
+                  : "text-[#4B5563] dark:text-[#9A9A9A] font-medium hover:text-[#0B0B0B] dark:hover:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#161616]"
               }`}
             >
               <span className="flex items-center gap-3 min-w-0">
                 <Crown
                   className={`w-4 h-4 shrink-0 ${
-                    isPremiumActive ? "text-[#FFBF00]" : "text-[#707070]"
+                    isPremiumActive ? "text-[#0B0B0B] dark:text-[#FFBF00]" : "text-[#6B7280] dark:text-[#707070]"
                   }`}
                 />
                 <span className="truncate">Premium</span>
               </span>
-              <span className="text-[10px] font-semibold text-[#8A8A8A]">Bientôt</span>
+              <span
+                className={`text-[10px] font-semibold ${
+                  isPremiumActive ? "text-[#0B0B0B]/80 dark:text-[#8A8A8A]" : "text-[#6B7280] dark:text-[#8A8A8A]"
+                }`}
+              >
+                Bientôt
+              </span>
             </Link>
           </nav>
         </div>
       </div>
 
-      {/* Pied discret : une seule entrée compacte pour l'application mobile */}
-      <div className="pt-4 border-t border-[#1C1C1C] pb-24 lg:pb-20">
+      {/* Pied discret : sélecteur de thème + application mobile */}
+      <div className="pt-4 border-t border-[#E5E7EB] dark:border-[#1C1C1C] pb-24 lg:pb-20 space-y-3">
+        <div className="space-y-1.5">
+          <p className="px-1 text-[10px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#666666]">
+            Apparence
+          </p>
+          <ThemeSwitcher variant="segmented" />
+        </div>
+
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
-          className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#141414] hover:bg-[#1A1A1A] border border-[#222222] hover:border-[#323232] text-left transition-colors group"
+          className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] hover:bg-[#F1F3F5] dark:bg-[#141414] dark:hover:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#222222] hover:border-[#FFBF00] dark:hover:border-[#323232] text-left transition-colors group"
         >
-          <Smartphone className="w-4 h-4 text-[#FFBF00] shrink-0" />
+          <span className="w-7 h-7 rounded-lg bg-[#FFBF00] text-[#0B0B0B] dark:bg-transparent dark:text-[#FFBF00] flex items-center justify-center shrink-0">
+            <Smartphone className="w-4 h-4" />
+          </span>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-white group-hover:text-[#FFBF00] transition-colors truncate">
+            <p className="text-xs font-bold text-[#0B0B0B] dark:text-white dark:group-hover:text-[#FFBF00] transition-colors truncate">
               Application mobile
             </p>
-            <p className="text-[11px] text-[#7E7E7E] truncate">iOS &amp; Android</p>
+            <p className="text-[11px] text-[#6B7280] dark:text-[#7E7E7E] truncate">iOS &amp; Android</p>
           </div>
         </button>
       </div>

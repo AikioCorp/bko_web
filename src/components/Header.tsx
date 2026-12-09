@@ -14,6 +14,7 @@ import { normalizeLanguage } from "@/lib/catalog-filters";
 import { buildExploreSearchUrl, saveRecentSearch } from "@/lib/search-utils";
 import { NetflixSearchPanel } from "./search/NetflixSearchPanel";
 import { AppDownloadModal } from "./modals/AppDownloadModal";
+import { ThemeSwitcher } from "./ThemeSwitcher";
 
 interface HeaderProps {
   onToggleMobileMenu?: () => void;
@@ -157,7 +158,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
   return (
     <header
       ref={searchAreaRef}
-      className="sticky top-0 z-40 w-full bg-[#0B0B0B]/95 backdrop-blur border-b border-[#1A1A1A] select-none"
+      className="sticky top-0 z-40 w-full bg-white/95 dark:bg-[#0B0B0B]/95 backdrop-blur border-b border-[#E5E7EB] dark:border-[#1A1A1A] select-none"
     >
       {/* En-tête mobile (< md) aligné 1:1 sur BkoAppHeader de l'application Flutter (sans téléchargement local) */}
       <div className="flex md:hidden items-center justify-between gap-1 px-2 py-1.5 min-h-[56px]">
@@ -168,7 +169,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
             aria-label={mounted && isAuthenticated ? "Profil et menu" : "Menu et connexion"}
             className="w-11 h-11 flex items-center justify-center shrink-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
           >
-            <span className="w-[34px] h-[34px] rounded-full bg-[#1A1A1A] border-[1.5px] border-[#333333] overflow-hidden flex items-center justify-center text-[#FFBF00]">
+            <span className="w-[34px] h-[34px] rounded-full bg-[#FFBF00] dark:bg-[#1A1A1A] border-[1.5px] border-[#E5AB00] dark:border-[#333333] overflow-hidden flex items-center justify-center text-[#0B0B0B] dark:text-[#FFBF00]">
               {mobileAvatarUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
@@ -188,7 +189,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
             href="/"
             className="flex items-center gap-1.5 min-w-0 py-1 pr-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
           >
-            <span className="w-6 h-6 rounded-[6px] bg-[#121212] border border-[#262626] overflow-hidden shrink-0 flex items-center justify-center">
+            <span className="w-6 h-6 rounded-[6px] bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#262626] overflow-hidden shrink-0 flex items-center justify-center">
               <Image
                 src="/brand/app-icon.png"
                 alt=""
@@ -198,7 +199,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
                 priority
               />
             </span>
-            <span className="text-[14px] font-bold tracking-[-0.02em] text-white truncate">
+            <span className="text-[14px] font-bold tracking-[-0.02em] text-[#0B0B0B] dark:text-white truncate">
               Bamako Podcast
             </span>
           </Link>
@@ -208,7 +209,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
           <Link
             href="/explore"
             aria-label="Rechercher"
-            className="w-10 h-11 flex items-center justify-center text-white hover:text-[#FFBF00] transition-colors rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+            className="w-10 h-11 flex items-center justify-center text-[#0B0B0B] dark:text-white hover:text-[#B38300] dark:hover:text-[#FFBF00] transition-colors rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
           >
             <Search className="w-[18px] h-[18px]" />
           </Link>
@@ -219,7 +220,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
             <Link
               href="/login"
               aria-label="Notifications"
-              className="w-10 h-11 flex items-center justify-center text-white hover:text-[#FFBF00] transition-colors rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+              className="w-10 h-11 flex items-center justify-center text-[#0B0B0B] dark:text-white hover:text-[#B38300] dark:hover:text-[#FFBF00] transition-colors rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
             >
               <Bell className="w-[18px] h-[18px]" />
             </Link>
@@ -227,13 +228,13 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
         </div>
       </div>
 
-      {/* En-tête tablette & ordinateur (>= md) inchangé */}
+      {/* En-tête tablette & ordinateur (>= md) */}
       <div className="hidden md:flex items-center justify-between gap-4 px-4 md:px-8 py-2.5">
       {/* Left: Mobile Menu + Navigation Links */}
       <div className="flex items-center gap-6 min-w-0">
         <button
           onClick={onToggleMobileMenu}
-          className="lg:hidden p-2 text-[#B8B8B8] hover:text-white rounded-lg bg-[#161616]"
+          className="lg:hidden p-2 text-[#4B5563] dark:text-[#B8B8B8] hover:text-[#0B0B0B] dark:hover:text-white rounded-lg bg-[#F1F3F5] dark:bg-[#161616] border border-[#E5E7EB] dark:border-transparent"
           aria-label="Menu"
         >
           <Menu className="w-5 h-5" />
@@ -250,11 +251,13 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
       {/* Center: Search Bar with Language Filters inside */}
       <form
         onSubmit={handleSearchSubmit}
-        className={`flex-1 max-w-2xl flex items-center bg-[#141414] border rounded-full px-3 py-1.5 transition-colors shadow-inner ${
-          isSearchOpen ? "border-[#FFBF00]/80 bg-[#181818]" : "border-[#242424] focus-within:border-[#FFBF00]/60"
+        className={`flex-1 max-w-2xl flex items-center bg-[#F3F4F6] dark:bg-[#141414] border rounded-full px-3 py-1.5 transition-colors shadow-inner ${
+          isSearchOpen
+            ? "border-[#FFBF00] bg-white dark:bg-[#181818]"
+            : "border-[#E5E7EB] dark:border-[#242424] focus-within:border-[#FFBF00]"
         }`}
       >
-        <Search className={`w-4 h-4 shrink-0 ml-1 mr-2.5 transition-colors ${isSearchOpen ? "text-[#FFBF00]" : "text-[#757575]"}`} />
+        <Search className={`w-4 h-4 shrink-0 ml-1 mr-2.5 transition-colors ${isSearchOpen ? "text-[#0B0B0B] dark:text-[#FFBF00]" : "text-[#6B7280] dark:text-[#757575]"}`} />
         <input
           ref={searchInputRef}
           type="text"
@@ -268,7 +271,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
           aria-label="Rechercher dans Bamako Podcast"
           aria-expanded={isSearchOpen}
           autoComplete="off"
-          className="w-full bg-transparent text-xs text-white placeholder-[#757575] outline-none"
+          className="w-full bg-transparent text-xs text-[#0B0B0B] dark:text-white placeholder-[#6B7280] dark:placeholder-[#757575] outline-none"
         />
 
         {searchQuery && (
@@ -280,13 +283,13 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
               searchInputRef.current?.focus();
             }}
             aria-label="Effacer la recherche"
-            className="p-1 text-[#757575] hover:text-white transition-colors shrink-0"
+            className="p-1 text-[#6B7280] dark:text-[#757575] hover:text-[#0B0B0B] dark:hover:text-white transition-colors shrink-0"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         )}
 
-        <select aria-label="Langue du catalogue" value={activeLang} onChange={e => handleLanguageChange(e.target.value)} className="md:hidden max-w-24 bg-[#141414] text-xs text-white outline-none focus:ring-1 focus:ring-[#FFBF00]">{languages.map(lang => <option key={lang.code} value={lang.code}>{lang.name}</option>)}</select>
+        <select aria-label="Langue du catalogue" value={activeLang} onChange={e => handleLanguageChange(e.target.value)} className="md:hidden max-w-24 bg-[#F3F4F6] dark:bg-[#141414] text-xs text-[#0B0B0B] dark:text-white outline-none focus:ring-1 focus:ring-[#FFBF00]">{languages.map(lang => <option key={lang.code} value={lang.code}>{lang.name}</option>)}</select>
 
         {/* Functional Language Filter Pills */}
         <div className="hidden md:flex items-center gap-1 ml-2 shrink-0">
@@ -301,7 +304,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
                 className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium transition-colors ${
                   isSelected
                     ? "bg-[#FFBF00] text-[#0B0B0B] font-bold"
-                    : "text-[#888888] hover:text-[#B8B8B8] hover:bg-[#1F1F1F]"
+                    : "text-[#4B5563] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-[#B8B8B8] hover:bg-white dark:hover:bg-[#1F1F1F]"
                 }`}
               >
                 {lang.name}
@@ -311,15 +314,18 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
         </div>
       </form>
 
-      {/* Right Actions: App Mobile CTA + Publier (Creator Only) + Login Icon with Hover Popover */}
-      <div className="flex items-center gap-3 shrink-0">
+      {/* Right Actions: Theme Switcher + App Mobile CTA + Publier + Admin + Notifs + User */}
+      <div className="flex items-center gap-2.5 shrink-0">
+        {/* Sélecteur de thème (Auto / Clair / Sombre) */}
+        <ThemeSwitcher variant="popover" />
+
         {/* Call-to-Action to download Mobile App */}
         <button
           onClick={() => setIsAppModalOpen(true)}
-          className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#181818] hover:bg-[#222222] border border-[#2D2D2D] hover:border-[#FFBF00]/40 text-[#D4D4D4] hover:text-white text-xs font-semibold transition-all shadow-sm"
+          className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F1F3F5] hover:bg-[#E5E7EB] dark:bg-[#181818] dark:hover:bg-[#222222] border border-[#E5E7EB] dark:border-[#2D2D2D] hover:border-[#FFBF00] dark:hover:border-[#FFBF00]/40 text-[#0B0B0B] dark:text-[#D4D4D4] dark:hover:text-white text-xs font-semibold transition-all shadow-sm"
           title="Installer l'application mobile"
         >
-          <Smartphone className="w-3.5 h-3.5 text-[#FFBF00]" />
+          <Smartphone className="w-3.5 h-3.5 text-[#0B0B0B] dark:text-[#FFBF00]" />
           <span>App Mobile</span>
         </button>
 
@@ -327,7 +333,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
         {mounted && isCreator && (
           <Link
             href="/studio"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1C1A14] border border-[#FFBF00]/40 text-[#FFBF00] hover:bg-[#FFBF00] hover:text-[#0B0B0B] text-xs font-bold transition-all shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFBF00] text-[#0B0B0B] hover:bg-[#E5AB00] dark:bg-[#1C1A14] dark:border dark:border-[#FFBF00]/40 dark:text-[#FFBF00] dark:hover:bg-[#FFBF00] dark:hover:text-[#0B0B0B] text-xs font-bold transition-all shadow-sm"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>Publier</span>

@@ -152,8 +152,8 @@ export function UnifiedEpisodeCard({
     <article
       className={`group relative flex items-start gap-3.5 rounded-2xl border p-3.5 transition-colors ${
         isCurrent
-          ? "border-[#FFBF00]/45 bg-[#16140D]"
-          : "border-[#222222] bg-[#121212] hover:border-[#303030] hover:bg-[#171717]"
+          ? "border-[#FFBF00] bg-[#FFFBEB] dark:border-[#FFBF00]/45 dark:bg-[#16140D]"
+          : "border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F9FAFB] dark:border-[#222222] dark:bg-[#121212] dark:hover:border-[#303030] dark:hover:bg-[#171717]"
       } ${className}`}
     >
       {/* Pochette carrée nette */}
@@ -161,7 +161,7 @@ export function UnifiedEpisodeCard({
         type="button"
         onClick={onPlay}
         aria-label={`${activePlaying ? "Mettre en pause" : playActionLabel} ${title}`}
-        className="relative h-[74px] w-[74px] sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-xl border border-[#262626] bg-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+        className="relative h-[74px] w-[74px] sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-[#262626] bg-[#F3F4F6] dark:bg-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -185,17 +185,17 @@ export function UnifiedEpisodeCard({
       <div className="min-w-0 flex-1 flex flex-col justify-between gap-2">
         <div className="space-y-1">
           {/* Date courte + nom de l'émission */}
-          <div className="flex items-center gap-1.5 text-xs text-[#9A9A9A] min-w-0 flex-wrap">
+          <div className="flex items-center gap-1.5 text-xs text-[#6B7280] dark:text-[#9A9A9A] min-w-0 flex-wrap">
             {shortDate && (
               <time
                 dateTime={episode.publishedAt || undefined}
-                className="shrink-0 font-semibold text-[#8E8E8E]"
+                className="shrink-0 font-semibold text-[#6B7280] dark:text-[#8E8E8E]"
               >
                 {shortDate}
               </time>
             )}
             {shortDate && showPodcastName && podcastName && (
-              <span aria-hidden="true" className="text-[#525252]">
+              <span aria-hidden="true" className="text-[#9CA3AF] dark:text-[#525252]">
                 •
               </span>
             )}
@@ -203,28 +203,28 @@ export function UnifiedEpisodeCard({
               podcastHref ? (
                 <Link
                   href={podcastHref}
-                  className="truncate font-semibold text-[#FFBF00] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-sm"
+                  className="truncate font-semibold text-[#9E6500] dark:text-[#FFBF00] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-sm"
                 >
                   {podcastName}
                 </Link>
               ) : (
-                <span className="truncate font-semibold text-[#FFBF00]">
+                <span className="truncate font-semibold text-[#9E6500] dark:text-[#FFBF00]">
                   {podcastName}
                 </span>
               )
             )}
             {reason && (
-              <span className="ml-auto hidden sm:inline-block shrink-0 rounded-full bg-[#1C1C1C] border border-[#2A2A2A] px-2 py-0.5 text-[10px] font-semibold text-[#C8C8C8]">
+              <span className="ml-auto hidden sm:inline-block shrink-0 rounded-full bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2A2A2A] px-2 py-0.5 text-[10px] font-semibold text-[#374151] dark:text-[#C8C8C8]">
                 {reason}
               </span>
             )}
           </div>
 
           {/* Titre cliquable vers la fiche */}
-          <h3 className="text-[14px] sm:text-[15px] font-bold leading-snug text-white">
+          <h3 className="text-[14px] sm:text-[15px] font-bold leading-snug text-[#0B0B0B] dark:text-white">
             <Link
               href={episodeHref}
-              className="line-clamp-2 hover:text-[#FFBF00] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-sm"
+              className="line-clamp-2 hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-sm"
             >
               {title}
             </Link>
@@ -233,7 +233,7 @@ export function UnifiedEpisodeCard({
 
         {/* Progression optionnelle */}
         {typeof progressPercent === "number" && progressPercent > 0 && (
-          <div className="h-1 w-full rounded-full bg-[#242424] overflow-hidden" aria-label="Progression">
+          <div className="h-1 w-full rounded-full bg-[#E5E7EB] dark:bg-[#242424] overflow-hidden" aria-label="Progression">
             <div
               className="h-full rounded-full bg-[#FFBF00]"
               style={{ width: `${Math.min(100, Math.max(0, progressPercent))}%` }}
@@ -251,7 +251,7 @@ export function UnifiedEpisodeCard({
               className={`inline-flex items-center gap-1.5 min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] ${
                 activePlaying
                   ? "bg-[#FFBF00] text-[#0B0B0B]"
-                  : "bg-[#1C1C1C] text-white border border-[#2C2C2C] hover:border-[#FFBF00] hover:bg-[#FFBF00] hover:text-[#0B0B0B]"
+                  : "bg-[#FFBF00] text-[#0B0B0B] hover:bg-[#E5AB00] dark:bg-[#1C1C1C] dark:text-white dark:border dark:border-[#2C2C2C] dark:hover:border-[#FFBF00] dark:hover:bg-[#FFBF00] dark:hover:text-[#0B0B0B]"
               }`}
             >
               {activePlaying ? (

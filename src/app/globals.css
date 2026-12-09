@@ -3,30 +3,50 @@
 @import "tailwindcss/utilities";
 
 :root {
-  /* Semantic Colors - Bamako Podcast Design System (Image 6) */
-  --bg-app: #0B0B0B;
-  --bg-surface: #121212;
-  --bg-surface-elevated: #1A1A1A;
-  --bg-surface-hover: #222222;
-  
-  --border-subtle: #262626;
-  --border-strong: #333333;
-  
-  --text-primary: #FFFFFF;
-  --text-secondary: #B8B8B8;
-  --text-muted: #757575;
-  
+  /* Semantic Colors - Bamako Podcast Design System (Light Mode) */
+  --bg-app: #F8F9FA;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #F3F4F6;
+  --bg-surface-hover: #E5E7EB;
+
+  --border-subtle: #E5E7EB;
+  --border-strong: #D1D5DB;
+
+  --text-primary: #0B0B0B;
+  --text-secondary: #4B5563;
+  --text-muted: #6B7280;
+
   --accent-gold: #FFBF00;
   --accent-gold-hover: #E5AB00;
   --accent-gold-pressed: #CC9900;
-  --accent-gold-subtle: rgba(255, 191, 0, 0.14);
-  
+  --accent-gold-subtle: rgba(255, 191, 0, 0.18);
+
   --state-success: #238636;
   --state-error: #DA3633;
   --state-warning: #D29922;
   --state-info: #388BFD;
 
   --max-content-width: 1440px;
+}
+
+.dark {
+  /* Semantic Colors - Bamako Podcast Design System (Dark Mode) */
+  --bg-app: #0B0B0B;
+  --bg-surface: #121212;
+  --bg-surface-elevated: #1A1A1A;
+  --bg-surface-hover: #222222;
+
+  --border-subtle: #262626;
+  --border-strong: #333333;
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #B8B8B8;
+  --text-muted: #757575;
+
+  --accent-gold: #FFBF00;
+  --accent-gold-hover: #E5AB00;
+  --accent-gold-pressed: #CC9900;
+  --accent-gold-subtle: rgba(255, 191, 0, 0.14);
 }
 
 @layer base {
@@ -77,9 +97,13 @@
 
 /* Glassmorphism & Surface Utilities (Solid / Semi-transparent without gradient) */
 .bko-header-glass {
-  background-color: rgba(11, 15, 23, 0.92);
+  background-color: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.dark .bko-header-glass {
+  background-color: rgba(11, 15, 23, 0.92);
 }
 
 .bko-card-surface {
@@ -221,4 +245,98 @@
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
+}
+
+/* ============================================================================
+   Light Mode global surface, border & text harmonization (html.light)
+   Ensures all legacy dark-only pages stay crisp and readable in Light Mode
+   while keeping Dark Mode (html.dark) 100% intact.
+   ============================================================================ */
+html.light .bg-\[\#0B0B0B\],
+html.light .bg-\[\#09090B\],
+html.light .bg-\[\#0F0F0F\],
+html.light .bg-bamako-black {
+  background-color: #F8F9FA;
+}
+
+html.light .bg-\[\#111111\],
+html.light .bg-\[\#111113\],
+html.light .bg-\[\#121212\],
+html.light .bg-\[\#141414\],
+html.light .bg-\[\#161616\],
+html.light .bg-bamako-dark,
+html.light .bg-bamako-surface {
+  background-color: #FFFFFF;
+}
+
+html.light .bg-\[\#171717\],
+html.light .bg-\[\#181818\],
+html.light .bg-\[\#1A1A1A\],
+html.light .bg-\[\#1C1C1C\],
+html.light .bg-\[\#1E1E1E\],
+html.light .bg-\[\#1F1F1F\],
+html.light .bg-\[\#222222\],
+html.light .bg-bamako-card {
+  background-color: #F3F4F6;
+}
+
+html.light .border-\[\#1F1F1F\],
+html.light .border-\[\#1F1F23\],
+html.light .border-\[\#222222\],
+html.light .border-\[\#242424\],
+html.light .border-\[\#262626\],
+html.light .border-\[\#282828\],
+html.light .border-\[\#2A2A2A\],
+html.light .border-\[\#2B2B2B\],
+html.light .border-\[\#2C2C2C\],
+html.light .border-\[\#2E2E2E\],
+html.light .border-\[\#333333\],
+html.light .border-bamako-border {
+  border-color: #E5E7EB;
+}
+
+html.light .text-\[\#B8B8B8\],
+html.light .text-\[\#A1A1AA\],
+html.light .text-\[\#9A9A9A\],
+html.light .text-\[\#8E8E8E\],
+html.light .text-\[\#8A8A8A\],
+html.light .text-\[\#A0A0A0\],
+html.light .text-\[\#D4D4D8\],
+html.light .text-\[\#C8C8C8\],
+html.light .text-bamako-gray {
+  color: #4B5563;
+}
+
+html.light .text-\[\#757575\],
+html.light .text-\[\#71717A\],
+html.light .text-\[\#666666\],
+html.light .text-\[\#6E6E6E\],
+html.light .text-bamako-muted {
+  color: #6B7280;
+}
+
+html.light main .text-white {
+  color: #0B0B0B;
+}
+
+/* Preserve white text on colored tiles, hero overlays, dark badges and video surfaces */
+html.light main [style*="background"] .text-white,
+html.light main [style*="background"].text-white,
+html.light main [class*="bg-gradient"] .text-white,
+html.light main [class*="bg-gradient"].text-white,
+html.light main [class*="bg-black"] .text-white,
+html.light main [class*="bg-black"].text-white,
+html.light main [class*="bg-red-"] .text-white,
+html.light main [class*="bg-red-"].text-white,
+html.light main [class*="bg-\[\#FF0000\]"].text-white,
+html.light main [class*="bg-emerald-"].text-white,
+html.light main [class*="bg-blue-"].text-white,
+html.light main [class*="bg-purple-"].text-white,
+html.light main [class*="bg-indigo-"].text-white,
+html.light main [class*="bg-rose-"].text-white,
+html.light main [class*="bg-teal-"].text-white,
+html.light main [class*="bg-orange-"].text-white,
+html.light main [class*="bg-green-"].text-white,
+html.light main [class*="bg-pink-"].text-white {
+  color: #FFFFFF;
 }

@@ -16,7 +16,10 @@ import {
 import { AuthInitializer } from "../components/AuthInitializer";
 import { AppShell } from "../components/AppShell";
 import { GoogleAuthProvider } from "../components/GoogleAuthProvider";
+import { ThemeProvider } from "../components/ThemeProvider";
 import "./globals.css";
+
+const THEME_INIT_SCRIPT = `(function(){try{var k="bko-theme";var t=localStorage.getItem(k);if(t!=="light"&&t!=="dark"&&t!=="system"){t="system";}var r=t==="system"?(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;var d=document.documentElement;d.classList.toggle("dark",r==="dark");d.classList.toggle("light",r==="light");d.dataset.theme=r;d.dataset.themePref=t;d.style.colorScheme=r;}catch(e){}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -78,8 +81,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className="dark">
+    <html lang="fr" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -88,8 +92,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <JsonLd data={buildGlobalJsonLd()} />
       </head>
-      <body className="bg-[#0B0B0B] text-white h-screen overflow-hidden flex flex-col font-sans selection:bg-[#FFBF00] selection:text-[#0B0B0B]">
+      <body className="bg-[#F8F9FA] text-[#0B0B0B] dark:bg-[#0B0B0B] dark:text-white h-screen overflow-hidden flex flex-col font-sans selection:bg-[#FFBF00] selection:text-[#0B0B0B]">
         <PostHogProvider>
+          <ThemeProvider />
           <AuthInitializer />
           <Suspense fallback={null}><AuthPromptModal /></Suspense>
           <GoogleAuthProvider>

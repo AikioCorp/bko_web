@@ -47,9 +47,9 @@ export function QuickAccessShowsGrid({
               key={pod.id || pod.slug}
               href={targetUrl}
               onClick={() => useVisitorPreferencesStore.getState().remember(pod, "PODCAST")}
-              className="group flex items-center gap-3 overflow-hidden rounded-xl border border-[#222222] bg-[#141414] pr-3 transition-all hover:border-[#343434] hover:bg-[#1C1C1C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+              className="group flex items-center gap-3 overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-[#222222] bg-white dark:bg-[#141414] pr-3 transition-all hover:border-[#FFBF00] dark:hover:border-[#343434] hover:bg-[#FFFBEB] dark:hover:bg-[#1C1C1C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
             >
-              <div className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden bg-[#1A1A1A]">
+              <div className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden bg-[#F3F4F6] dark:bg-[#1A1A1A]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={cover}
@@ -59,13 +59,13 @@ export function QuickAccessShowsGrid({
                 />
               </div>
 
-              <span className="min-w-0 flex-1 text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2 group-hover:text-[#FFBF00] transition-colors">
+              <span className="min-w-0 flex-1 text-xs sm:text-sm font-bold text-[#0B0B0B] dark:text-white leading-snug line-clamp-2 group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors">
                 {title}
               </span>
 
               <ChevronRight
                 aria-hidden="true"
-                className="hidden sm:block h-4 w-4 shrink-0 text-[#5A5A5A] opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-[#FFBF00]"
+                className="hidden sm:block h-4 w-4 shrink-0 text-[#9CA3AF] dark:text-[#5A5A5A] opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00]"
               />
             </Link>
           );

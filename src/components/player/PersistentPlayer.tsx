@@ -945,9 +945,9 @@ export const PersistentPlayer = () => {
           isExpanded ? "opacity-0 pointer-events-none translate-y-10" : "opacity-100 translate-y-0"
         }`}
       >
-        <div className="relative bg-[#141414]/95 backdrop-blur-xl border border-[#262626] rounded-2xl overflow-hidden text-white">
+        <div className="relative bg-white/95 dark:bg-[#141414]/95 backdrop-blur-xl border border-[#E5E7EB] dark:border-[#262626] rounded-2xl overflow-hidden text-[#0B0B0B] dark:text-white shadow-[0_8px_28px_rgba(0,0,0,0.10)] dark:shadow-none">
           {/* Barre de progression fine en bord supérieur */}
-          <div className="h-[3px] w-full bg-[#242424] relative overflow-hidden" aria-hidden="true">
+          <div className="h-[3px] w-full bg-[#E5E7EB] dark:bg-[#242424] relative overflow-hidden" aria-hidden="true">
             <div
               className="absolute left-0 top-0 bottom-0 bg-[#FFBF00] transition-all duration-300"
               style={{ width: `${progressPercent}%` }}
@@ -964,7 +964,7 @@ export const PersistentPlayer = () => {
               aria-label={`Ouvrir le lecteur complet pour ${decodeHtmlEntities(currentEpisode.title)}`}
               className="flex items-center gap-3 flex-1 min-w-0 text-left group rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
             >
-              <div className="relative w-11 h-11 rounded-xl shrink-0 overflow-hidden bg-[#1E1E1E] border border-[#2B2B2B]">
+              <div className="relative w-11 h-11 rounded-xl shrink-0 overflow-hidden bg-[#F3F4F6] dark:bg-[#1E1E1E] border border-[#E5E7EB] dark:border-[#2B2B2B]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={currentEpisode.cover || currentEpisode.podcast.cover}
@@ -981,12 +981,12 @@ export const PersistentPlayer = () => {
               <div className="min-w-0 flex-1">
                 <ScrollingTitle
                   title={decodeHtmlEntities(currentEpisode.title)}
-                  className="text-xs sm:text-sm font-bold text-white group-hover:text-[#FFBF00] transition-colors"
+                  className="text-xs sm:text-sm font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors"
                 />
-                <div className="flex items-center gap-1.5 text-[11px] text-[#9A9A9A] mt-0.5 min-w-0">
+                <div className="flex items-center gap-1.5 text-[11px] text-[#6B7280] dark:text-[#9A9A9A] mt-0.5 min-w-0">
                   <span className="truncate">{currentEpisode.podcast.name}</span>
                   {total > 0 && (
-                    <span className="hidden sm:inline shrink-0 font-mono text-[11px] text-[#FFBF00] tabular-nums">
+                    <span className="hidden sm:inline shrink-0 font-mono text-[11px] text-[#9E6500] dark:text-[#FFBF00] tabular-nums">
                       • {fmt(currentTime)} / {fmt(total)}
                     </span>
                   )}
@@ -999,7 +999,7 @@ export const PersistentPlayer = () => {
               <button
                 type="button"
                 onClick={() => seek(Math.max(0, currentTime - 15))}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-[#D4D4D4] hover:text-[#FFBF00] hover:bg-[#1F1F1F] active:scale-95 transition-all relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-[#374151] dark:text-[#D4D4D4] hover:text-[#9E6500] dark:hover:text-[#FFBF00] hover:bg-[#F3F4F6] dark:hover:bg-[#1F1F1F] active:scale-95 transition-all relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
                 aria-label="Reculer de 15 secondes"
                 title="Reculer de 15 s"
               >
@@ -1012,7 +1012,7 @@ export const PersistentPlayer = () => {
               <button
                 type="button"
                 onClick={handleTogglePlay}
-                className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] flex items-center justify-center active:scale-95 transition-all shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] flex items-center justify-center active:scale-95 transition-all shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0B0B0B] dark:focus-visible:outline-white"
                 aria-label={isPlaying ? "Mettre en pause" : "Lancer la lecture"}
                 title={isPlaying ? "Pause" : "Lecture"}
               >
@@ -1026,7 +1026,7 @@ export const PersistentPlayer = () => {
               <button
                 type="button"
                 onClick={() => seek(Math.min(total, currentTime + 30))}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-[#D4D4D4] hover:text-[#FFBF00] hover:bg-[#1F1F1F] active:scale-95 transition-all relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-[#374151] dark:text-[#D4D4D4] hover:text-[#9E6500] dark:hover:text-[#FFBF00] hover:bg-[#F3F4F6] dark:hover:bg-[#1F1F1F] active:scale-95 transition-all relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
                 aria-label="Avancer de 30 secondes"
                 title="Avancer de 30 s"
               >
@@ -1038,7 +1038,7 @@ export const PersistentPlayer = () => {
             </div>
 
             {/* Actions secondaires minimales (le reste est dans le lecteur complet) */}
-            <div className="flex items-center gap-1 sm:gap-1.5 border-l border-[#242424] pl-2 sm:pl-3 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-1.5 border-l border-[#E5E7EB] dark:border-[#242424] pl-2 sm:pl-3 shrink-0">
               {hasDualSources && (
                 <button
                   type="button"
@@ -1046,7 +1046,7 @@ export const PersistentPlayer = () => {
                     e.stopPropagation();
                     setMode(mode === "AUDIO" ? "VIDEO" : "AUDIO");
                   }}
-                  className="hidden md:inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-full text-xs font-bold bg-[#1C1C1C] hover:bg-[#262626] text-white border border-[#2E2E2E] transition-colors shrink-0"
+                  className="hidden md:inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-full text-xs font-bold bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#0B0B0B] border border-[#E5E7EB] dark:bg-[#1C1C1C] dark:hover:bg-[#262626] dark:text-white dark:border-[#2E2E2E] transition-colors shrink-0"
                   title={mode === "AUDIO" ? "Passer en vidéo" : "Passer en audio"}
                 >
                   <span
@@ -1061,7 +1061,7 @@ export const PersistentPlayer = () => {
               <button
                 type="button"
                 onClick={toggleRightPanel}
-                className="hidden md:flex w-10 h-10 rounded-full items-center justify-center text-[#9A9A9A] hover:text-[#FFBF00] hover:bg-[#1F1F1F] transition-colors relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                className="hidden md:flex w-10 h-10 rounded-full items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] hover:text-[#9E6500] dark:hover:text-[#FFBF00] hover:bg-[#F3F4F6] dark:hover:bg-[#1F1F1F] transition-colors relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
                 aria-label="Afficher la file d'attente"
                 title="File d'attente"
               >
@@ -1076,7 +1076,7 @@ export const PersistentPlayer = () => {
               <button
                 type="button"
                 onClick={() => setIsExpanded(true)}
-                className="hidden sm:flex w-10 h-10 rounded-full items-center justify-center text-[#9A9A9A] hover:text-white hover:bg-[#1F1F1F] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                className="hidden sm:flex w-10 h-10 rounded-full items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] hover:text-[#0B0B0B] dark:hover:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#1F1F1F] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
                 aria-label="Agrandir le lecteur"
                 title="Agrandir le lecteur"
               >
@@ -1086,7 +1086,7 @@ export const PersistentPlayer = () => {
               <button
                 type="button"
                 onClick={close}
-                className="flex w-9 h-9 sm:w-10 sm:h-10 rounded-full items-center justify-center text-[#9A9A9A] hover:text-white hover:bg-[#1F1F1F] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                className="flex w-9 h-9 sm:w-10 sm:h-10 rounded-full items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] hover:text-[#0B0B0B] dark:hover:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#1F1F1F] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
                 aria-label="Fermer le lecteur"
                 title="Fermer le lecteur"
               >
