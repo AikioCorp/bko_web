@@ -255,6 +255,7 @@
 html.light .bg-\[\#0B0B0B\],
 html.light .bg-\[\#09090B\],
 html.light .bg-\[\#0D0D0D\],
+html.light .bg-\[\#0E0E0E\],
 html.light .bg-\[\#0F0F0F\],
 html.light .bg-bamako-black {
   background-color: #F8F9FA;
@@ -266,6 +267,7 @@ html.light .bg-\[\#121212\],
 html.light .bg-\[\#131313\],
 html.light .bg-\[\#141414\],
 html.light .bg-\[\#141416\],
+html.light .bg-\[\#141417\],
 html.light .bg-\[\#151515\],
 html.light .bg-\[\#161616\],
 html.light .bg-zinc-900,
@@ -277,6 +279,7 @@ html.light .bg-bamako-surface {
 
 html.light .bg-\[\#171717\],
 html.light .bg-\[\#181818\],
+html.light .bg-\[\#18181B\],
 html.light .bg-\[\#18181C\],
 html.light .bg-\[\#1A1A1A\],
 html.light .bg-\[\#1C1C1C\],
@@ -289,9 +292,11 @@ html.light .bg-bamako-card {
   background-color: #F3F4F6;
 }
 
+html.light .border-\[\#1C1C20\],
 html.light .border-\[\#1F1F1F\],
 html.light .border-\[\#1F1F23\],
 html.light .border-\[\#222222\],
+html.light .border-\[\#222227\],
 html.light .border-\[\#222228\],
 html.light .border-\[\#242424\],
 html.light .border-\[\#24242A\],
@@ -319,6 +324,10 @@ html.light .text-\[\#D4D4D4\],
 html.light .text-\[\#CCCCCC\],
 html.light .text-\[\#CFCFCF\],
 html.light .text-\[\#C8C8C8\],
+html.light .text-\[\#E5E5E5\],
+html.light .text-gray-200,
+html.light .text-zinc-200,
+html.light .text-neutral-200,
 html.light .text-gray-300,
 html.light .text-zinc-300,
 html.light .text-neutral-300,

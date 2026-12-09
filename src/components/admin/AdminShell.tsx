@@ -18,6 +18,7 @@ import { NotificationBell } from "../NotificationBell";
 import { AdminAccessProvider, useAdminAccess } from "./AdminAccess";
 import { canVisitAdmin, firstAdminPage, hasPermission } from "@/lib/admin-permissions";
 import { UserDropdown } from "../UserDropdown";
+import { ThemeSwitcher } from "../ThemeSwitcher";
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   return <AdminAccessProvider><AdminShellContent>{children}</AdminShellContent></AdminAccessProvider>;
@@ -198,11 +199,11 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
                     title={!isSidebarOpen?item.name:undefined}
                     className={`flex items-center gap-3 px-2 py-1.5 rounded-md transition-colors whitespace-nowrap ${
                       isActive 
-                        ? "bg-[#262626] text-white" 
-                        : "text-[#A0A0A0] hover:bg-[#1C1C1C] hover:text-white"
+                        ? "bg-[#FFBF00] text-[#0B0B0B] font-semibold dark:bg-[#262626] dark:text-white" 
+                        : "text-[#4B5563] dark:text-[#A0A0A0] hover:bg-[#F3F4F6] dark:hover:bg-[#1C1C1C] hover:text-[#0B0B0B] dark:hover:text-white"
                     }`}
                   >
-                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-[#FFBF00]" : ""}`} />
+                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-[#0B0B0B] dark:text-[#FFBF00]" : ""}`} />
                     {isSidebarOpen && <span className="text-sm font-medium">{item.name}{item.href==="/admin/support" && !!supportCount?.open && <span className="ml-2 rounded-full bg-[#FFBF00] px-2 text-xs text-black">{supportCount.open}</span>}</span>}
                   </Link>
                 );
@@ -241,10 +242,15 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
           )}
         </div>
 
-        <div className="p-3 border-t border-[#262626] shrink-0 space-y-2">
+        <div className="p-3 border-t border-[#E5E7EB] dark:border-[#262626] shrink-0 space-y-2">
+          {isSidebarOpen && (
+            <div className="pb-1">
+              <ThemeSwitcher variant="segmented" />
+            </div>
+          )}
           <Link 
             href="/"
-            className={`flex items-center gap-3 w-full h-9 px-2 rounded-md hover:bg-[#1C1C1C] transition-colors text-[#888888] hover:text-white ${isSidebarOpen ? "" : "justify-center"}`}
+            className={`flex items-center gap-3 w-full h-9 px-2 rounded-md hover:bg-[#F3F4F6] dark:hover:bg-[#1C1C1C] transition-colors text-[#4B5563] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white ${isSidebarOpen ? "" : "justify-center"}`}
           >
             <ArrowLeft className="w-5 h-5 shrink-0" />
             {isSidebarOpen && <span className="text-sm font-medium">Retour au site</span>}
@@ -254,7 +260,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
               await logout();
               router.push("/login?tab=login");
             }}
-            className={`flex items-center gap-3 w-full h-9 px-2 rounded-md hover:bg-[#1C1C1C] transition-colors text-red-500 hover:text-red-400 ${isSidebarOpen ? "" : "justify-center"}`}
+            className={`flex items-center gap-3 w-full h-9 px-2 rounded-md hover:bg-[#F3F4F6] dark:hover:bg-[#1C1C1C] transition-colors text-red-500 hover:text-red-400 ${isSidebarOpen ? "" : "justify-center"}`}
           >
             <LogOut className="w-5 h-5 shrink-0" />
             {isSidebarOpen && <span className="text-sm font-medium">Déconnexion</span>}
@@ -263,12 +269,12 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 bg-[#0E0E0E] relative">
-        <header className="h-14 shrink-0 flex items-center px-6 border-b border-[#262626] bg-[#0E0E0E]/90 backdrop-blur-md z-10 sticky top-0 justify-between">
-          <div className="flex items-center gap-2 text-sm text-[#A0A0A0]">
+      <div className="flex-1 flex flex-col min-w-0 bg-[#F8F9FA] dark:bg-[#0E0E0E] relative">
+        <header className="h-14 shrink-0 flex items-center px-6 border-b border-[#E5E7EB] dark:border-[#262626] bg-white/90 dark:bg-[#0E0E0E]/90 backdrop-blur-md z-10 sticky top-0 justify-between">
+          <div className="flex items-center gap-2 text-sm text-[#6B7280] dark:text-[#A0A0A0]">
             <span>Admin</span>
             <span>/</span>
-            <span className="text-white font-medium capitalize">
+            <span className="text-[#0B0B0B] dark:text-white font-medium capitalize">
               {pathname?.split('/').pop() || "Dashboard"}
             </span>
           </div>

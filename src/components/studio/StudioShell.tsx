@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { fetchApi } from "@/lib/api";
 import { NotificationBell } from "@/components/NotificationBell";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 
 const fetcher = (url: string) => fetchApi(url).then((res) => res.data);
 
@@ -289,7 +290,12 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         {/* Bottom Actions */}
-        <div className="p-3 border-t border-[#1C1C20] shrink-0 flex flex-col gap-1.5">
+        <div className="p-3 border-t border-[#E5E7EB] dark:border-[#1C1C20] shrink-0 flex flex-col gap-1.5">
+          {expanded && (
+            <div className="pb-1">
+              <ThemeSwitcher variant="segmented" />
+            </div>
+          )}
           <Link
             href="/studio-booking"
             title="Réserver le studio physique"
@@ -327,9 +333,9 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 bg-[#09090B] relative overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 bg-[#F8F9FA] dark:bg-[#09090B] relative overflow-hidden">
         {/* Top Header */}
-        <header className="h-16 shrink-0 flex items-center justify-between px-4 md:px-8 border-b border-[#1C1C20] bg-[#09090B]/90 backdrop-blur-md z-10 sticky top-0">
+        <header className="h-16 shrink-0 flex items-center justify-between px-4 md:px-8 border-b border-[#E5E7EB] dark:border-[#1C1C20] bg-white/90 dark:bg-[#09090B]/90 backdrop-blur-md z-10 sticky top-0">
           {/* Left: Mobile Toggle & Breadcrumbs */}
           <div className="flex items-center gap-3 min-w-0">
             <button
