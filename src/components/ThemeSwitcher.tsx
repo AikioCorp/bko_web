@@ -52,30 +52,39 @@ function animateThemeTransition(
   overlay.style.pointerEvents = "none";
   overlay.style.background =
     nextTheme === "dark"
-      ? "radial-gradient(circle at center, rgba(11,11,11,0.92), rgba(11,11,11,0.98))"
-      : "radial-gradient(circle at center, rgba(255,251,235,0.92), rgba(248,249,250,0.98))";
+      ? "radial-gradient(circle at center, rgba(255,191,0,0.14) 0%, rgba(11,11,11,0.32) 60%, rgba(11,11,11,0.12) 100%)"
+      : "radial-gradient(circle at center, rgba(255,191,0,0.18) 0%, rgba(255,255,255,0.38) 60%, rgba(248,249,250,0.12) 100%)";
   overlay.style.clipPath = `circle(0px at ${x}px ${y}px)`;
-  overlay.style.opacity = "1";
+  overlay.style.opacity = "0";
   document.body.appendChild(overlay);
+
+  const root = document.documentElement;
+  root.classList.add("bko-theme-transitioning");
+  applyChange();
 
   const tl = gsap.timeline({
     onComplete: () => {
       overlay.remove();
+      window.setTimeout(() => {
+        root.classList.remove("bko-theme-transitioning");
+      }, 120);
     },
   });
 
   tl.to(overlay, {
+    opacity: 1,
     clipPath: `circle(${Math.ceil(maxRadius)}px at ${x}px ${y}px)`,
-    duration: 0.38,
-    ease: "power3.inOut",
-    onComplete: () => {
-      applyChange();
+    duration: 0.52,
+    ease: "sine.inOut",
+  }).to(
+    overlay,
+    {
+      opacity: 0,
+      duration: 0.38,
+      ease: "power2.out",
     },
-  }).to(overlay, {
-    opacity: 0,
-    duration: 0.28,
-    ease: "power2.out",
-  });
+    "-=0.18"
+  );
 }
 
 export function ThemeSwitcher({

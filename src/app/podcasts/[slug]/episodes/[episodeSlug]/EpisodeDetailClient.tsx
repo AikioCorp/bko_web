@@ -346,7 +346,7 @@ export default function EpisodePage() {
         <div className="space-y-5 max-w-5xl">
           <div>
             <p
-              className={`text-base sm:text-lg text-[#CFCFCF] leading-relaxed whitespace-pre-wrap transition-all ${
+              className={`text-base sm:text-lg text-[#374151] dark:text-[#CFCFCF] leading-relaxed whitespace-pre-wrap transition-all ${
                 descExpanded ? "" : "line-clamp-4"
               }`}
             >

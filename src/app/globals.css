@@ -317,6 +317,7 @@ html.light .text-\[\#A0A0A0\],
 html.light .text-\[\#D4D4D8\],
 html.light .text-\[\#D4D4D4\],
 html.light .text-\[\#CCCCCC\],
+html.light .text-\[\#CFCFCF\],
 html.light .text-\[\#C8C8C8\],
 html.light .text-gray-300,
 html.light .text-zinc-300,
@@ -379,4 +380,16 @@ html.light [class*="bg-pink-"].text-white {
 html.light [class*="bg-black"] .text-\[\#FFBF00\],
 html.light [class*="bg-black"].text-\[\#FFBF00\] {
   color: #FFBF00;
+}
+
+/* Smooth theme switch transition */
+html.bko-theme-transitioning,
+html.bko-theme-transitioning *,
+html.bko-theme-transitioning *::before,
+html.bko-theme-transitioning *::after {
+  transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    fill 0.4s ease,
+    stroke 0.4s ease !important;
 }
