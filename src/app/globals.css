@@ -319,6 +319,20 @@ html.light main .text-white {
   color: #0B0B0B;
 }
 
+/* Readable warm gold for yellow text links on light surfaces */
+html.light main .text-\[\#FFBF00\] {
+  color: #9E6500;
+}
+
+/* Hide scrollbars cleanly on horizontal carousels */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
 /* Preserve white text on colored tiles, hero overlays, dark badges and video surfaces */
 html.light main [style*="background"] .text-white,
 html.light main [style*="background"].text-white,

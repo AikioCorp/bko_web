@@ -113,7 +113,7 @@ export function HeroBanner({
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div className="relative overflow-hidden rounded-2xl border border-[#222222] bg-[#111111] lg:h-[288px]">
+      <div className="relative overflow-hidden rounded-2xl border border-[#E5E7EB] dark:border-[#222222] bg-white dark:bg-[#111111] shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-none lg:h-[288px]">
         {/* Fond éditorial discret basé sur la pochette */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -121,9 +121,9 @@ export function HeroBanner({
           src={cover}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full scale-125 object-cover opacity-20 blur-3xl pointer-events-none"
+          className="absolute inset-0 h-full w-full scale-125 object-cover opacity-15 dark:opacity-20 blur-3xl pointer-events-none"
         />
-        <div className="absolute inset-0 bg-[#0D0D0D]/75 pointer-events-none" />
+        <div className="absolute inset-0 bg-white/85 dark:bg-[#0D0D0D]/75 pointer-events-none" />
 
         <div
           key={`c-${ep.id}`}
@@ -137,15 +137,15 @@ export function HeroBanner({
                 {slide.label}
               </span>
               {category && (
-                <span className="rounded-full border border-[#2B2B2B] bg-[#1A1A1A] px-2.5 py-0.5 text-[11px] font-medium text-[#D4D4D4]">
+                <span className="rounded-full border border-[#E5E7EB] dark:border-[#2B2B2B] bg-[#F3F4F6] dark:bg-[#1A1A1A] px-2.5 py-0.5 text-[11px] font-medium text-[#374151] dark:text-[#D4D4D4]">
                   {category}
                 </span>
               )}
               {lang && (
-                <span className="text-[11px] font-medium text-[#9A9A9A]">{lang}</span>
+                <span className="text-[11px] font-medium text-[#6B7280] dark:text-[#9A9A9A]">{lang}</span>
               )}
               {durationLabel && (
-                <span className="text-[11px] font-semibold text-[#9A9A9A] tabular-nums">
+                <span className="text-[11px] font-semibold text-[#6B7280] dark:text-[#9A9A9A] tabular-nums">
                   • {durationLabel}
                 </span>
               )}
@@ -156,15 +156,15 @@ export function HeroBanner({
               {podcastHref && ep.podcast?.name && ep.podcast.name.toUpperCase() !== "BAMAKO PODCAST" && (
                 <Link
                   href={podcastHref}
-                  className="inline-block text-xs font-bold uppercase tracking-wider text-[#FFBF00] hover:underline truncate max-w-full"
+                  className="inline-block text-xs font-bold uppercase tracking-wider text-[#9E6500] dark:text-[#FFBF00] hover:underline truncate max-w-full"
                 >
                   {ep.podcast.name}
                 </Link>
               )}
-              <h1 className="text-xl sm:text-2xl lg:text-[28px] font-black leading-tight tracking-tight text-white line-clamp-2 font-headline">
+              <h1 className="text-xl sm:text-2xl lg:text-[28px] font-black leading-tight tracking-tight text-[#0B0B0B] dark:text-white line-clamp-2 font-headline">
                 <Link
                   href={episodeHref}
-                  className="hover:text-[#FFBF00] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-sm"
+                  className="hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-sm"
                 >
                   {title}
                 </Link>
@@ -172,7 +172,7 @@ export function HeroBanner({
             </div>
 
             {/* Description courte */}
-            <p className="max-w-2xl text-sm leading-relaxed text-[#B8B8B8] line-clamp-2">
+            <p className="max-w-2xl text-sm leading-relaxed text-[#4B5563] dark:text-[#B8B8B8] line-clamp-2">
               {desc || "Écoutez cet épisode en intégralité sur Bamako Podcast."}
             </p>
 
@@ -197,10 +197,10 @@ export function HeroBanner({
                 {podcastHref && (
                   <Link
                     href={podcastHref}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#2E2E2E] bg-[#181818] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:border-[#444444] hover:bg-[#222222]"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#E5E7EB] dark:border-[#2E2E2E] bg-white dark:bg-[#181818] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0B0B0B] dark:text-white transition-colors hover:border-[#D1D5DB] dark:hover:border-[#444444] hover:bg-[#F3F4F6] dark:hover:bg-[#222222]"
                   >
                     <span>Voir l&apos;émission</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-[#9A9A9A]" />
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#6B7280] dark:text-[#9A9A9A]" />
                   </Link>
                 )}
 
@@ -209,7 +209,7 @@ export function HeroBanner({
                   onClick={handleShare}
                   aria-label="Partager cet épisode"
                   title="Partager"
-                  className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-[#2E2E2E] bg-[#181818] text-[#C8C8C8] transition-colors hover:border-[#444444] hover:bg-[#222222] hover:text-white"
+                  className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-[#E5E7EB] dark:border-[#2E2E2E] bg-white dark:bg-[#181818] text-[#4B5563] dark:text-[#C8C8C8] transition-colors hover:border-[#D1D5DB] dark:hover:border-[#444444] hover:bg-[#F3F4F6] dark:hover:bg-[#222222] hover:text-[#0B0B0B] dark:hover:text-white"
                 >
                   {copied ? (
                     <Check className="h-4 w-4 text-[#FFBF00]" />
@@ -231,7 +231,7 @@ export function HeroBanner({
                         aria-label={`Afficher la mise en avant ${i + 1}`}
                         aria-current={i === index ? "true" : undefined}
                         className={`h-1.5 rounded-full transition-all ${
-                          i === index ? "w-6 bg-[#FFBF00]" : "w-1.5 bg-[#444444] hover:bg-[#777777]"
+                          i === index ? "w-6 bg-[#FFBF00]" : "w-1.5 bg-[#D1D5DB] dark:bg-[#444444] hover:bg-[#9CA3AF] dark:hover:bg-[#777777]"
                         }`}
                       />
                     ))}
@@ -240,7 +240,7 @@ export function HeroBanner({
                     type="button"
                     onClick={() => go(-1)}
                     aria-label="Mise en avant précédente"
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#2B2B2B] bg-[#161616] text-[#C8C8C8] transition-colors hover:border-[#FFBF00]/50 hover:text-white"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E7EB] dark:border-[#2B2B2B] bg-white dark:bg-[#161616] text-[#4B5563] dark:text-[#C8C8C8] transition-colors hover:border-[#FFBF00] hover:text-[#0B0B0B] dark:hover:text-white"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -248,7 +248,7 @@ export function HeroBanner({
                     type="button"
                     onClick={() => go(1)}
                     aria-label="Mise en avant suivante"
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#2B2B2B] bg-[#161616] text-[#C8C8C8] transition-colors hover:border-[#FFBF00]/50 hover:text-white"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E7EB] dark:border-[#2B2B2B] bg-white dark:bg-[#161616] text-[#4B5563] dark:text-[#C8C8C8] transition-colors hover:border-[#FFBF00] hover:text-[#0B0B0B] dark:hover:text-white"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>

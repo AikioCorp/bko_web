@@ -91,7 +91,7 @@ export function ThemeSwitcher({ variant = "popover", className = "" }: ThemeSwit
               role="radio"
               aria-checked={active}
               onClick={() => setTheme(opt.value)}
-              className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all ${
+              className={`flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-lg text-[10px] font-bold transition-all ${
                 active
                   ? "bg-[#FFBF00] text-[#0B0B0B] shadow-sm"
                   : "text-[#4B5563] dark:text-[#9A9A9A] hover:text-[#0B0B0B] dark:hover:text-white hover:bg-white/70 dark:hover:bg-[#1D1D1D]"
