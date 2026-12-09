@@ -699,25 +699,25 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                       key={m.id}
                       className={`p-4 sm:p-5 rounded-2xl border transition-all ${
                         isStaff
-                          ? "bg-[#1E1A11] border-[#FFBF00]/30 mr-4 sm:mr-10"
-                          : "bg-[#18181A] border-[#2A2A2E] ml-4 sm:ml-10"
+                          ? "bg-[#FFFBEB] dark:bg-[#1E1A11] border-[#FFBF00]/50 dark:border-[#FFBF00]/30 mr-4 sm:mr-10"
+                          : "bg-[#F3F4F6] dark:bg-[#18181A] border-[#E5E7EB] dark:border-[#2A2A2E] ml-4 sm:ml-10"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 border-b border-[#E5E7EB] dark:border-white/5 pb-2 mb-2.5 text-xs">
                         <div className="flex items-center gap-1.5 font-bold">
                           {isStaff ? (
                             <>
-                              <ShieldCheck className="w-3.5 h-3.5 text-[#FFBF00]" />
-                              <span className="text-[#FFBF00]">Équipe de modération & assistance</span>
+                              <ShieldCheck className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
+                              <span className="text-[#9E6500] dark:text-[#FFBF00]">Équipe de modération & assistance</span>
                             </>
                           ) : (
                             <>
-                              <User className="w-3.5 h-3.5 text-[#38BDF8]" />
-                              <span className="text-white">Vous (Demandeur)</span>
+                              <User className="w-3.5 h-3.5 text-sky-600 dark:text-[#38BDF8]" />
+                              <span className="text-[#0B0B0B] dark:text-white">{admin ? "Utilisateur" : "Vous (Demandeur)"}</span>
                             </>
                           )}
                         </div>
-                        <span className="text-[11px] text-[#666666]">
+                        <span className="text-[11px] text-[#6B7280] dark:text-[#666666]">
                           {new Date(m.createdAt).toLocaleString("fr-FR", {
                             day: "numeric",
                             month: "short",
@@ -726,7 +726,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                           })}
                         </span>
                       </div>
-                      <p className="whitespace-pre-wrap break-words text-xs sm:text-sm text-[#DDDDDD] leading-relaxed">
+                      <p className="whitespace-pre-wrap break-words text-xs sm:text-sm text-[#1F2937] dark:text-[#DDDDDD] leading-relaxed">
                         {m.body}
                       </p>
                     </article>
@@ -755,11 +755,13 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                       value={body}
                       onChange={(e) => setBody(e.target.value)}
                       placeholder={
-                        isSuspendedMode
+                        admin
+                          ? "Écrivez votre réponse à l'utilisateur..."
+                          : isSuspendedMode
                           ? "Apportez une précision ou répondez aux remarques de l'équipe de modération..."
                           : "Écrivez votre message à l'attention de l'assistance..."
                       }
-                      className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 text-xs sm:text-sm text-white placeholder-[#666666] outline-none focus:border-[#FFBF00] transition-colors"
+                      className="w-full bg-[#F8F9FA] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 text-xs sm:text-sm text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#666666] outline-none focus:border-[#FFBF00] transition-colors"
                     />
                   </div>
 
@@ -778,8 +780,10 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                   </div>
                 </form>
               ) : (
-                <div className="p-4 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#242426] text-center text-xs text-[#888888]">
-                  Ce dossier est actuellement fermé. Vous pouvez ouvrir un nouveau recours si nécessaire.
+                <div className="p-4 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#242426] text-center text-xs text-[#6B7280] dark:text-[#888888]">
+                  {admin
+                    ? "Ce dossier est fermé. Cliquez sur « Rouvrir le dossier » en haut si nécessaire."
+                    : "Ce dossier est actuellement fermé. Vous pouvez ouvrir un nouveau recours si nécessaire."}
                 </div>
               )}
             </div>
