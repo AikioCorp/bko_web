@@ -37,6 +37,7 @@ import { formatDate, formatDuration, shareOrCopy, toPlayerEpisode, resolveEpisod
 import { usePlayerStore } from "../../../store/playerStore";
 import { useAuthStore } from "../../../store/authStore";
 import { ReportButton } from "@/components/public/ReportButton";
+import { OpenInAppBanner } from "@/components/public/OpenInAppBanner";
 import { AddToPlaylistModal } from "@/components/modals/AddToPlaylistModal";
 import { ClaimPodcastModal } from "@/components/modals/ClaimPodcastModal";
 import { PodcastRating } from "@/components/PodcastRating";
@@ -264,6 +265,8 @@ export default function PodcastPage() {
 
   return (
     <div className="w-full px-4 sm:px-6 md:px-8 py-8 space-y-10 animate-fade-in text-white select-none pb-36">
+      <OpenInAppBanner deepLinkPath={`/podcasts/${encodeURIComponent(podcast.slug)}`} />
+
       {/* Toast Notification */}
       {notice && (
         <div className="fixed bottom-24 right-6 z-[90] px-4 py-2.5 rounded-xl bg-[#1E1E1E] border border-[#333333] text-white text-xs font-semibold shadow-2xl animate-fade-in flex items-center gap-2">

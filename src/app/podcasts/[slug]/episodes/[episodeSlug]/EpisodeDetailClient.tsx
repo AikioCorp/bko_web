@@ -15,6 +15,7 @@ import { usePlayerStore } from "../../../../../store/playerStore";
 import { useAuthStore } from "../../../../../store/authStore";
 import { useLikesStore } from "../../../../../store/likesStore";
 import { ReportButton } from "@/components/public/ReportButton";
+import { OpenInAppBanner } from "@/components/public/OpenInAppBanner";
 import { AppDownloadModal } from "@/components/modals/AppDownloadModal";
 import { EpisodePaywallCard } from "@/components/player/EpisodePaywallCard";
 import { CommentsSection } from "@/components/CommentsSection";
@@ -199,6 +200,10 @@ export default function EpisodePage() {
 
   return (
     <div className="w-full px-4 sm:px-6 md:px-8 py-8 space-y-8">
+      <OpenInAppBanner
+        deepLinkPath={`/podcasts/${encodeURIComponent(ep.podcast.slug)}/episodes/${encodeURIComponent(ep.slug)}`}
+      />
+
       <Link href={`/podcasts/${ep.podcast.slug}`} className="text-xs text-[#B8B8B8] hover:text-white">
         ← {ep.podcast.name}
       </Link>
