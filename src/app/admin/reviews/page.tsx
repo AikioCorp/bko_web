@@ -95,7 +95,7 @@ export default function ReviewsPage() {
   }
 
   return (
-    <section className="max-w-6xl mx-auto space-y-6 text-[#0B0B0B] dark:text-white">
+    <section className="w-full space-y-6 text-[#0B0B0B] dark:text-white">
       {/* En-tête */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E5E7EB] dark:border-[#242424]">
         <div className="space-y-1">

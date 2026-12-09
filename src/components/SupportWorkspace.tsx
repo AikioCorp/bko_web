@@ -283,7 +283,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
     CATEGORIES.find((c) => c.value === category)?.label || category;
 
   return (
-    <main className="mx-auto max-w-6xl p-4 sm:p-6 md:p-8 text-white min-h-[calc(100vh-80px)]">
+    <main className={admin ? "w-full text-[#0B0B0B] dark:text-white min-h-[calc(100vh-110px)]" : "mx-auto max-w-6xl p-4 sm:p-6 md:p-8 text-[#0B0B0B] dark:text-white min-h-[calc(100vh-80px)]"}>
       {/* ========================================================================= */}
       {/* BANNIÈRE COMPTE BLOQUÉ : PROFIL RÉEL DU DEMANDEUR */}
       {/* ========================================================================= */}
