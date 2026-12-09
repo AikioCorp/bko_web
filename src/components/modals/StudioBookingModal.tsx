@@ -1665,10 +1665,10 @@ export function StudioBookingModal({
           } max-h-[92vh] bg-[#121212] border border-[#262626] rounded-3xl text-white shadow-2xl flex flex-col overflow-hidden`}
         >
           {/* Header & Fil d'ariane (toujours épinglé en haut) */}
-          <div className="shrink-0 flex items-start justify-between border-b border-[#202020] px-5 sm:px-7 pt-5 pb-4 gap-3 bg-[#121212]">
+          <div className="shrink-0 flex items-start justify-between border-b border-[#202020] px-5 sm:px-7 pt-5 pb-4 gap-3 bg-white dark:bg-[#121212]">
             <div className="space-y-1.5 min-w-0">
               <div className="flex items-center gap-2.5">
-                <span className="p-2 rounded-xl bg-[#1C1C1C] text-[#FFBF00] border border-[#2E2E2E] shrink-0">
+                <span className="p-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1C] text-[#FFBF00] border border-[#E5E7EB] dark:border-[#2E2E2E] shrink-0">
                   {isStudioVisit ? <Compass className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
                 </span>
                 <div className="min-w-0">
@@ -1685,7 +1685,7 @@ export function StudioBookingModal({
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-[#8E8E8E]">
+                  <p className="text-xs text-[#6B7280] dark:text-[#8E8E8E]">
                     {isStudioVisit
                       ? "Visite gratuite de 15 à 30 min max au Studio Principal pour découvrir nos équipements."
                       : "Composez votre formule sur mesure — cumul en direct et sauvegarde automatique."}
@@ -1775,7 +1775,7 @@ export function StudioBookingModal({
               <div className="space-y-2">
                 <div>
                   <h3 className="text-sm font-bold text-white">1. Choisissez votre formule de base</h3>
-                  <p className="text-xs text-[#8E8E8E]">
+                  <p className="text-xs text-[#6B7280] dark:text-[#8E8E8E]">
                     Sélectionnez une captation studio ou commandez uniquement des options à la carte.
                   </p>
                 </div>
@@ -1834,7 +1834,7 @@ export function StudioBookingModal({
                             <p className="text-xs font-bold text-white leading-snug">
                               {formula.shortTitle}
                             </p>
-                            <p className="text-[11px] text-[#8A8A8A] mt-1 leading-snug">
+                            <p className="text-[11px] text-[#6B7280] dark:text-[#8A8A8A] mt-1 leading-snug">
                               {formula.tagline}
                             </p>
                           </div>
@@ -1881,7 +1881,7 @@ export function StudioBookingModal({
                       </button>
                     ))}
                   </div>
-                    <p className="text-[11px] text-[#A0A0A0] leading-relaxed">
+                    <p className="text-[11px] text-[#6B7280] dark:text-[#A0A0A0] leading-relaxed">
                     Visite guidée du Studio Principal (15 à 30 min max), découverte du matériel (Shure SM7B, caméras 4K, régie) et échanges sur votre projet.
                   </p>
                 </div>
@@ -1896,7 +1896,7 @@ export function StudioBookingModal({
                         <Layers className="w-3.5 h-3.5 text-[#FFBF00]" />
                         <span>2. Choisissez votre Pack Podcast</span>
                       </label>
-                      <span className="text-[10px] text-[#9A9A9A]">
+                      <span className="text-[10px] text-[#6B7280] dark:text-[#9A9A9A]">
                         Choix des dates à l&apos;étape suivante
                       </span>
                     </div>
@@ -1927,7 +1927,7 @@ export function StudioBookingModal({
                             <div className="space-y-1.5">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="flex items-center gap-2 min-w-0">
-                                  <span className="p-1.5 rounded-lg bg-[#222222] shrink-0">
+                                  <span className="p-1.5 rounded-lg bg-[#F3F4F6] dark:bg-[#222222] shrink-0">
                                     {getPackCardIcon(pack.iconName, pack.name)}
                                   </span>
                                   <span className="text-xs font-bold text-white leading-snug">
@@ -1940,7 +1940,7 @@ export function StudioBookingModal({
                                   </span>
                                 )}
                               </div>
-                              <p className="text-[10px] text-[#9A9A9A] leading-snug">
+                              <p className="text-[10px] text-[#6B7280] dark:text-[#9A9A9A] leading-snug">
                                 {meta.isQuote
                                   ? "Tournages hors studio, événements & saisons complètes"
                                   : meta.maxSessions === 1
@@ -1949,7 +1949,7 @@ export function StudioBookingModal({
                               </p>
                             </div>
 
-                            <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#242424]">
+                            <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E5E7EB] dark:border-[#242424]">
                               <div className="flex items-baseline gap-1.5">
                                 {pack.originalPrice && (
                                   <span className="text-[10px] font-mono text-[#707070] line-through">
@@ -2011,7 +2011,7 @@ export function StudioBookingModal({
                                 key={loc.id}
                                 type="button"
                                 disabled
-                                className="p-2.5 rounded-xl border border-[#242424] bg-[#141414] opacity-55 cursor-not-allowed text-left flex items-center justify-between gap-2"
+                                className="p-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#141414] opacity-55 cursor-not-allowed text-left flex items-center justify-between gap-2"
                               >
                                 <span className="text-xs font-bold text-[#999]">{loc.title}</span>
                                 <span className="text-[10px] font-bold text-amber-300">En cours</span>
@@ -2030,12 +2030,12 @@ export function StudioBookingModal({
                                   : "bg-[#171717] border-[#2A2A2A] text-[#CCC] hover:border-[#444]"
                               }`}
                             >
-                              <span className="p-1 rounded-lg bg-[#222222] shrink-0">
+                              <span className="p-1 rounded-lg bg-[#F3F4F6] dark:bg-[#222222] shrink-0">
                                 {getSpaceIcon(loc.id)}
                               </span>
                               <div className="min-w-0">
                                 <p className="text-xs font-bold text-white leading-tight">{loc.title}</p>
-                                <p className="text-[10px] text-[#8A8A8A] truncate">{loc.subtitle}</p>
+                                <p className="text-[10px] text-[#6B7280] dark:text-[#8A8A8A] truncate">{loc.subtitle}</p>
                               </div>
                             </button>
                           );
@@ -2045,7 +2045,7 @@ export function StudioBookingModal({
                   </div>
 
                   {/* Rappel règles pack */}
-                  <div className="p-3 rounded-xl bg-[#161616] border border-[#282828] text-[11px] text-[#BDBDBD] flex items-start gap-2 leading-relaxed">
+                  <div className="p-3 rounded-xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#282828] text-[11px] text-[#BDBDBD] flex items-start gap-2 leading-relaxed">
                     <CalendarClock className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
                     <span>
                       <strong className="text-white">Règles des packs :</strong> Modification gratuite de vos créneaux jusqu&apos;à <strong className="text-white">72h ouvrées</strong> avant chaque séance (samedi &amp; dimanche non comptés). Annulation à moins de <strong className="text-white">48h ouvrées</strong> décomptée · Paiement d&apos;avance.
@@ -2079,14 +2079,14 @@ export function StudioBookingModal({
                               type="button"
                               disabled
                               title={spaceInfo?.unavailableReason || "En cours d'aménagement — non réservable"}
-                              className="p-3 rounded-xl border border-[#242424] bg-[#141414] opacity-60 cursor-not-allowed text-left flex flex-col justify-between gap-1.5"
+                              className="p-3 rounded-xl border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#141414] opacity-60 cursor-not-allowed text-left flex flex-col justify-between gap-1.5"
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <span className="flex items-center gap-2 min-w-0">
-                                  <span className="p-1 rounded-lg bg-[#1F1F1F] shrink-0 grayscale opacity-70">
+                                  <span className="p-1 rounded-lg bg-[#F3F4F6] dark:bg-[#1F1F1F] shrink-0 grayscale opacity-70">
                                     {getSpaceIcon(loc.id)}
                                   </span>
-                                  <span className="text-xs font-bold text-[#9A9A9A] leading-snug">
+                                  <span className="text-xs font-bold text-[#6B7280] dark:text-[#9A9A9A] leading-snug">
                                     {loc.title}
                                   </span>
                                 </span>
@@ -2114,7 +2114,7 @@ export function StudioBookingModal({
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="flex items-center gap-2 min-w-0">
-                                <span className="p-1 rounded-lg bg-[#222222] shrink-0">
+                                <span className="p-1 rounded-lg bg-[#F3F4F6] dark:bg-[#222222] shrink-0">
                                   {getSpaceIcon(loc.id)}
                                 </span>
                                 <span className="text-xs font-bold text-white leading-snug">
@@ -2209,7 +2209,7 @@ export function StudioBookingModal({
                           <p className="text-xs font-bold text-white">
                             Option Teaser (Formule Express)
                           </p>
-                          <p className="text-[11px] text-[#8E8E8E] mt-0.5 leading-snug">
+                          <p className="text-[11px] text-[#6B7280] dark:text-[#8E8E8E] mt-0.5 leading-snug">
                             Teaser dynamique livré avec votre épisode prêt à diffuser.
                           </p>
                         </div>
@@ -2218,7 +2218,7 @@ export function StudioBookingModal({
                         <span className="text-xs font-mono font-bold text-[#FFBF00] block whitespace-nowrap">
                           +{formatFcfa(EXPRESS_TEASER_HOURLY_EXTRA)}/h
                         </span>
-                        <span className="text-[10px] text-[#9A9A9A] block mt-0.5 whitespace-nowrap">
+                        <span className="text-[10px] text-[#6B7280] dark:text-[#9A9A9A] block mt-0.5 whitespace-nowrap">
                           +{formatFcfa(EXPRESS_TEASER_HOURLY_EXTRA * durationHours)} ({durationHours}h)
                         </span>
                       </div>
@@ -2249,7 +2249,7 @@ export function StudioBookingModal({
                         <p className="text-xs font-bold text-white">
                           Générique & Habillage animé personnalisé
                         </p>
-                        <p className="text-[11px] text-[#8E8E8E] mt-0.5 leading-snug">
+                        <p className="text-[11px] text-[#6B7280] dark:text-[#8E8E8E] mt-0.5 leading-snug">
                           Intro/outro animée, synthés et transitions réutilisables sur tous vos épisodes.
                         </p>
                       </div>
@@ -2259,7 +2259,7 @@ export function StudioBookingModal({
                         {isStudioSession ? "+" : ""}
                         {formatFcfa(brandingPrice)}
                       </span>
-                      <span className="text-[10px] text-[#9A9A9A] block mt-0.5 whitespace-nowrap">
+                      <span className="text-[10px] text-[#6B7280] dark:text-[#9A9A9A] block mt-0.5 whitespace-nowrap">
                         Forfait unique
                       </span>
                     </div>
@@ -2292,7 +2292,7 @@ export function StudioBookingModal({
                           <p className="text-xs font-bold text-white">
                             Extraits / Reels supplémentaires
                           </p>
-                          <p className="text-[11px] text-[#8E8E8E] mt-0.5 leading-snug">
+                          <p className="text-[11px] text-[#6B7280] dark:text-[#8E8E8E] mt-0.5 leading-snug">
                             Format vertical 9:16 avec sous-titres dynamiques (TikTok, Reels, Shorts).
                           </p>
                         </div>
@@ -2312,14 +2312,14 @@ export function StudioBookingModal({
                     </div>
 
                     {/* Contrôle quantité */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pl-8 pt-2 border-t border-[#262626]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pl-8 pt-2 border-t border-[#E5E7EB] dark:border-[#262626]">
                       <div className="flex items-center gap-1.5">
                         <span className="text-[11px] text-[#AAAAAA] mr-1">Quantité :</span>
                         <button
                           type="button"
                           onClick={() => setReelsCount((c) => Math.max(0, c - 1))}
                           disabled={reelsCount === 0}
-                          className="w-7 h-7 rounded-lg bg-[#222222] hover:bg-[#2F2F2F] disabled:opacity-40 text-white flex items-center justify-center transition-colors cursor-pointer"
+                          className="w-7 h-7 rounded-lg bg-[#F3F4F6] dark:bg-[#222222] hover:bg-[#2F2F2F] disabled:opacity-40 text-white flex items-center justify-center transition-colors cursor-pointer"
                           aria-label="Diminuer le nombre d'extraits"
                         >
                           <Minus className="w-3.5 h-3.5" />
@@ -2330,7 +2330,7 @@ export function StudioBookingModal({
                         <button
                           type="button"
                           onClick={() => setReelsCount((c) => Math.min(30, c + 1))}
-                          className="w-7 h-7 rounded-lg bg-[#222222] hover:bg-[#2F2F2F] text-white flex items-center justify-center transition-colors cursor-pointer"
+                          className="w-7 h-7 rounded-lg bg-[#F3F4F6] dark:bg-[#222222] hover:bg-[#2F2F2F] text-white flex items-center justify-center transition-colors cursor-pointer"
                           aria-label="Augmenter le nombre d'extraits"
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -2360,7 +2360,7 @@ export function StudioBookingModal({
               )}
 
               {/* Bandeau Total estimé en direct */}
-              <div className="p-4 rounded-2xl bg-[#161616] border border-[#2B2B2B] space-y-2.5">
+              <div className="p-4 rounded-2xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#2B2B2B] space-y-2.5">
                 {pricing.items.length > 0 ? (
                   <>
                     <div className="space-y-1.5">
@@ -2391,8 +2391,8 @@ export function StudioBookingModal({
                         </div>
                       ))}
                     </div>
-                    <div className="pt-2.5 border-t border-[#262626] flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#CCCCCC]">Total estimé en direct</span>
+                    <div className="pt-2.5 border-t border-[#E5E7EB] dark:border-[#262626] flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#374151] dark:text-[#CCCCCC]">Total estimé en direct</span>
                       <span className={`text-base sm:text-lg font-mono font-black ${isStudioVisit ? "text-emerald-400" : "text-[#FFBF00]"}`}>
                         {pricing.formattedTotal}
                       </span>
@@ -2433,7 +2433,7 @@ export function StudioBookingModal({
                       ? `Planifiez vos jours de tournage — ${selectedPack.name}`
                       : "Planning & Créneaux disponibles"}
                   </h3>
-                  <p className="text-xs text-[#8E8E8E]">
+                  <p className="text-xs text-[#6B7280] dark:text-[#8E8E8E]">
                     {isStudioVisit
                       ? "Sélectionnez un jour et un horaire disponible au Studio Principal (15 à 30 min max, gratuit)."
                       : isPack
@@ -2525,7 +2525,7 @@ export function StudioBookingModal({
                         {scheduledSessions.map((sess, idx) => (
                           <div
                             key={`${sess.date}-${sess.timeSlot}-${idx}`}
-                            className="p-3 rounded-xl bg-[#181818] border border-[#2C2C2C] flex items-center justify-between gap-3"
+                            className="p-3 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2C2C2C] flex items-center justify-between gap-3"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <span className="px-2 py-1 rounded-lg bg-[#FFBF00] text-black text-[10px] font-black shrink-0">
@@ -2558,7 +2558,7 @@ export function StudioBookingModal({
 
                   {/* Sélecteur de date + créneaux disponibles pour ajouter la séance suivante */}
                   {scheduledSessions.length < packMeta.maxSessions && (
-                    <div className="space-y-3 p-4 rounded-2xl bg-[#161616] border border-[#262626]">
+                    <div className="space-y-3 p-4 rounded-2xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626]">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <label className="text-xs font-bold text-white flex items-center gap-1.5">
                           <Calendar className="w-3.5 h-3.5 text-[#FFBF00]" />
@@ -2586,8 +2586,8 @@ export function StudioBookingModal({
                       />
 
                       {draftPackDate && (
-                        <div className="space-y-2.5 pt-2 border-t border-[#222222]">
-                          <p className="text-[11px] text-[#9A9A9A]">
+                        <div className="space-y-2.5 pt-2 border-t border-[#E5E7EB] dark:border-[#222222]">
+                          <p className="text-[11px] text-[#6B7280] dark:text-[#9A9A9A]">
                             Cliquez sur un créneau disponible pour l&apos;ajouter à votre planning ({availability?.roomLabel || (isPackStudioLocked ? "Studio Principal" : pricing.activeSpace.title)}) :
                           </p>
 
@@ -2603,7 +2603,7 @@ export function StudioBookingModal({
                               {Array.from({ length: 8 }).map((_, idx) => (
                                 <div
                                   key={idx}
-                                  className="h-12 rounded-xl bg-[#1C1C1C] border border-[#242424] animate-pulse"
+                                  className="h-12 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#242424] animate-pulse"
                                 />
                               ))}
                             </div>
@@ -2649,7 +2649,7 @@ export function StudioBookingModal({
                                       key={slot.start}
                                       type="button"
                                       disabled
-                                      className="px-2.5 py-2 rounded-xl border border-[#222222] bg-[#131313] text-[#555555] cursor-not-allowed flex flex-col items-center justify-center gap-0.5 text-center"
+                                      className="px-2.5 py-2 rounded-xl border border-[#E5E7EB] dark:border-[#222222] bg-white dark:bg-[#131313] text-[#555555] cursor-not-allowed flex flex-col items-center justify-center gap-0.5 text-center"
                                     >
                                       <span className="text-xs font-mono font-bold line-through">
                                         {formatClockLabel(slot.start)}
@@ -2684,7 +2684,7 @@ export function StudioBookingModal({
                             </p>
                           )}
 
-                          <div className="pt-2 border-t border-[#222222] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#8E8E8E]">
+                          <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#222222] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#6B7280] dark:text-[#8E8E8E]">
                             <span>
                               Lun–Ven 09h00–18h00 · Fin max 18h00 (dernier départ {getLatestStartLabel(packMeta.defaultDurationHours)}) · Min. 7h d&apos;avance
                             </span>
@@ -2739,7 +2739,7 @@ export function StudioBookingModal({
 
               {/* Grille visuelle de créneaux façon Calendly (GET /api/studio/availability) */}
               {needsCalendarSlots && preferredDate && (
-                <div className="space-y-3 p-4 rounded-2xl bg-[#161616] border border-[#262626]">
+                <div className="space-y-3 p-4 rounded-2xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <label className="text-xs font-bold text-white flex items-center gap-1.5">
@@ -2750,7 +2750,7 @@ export function StudioBookingModal({
                             (isStudioVisit ? "Studio Principal" : pricing.activeSpace.title)}
                         </span>
                       </label>
-                      <p className="text-[11px] text-[#8E8E8E] mt-0.5">
+                      <p className="text-[11px] text-[#6B7280] dark:text-[#8E8E8E] mt-0.5">
                         Durée : {formatStudioDuration(durationHours)} • Lun–Ven 09h00 – 18h00 (fin max 18h00, dernier départ {getLatestStartLabel(durationHours, isStudioVisit)}) • Min. 7h d&apos;avance
                       </p>
                     </div>
@@ -2770,7 +2770,7 @@ export function StudioBookingModal({
                   </div>
 
                   {/* Légende visuelle */}
-                  <div className="flex flex-wrap items-center gap-3 text-[10px] text-[#9A9A9A] pb-1 border-b border-[#222222]">
+                  <div className="flex flex-wrap items-center gap-3 text-[10px] text-[#6B7280] dark:text-[#9A9A9A] pb-1 border-b border-[#E5E7EB] dark:border-[#222222]">
                     <span className="inline-flex items-center gap-1.5">
                       <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500/30 border border-emerald-400" />
                       Disponible
@@ -2802,7 +2802,7 @@ export function StudioBookingModal({
                       {Array.from({ length: 8 }).map((_, idx) => (
                         <div
                           key={idx}
-                          className="h-12 rounded-xl bg-[#1C1C1C] border border-[#242424] animate-pulse"
+                          className="h-12 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#242424] animate-pulse"
                         />
                       ))}
                     </div>
@@ -2834,7 +2834,7 @@ export function StudioBookingModal({
                                   ? "Créneau déjà passé"
                                   : "Créneau indisponible pour cette durée"
                               }
-                              className="px-2.5 py-2 rounded-xl border border-[#222222] bg-[#131313] text-[#555555] cursor-not-allowed flex flex-col items-center justify-center gap-0.5 text-center"
+                              className="px-2.5 py-2 rounded-xl border border-[#E5E7EB] dark:border-[#222222] bg-white dark:bg-[#131313] text-[#555555] cursor-not-allowed flex flex-col items-center justify-center gap-0.5 text-center"
                             >
                               <span className="text-xs font-mono font-bold line-through">
                                 {formatClockLabel(slot.start)}
@@ -2878,8 +2878,8 @@ export function StudioBookingModal({
                   )}
 
                   {formattedSelectedSlot && (
-                    <div className="pt-2 border-t border-[#222222] flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] text-[#9A9A9A]">
+                    <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#222222] flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] text-[#6B7280] dark:text-[#9A9A9A]">
                         Ouvert du lundi au vendredi (09h00–18h00) · Jamais le même jour
                       </span>
                       <span className="text-[11px] font-semibold text-[#FFBF00]">
@@ -2935,7 +2935,7 @@ export function StudioBookingModal({
 
               {/* Préférences Reels (si au moins 1 extrait sélectionné) */}
               {reelsCount > 0 && (
-                <div className="p-3.5 rounded-2xl bg-[#161616] border border-[#262626] space-y-3">
+                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626] space-y-3">
                   <p className="text-xs font-bold text-white">
                     Préférences pour vos {reelsCount} extrait{reelsCount > 1 ? "s" : ""} / Reel
                     {reelsCount > 1 ? "s" : ""}
@@ -2979,7 +2979,7 @@ export function StudioBookingModal({
                       <select
                         value={subtitlesNeeded ? "YES" : "NO"}
                         onChange={(e) => setSubtitlesNeeded(e.target.value === "YES")}
-                        className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
+                        className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
                       >
                         <option value="YES">Oui, sous-titres dynamiques inclus</option>
                         <option value="NO">Non, sans sous-titres</option>
@@ -3000,7 +3000,7 @@ export function StudioBookingModal({
                     placeholder="https://drive.google.com/... ou lien YouTube / WeTransfer"
                     value={mediaFilesUrl}
                     onChange={(e) => setMediaFilesUrl(e.target.value)}
-                    className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] transition-colors"
+                    className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] transition-colors"
                   />
                 </div>
               )}
@@ -3015,7 +3015,7 @@ export function StudioBookingModal({
                   placeholder="Charte graphique, ambiance souhaitée, matériel spécifique ou horaire idéal..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] transition-colors resize-none"
+                  className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] transition-colors resize-none"
                 />
               </div>
 
@@ -3024,7 +3024,7 @@ export function StudioBookingModal({
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="px-4 py-2.5 rounded-xl bg-[#1E1E1E] hover:bg-[#282828] text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#1E1E1E] hover:bg-[#282828] text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Retour</span>
@@ -3051,13 +3051,13 @@ export function StudioBookingModal({
                 <h3 className="text-sm font-bold text-white mb-0.5">
                   Récapitulatif & Coordonnées
                 </h3>
-                <p className="text-xs text-[#8E8E8E]">
+                <p className="text-xs text-[#6B7280] dark:text-[#8E8E8E]">
                   Vérifiez votre estimation puis validez via WhatsApp ou Email.
                 </p>
               </div>
 
               {/* Bloc récapitulatif détaillé */}
-              <div className="p-4 rounded-2xl bg-[#161616] border border-[#262626] space-y-2.5 text-xs">
+              <div className="p-4 rounded-2xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626] space-y-2.5 text-xs">
                 <div className="space-y-1.5">
                   {pricing.items.map((item) => (
                     <div
@@ -3066,7 +3066,7 @@ export function StudioBookingModal({
                     >
                       <div className="min-w-0">
                         <span className="font-semibold text-white block">{item.label}</span>
-                        <span className="text-[11px] text-[#8A8A8A]">{item.detail}</span>
+                        <span className="text-[11px] text-[#6B7280] dark:text-[#8A8A8A]">{item.detail}</span>
                       </div>
                       <span
                         className={`font-mono font-bold shrink-0 ${
@@ -3088,11 +3088,11 @@ export function StudioBookingModal({
                 </div>
 
                 {isPack ? (
-                  <div className="pt-2 border-t border-[#222222] space-y-1.5">
+                  <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#222222] space-y-1.5">
                     <div className="flex items-center justify-between text-[#AAA]">
                       <span>Jours de tournage ({scheduledSessions.length}/{packMeta.maxSessions}) :</span>
                       {scheduledSessions.length === 0 && (
-                        <span className="text-[#CCCCCC]">À planifier avec l&apos;équipe</span>
+                        <span className="text-[#374151] dark:text-[#CCCCCC]">À planifier avec l&apos;équipe</span>
                       )}
                     </div>
                     {scheduledSessions.length > 0 && (
@@ -3100,7 +3100,7 @@ export function StudioBookingModal({
                         {scheduledSessions.map((sess, idx) => (
                           <div
                             key={`${sess.date}-${sess.timeSlot}-${idx}`}
-                            className="flex items-center justify-between gap-2 text-[11px] bg-[#1C1C1C] px-2.5 py-1.5 rounded-lg"
+                            className="flex items-center justify-between gap-2 text-[11px] bg-[#F3F4F6] dark:bg-[#1C1C1C] px-2.5 py-1.5 rounded-lg"
                           >
                             <span className="text-[#FFBF00] font-bold">Séance {idx + 1}</span>
                             <span className="text-white text-right">
@@ -3116,7 +3116,7 @@ export function StudioBookingModal({
                     )}
                   </div>
                 ) : preferredDate ? (
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#222222] text-[#AAA]">
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E5E7EB] dark:border-[#222222] text-[#AAA]">
                     <span>Date souhaitée :</span>
                     <span className="text-white text-right">
                       <span className="capitalize">{formatDateFr(preferredDate)}</span>
@@ -3134,14 +3134,14 @@ export function StudioBookingModal({
                     </span>
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#222222] text-[#AAA]">
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E5E7EB] dark:border-[#222222] text-[#AAA]">
                     <span>Date souhaitée :</span>
-                    <span className="text-[#CCCCCC]">À convenir avec l&apos;équipe</span>
+                    <span className="text-[#374151] dark:text-[#CCCCCC]">À convenir avec l&apos;équipe</span>
                   </div>
                 )}
 
-                <div className="flex items-center justify-between pt-2.5 border-t border-[#282828]">
-                  <span className="font-bold text-[#CCCCCC]">Total estimé :</span>
+                <div className="flex items-center justify-between pt-2.5 border-t border-[#E5E7EB] dark:border-[#282828]">
+                  <span className="font-bold text-[#374151] dark:text-[#CCCCCC]">Total estimé :</span>
                   <strong className={`text-base font-mono font-black ${isStudioVisit ? "text-emerald-400" : "text-[#FFBF00]"}`}>
                     {pricing.formattedTotal}
                   </strong>
@@ -3149,7 +3149,7 @@ export function StudioBookingModal({
               </div>
 
               {isAuthenticated && user && (
-                <div className="px-3 py-2 rounded-xl bg-[#1C1C1C] border border-[#2C2C2C] flex items-center justify-between text-xs text-[#8E8E8E]">
+                <div className="px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2C2C2C] flex items-center justify-between text-xs text-[#6B7280] dark:text-[#8E8E8E]">
                   <span>Coordonnées préremplies depuis votre compte</span>
                   <span className="text-[#FFBF00] text-[11px] font-semibold">Connecté</span>
                 </div>
@@ -3168,7 +3168,7 @@ export function StudioBookingModal({
                       placeholder="Ex: Cheick Diallo"
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
-                      className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] transition-colors"
+                      className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] transition-colors"
                     />
                   </div>
 
@@ -3181,7 +3181,7 @@ export function StudioBookingModal({
                       placeholder="Ex: Les Voix du Sahel"
                       value={podcastName}
                       onChange={(e) => setPodcastName(e.target.value)}
-                      className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] transition-colors"
+                      className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] transition-colors"
                     />
                   </div>
                 </div>
@@ -3197,7 +3197,7 @@ export function StudioBookingModal({
                       placeholder="contact@exemple.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] transition-colors"
+                      className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] transition-colors"
                     />
                   </div>
 
@@ -3210,7 +3210,7 @@ export function StudioBookingModal({
                       placeholder="Ex: Studio Mali Media, Indépendant..."
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
-                      className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] transition-colors"
+                      className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] transition-colors"
                     />
                   </div>
                 </div>
@@ -3234,7 +3234,7 @@ export function StudioBookingModal({
                         setCountryCode(nextDial);
                         setPhone((prev) => formatPhoneForCountry(prev, nextDial));
                       }}
-                      className="w-40 sm:w-44 bg-[#181818] border border-[#2E2E2E] rounded-xl px-2.5 py-2 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors shrink-0"
+                      className="w-40 sm:w-44 bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2E2E2E] rounded-xl px-2.5 py-2 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors shrink-0"
                     >
                       {PHONE_COUNTRIES.map((c) => (
                         <option key={c.code} value={c.dial}>
@@ -3250,7 +3250,7 @@ export function StudioBookingModal({
                       placeholder={getCountryRule(countryCode).placeholder}
                       value={phone}
                       onChange={(e) => setPhone(formatPhoneForCountry(e.target.value, countryCode))}
-                      className="flex-1 bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] transition-colors font-mono"
+                      className="flex-1 bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] transition-colors font-mono"
                     />
                   </div>
                   {phone && !isPhoneValidForCountry(phone, countryCode) && (
@@ -3280,7 +3280,7 @@ export function StudioBookingModal({
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="px-4 py-2.5 rounded-xl bg-[#1E1E1E] hover:bg-[#282828] text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#1E1E1E] hover:bg-[#282828] text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Retour</span>
@@ -3316,9 +3316,9 @@ export function StudioBookingModal({
               {/* ===================================================================== */}
               {currentStep !== 4 && (
                 <aside className="hidden lg:block sticky top-0">
-                  <div className="rounded-2xl bg-[#161616] border border-[#2C2C2C] p-4 space-y-3.5 shadow-xl">
+                  <div className="rounded-2xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#2C2C2C] p-4 space-y-3.5 shadow-xl">
                     {/* En-tête du panier + statut sauvegarde */}
-                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#242424]">
+                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#E5E7EB] dark:border-[#242424]">
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="p-1.5 rounded-lg bg-[#FFBF00]/15 text-[#FFBF00] shrink-0">
                           <ShoppingBag className="w-4 h-4" />
@@ -3327,7 +3327,7 @@ export function StudioBookingModal({
                           <p className="text-xs font-black text-white leading-tight">
                             Votre panier studio
                           </p>
-                          <p className="text-[10px] text-[#8E8E8E]">
+                          <p className="text-[10px] text-[#6B7280] dark:text-[#8E8E8E]">
                             Cumul en direct
                           </p>
                         </div>
@@ -3365,7 +3365,7 @@ export function StudioBookingModal({
                               <p className="font-semibold text-white leading-snug break-words">
                                 {item.label}
                               </p>
-                              <p className="text-[10px] text-[#8A8A8A] leading-snug">
+                              <p className="text-[10px] text-[#6B7280] dark:text-[#8A8A8A] leading-snug">
                                 {item.detail}
                               </p>
                             </div>
@@ -3395,7 +3395,7 @@ export function StudioBookingModal({
 
                     {/* Date(s) choisies si renseignées */}
                     {(isPack && scheduledSessions.length > 0) || (!isPack && preferredDate) ? (
-                      <div className="pt-2.5 border-t border-[#242424] space-y-1">
+                      <div className="pt-2.5 border-t border-[#E5E7EB] dark:border-[#242424] space-y-1">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-[#888888]">
                           {isPack
                             ? `Planning (${scheduledSessions.length}/${packMeta.maxSessions})`
@@ -3406,7 +3406,7 @@ export function StudioBookingModal({
                             {scheduledSessions.map((sess, idx) => (
                               <p
                                 key={`${sess.date}-${sess.timeSlot}-${idx}`}
-                                className="text-[10px] text-[#D4D4D4] capitalize truncate"
+                                className="text-[10px] text-[#374151] dark:text-[#D4D4D4] capitalize truncate"
                               >
                                 <strong className="text-[#FFBF00]">S{idx + 1}:</strong>{" "}
                                 {formatDateFr(sess.date)} · {formatTimeSlotRangeLabel(sess.timeSlot)}
@@ -3414,7 +3414,7 @@ export function StudioBookingModal({
                             ))}
                           </div>
                         ) : (
-                          <p className="text-[11px] text-[#D4D4D4] capitalize leading-snug">
+                          <p className="text-[11px] text-[#374151] dark:text-[#D4D4D4] capitalize leading-snug">
                             {formatDateFr(preferredDate)}
                             {formattedSelectedSlot ? (
                               <span className="block text-[#FFBF00] font-semibold normal-case">
@@ -3427,9 +3427,9 @@ export function StudioBookingModal({
                     ) : null}
 
                     {/* Total estimé en FCFA */}
-                    <div className="pt-3 border-t border-[#2B2B2B] space-y-1">
+                    <div className="pt-3 border-t border-[#E5E7EB] dark:border-[#2B2B2B] space-y-1">
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-xs font-bold text-[#CCCCCC]">Total estimé</span>
+                        <span className="text-xs font-bold text-[#374151] dark:text-[#CCCCCC]">Total estimé</span>
                         <span
                           className={`text-base font-mono font-black text-right leading-tight ${
                             isStudioVisit ? "text-emerald-400" : "text-[#FFBF00]"
@@ -3444,7 +3444,7 @@ export function StudioBookingModal({
                     </div>
 
                     {/* Rappel compact des règles clés */}
-                    <div className="p-2.5 rounded-xl bg-[#121212] border border-[#242424] space-y-1.5 text-[10px] text-[#9E9E9E] leading-snug">
+                    <div className="p-2.5 rounded-xl bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#242424] space-y-1.5 text-[10px] text-[#9E9E9E] leading-snug">
                       <p className="flex items-start gap-1.5">
                         <CalendarClock className="w-3 h-3 text-[#FFBF00] shrink-0 mt-0.5" />
                         <span>
@@ -3471,7 +3471,7 @@ export function StudioBookingModal({
                     <button
                       type="button"
                       onClick={handleClearCartDraft}
-                      className="w-full py-2 rounded-xl bg-[#1B1B1B] hover:bg-red-950/30 border border-[#2A2A2A] hover:border-red-500/40 text-[#9A9A9A] hover:text-red-300 text-[11px] font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full py-2 rounded-xl bg-[#1B1B1B] hover:bg-red-950/30 border border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-red-500/40 text-[#6B7280] dark:text-[#9A9A9A] hover:text-red-300 text-[11px] font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <RotateCcw className="w-3 h-3" />
                       <span>Vider le panier</span>
@@ -3495,27 +3495,27 @@ export function StudioBookingModal({
                   Demande reçue — Dossier enregistré
                 </span>
                 <h3 className="text-xl font-bold text-white">Merci pour votre confiance !</h3>
-                <p className="text-xs text-[#8E8E8E] max-w-md mx-auto leading-relaxed">
+                <p className="text-xs text-[#6B7280] dark:text-[#8E8E8E] max-w-md mx-auto leading-relaxed">
                   Votre demande pour{" "}
                   <strong className="text-white font-medium">{contactName}</strong> a été enregistrée. Un email récapitulatif vient d&apos;être envoyé à <strong className="text-white">{email}</strong>. Votre créneau est soumis à confirmation par notre équipe.
                 </p>
               </div>
 
-              <div className="bg-[#161616] border border-[#262626] rounded-2xl p-4 text-left text-xs space-y-2 max-w-md mx-auto">
-                <div className="flex items-center justify-between text-[#8E8E8E]">
+              <div className="bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-4 text-left text-xs space-y-2 max-w-md mx-auto">
+                <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E8E8E]">
                   <span>Référence :</span>
                   <span className="font-mono text-[#FFBF00] font-bold">
                     {createdBooking.reference}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-[#8E8E8E]">
+                <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E8E8E]">
                   <span>Formule :</span>
                   <span className="text-white font-medium text-right">
                     {pricing.activeFormulaTitle}
                   </span>
                 </div>
                 {(isStudioSession || isStudioVisit || isPack) && (
-                  <div className="flex items-center justify-between text-[#8E8E8E]">
+                  <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E8E8E]">
                     <span>Espace &amp; Durée :</span>
                     <span className="text-white font-medium text-right">
                       {isStudioVisit || isPackStudioLocked
@@ -3529,7 +3529,7 @@ export function StudioBookingModal({
                   </div>
                 )}
                 {!isStudioVisit && (effectiveTeaser || includeBranding || reelsCount > 0) && (
-                  <div className="flex items-start justify-between gap-2 text-[#8E8E8E]">
+                  <div className="flex items-start justify-between gap-2 text-[#6B7280] dark:text-[#8E8E8E]">
                     <span className="shrink-0">Options :</span>
                     <span className="text-white font-medium text-right">
                       {[
@@ -3547,8 +3547,8 @@ export function StudioBookingModal({
                   </div>
                 )}
                 {isPack && scheduledSessions.length > 0 ? (
-                  <div className="pt-1.5 border-t border-[#222222] space-y-1">
-                    <span className="text-[#8E8E8E] block">
+                  <div className="pt-1.5 border-t border-[#E5E7EB] dark:border-[#222222] space-y-1">
+                    <span className="text-[#6B7280] dark:text-[#8E8E8E] block">
                       Séances choisies ({scheduledSessions.length}) :
                     </span>
                     {scheduledSessions.map((sess, idx) => (
@@ -3566,7 +3566,7 @@ export function StudioBookingModal({
                     ))}
                   </div>
                 ) : preferredDate ? (
-                  <div className="flex items-center justify-between text-[#8E8E8E]">
+                  <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E8E8E]">
                     <span>Date &amp; Créneau :</span>
                     <span className="text-white font-medium text-right">
                       <span className="capitalize">{formatDateFr(preferredDate)}</span>
@@ -3574,13 +3574,13 @@ export function StudioBookingModal({
                     </span>
                   </div>
                 ) : null}
-                <div className="flex items-center justify-between pt-2 border-t border-[#242424] text-[#8E8E8E]">
+                <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB] dark:border-[#242424] text-[#6B7280] dark:text-[#8E8E8E]">
                   <span>Total estimé :</span>
                   <span className={`font-mono font-black ${isStudioVisit ? "text-emerald-400" : "text-[#FFBF00]"}`}>
                     {pricing.formattedTotal}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-[#8E8E8E]">
+                <div className="flex items-center justify-between text-[#6B7280] dark:text-[#8E8E8E]">
                   <span>Contact :</span>
                   <span className="text-white font-medium">
                     {createdBooking.countryCode}{" "}
@@ -3610,7 +3610,7 @@ export function StudioBookingModal({
                   )}&body=${encodeURIComponent(
                     buildExternalSummaryText(createdBooking.reference)
                   )}`}
-                  className="px-4 py-2.5 rounded-xl bg-[#1E1E1E] hover:bg-[#2A2A2A] border border-[#333] text-white font-bold text-xs transition-colors flex items-center gap-1.5"
+                  className="px-4 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#1E1E1E] hover:bg-[#2A2A2A] border border-[#333] text-white font-bold text-xs transition-colors flex items-center gap-1.5"
                 >
                   <Mail className="w-3.5 h-3.5 text-[#FFBF00]" />
                   <span>Envoyer par Email</span>
@@ -3631,7 +3631,7 @@ export function StudioBookingModal({
           {/* BARRE CUMUL EN DIRECT TOUJOURS VISIBLE SUR MOBILE / TABLETTE (< lg)       */}
           {/* ========================================================================= */}
           {currentStep !== 4 && (
-            <div className="lg:hidden shrink-0 border-t border-[#262626] bg-[#151515]/95 backdrop-blur px-4 sm:px-6 py-3 space-y-2.5">
+            <div className="lg:hidden shrink-0 border-t border-[#E5E7EB] dark:border-[#262626] bg-[#151515]/95 backdrop-blur px-4 sm:px-6 py-3 space-y-2.5">
               {mobileSummaryOpen && pricing.items.length > 0 && (
                 <div className="pb-2.5 border-b border-[#252525] space-y-1.5 max-h-40 overflow-y-auto">
                   {pricing.items.map((item) => (
@@ -3639,7 +3639,7 @@ export function StudioBookingModal({
                       key={item.id}
                       className="flex items-start justify-between gap-3 text-[11px]"
                     >
-                      <span className="text-[#CCCCCC] min-w-0 truncate">
+                      <span className="text-[#374151] dark:text-[#CCCCCC] min-w-0 truncate">
                         {item.label}{" "}
                         <span className="text-[#7E7E7E]">({item.detail})</span>
                       </span>
@@ -3660,7 +3660,7 @@ export function StudioBookingModal({
                       </span>
                     </div>
                   ))}
-                  <div className="pt-1.5 flex items-center justify-between gap-2 text-[10px] text-[#8E8E8E]">
+                  <div className="pt-1.5 flex items-center justify-between gap-2 text-[10px] text-[#6B7280] dark:text-[#8E8E8E]">
                     <span>Modif. 72h ouvrées · Annul. 48h ouvrées</span>
                     <button
                       type="button"
@@ -3693,14 +3693,14 @@ export function StudioBookingModal({
                         <ChevronUp className="w-3.5 h-3.5 text-[#FFBF00]" />
                       )}
                     </p>
-                    <p className="text-[10px] text-[#8E8E8E] truncate">
+                    <p className="text-[10px] text-[#6B7280] dark:text-[#8E8E8E] truncate">
                       {draftStatus === "saving" ? "Sauvegarde auto…" : "Brouillon sauvegardé"}
                     </p>
                   </div>
                 </button>
 
                 <div className="text-right shrink-0">
-                  <span className="text-[10px] text-[#8E8E8E] block leading-none">
+                  <span className="text-[10px] text-[#6B7280] dark:text-[#8E8E8E] block leading-none">
                     Total estimé
                   </span>
                   <span

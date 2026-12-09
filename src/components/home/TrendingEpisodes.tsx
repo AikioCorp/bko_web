@@ -137,7 +137,7 @@ function CompactTrendingRow({
         type="button"
         onClick={onPlay}
         aria-label={`${activePlaying ? "Mettre en pause" : "Lire"} ${title}`}
-        className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-[#262626] bg-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+        className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-[#262626] bg-[#F3F4F6] dark:bg-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -165,7 +165,7 @@ function CompactTrendingRow({
 
       {/* Infos épisode compactes */}
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5 text-[11px] text-[#8E8E8E] min-w-0">
+        <div className="flex items-center gap-1.5 text-[11px] text-[#6B7280] dark:text-[#8E8E8E] min-w-0">
           {podcastName && (
             podcastHref ? (
               <Link
@@ -191,7 +191,7 @@ function CompactTrendingRow({
           </Link>
         </h3>
 
-        <div className="flex items-center gap-2 mt-0.5 text-[11px] text-[#8E8E8E]">
+        <div className="flex items-center gap-2 mt-0.5 text-[11px] text-[#6B7280] dark:text-[#8E8E8E]">
           {durationLabel && <span className="tabular-nums">{durationLabel}</span>}
           {episode.isPremium && (
             <span className="rounded-full border border-[#FFBF00]/35 bg-[#1B170A] px-1.5 py-0.2 text-[10px] font-bold text-[#FFBF00]">
@@ -225,14 +225,14 @@ function CompactTrendingRow({
             <button
               type="button"
               aria-label={`Plus d'options pour ${title}`}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[#8E8E8E] hover:bg-[#222222] hover:text-white transition-colors"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[#6B7280] dark:text-[#8E8E8E] hover:bg-[#222222] hover:text-white transition-colors"
             >
               <MoreHorizontal className="h-4 w-4" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
-            className="w-56 rounded-xl border border-[#2A2A2A] bg-[#141414] p-1 text-white"
+            className="w-56 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white dark:bg-[#141414] p-1 text-white"
           >
             {onToggleLike && (
               <DropdownMenuItem
@@ -252,7 +252,7 @@ function CompactTrendingRow({
                 onClick={onSave}
                 className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium hover:bg-[#1F1F1F] focus:bg-[#1F1F1F]"
               >
-                <Bookmark className="h-3.5 w-3.5 text-[#9A9A9A]" />
+                <Bookmark className="h-3.5 w-3.5 text-[#6B7280] dark:text-[#9A9A9A]" />
                 <span>Ajouter à une playlist</span>
               </DropdownMenuItem>
             )}
@@ -261,7 +261,7 @@ function CompactTrendingRow({
                 onClick={onAddToQueue}
                 className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium hover:bg-[#1F1F1F] focus:bg-[#1F1F1F]"
               >
-                <ListPlus className="h-3.5 w-3.5 text-[#9A9A9A]" />
+                <ListPlus className="h-3.5 w-3.5 text-[#6B7280] dark:text-[#9A9A9A]" />
                 <span>Ajouter à la file d&apos;attente</span>
               </DropdownMenuItem>
             )}
@@ -272,7 +272,7 @@ function CompactTrendingRow({
               {copied ? (
                 <Check className="h-3.5 w-3.5 text-[#FFBF00]" />
               ) : (
-                <Share2 className="h-3.5 w-3.5 text-[#9A9A9A]" />
+                <Share2 className="h-3.5 w-3.5 text-[#6B7280] dark:text-[#9A9A9A]" />
               )}
               <span>{copied ? "Lien copié" : "Partager l'épisode"}</span>
             </DropdownMenuItem>
@@ -282,7 +282,7 @@ function CompactTrendingRow({
                   href={podcastHref}
                   className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium hover:bg-[#1F1F1F] focus:bg-[#1F1F1F]"
                 >
-                  <Radio className="h-3.5 w-3.5 text-[#9A9A9A]" />
+                  <Radio className="h-3.5 w-3.5 text-[#6B7280] dark:text-[#9A9A9A]" />
                   <span>Voir l&apos;émission</span>
                 </Link>
               </DropdownMenuItem>
@@ -293,18 +293,18 @@ function CompactTrendingRow({
                 {onNotInterested && (
                   <DropdownMenuItem
                     onClick={onNotInterested}
-                    className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[#D4D4D4] hover:bg-[#1F1F1F] focus:bg-[#1F1F1F]"
+                    className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[#374151] dark:text-[#D4D4D4] hover:bg-[#1F1F1F] focus:bg-[#1F1F1F]"
                   >
-                    <ThumbsDown className="h-3.5 w-3.5 text-[#9A9A9A]" />
+                    <ThumbsDown className="h-3.5 w-3.5 text-[#6B7280] dark:text-[#9A9A9A]" />
                     <span>Pas intéressé</span>
                   </DropdownMenuItem>
                 )}
                 {onHidePodcast && (
                   <DropdownMenuItem
                     onClick={onHidePodcast}
-                    className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[#D4D4D4] hover:bg-[#1F1F1F] focus:bg-[#1F1F1F]"
+                    className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[#374151] dark:text-[#D4D4D4] hover:bg-[#1F1F1F] focus:bg-[#1F1F1F]"
                   >
-                    <EyeOff className="h-3.5 w-3.5 text-[#9A9A9A]" />
+                    <EyeOff className="h-3.5 w-3.5 text-[#6B7280] dark:text-[#9A9A9A]" />
                     <span>Masquer cette émission</span>
                   </DropdownMenuItem>
                 )}
@@ -414,7 +414,7 @@ export function TrendingEpisodes({
 
   return (
     <section aria-labelledby="trending-episodes-title" className="space-y-4">
-      <div className="flex items-end justify-between gap-4 border-b border-[#222222] pb-3">
+      <div className="flex items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
         <div>
           <h2
             id="trending-episodes-title"
@@ -422,7 +422,7 @@ export function TrendingEpisodes({
           >
             {isRealTrending ? "Épisodes populaires" : "À découvrir maintenant"}
           </h2>
-          <p className="mt-0.5 text-xs sm:text-sm text-[#8E8E8E]">
+          <p className="mt-0.5 text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E]">
             {isRealTrending
               ? "Les tendances les plus écoutées cette semaine"
               : "D'autres épisodes du catalogue à écouter sans doublon"}
@@ -436,7 +436,7 @@ export function TrendingEpisodes({
                 type="button"
                 onClick={() => scroll("left")}
                 aria-label="Défiler les tendances vers la gauche"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#242424] bg-[#141414] text-[#9A9A9A] transition-colors hover:border-[#FFBF00]/50 hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#141414] text-[#6B7280] dark:text-[#9A9A9A] transition-colors hover:border-[#FFBF00]/50 hover:text-white"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -444,7 +444,7 @@ export function TrendingEpisodes({
                 type="button"
                 onClick={() => scroll("right")}
                 aria-label="Défiler les tendances vers la droite"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#242424] bg-[#141414] text-[#9A9A9A] transition-colors hover:border-[#FFBF00]/50 hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#141414] text-[#6B7280] dark:text-[#9A9A9A] transition-colors hover:border-[#FFBF00]/50 hover:text-white"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -505,7 +505,7 @@ export function TrendingEpisodes({
           ))}
         </div>
       ) : (
-        <p role="status" className="text-sm text-[#8E8E8E]">
+        <p role="status" className="text-sm text-[#6B7280] dark:text-[#8E8E8E]">
           Chargement des épisodes…
         </p>
       )}

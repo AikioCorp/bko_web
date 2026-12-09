@@ -195,7 +195,7 @@ export function CoverImageUploader({
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor={`${inputId}-url`}
-            className="block text-xs font-bold text-[#A0A0A0] uppercase tracking-wider"
+            className="block text-xs font-bold text-[#6B7280] dark:text-[#A0A0A0] uppercase tracking-wider"
           >
             {label}
             {required && <span className="text-[#FFBF00] ml-1">*</span>}
@@ -314,7 +314,7 @@ export function CoverImageUploader({
                   setJustUploaded(false);
                   onChange("");
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#18181B] hover:bg-red-500/15 border border-[#27272A] hover:border-red-500/30 text-[#A1A1AA] hover:text-red-300 text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-red-500/15 border border-[#27272A] hover:border-red-500/30 text-[#6B7280] dark:text-[#A1A1AA] hover:text-red-300 text-xs font-semibold transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Retirer</span>
@@ -344,7 +344,7 @@ export function CoverImageUploader({
                 urlPlaceholder ||
                 "Ou coller un lien d'image direct (https://...)"
               }
-              className="w-full rounded-xl border border-[#262626] bg-[#111113] pl-9 pr-3 py-2 text-xs text-white placeholder-[#555555] outline-none focus:border-[#FFBF00] disabled:opacity-50 transition-colors"
+              className="w-full rounded-xl border border-[#E5E7EB] dark:border-[#262626] bg-white dark:bg-[#111113] pl-9 pr-3 py-2 text-xs text-white placeholder-[#555555] outline-none focus:border-[#FFBF00] disabled:opacity-50 transition-colors"
             />
           </div>
 

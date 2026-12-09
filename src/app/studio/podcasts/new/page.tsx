@@ -136,11 +136,11 @@ export default function NewPodcastPage() {
   return (
     <div className="w-full space-y-6 pb-16">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#1F1F23] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-5">
         <div className="space-y-1.5">
           <Link
             href="/studio/podcasts"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] dark:text-[#A1A1AA] hover:text-white transition-colors"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
             <span>Retour à mes émissions</span>
@@ -149,11 +149,11 @@ export default function NewPodcastPage() {
             <h1 className="text-2xl sm:text-3xl font-headline font-bold tracking-tight text-white">
               Nouvelle émission
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#18181B] border border-[#27272A] text-[10px] font-semibold text-[#FFBF00] uppercase tracking-wider">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] text-[10px] font-semibold text-[#FFBF00] uppercase tracking-wider">
               Brouillon
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-[#A1A1AA] max-w-2xl">
+          <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A1A1AA] max-w-2xl">
             Configurez l&apos;identité de votre émission. Vous pourrez ajouter vos épisodes et la publier dès qu&apos;elle sera prête.
           </p>
         </div>
@@ -184,9 +184,9 @@ export default function NewPodcastPage() {
         {/* Form Column */}
         <form onSubmit={handleSubmit} className="lg:col-span-8 space-y-5">
           {/* Card 1: Identité */}
-          <section className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 sm:p-6 space-y-5">
-            <div className="flex items-center gap-2.5 border-b border-[#1C1C20] pb-4">
-              <div className="w-8 h-8 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
+          <section className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-5 sm:p-6 space-y-5">
+            <div className="flex items-center gap-2.5 border-b border-[#E5E7EB] dark:border-[#1C1C20] pb-4">
+              <div className="w-8 h-8 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
                 <Mic2 className="w-4 h-4" />
               </div>
               <div>
@@ -236,9 +236,9 @@ export default function NewPodcastPage() {
           </section>
 
           {/* Card 2: Format & Diffusion */}
-          <section className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 sm:p-6 space-y-5">
-            <div className="flex items-center gap-2.5 border-b border-[#1C1C20] pb-4">
-              <div className="w-8 h-8 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
+          <section className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-5 sm:p-6 space-y-5">
+            <div className="flex items-center gap-2.5 border-b border-[#E5E7EB] dark:border-[#1C1C20] pb-4">
+              <div className="w-8 h-8 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
                 <Globe className="w-4 h-4" />
               </div>
               <div>
@@ -252,7 +252,7 @@ export default function NewPodcastPage() {
             </div>
 
             <div className="space-y-2">
-              <span className="block text-xs font-semibold text-[#D4D4D8]">
+              <span className="block text-xs font-semibold text-[#374151] dark:text-[#D4D4D8]">
                 Format de l&apos;émission
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -318,9 +318,9 @@ export default function NewPodcastPage() {
           </section>
 
           {/* Card 3: Pochette */}
-          <section className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 sm:p-6 space-y-4">
-            <div className="flex items-center gap-2.5 border-b border-[#1C1C20] pb-4">
-              <div className="w-8 h-8 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
+          <section className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-5 sm:p-6 space-y-4">
+            <div className="flex items-center gap-2.5 border-b border-[#E5E7EB] dark:border-[#1C1C20] pb-4">
+              <div className="w-8 h-8 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
                 <ImageIcon className="w-4 h-4" />
               </div>
               <div>
@@ -345,7 +345,7 @@ export default function NewPodcastPage() {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
             <Link
               href="/studio/podcasts"
-              className="px-4 py-2.5 rounded-xl border border-[#27272A] bg-[#141417] hover:bg-[#18181B] text-[#A1A1AA] hover:text-white text-xs font-semibold text-center transition-colors"
+              className="px-4 py-2.5 rounded-xl border border-[#27272A] bg-white dark:bg-[#141417] hover:bg-[#18181B] text-[#6B7280] dark:text-[#A1A1AA] hover:text-white text-xs font-semibold text-center transition-colors"
             >
               Annuler
             </Link>
@@ -371,20 +371,20 @@ export default function NewPodcastPage() {
 
         {/* Sticky Live Preview Column */}
         <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
-          <div className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 space-y-4">
+          <div className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-[#A1A1AA] uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-[11px] font-semibold text-[#6B7280] dark:text-[#A1A1AA] uppercase tracking-wider flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-[#FFBF00]" />
                 Aperçu catalogue
               </span>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#18181B] text-[#A1A1AA] border border-[#27272A]">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F3F4F6] dark:bg-[#18181B] text-[#6B7280] dark:text-[#A1A1AA] border border-[#27272A]">
                 En direct
               </span>
             </div>
 
             {/* Podcast Preview Card */}
-            <div className="rounded-2xl bg-[#09090B] border border-[#222227] p-4 space-y-3.5">
-              <div className="aspect-square w-full rounded-xl bg-[#18181B] border border-[#27272A] overflow-hidden flex items-center justify-center relative">
+            <div className="rounded-2xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#222227] p-4 space-y-3.5">
+              <div className="aspect-square w-full rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] overflow-hidden flex items-center justify-center relative">
                 {cover ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -409,11 +409,11 @@ export default function NewPodcastPage() {
                   <span className="px-2 py-0.5 rounded-md bg-[#FFBF00]/10 border border-[#FFBF00]/25 text-[10px] font-semibold text-[#FFBF00]">
                     {selectedFormatMeta?.label || "Audio & Vidéo"}
                   </span>
-                  <span className="px-2 py-0.5 rounded-md bg-[#18181B] border border-[#27272A] text-[10px] font-medium text-[#A1A1AA]">
+                  <span className="px-2 py-0.5 rounded-md bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] text-[10px] font-medium text-[#6B7280] dark:text-[#A1A1AA]">
                     {selectedLanguages.map((code) => LANGUAGE_LABELS[code] || getLanguageLabel(code)).join(" · ")}
                   </span>
                   {selectedCountry && (
-                    <span className="px-2 py-0.5 rounded-md bg-[#18181B] border border-[#27272A] text-[10px] font-medium text-[#A1A1AA]">
+                    <span className="px-2 py-0.5 rounded-md bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] text-[10px] font-medium text-[#6B7280] dark:text-[#A1A1AA]">
                       {selectedCountry.name}
                     </span>
                   )}
@@ -429,8 +429,8 @@ export default function NewPodcastPage() {
             </div>
 
             {/* Readiness Checklist */}
-            <div className="pt-2 border-t border-[#1C1C20] space-y-2">
-              <p className="text-[11px] font-semibold text-[#A1A1AA]">
+            <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#1C1C20] space-y-2">
+              <p className="text-[11px] font-semibold text-[#6B7280] dark:text-[#A1A1AA]">
                 Progression de la fiche
               </p>
               <ul className="space-y-1.5">

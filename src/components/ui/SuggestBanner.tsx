@@ -10,7 +10,7 @@ export default function SuggestBanner() {
 
   return (
     <>
-      <div className="w-full bg-[#111111] border border-[#222222] rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6 transition-all hover:border-[#333333]">
+      <div className="w-full bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6 transition-all hover:border-[#333333]">
         <div className="flex items-center gap-6">
           <div className="w-14 h-14 rounded-full border border-[#FFBF00]/30 bg-[#FFBF00]/10 flex items-center justify-center shrink-0">
             <Radio className="w-6 h-6 text-[#FFBF00]" />
@@ -25,7 +25,7 @@ export default function SuggestBanner() {
           </div>
         </div>
         <Button 
-          className="shrink-0 bg-[#222222] hover:bg-[#333333] text-white border border-[#444444] rounded-full px-6 py-5 font-medium transition-all hover:scale-105"
+          className="shrink-0 bg-[#F3F4F6] dark:bg-[#222222] hover:bg-[#333333] text-white border border-[#444444] rounded-full px-6 py-5 font-medium transition-all hover:scale-105"
           onClick={() => setIsModalOpen(true)}
         >
           Proposer une émission

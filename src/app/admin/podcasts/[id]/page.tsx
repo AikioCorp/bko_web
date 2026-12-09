@@ -599,7 +599,7 @@ export default function AdminPodcastDetailsPage() {
 
   if (isLoading) {
     return (
-      <div className="w-full flex items-center justify-center py-32 text-[#757575]">
+      <div className="w-full flex items-center justify-center py-32 text-[#6B7280] dark:text-[#757575]">
         <Loader2 className="w-6 h-6 animate-spin" />
       </div>
     );
@@ -607,10 +607,10 @@ export default function AdminPodcastDetailsPage() {
 
   if (error || !raw) {
     return (
-      <div className="w-full flex flex-col items-center justify-center py-32 text-center text-white">
+      <div className="w-full flex flex-col items-center justify-center py-32 text-center text-[#0B0B0B] dark:text-white">
         <p className="text-lg font-bold mb-2">Podcast introuvable</p>
-        <p className="text-sm text-[#757575] mb-6">{error?.message || "Ce podcast n'existe pas ou a été supprimé."}</p>
-        <AdminPageAccess href="/admin/podcasts"><Link href="/admin/podcasts" className="text-[#FFBF00] text-sm font-semibold hover:underline">
+        <p className="text-sm text-[#6B7280] dark:text-[#757575] mb-6">{error?.message || "Ce podcast n'existe pas ou a été supprimé."}</p>
+        <AdminPageAccess href="/admin/podcasts"><Link href="/admin/podcasts" className="text-[#9E6500] dark:text-[#FFBF00] text-sm font-semibold hover:underline">
           Retour aux podcasts
         </Link></AdminPageAccess>
       </div>
@@ -639,70 +639,70 @@ export default function AdminPodcastDetailsPage() {
   const StatusBadge = ({ status }: { status: string }) => {
     if (status === "PUBLISHED") {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-green-500/10 text-green-500 border border-green-500/20">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 dark:bg-green-500/10 text-emerald-700 dark:text-green-500 border border-emerald-200 dark:border-green-500/20">
           <CheckCircle className="w-3.5 h-3.5" /> Publié
         </span>
       );
     }
     if (status === "PENDING") {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500/10 text-amber-500 border border-amber-500/20">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-500 border border-amber-200 dark:border-amber-500/20">
           <AlertCircle className="w-3.5 h-3.5" /> À valider
         </span>
       );
     }
     if (status === "DRAFT") {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#2A2A2A] text-[#B8B8B8] border border-[#3A3A3A]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#F3F4F6] dark:bg-[#2A2A2A] text-[#4B5563] dark:text-[#B8B8B8] border border-[#E5E7EB] dark:border-[#3A3A3A]">
           <Clock className="w-3.5 h-3.5" /> Brouillon
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-red-500/10 text-red-500 border border-red-500/20">
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-500 border border-red-200 dark:border-red-500/20">
         <PauseCircle className="w-3.5 h-3.5" /> Suspendu
       </span>
     );
   };
 
   return (
-    <div className="w-full flex flex-col pb-32 text-white relative">
+    <div className="w-full flex flex-col pb-32 text-[#0B0B0B] dark:text-white relative">
 
       {showTransferModal && (
         <div
-          className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] bg-black/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => !isTransferring && setShowTransferModal(false)}
         >
           <div
-            className="bg-[#141414] border border-[#2A2A2A] rounded-2xl max-w-lg w-full p-6 text-white space-y-5 max-h-[90vh] overflow-y-auto"
+            className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl max-w-lg w-full p-6 text-[#0B0B0B] dark:text-white space-y-5 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#2A2A2A] pb-3">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-3">
               <div className="flex items-center gap-2">
-                <ArrowRightLeft className="w-5 h-5 text-[#FFBF00]" />
-                <h3 className="text-base font-bold text-white">Transférer la propriété</h3>
+                <ArrowRightLeft className="w-5 h-5 text-[#9E6500] dark:text-[#FFBF00]" />
+                <h3 className="text-base font-bold text-[#0B0B0B] dark:text-white">Transférer la propriété</h3>
               </div>
               <button
                 type="button"
                 disabled={isTransferring}
                 onClick={() => setShowTransferModal(false)}
-                className="p-1 rounded-lg text-[#757575] hover:text-white hover:bg-[#222222]"
+                className="p-1 rounded-lg text-[#6B7280] dark:text-[#757575] hover:text-[#0B0B0B] dark:hover:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#222222]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs text-[#A0A0A0] leading-relaxed">
-              Désignez le nouveau propriétaire principal de <strong className="text-white">{podcast.name}</strong>. Vous pouvez choisir un membre existant ou rechercher n&apos;importe quel compte actif.
+            <p className="text-xs text-[#4B5563] dark:text-[#A0A0A0] leading-relaxed">
+              Désignez le nouveau propriétaire principal de <strong className="text-[#0B0B0B] dark:text-white">{podcast.name}</strong>. Vous pouvez choisir un membre existant ou rechercher n&apos;importe quel compte actif.
             </p>
 
             {/* Choix rapide parmi les membres existants */}
             {teamMembers.filter((m: any) => m.role !== "OWNER").length > 0 && !transferTargetUser && (
               <div className="space-y-2">
-                <label className="text-xs font-bold text-[#A0A0A0] uppercase tracking-wider block">
+                <label className="text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider block">
                   Choisir parmi les membres actuels
                 </label>
-                <div className="bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl divide-y divide-[#222222] max-h-40 overflow-y-auto">
+                <div className="bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl divide-y divide-[#E5E7EB] dark:divide-[#222222] max-h-40 overflow-y-auto">
                   {teamMembers
                     .filter((m: any) => m.role !== "OWNER")
                     .map((m: any) => (
@@ -716,15 +716,15 @@ export default function AdminPodcastDetailsPage() {
                             email: m.user?.email,
                           })
                         }
-                        className="w-full text-left p-3 hover:bg-[#1A1A1A] flex items-center justify-between gap-3 transition-colors"
+                        className="w-full text-left p-3 hover:bg-[#F3F4F6] dark:hover:bg-[#1A1A1A] flex items-center justify-between gap-3 transition-colors"
                       >
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-white truncate">
+                          <p className="text-xs font-bold text-[#0B0B0B] dark:text-white truncate">
                             {m.user?.fullName || "Utilisateur"}
                           </p>
-                          <p className="text-[11px] text-[#757575] truncate">{m.user?.email}</p>
+                          <p className="text-[11px] text-[#6B7280] dark:text-[#757575] truncate">{m.user?.email}</p>
                         </div>
-                        <span className="text-xs font-bold text-[#FFBF00] shrink-0">Sélectionner →</span>
+                        <span className="text-xs font-bold text-[#9E6500] dark:text-[#FFBF00] shrink-0">Sélectionner →</span>
                       </button>
                     ))}
                 </div>
@@ -733,7 +733,7 @@ export default function AdminPodcastDetailsPage() {
 
             {/* Recherche d'un autre utilisateur */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-[#A0A0A0] uppercase tracking-wider block">
+              <label className="text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider block">
                 {teamMembers.filter((m: any) => m.role !== "OWNER").length > 0
                   ? "Ou rechercher un autre compte existant"
                   : "1. Rechercher le nouveau propriétaire"}
@@ -746,16 +746,16 @@ export default function AdminPodcastDetailsPage() {
                       value={transferSearchQuery}
                       onChange={(e) => handleSearchTransferUsers(e.target.value)}
                       placeholder="Nom, prénom, email ou téléphone..."
-                      className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl px-4 py-2.5 text-xs text-white placeholder-[#555555] focus:border-[#FFBF00] outline-none pr-9"
+                      className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-4 py-2.5 text-xs text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555] focus:border-[#FFBF00] outline-none pr-9"
                     />
                     {isSearchingTransfer ? (
-                      <Loader2 className="w-4 h-4 text-[#FFBF00] animate-spin absolute right-3 top-3" />
+                      <Loader2 className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] animate-spin absolute right-3 top-3" />
                     ) : (
-                      <Search className="w-4 h-4 text-[#757575] absolute right-3 top-3" />
+                      <Search className="w-4 h-4 text-[#6B7280] dark:text-[#757575] absolute right-3 top-3" />
                     )}
                   </div>
                   {transferSearchError && (
-                    <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-xs text-red-400">
+                    <div className="p-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-xl text-xs text-red-700 dark:text-red-400">
                       {transferSearchError}
                     </div>
                   )}
@@ -764,12 +764,12 @@ export default function AdminPodcastDetailsPage() {
                     !transferSearchError &&
                     transferSearchResults.length === 0 &&
                     transferSearchQuery.trim().length >= 2 && (
-                      <div className="p-3 bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl text-xs text-[#A0A0A0]">
+                      <div className="p-3 bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl text-xs text-[#4B5563] dark:text-[#A0A0A0]">
                         Aucun utilisateur actif trouvé pour « {transferSearchQuery.trim()} ».
                       </div>
                     )}
                   {transferSearchResults.length > 0 && (
-                    <div className="bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl max-h-44 overflow-y-auto divide-y divide-[#222222]">
+                    <div className="bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl max-h-44 overflow-y-auto divide-y divide-[#E5E7EB] dark:divide-[#222222]">
                       {transferSearchResults.map((u: any) => (
                         <button
                           key={u.id}
@@ -778,37 +778,37 @@ export default function AdminPodcastDetailsPage() {
                             setTransferTargetUser(u);
                             setTransferSearchResults([]);
                           }}
-                          className="w-full text-left p-3 hover:bg-[#1A1A1A] flex items-center justify-between gap-3 transition-colors"
+                          className="w-full text-left p-3 hover:bg-[#F3F4F6] dark:hover:bg-[#1A1A1A] flex items-center justify-between gap-3 transition-colors"
                         >
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-white truncate">
+                            <p className="text-xs font-bold text-[#0B0B0B] dark:text-white truncate">
                               {u.fullName || "Utilisateur sans nom"}
                             </p>
-                            <p className="text-[11px] text-[#757575] truncate">{u.email}</p>
+                            <p className="text-[11px] text-[#6B7280] dark:text-[#757575] truncate">{u.email}</p>
                           </div>
-                          <span className="text-xs font-bold text-[#FFBF00] shrink-0">Choisir →</span>
+                          <span className="text-xs font-bold text-[#9E6500] dark:text-[#FFBF00] shrink-0">Choisir →</span>
                         </button>
                       ))}
                     </div>
                   )}
                 </>
               ) : (
-                <div className="p-3 bg-[#1A1A1A] border border-[#FFBF00]/40 rounded-xl flex items-center justify-between gap-3">
+                <div className="p-3 bg-[#FFF7DC]/70 dark:bg-[#1A1A1A] border border-[#FFBF00]/50 dark:border-[#FFBF00]/40 rounded-xl flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-8 h-8 rounded-full bg-[#FFBF00]/20 text-[#FFBF00] flex items-center justify-center font-bold text-xs shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-[#FFF7DC] dark:bg-[#FFBF00]/20 text-[#9E6500] dark:text-[#FFBF00] flex items-center justify-center font-bold text-xs shrink-0">
                       {(transferTargetUser.fullName || transferTargetUser.email || "U").charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-white truncate">
+                      <p className="text-xs font-bold text-[#0B0B0B] dark:text-white truncate">
                         {transferTargetUser.fullName || "Sans nom"}
                       </p>
-                      <p className="text-[11px] text-[#B8B8B8] truncate">{transferTargetUser.email}</p>
+                      <p className="text-[11px] text-[#4B5563] dark:text-[#B8B8B8] truncate">{transferTargetUser.email}</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setTransferTargetUser(null)}
-                    className="text-xs text-[#757575] hover:text-red-400 font-semibold"
+                    className="text-xs text-[#6B7280] dark:text-[#757575] hover:text-red-600 dark:hover:text-red-400 font-semibold"
                   >
                     Changer
                   </button>
@@ -818,13 +818,13 @@ export default function AdminPodcastDetailsPage() {
 
             {/* Rôle des anciens propriétaires */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-[#A0A0A0] uppercase tracking-wider block">
+              <label className="text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider block">
                 Nouveau rôle des anciens propriétaires
               </label>
               <select
                 value={previousOwnerRole}
                 onChange={(e) => setPreviousOwnerRole(e.target.value as any)}
-                className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-[#FFBF00] outline-none"
+                className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-3.5 py-2.5 text-xs text-[#0B0B0B] dark:text-white focus:border-[#FFBF00] outline-none"
               >
                 <option value="ADMIN">Administrateur (recommandé)</option>
                 <option value="EDITOR">Éditeur</option>
@@ -835,9 +835,9 @@ export default function AdminPodcastDetailsPage() {
 
             {/* Récapitulatif sobre */}
             {transferTargetUser && (
-              <div className="p-3.5 bg-[#1F1B0B] border border-[#FFBF00]/30 rounded-xl text-xs text-[#D8B146]">
-                <strong className="text-[#FFBF00]">Confirmation :</strong>{" "}
-                <span className="text-white font-semibold">
+              <div className="p-3.5 bg-[#FFF7DC] dark:bg-[#1F1B0B] border border-[#FFBF00]/40 dark:border-[#FFBF00]/30 rounded-xl text-xs text-[#7A4F00] dark:text-[#D8B146]">
+                <strong className="text-[#9E6500] dark:text-[#FFBF00]">Confirmation :</strong>{" "}
+                <span className="text-[#0B0B0B] dark:text-white font-semibold">
                   {transferTargetUser.fullName || transferTargetUser.email}
                 </span>{" "}
                 deviendra propriétaire de cette émission.{" "}
@@ -854,23 +854,23 @@ export default function AdminPodcastDetailsPage() {
             )}
 
             {transferError && (
-              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-xs text-red-300">
+              <div className="p-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-xl text-xs text-red-700 dark:text-red-300">
                 {transferError}
               </div>
             )}
             {transferSuccess && (
-              <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-xs text-emerald-300">
+              <div className="p-3 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-xl text-xs text-emerald-700 dark:text-emerald-300">
                 {transferSuccess}
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#2A2A2A]">
+            <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#E5E7EB] dark:border-[#2A2A2A]">
               <Button
                 variant="ghost"
                 type="button"
                 disabled={isTransferring}
                 onClick={() => setShowTransferModal(false)}
-                className="text-xs text-[#757575] hover:text-white"
+                className="text-xs text-[#6B7280] dark:text-[#757575] hover:text-[#0B0B0B] dark:hover:text-white"
               >
                 Annuler
               </Button>
@@ -893,17 +893,17 @@ export default function AdminPodcastDetailsPage() {
       )}
 
       {showDeleteModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onClick={() => setShowDeleteModal(false)}>
-          <div className="bg-[#171717] border border-[#2A2A2A] rounded-xl p-6 w-full max-w-md shadow-2xl relative" onClick={e => e.stopPropagation()}>
-            <div className="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center mb-4">
-              <ShieldAlert className="w-6 h-6 text-red-500" />
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm" onClick={() => setShowDeleteModal(false)}>
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-6 w-full max-w-md shadow-xl dark:shadow-2xl relative" onClick={e => e.stopPropagation()}>
+            <div className="w-12 h-12 rounded-full bg-red-50 dark:bg-red-500/10 flex items-center justify-center mb-4">
+              <ShieldAlert className="w-6 h-6 text-red-600 dark:text-red-500" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-2">Supprimer définitivement ?</h3>
-            <p className="text-sm text-[#B8B8B8] mb-6">
-              Êtes-vous sûr de vouloir supprimer <span className="text-white font-bold">{podcast.name}</span> ? Cette action supprimera tous les épisodes liés et est irréversible.
+            <h3 className="text-xl font-bold text-[#0B0B0B] dark:text-white mb-2">Supprimer définitivement ?</h3>
+            <p className="text-sm text-[#4B5563] dark:text-[#B8B8B8] mb-6">
+              Êtes-vous sûr de vouloir supprimer <span className="text-[#0B0B0B] dark:text-white font-bold">{podcast.name}</span> ? Cette action supprimera tous les épisodes liés et est irréversible.
             </p>
             <div className="flex items-center justify-end gap-3">
-              <Button variant="ghost" className="text-[#B8B8B8] hover:text-white" onClick={() => setShowDeleteModal(false)} disabled={isDeleting}>Annuler</Button>
+              <Button variant="ghost" className="text-[#4B5563] dark:text-[#B8B8B8] hover:text-[#0B0B0B] dark:hover:text-white" onClick={() => setShowDeleteModal(false)} disabled={isDeleting}>Annuler</Button>
               <AdminAction permission="catalog.delete"><Button className="bg-red-500 hover:bg-red-600 text-white font-bold" onClick={handleDelete} disabled={isDeleting}>
                 {isDeleting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Trash2 className="w-4 h-4 mr-2" />}
                 Oui, supprimer
@@ -914,24 +914,24 @@ export default function AdminPodcastDetailsPage() {
       )}
 
       {successMsg && (
-        <div className="fixed top-24 right-6 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 p-4 rounded-lg flex items-start gap-3 z-50 animate-in slide-in-from-right-4">
-          <CheckCircle className="w-5 h-5 shrink-0 mt-0.5 text-emerald-400" />
+        <div className="fixed top-24 right-6 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 p-4 rounded-lg flex items-start gap-3 z-50 animate-in slide-in-from-right-4">
+          <CheckCircle className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
           <div className="flex-1">
             <p className="text-sm font-medium">{successMsg}</p>
           </div>
-          <button onClick={() => setSuccessMsg(null)} className="text-emerald-400 hover:text-white">
+          <button onClick={() => setSuccessMsg(null)} className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-white">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
       {errorMsg && (
-        <div className="fixed top-24 right-6 bg-red-500/10 border border-red-500/20 text-red-500 p-4 rounded-lg flex items-start gap-3 z-50 animate-in slide-in-from-right-4">
+        <div className="fixed top-24 right-6 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-700 dark:text-red-500 p-4 rounded-lg flex items-start gap-3 z-50 animate-in slide-in-from-right-4">
           <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="text-sm font-medium">{errorMsg}</p>
           </div>
-          <button onClick={() => setErrorMsg(null)} className="text-red-500 hover:text-white">
+          <button onClick={() => setErrorMsg(null)} className="text-red-600 dark:text-red-500 hover:text-red-900 dark:hover:text-white">
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
@@ -939,10 +939,10 @@ export default function AdminPodcastDetailsPage() {
 
       {/* Floating Save Bar for unsaved changes */}
       {hasUnsavedChanges && (
-        <div className="fixed bottom-0 left-0 right-0 md:left-64 bg-[#0B0B0B] border-t border-[#2A2A2A] p-4 z-50 flex items-center justify-between shadow-2xl animate-in slide-in-from-bottom-4">
-          <span className="text-sm font-medium text-[#B8B8B8]">Modifications non enregistrées</span>
+        <div className="fixed bottom-0 left-0 right-0 md:left-64 bg-white dark:bg-[#0B0B0B] border-t border-[#E5E7EB] dark:border-[#2A2A2A] p-4 z-50 flex items-center justify-between shadow-lg dark:shadow-2xl animate-in slide-in-from-bottom-4">
+          <span className="text-sm font-medium text-[#4B5563] dark:text-[#B8B8B8]">Modifications non enregistrées</span>
           <div className="flex items-center gap-3">
-            <Button variant="ghost" className="text-[#B8B8B8] hover:text-white" onClick={() => {
+            <Button variant="ghost" className="text-[#4B5563] dark:text-[#B8B8B8] hover:text-[#0B0B0B] dark:hover:text-white" onClick={() => {
               setEditData(buildInitialEditData(raw));
               setHasUnsavedChanges(false);
             }}>Annuler les modifications</Button>
@@ -957,13 +957,13 @@ export default function AdminPodcastDetailsPage() {
       {/* Top Header & Back Link */}
       <div className="space-y-6 mb-6">
         <div>
-          <AdminPageAccess href="/admin/podcasts"><Link href="/admin/podcasts" className="inline-flex items-center text-sm font-semibold text-[#757575] hover:text-[#FFBF00] transition-colors">
+          <AdminPageAccess href="/admin/podcasts"><Link href="/admin/podcasts" className="inline-flex items-center text-sm font-semibold text-[#6B7280] dark:text-[#757575] hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors">
             <ChevronLeft className="w-4 h-4 mr-1" /> Retour aux podcasts
           </Link></AdminPageAccess>
         </div>
 
         {/* Podcast Identity Header */}
-        <div className="bg-[#171717] border border-[#2A2A2A] rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-5">
             <input
               ref={headerCoverInputRef}
@@ -982,7 +982,7 @@ export default function AdminPodcastDetailsPage() {
                 onClick={() => headerCoverInputRef.current?.click()}
                 disabled={isUploadingHeaderCover}
                 title="Cliquer pour changer le logo de l'émission"
-                className="relative w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden border border-[#2A2A2A] hover:border-[#FFBF00] shrink-0 group transition-colors cursor-pointer"
+                className="relative w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden border border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#FFBF00] shrink-0 group transition-colors cursor-pointer"
               >
                 <img
                   src={editData.cover || podcast.cover || "/default-cover.png"}
@@ -1001,28 +1001,28 @@ export default function AdminPodcastDetailsPage() {
                 )}
               </button>
             ) : (
-              <img src={podcast.cover || "/default-cover.png"} alt={podcast.name} className="w-16 h-16 md:w-20 md:h-20 rounded-xl object-cover border border-[#2A2A2A]" />
+              <img src={podcast.cover || "/default-cover.png"} alt={podcast.name} className="w-16 h-16 md:w-20 md:h-20 rounded-xl object-cover border border-[#E5E7EB] dark:border-[#2A2A2A]" />
             )}
             <div>
               {coverFeedback && (
-                <p className="text-xs font-semibold text-emerald-400 mb-1 flex items-center gap-1">
+                <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-1 flex items-center gap-1">
                   <CheckCircle className="w-3.5 h-3.5" /> {coverFeedback}
                 </p>
               )}
               <div className="flex items-center gap-3">
-                <h1 className="text-xl md:text-2xl font-extrabold text-white">{podcast.name}</h1>
+                <h1 className="text-xl md:text-2xl font-extrabold text-[#0B0B0B] dark:text-white">{podcast.name}</h1>
                 {raw.isOfficial && (
-                  <span className="flex items-center gap-1.5 text-blue-400 text-xs font-bold bg-blue-500/10 px-2.5 py-1 rounded-md border border-blue-500/20">
+                  <span className="flex items-center gap-1.5 text-blue-700 dark:text-blue-400 text-xs font-bold bg-blue-50 dark:bg-blue-500/10 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-500/20">
                     <CheckCircle className="w-3.5 h-3.5" /> Certifié
                   </span>
                 )}
                 <StatusBadge status={podcast.status} />
               </div>
-              <p className="text-sm text-[#B8B8B8] mt-1.5 flex items-center flex-wrap gap-2">
-                <span className="text-white font-medium">{podcast.creatorName}</span>
-                <span className="text-[#555]">·</span>
+              <p className="text-sm text-[#4B5563] dark:text-[#B8B8B8] mt-1.5 flex items-center flex-wrap gap-2">
+                <span className="text-[#0B0B0B] dark:text-white font-medium">{podcast.creatorName}</span>
+                <span className="text-[#9CA3AF] dark:text-[#555]">·</span>
                 {podcast.language}
-                <span className="text-[#555]">·</span>
+                <span className="text-[#9CA3AF] dark:text-[#555]">·</span>
                 <span className="inline-flex items-center gap-1"><RssIcon className="w-3.5 h-3.5" /> {podcast.origin}</span>
               </p>
             </div>
@@ -1037,15 +1037,15 @@ export default function AdminPodcastDetailsPage() {
                   ? router.push(`/admin/podcasts/${podcast.id}/youtube`)
                   : setActiveTab("YouTube")
               }
-              className="bg-[#171717] hover:bg-[#262626] border-[#2A2A2A] text-white text-xs font-semibold"
+              className="bg-white dark:bg-[#171717] hover:bg-[#F3F4F6] dark:hover:bg-[#262626] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white text-xs font-semibold"
             >
-              <Youtube className="w-4 h-4 mr-1.5 text-red-500" />
+              <Youtube className="w-4 h-4 mr-1.5 text-red-600 dark:text-red-500" />
               {ytChannel ? "Gérer YouTube" : "YouTube"}
             </Button>
             {podcast.status === "PUBLISHED" && (
               <Link href={`/podcasts/${podcast.slug}`}>
-                <Button variant="outline" className="bg-[#171717] hover:bg-[#262626] border-[#2A2A2A] text-white hidden md:flex">
-                  Voir sur le site <ExternalLink className="w-3.5 h-3.5 ml-2 text-[#757575]" />
+                <Button variant="outline" className="bg-white dark:bg-[#171717] hover:bg-[#F3F4F6] dark:hover:bg-[#262626] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hidden md:flex">
+                  Voir sur le site <ExternalLink className="w-3.5 h-3.5 ml-2 text-[#6B7280] dark:text-[#757575]" />
                 </Button>
               </Link>
             )}
@@ -1057,7 +1057,7 @@ export default function AdminPodcastDetailsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-6 border-b border-[#2A2A2A] overflow-x-auto no-scrollbar mb-6">
+      <div className="flex items-center gap-6 border-b border-[#E5E7EB] dark:border-[#2A2A2A] overflow-x-auto no-scrollbar mb-6">
         {TABS.map((tab) => {
           const isActive = activeTab === tab;
           return (
@@ -1066,8 +1066,8 @@ export default function AdminPodcastDetailsPage() {
               onClick={() => setActiveTab(tab)}
               className={`pb-3 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
                 isActive
-                  ? "border-[#FFBF00] text-white"
-                  : "border-transparent text-[#757575] hover:text-white"
+                  ? "border-[#FFBF00] text-[#0B0B0B] dark:text-white"
+                  : "border-transparent text-[#6B7280] dark:text-[#757575] hover:text-[#0B0B0B] dark:hover:text-white"
               }`}
             >
               {tab === "Épisodes" ? `Épisodes (${podcast.episodesCount})` : tab}
@@ -1084,26 +1084,26 @@ export default function AdminPodcastDetailsPage() {
           <div className="flex flex-col lg:flex-row gap-6">
             {/* Colonne Principale (2/3) */}
             <div className="flex-1 space-y-6">
-              <div className="bg-[#171717] border border-[#2A2A2A] rounded-xl p-6">
+              <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-6">
                 <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-base font-bold text-white">Informations de l'émission</h2>
+                  <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">Informations de l'émission</h2>
                   {!isEditingInfo ? (
-                    <AdminAction permission="catalog.edit"><Button variant="outline" className="h-8 text-xs bg-[#0B0B0B] border-[#2A2A2A] text-white hover:bg-[#262626]" onClick={() => setIsEditingInfo(true)}>
+                    <AdminAction permission="catalog.edit"><Button variant="outline" className="h-8 text-xs bg-[#F8F9FA] dark:bg-[#0B0B0B] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#262626]" onClick={() => setIsEditingInfo(true)}>
                       <Edit3 className="w-3.5 h-3.5 mr-2" /> Modifier
                     </Button></AdminAction>
                   ) : (
-                    <Button variant="ghost" className="h-8 text-xs text-[#757575] hover:text-white hover:bg-transparent" onClick={() => setIsEditingInfo(false)}>
+                    <Button variant="ghost" className="h-8 text-xs text-[#6B7280] dark:text-[#757575] hover:text-[#0B0B0B] dark:hover:text-white hover:bg-transparent" onClick={() => setIsEditingInfo(false)}>
                       Annuler
                     </Button>
                   )}
                 </div>
 
                 {podcast.origin === "Flux RSS" && (
-                  <div className="mb-6 bg-[#262626]/50 border border-[#2A2A2A] rounded-lg p-3 flex items-start gap-3">
-                    <RssIcon className="w-5 h-5 text-[#FFBF00] shrink-0 mt-0.5" />
+                  <div className="mb-6 bg-[#F8F9FA] dark:bg-[#262626]/50 border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 flex items-start gap-3">
+                    <RssIcon className="w-5 h-5 text-[#9E6500] dark:text-[#FFBF00] shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-sm text-white font-medium">Synchronisé depuis le flux</p>
-                      <p className="text-xs text-[#B8B8B8] mt-1">Les métadonnées principales proviennent du flux RSS. Modifier un champ manuellement peut écraser la synchronisation.</p>
+                      <p className="text-sm text-[#0B0B0B] dark:text-white font-medium">Synchronisé depuis le flux</p>
+                      <p className="text-xs text-[#4B5563] dark:text-[#B8B8B8] mt-1">Les métadonnées principales proviennent du flux RSS. Modifier un champ manuellement peut écraser la synchronisation.</p>
                     </div>
                   </div>
                 )}
@@ -1111,12 +1111,12 @@ export default function AdminPodcastDetailsPage() {
                 {!isEditingInfo ? (
                   <div className="space-y-6">
                     <div>
-                      <p className="text-xs font-bold text-[#757575] uppercase mb-2">Logo / Pochette de l&apos;émission</p>
+                      <p className="text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Logo / Pochette de l&apos;émission</p>
                       <div className="flex flex-wrap items-center gap-4">
                         <img
                           src={editData.cover || raw.cover || "/default-cover.png"}
                           alt={raw.name || "Logo"}
-                          className="w-20 h-20 rounded-xl object-cover border border-[#2A2A2A] bg-[#0B0B0B]"
+                          className="w-20 h-20 rounded-xl object-cover border border-[#E5E7EB] dark:border-[#2A2A2A] bg-[#F3F4F6] dark:bg-[#0B0B0B]"
                         />
                         {canEdit && (
                           <div className="space-y-1.5">
@@ -1125,15 +1125,15 @@ export default function AdminPodcastDetailsPage() {
                               variant="outline"
                               disabled={isUploadingHeaderCover}
                               onClick={() => headerCoverInputRef.current?.click()}
-                              className="h-9 text-xs bg-[#0B0B0B] border-[#2A2A2A] text-white hover:border-[#FFBF00] hover:bg-[#1E1E1E]"
+                              className="h-9 text-xs bg-[#F8F9FA] dark:bg-[#0B0B0B] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:border-[#FFBF00] hover:bg-[#F3F4F6] dark:hover:bg-[#1E1E1E]"
                             >
                               {isUploadingHeaderCover ? (
-                                <><Loader2 className="w-3.5 h-3.5 mr-2 animate-spin text-[#FFBF00]" /> Envoi en cours…</>
+                                <><Loader2 className="w-3.5 h-3.5 mr-2 animate-spin text-[#9E6500] dark:text-[#FFBF00]" /> Envoi en cours…</>
                               ) : (
-                                <><UploadCloud className="w-3.5 h-3.5 mr-2 text-[#FFBF00]" /> Changer le logo</>
+                                <><UploadCloud className="w-3.5 h-3.5 mr-2 text-[#9E6500] dark:text-[#FFBF00]" /> Changer le logo</>
                               )}
                             </Button>
-                            <p className="text-[11px] text-[#757575]">
+                            <p className="text-[11px] text-[#6B7280] dark:text-[#757575]">
                               JPG, PNG ou WebP • Ou cliquez sur « Modifier » pour coller une URL ou gérer la bannière.
                             </p>
                           </div>
@@ -1141,46 +1141,46 @@ export default function AdminPodcastDetailsPage() {
                       </div>
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-[#757575] uppercase mb-1">Nom</p>
-                      <p className="text-sm text-white">{raw.name || "-"}</p>
+                      <p className="text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-1">Nom</p>
+                      <p className="text-sm text-[#0B0B0B] dark:text-white">{raw.name || "-"}</p>
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-[#757575] uppercase mb-1">Description courte</p>
-                      <p className="text-sm text-white">{raw.shortDescription || "-"}</p>
+                      <p className="text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-1">Description courte</p>
+                      <p className="text-sm text-[#0B0B0B] dark:text-white">{raw.shortDescription || "-"}</p>
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-[#757575] uppercase mb-1">Description complète</p>
-                      <p className="text-sm text-white whitespace-pre-wrap">{raw.description || "-"}</p>
+                      <p className="text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-1">Description complète</p>
+                      <p className="text-sm text-[#0B0B0B] dark:text-white whitespace-pre-wrap">{raw.description || "-"}</p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       <div>
-                        <p className="text-xs font-bold text-[#757575] uppercase mb-1.5">Langues</p>
+                        <p className="text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-1.5">Langues</p>
                         <LanguageBadges codes={podcast.languageCodes} options={languages} />
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-[#757575] uppercase mb-1">Pays</p>
-                        <p className="text-sm text-white">{raw.country?.name || raw.countryId || "-"}</p>
+                        <p className="text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-1">Pays</p>
+                        <p className="text-sm text-[#0B0B0B] dark:text-white">{raw.country?.name || raw.countryId || "-"}</p>
                       </div>
                     </div>
 
                     <div>
-                      <p className="text-xs font-bold text-[#757575] uppercase mb-2">Catégories</p>
+                      <p className="text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Catégories</p>
                       <div className="flex flex-wrap gap-2">
                         {raw.categories?.length > 0 ? raw.categories.map((c: any) => (
-                          <span key={c.categoryId} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-[#2A2A2A] text-white">
+                          <span key={c.categoryId} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-[#F3F4F6] dark:bg-[#2A2A2A] text-[#0B0B0B] dark:text-white">
                             <CategoryIcon icon={c.category?.icon} name={c.category?.name} />
                             <span>{c.category?.name || "Catégorie"}</span>
                           </span>
-                        )) : <span className="text-sm text-[#757575]">-</span>}
+                        )) : <span className="text-sm text-[#6B7280] dark:text-[#757575]">-</span>}
                       </div>
                     </div>
 
                     <div>
-                      <p className="text-xs font-bold text-[#757575] uppercase mb-1">Site officiel</p>
+                      <p className="text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-1">Site officiel</p>
                       {raw.website ? (
-                        <a href={raw.website} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-400 hover:underline">{raw.website}</a>
-                      ) : <span className="text-sm text-[#757575]">-</span>}
+                        <a href={raw.website} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 dark:text-blue-400 hover:underline">{raw.website}</a>
+                      ) : <span className="text-sm text-[#6B7280] dark:text-[#757575]">-</span>}
                     </div>
                   </div>
                 ) : (
@@ -1201,21 +1201,21 @@ export default function AdminPodcastDetailsPage() {
                       compact
                     />
                     <div>
-                      <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Nom</label>
-                      <input type="text" value={editData.name || ""} onChange={e => handleChange("name", e.target.value)} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" />
+                      <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Nom</label>
+                      <input type="text" value={editData.name || ""} onChange={e => handleChange("name", e.target.value)} className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white" />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Description courte</label>
-                      <input type="text" value={editData.shortDescription || ""} onChange={e => handleChange("shortDescription", e.target.value)} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white placeholder-[#757575]" placeholder="Une phrase résumant le podcast..." />
+                      <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Description courte</label>
+                      <input type="text" value={editData.shortDescription || ""} onChange={e => handleChange("shortDescription", e.target.value)} className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#757575]" placeholder="Une phrase résumant le podcast..." />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Description complète</label>
-                      <textarea rows={5} value={editData.description || ""} onChange={e => handleChange("description", e.target.value)} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white resize-none" />
+                      <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Description complète</label>
+                      <textarea rows={5} value={editData.description || ""} onChange={e => handleChange("description", e.target.value)} className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white resize-none" />
                     </div>
 
                     <div className="space-y-5">
                       <div>
-                        <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Langues de l&apos;émission</label>
+                        <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Langues de l&apos;émission</label>
                         <LanguageMultiSelect
                           value={editData.languages || []}
                           options={languages}
@@ -1223,8 +1223,8 @@ export default function AdminPodcastDetailsPage() {
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Pays</label>
-                        <select value={editData.countryId || ""} onChange={e => handleChange("countryId", e.target.value)} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white appearance-none">
+                        <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Pays</label>
+                        <select value={editData.countryId || ""} onChange={e => handleChange("countryId", e.target.value)} className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white appearance-none">
                           <option value="">Sélectionner...</option>
                           {countries?.map((c: any) => (
                             <option key={c.id} value={c.id}>{c.name}</option>
@@ -1234,7 +1234,7 @@ export default function AdminPodcastDetailsPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#757575] uppercase mb-3">Catégories</label>
+                      <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-3">Catégories</label>
                       <div className="flex flex-wrap gap-3">
                         {categories?.map((c: any) => {
                           const isSelected = editData.categoryIds?.includes(c.id);
@@ -1245,8 +1245,8 @@ export default function AdminPodcastDetailsPage() {
                               onClick={() => handleCategoryToggle(c.id)}
                               className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-sm font-medium transition-colors ${
                                 isSelected
-                                  ? "bg-[#FFBF00]/10 border-[#FFBF00] text-[#FFBF00]"
-                                  : "bg-[#0B0B0B] border-[#2A2A2A] text-white hover:border-[#757575]"
+                                  ? "bg-[#FFF7DC] dark:bg-[#FFBF00]/10 border-[#FFBF00] text-[#9E6500] dark:text-[#FFBF00]"
+                                  : "bg-[#F8F9FA] dark:bg-[#0B0B0B] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:border-[#D1D5DB] dark:hover:border-[#757575]"
                               }`}
                             >
                               <CategoryIcon icon={c.icon} name={c.name} />
@@ -1258,13 +1258,13 @@ export default function AdminPodcastDetailsPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Site officiel</label>
-                      <input type="text" value={editData.website || ""} onChange={e => handleChange("website", e.target.value)} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" placeholder="https://..." />
+                      <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Site officiel</label>
+                      <input type="text" value={editData.website || ""} onChange={e => handleChange("website", e.target.value)} className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white" placeholder="https://..." />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Statut</label>
-                      <select value={editData.status || ""} onChange={e => handleChange("status", e.target.value)} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white appearance-none">
+                      <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Statut</label>
+                      <select value={editData.status || ""} onChange={e => handleChange("status", e.target.value)} className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white appearance-none">
                         <option value="DRAFT">Brouillon</option>
                         <option value="PENDING">En attente (Pending)</option>
                         <option value="PUBLISHED">Publié</option>
@@ -1272,11 +1272,11 @@ export default function AdminPodcastDetailsPage() {
                       </select>
                     </div>
 
-                    <div className="pt-4 border-t border-[#2A2A2A] flex items-center justify-end gap-3">
+                    <div className="pt-4 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-end gap-3">
                       <Button
                         type="button"
                         variant="ghost"
-                        className="text-xs text-[#888888] hover:text-white"
+                        className="text-xs text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white"
                         onClick={() => {
                           setEditData(buildInitialEditData(raw));
                           setHasUnsavedChanges(false);
@@ -1304,24 +1304,24 @@ export default function AdminPodcastDetailsPage() {
 
             {/* Colonne Secondaire (1/3) */}
             <div className="w-full lg:w-80 space-y-6">
-              <div className="bg-[#171717] border border-[#2A2A2A] rounded-xl p-6 space-y-6">
-                <h2 className="text-base font-bold text-white">Publication</h2>
+              <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-6 space-y-6">
+                <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">Publication</h2>
                 <div className="space-y-4">
                   <div>
-                    <p className="text-xs font-bold text-[#757575] uppercase mb-1">Statut</p>
-                    <p className="text-sm font-medium text-white">{podcast.status}</p>
+                    <p className="text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-1">Statut</p>
+                    <p className="text-sm font-medium text-[#0B0B0B] dark:text-white">{podcast.status}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#757575] uppercase mb-1">Visibilité</p>
-                    <p className="text-sm font-medium text-white">{podcast.visibility}</p>
+                    <p className="text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-1">Visibilité</p>
+                    <p className="text-sm font-medium text-[#0B0B0B] dark:text-white">{podcast.visibility}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#757575] uppercase mb-1">Créé le</p>
-                    <p className="text-sm font-medium text-white">{podcast.publishedAt}</p>
+                    <p className="text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-1">Créé le</p>
+                    <p className="text-sm font-medium text-[#0B0B0B] dark:text-white">{podcast.publishedAt}</p>
                   </div>
                 </div>
                 {podcast.status === "DRAFT" && (
-                  <div className="pt-4 mt-4 border-t border-[#2A2A2A]">
+                  <div className="pt-4 mt-4 border-t border-[#E5E7EB] dark:border-[#2A2A2A]">
                     <AdminAction permission="catalog.edit"><Button onClick={handlePublish} disabled={isSaving} className="w-full bg-green-600 hover:bg-green-700 text-white font-bold">
                       {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
                       Publier le podcast
@@ -1337,11 +1337,11 @@ export default function AdminPodcastDetailsPage() {
         {/* ONGLET: PARAMÈTRES */}
         {activeTab === "Paramètres" && (
           <div className="max-w-3xl space-y-8">
-            <div className="bg-[#171717] border border-[#2A2A2A] rounded-xl p-6">
+            <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
-                  <h2 className="text-base font-bold text-white">Propriété & Accès Studio</h2>
-                  <p className="text-sm text-[#757575] mt-0.5">
+                  <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">Propriété & Accès Studio</h2>
+                  <p className="text-sm text-[#6B7280] dark:text-[#757575] mt-0.5">
                     Gérez le propriétaire utilisateur (accès Studio), l&apos;organisation associée et le statut de réclamation.
                   </p>
                 </div>
@@ -1350,7 +1350,7 @@ export default function AdminPodcastDetailsPage() {
                     type="button"
                     variant="outline"
                     onClick={openTransferModal}
-                    className="bg-[#0B0B0B] border-[#FFBF00]/40 text-[#FFBF00] hover:bg-[#FFBF00]/10 hover:text-[#FFBF00] text-xs font-bold h-9 px-3.5 shrink-0"
+                    className="bg-[#FFF7DC] dark:bg-[#0B0B0B] border-[#FFBF00]/60 dark:border-[#FFBF00]/40 text-[#9E6500] dark:text-[#FFBF00] hover:bg-[#FFBF00]/20 dark:hover:bg-[#FFBF00]/10 hover:text-[#7A4F00] dark:hover:text-[#FFBF00] text-xs font-bold h-9 px-3.5 shrink-0"
                   >
                     <ArrowRightLeft className="w-3.5 h-3.5 mr-2" />
                     Transférer la propriété
@@ -1360,24 +1360,24 @@ export default function AdminPodcastDetailsPage() {
 
               <div className="space-y-6">
                 {/* Propriétaire(s) utilisateur(s) actuel(s) */}
-                <div className="p-4 rounded-xl bg-[#0B0B0B] border border-[#2A2A2A] space-y-3">
+                <div className="p-4 rounded-xl bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <label className="text-xs font-bold text-[#757575] uppercase flex items-center gap-1.5">
-                      <Crown className="w-3.5 h-3.5 text-[#FFBF00]" />
+                    <label className="text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase flex items-center gap-1.5">
+                      <Crown className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
                       Propriétaire(s) de l&apos;émission (Studio)
                     </label>
                     <button
                       type="button"
                       onClick={() => setActiveTab("Équipe")}
-                      className="text-xs font-semibold text-[#FFBF00] hover:underline"
+                      className="text-xs font-semibold text-[#9E6500] dark:text-[#FFBF00] hover:underline"
                     >
                       Gérer l&apos;équipe →
                     </button>
                   </div>
                   {isLoadingTeam ? (
-                    <p className="text-xs text-[#757575]">Chargement…</p>
+                    <p className="text-xs text-[#6B7280] dark:text-[#757575]">Chargement…</p>
                   ) : currentOwners.length === 0 ? (
-                    <p className="text-xs text-[#A0A0A0]">
+                    <p className="text-xs text-[#4B5563] dark:text-[#A0A0A0]">
                       Aucun propriétaire utilisateur assigné. Utilisez « Transférer la propriété » ou l&apos;onglet Équipe pour en désigner un.
                     </p>
                   ) : (
@@ -1385,12 +1385,12 @@ export default function AdminPodcastDetailsPage() {
                       {currentOwners.map((owner: any) => (
                         <div
                           key={owner.userId}
-                          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#171717] border border-[#2A2A2A] text-xs"
+                          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] text-xs"
                         >
-                          <span className="font-bold text-white">
+                          <span className="font-bold text-[#0B0B0B] dark:text-white">
                             {owner.user?.fullName || "Utilisateur"}
                           </span>
-                          <span className="text-[#757575]">{owner.user?.email}</span>
+                          <span className="text-[#6B7280] dark:text-[#757575]">{owner.user?.email}</span>
                         </div>
                       ))}
                     </div>
@@ -1398,31 +1398,31 @@ export default function AdminPodcastDetailsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Organisation associée</label>
-                  <select value={editData.organizationId || ""} onChange={e => handleChange("organizationId", e.target.value)} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white appearance-none">
+                  <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Organisation associée</label>
+                  <select value={editData.organizationId || ""} onChange={e => handleChange("organizationId", e.target.value)} className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white appearance-none">
                     <option value="">Aucune organisation assignée</option>
                     {organizations?.map((o: any) => (
                       <option key={o.id} value={o.id}>{o.name}</option>
                     ))}
                   </select>
-                  <p className="text-xs text-[#757575] mt-1.5">L&apos;organisation qui regroupe et monétise ce podcast dans le catalogue.</p>
+                  <p className="text-xs text-[#6B7280] dark:text-[#757575] mt-1.5">L&apos;organisation qui regroupe et monétise ce podcast dans le catalogue.</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Statut de réclamation</label>
-                    <select value={editData.ownershipStatus || "UNCLAIMED"} onChange={e => handleChange("ownershipStatus", e.target.value)} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white appearance-none">
+                    <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Statut de réclamation</label>
+                    <select value={editData.ownershipStatus || "UNCLAIMED"} onChange={e => handleChange("ownershipStatus", e.target.value)} className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white appearance-none">
                       <option value="UNCLAIMED">Non réclamé</option>
                       <option value="CLAIM_PENDING">Réclamation en cours</option>
                       <option value="CLAIMED">Réclamé</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Certification</label>
-                    <div className="flex items-center h-[46px] px-3 bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg">
+                    <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Certification</label>
+                    <div className="flex items-center h-[46px] px-3 bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg">
                       <label className="flex items-center gap-3 cursor-pointer">
-                        <input type="checkbox" checked={editData.isOfficial ?? false} onChange={e => handleChange("isOfficial", e.target.checked as any)} className="w-4 h-4 rounded border-[#2A2A2A] bg-[#171717] text-[#FFBF00] focus:ring-[#FFBF00] focus:ring-offset-[#0B0B0B]" />
-                        <span className="text-sm text-white">Certifié</span>
+                        <input type="checkbox" checked={editData.isOfficial ?? false} onChange={e => handleChange("isOfficial", e.target.checked as any)} className="w-4 h-4 rounded border-[#E5E7EB] dark:border-[#2A2A2A] bg-white dark:bg-[#171717] text-[#FFBF00] focus:ring-[#FFBF00] focus:ring-offset-white dark:focus:ring-offset-[#0B0B0B]" />
+                        <span className="text-sm text-[#0B0B0B] dark:text-white">Certifié</span>
                       </label>
                     </div>
                   </div>
@@ -1430,24 +1430,24 @@ export default function AdminPodcastDetailsPage() {
               </div>
             </div>
 
-            <div className="bg-[#171717] border border-[#2A2A2A] rounded-xl p-6">
-              <h2 className="text-base font-bold text-white mb-2">Redirection (301)</h2>
-              <p className="text-sm text-[#757575] mb-6">Redirigez temporairement ou définitivement le trafic de ce podcast vers une autre URL.</p>
+            <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-6">
+              <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white mb-2">Redirection (301)</h2>
+              <p className="text-sm text-[#6B7280] dark:text-[#757575] mb-6">Redirigez temporairement ou définitivement le trafic de ce podcast vers une autre URL.</p>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#757575] uppercase mb-2">URL de redirection (Optionnel)</label>
-                  <input type="text" value={editData.redirectUrl || ""} onChange={e => handleChange("redirectUrl", e.target.value)} placeholder="https://..." className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" />
-                  <p className="text-xs text-[#757575] mt-1.5">Laissez vide si vous ne souhaitez pas rediriger ce podcast.</p>
+                  <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">URL de redirection (Optionnel)</label>
+                  <input type="text" value={editData.redirectUrl || ""} onChange={e => handleChange("redirectUrl", e.target.value)} placeholder="https://..." className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white" />
+                  <p className="text-xs text-[#6B7280] dark:text-[#757575] mt-1.5">Laissez vide si vous ne souhaitez pas rediriger ce podcast.</p>
                 </div>
               </div>
             </div>
 
             {/* Danger Zone */}
-            <div className="bg-[#1A0B0B] border border-[#3A1010] rounded-xl p-6">
-              <h2 className="text-base font-bold text-red-500 mb-2">Zone de danger</h2>
-              <p className="text-xs text-[#B8B8B8] mb-4">La suppression définitive retirera ce podcast et tous ses épisodes de la base de données. Cette action est irréversible.</p>
-              <AdminAction permission="catalog.delete"><Button variant="destructive" className="bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500 hover:text-white transition-colors" onClick={() => setShowDeleteModal(true)}>
+            <div className="bg-red-50 dark:bg-[#1A0B0B] border border-red-200 dark:border-[#3A1010] rounded-xl p-6">
+              <h2 className="text-base font-bold text-red-700 dark:text-red-500 mb-2">Zone de danger</h2>
+              <p className="text-xs text-red-700/80 dark:text-[#B8B8B8] mb-4">La suppression définitive retirera ce podcast et tous ses épisodes de la base de données. Cette action est irréversible.</p>
+              <AdminAction permission="catalog.delete"><Button variant="destructive" className="bg-red-100 dark:bg-red-500/10 text-red-700 dark:text-red-500 border border-red-300 dark:border-red-500/20 hover:bg-red-600 dark:hover:bg-red-500 hover:text-white transition-colors" onClick={() => setShowDeleteModal(true)}>
                 <Trash2 className="w-4 h-4 mr-2" /> Supprimer définitivement
               </Button></AdminAction>
             </div>
@@ -1459,34 +1459,34 @@ export default function AdminPodcastDetailsPage() {
           <div className="space-y-6 relative">
 
             {showNewEpisodeModal && (
-              <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onClick={() => setShowNewEpisodeModal(false)}>
-                <form className="bg-[#171717] border border-[#2A2A2A] rounded-xl p-6 w-full max-w-md shadow-2xl relative" onClick={e => e.stopPropagation()} onSubmit={handleCreateEpisode}>
-                  <h3 className="text-xl font-bold text-white mb-2">Nouvel épisode</h3>
-                  <p className="text-sm text-[#B8B8B8] mb-6">
+              <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm" onClick={() => setShowNewEpisodeModal(false)}>
+                <form className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-6 w-full max-w-md shadow-xl dark:shadow-2xl relative" onClick={e => e.stopPropagation()} onSubmit={handleCreateEpisode}>
+                  <h3 className="text-xl font-bold text-[#0B0B0B] dark:text-white mb-2">Nouvel épisode</h3>
+                  <p className="text-sm text-[#4B5563] dark:text-[#B8B8B8] mb-6">
                     Saisissez un lien YouTube ou Spotify pour importer automatiquement les informations.
                   </p>
 
                   <div className="mb-4">
-                    <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Lien (optionnel)</label>
+                    <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Lien (optionnel)</label>
                     <div className="flex items-center gap-2">
-                      <input type="text" value={newEpisodeUrl} onChange={e => setNewEpisodeUrl(e.target.value)} placeholder="https://youtube.com/watch?v=..." className="flex-1 bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" />
-                      <AdminAction permission="catalog.edit"><Button type="button" variant="outline" onClick={handleFetchPreview} disabled={!newEpisodeUrl || isFetchingPreview} className="border-[#2A2A2A] text-white hover:bg-[#2A2A2A]">
+                      <input type="text" value={newEpisodeUrl} onChange={e => setNewEpisodeUrl(e.target.value)} placeholder="https://youtube.com/watch?v=..." className="flex-1 bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white" />
+                      <AdminAction permission="catalog.edit"><Button type="button" variant="outline" onClick={handleFetchPreview} disabled={!newEpisodeUrl || isFetchingPreview} className="border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#2A2A2A]">
                         {isFetchingPreview ? <Loader2 className="w-4 h-4 animate-spin" /> : "Importer"}
                       </Button></AdminAction>
                     </div>
                   </div>
 
                   <div className="mb-4">
-                    <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Titre de l'épisode *</label>
-                    <input type="text" autoFocus value={newEpisodeTitle} onChange={e => setNewEpisodeTitle(e.target.value)} placeholder="Épisode 1 : Le commencement..." className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" />
+                    <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Titre de l'épisode *</label>
+                    <input type="text" autoFocus value={newEpisodeTitle} onChange={e => setNewEpisodeTitle(e.target.value)} placeholder="Épisode 1 : Le commencement..." className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white" />
                   </div>
 
                   <div className="mb-6">
-                    <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Description (optionnelle)</label>
-                    <textarea value={newEpisodeDescription} onChange={e => setNewEpisodeDescription(e.target.value)} placeholder="Quelques mots sur cet épisode..." className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white h-24 resize-none" />
+                    <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Description (optionnelle)</label>
+                    <textarea value={newEpisodeDescription} onChange={e => setNewEpisodeDescription(e.target.value)} placeholder="Quelques mots sur cet épisode..." className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white h-24 resize-none" />
                   </div>
                   <div className="flex items-center justify-end gap-3">
-                    <Button type="button" variant="ghost" className="text-[#B8B8B8] hover:text-white" onClick={() => { setShowNewEpisodeModal(false); setNewEpisodeUrl(""); setNewEpisodeTitle(""); setNewEpisodeDescription(""); }} disabled={isCreatingEpisode}>Annuler</Button>
+                    <Button type="button" variant="ghost" className="text-[#4B5563] dark:text-[#B8B8B8] hover:text-[#0B0B0B] dark:hover:text-white" onClick={() => { setShowNewEpisodeModal(false); setNewEpisodeUrl(""); setNewEpisodeTitle(""); setNewEpisodeDescription(""); }} disabled={isCreatingEpisode}>Annuler</Button>
                     <Button type="submit" className="bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold" disabled={isCreatingEpisode || !newEpisodeTitle.trim()}>
                       Créer l'épisode
                       {isCreatingEpisode ? <Loader2 className="w-4 h-4 animate-spin ml-2" /> : <Plus className="w-4 h-4 ml-2" />}
@@ -1498,8 +1498,8 @@ export default function AdminPodcastDetailsPage() {
 
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-white">Épisodes du podcast</h2>
-                <p className="text-sm text-[#757575]">Gérez la liste de tous les épisodes de cette émission.</p>
+                <h2 className="text-lg font-bold text-[#0B0B0B] dark:text-white">Épisodes du podcast</h2>
+                <p className="text-sm text-[#6B7280] dark:text-[#757575]">Gérez la liste de tous les épisodes de cette émission.</p>
               </div>
               <div className="flex gap-2">
                   {episodes?.some((ep: any) => ep.status === "DRAFT") && (
@@ -1518,21 +1518,21 @@ export default function AdminPodcastDetailsPage() {
                 </div>
             </div>
 
-            <div className="bg-[#171717] border border-[#2A2A2A] rounded-xl overflow-hidden">
+            <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl overflow-hidden">
               {!episodes ? (
-                <div className="p-12 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-[#757575]" /></div>
+                <div className="p-12 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-[#6B7280] dark:text-[#757575]" /></div>
               ) : episodes.length === 0 ? (
                 <div className="p-12 flex flex-col items-center text-center">
-                  <div className="w-12 h-12 bg-[#2A2A2A] rounded-full flex items-center justify-center mb-4">
-                    <Headphones className="w-6 h-6 text-[#757575]" />
+                  <div className="w-12 h-12 bg-[#F3F4F6] dark:bg-[#2A2A2A] rounded-full flex items-center justify-center mb-4">
+                    <Headphones className="w-6 h-6 text-[#6B7280] dark:text-[#757575]" />
                   </div>
-                  <h3 className="text-white font-bold mb-1">Aucun épisode</h3>
-                  <p className="text-sm text-[#757575]">Ce podcast ne contient pas encore d'épisode.</p>
+                  <h3 className="text-[#0B0B0B] dark:text-white font-bold mb-1">Aucun épisode</h3>
+                  <p className="text-sm text-[#6B7280] dark:text-[#757575]">Ce podcast ne contient pas encore d'épisode.</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm text-white">
-                    <thead className="bg-[#0B0B0B] text-xs uppercase text-[#757575] font-semibold border-b border-[#2A2A2A]">
+                  <table className="w-full text-left text-sm text-[#0B0B0B] dark:text-white">
+                    <thead className="bg-[#F8F9FA] dark:bg-[#0B0B0B] text-xs uppercase text-[#6B7280] dark:text-[#757575] font-semibold border-b border-[#E5E7EB] dark:border-[#2A2A2A]">
                       <tr>
                         <th className="px-6 py-4">Épisode</th>
                         <th className="px-6 py-4">Statut</th>
@@ -1541,41 +1541,41 @@ export default function AdminPodcastDetailsPage() {
                         <th className="px-6 py-4 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#2A2A2A]">
+                    <tbody className="divide-y divide-[#E5E7EB] dark:divide-[#2A2A2A]">
                       {episodes.map((ep: any) => (
-                        <tr key={ep.id} className="hover:bg-[#2A2A2A]/30 transition-colors group">
+                        <tr key={ep.id} className="hover:bg-[#F3F4F6] dark:hover:bg-[#2A2A2A]/30 transition-colors group">
                           <td className="px-6 py-4 w-full max-w-[200px] sm:max-w-[300px] lg:max-w-[500px]">
                             <div className="flex items-center gap-4">
-                              <img src={ep.cover || podcast.cover} alt={ep.title} className="w-12 h-12 rounded-lg object-cover border border-[#2A2A2A]" />
+                              <img src={ep.cover || podcast.cover} alt={ep.title} className="w-12 h-12 rounded-lg object-cover border border-[#E5E7EB] dark:border-[#2A2A2A]" />
                               <div>
-                                <p className="font-bold line-clamp-1">{ep.title}</p>
-                                <p className="text-xs text-[#757575] line-clamp-1">{ep.description}</p>
+                                <p className="font-bold line-clamp-1 text-[#0B0B0B] dark:text-white">{ep.title}</p>
+                                <p className="text-xs text-[#6B7280] dark:text-[#757575] line-clamp-1">{ep.description}</p>
                               </div>
                             </div>
                           </td>
                           <td className="px-6 py-4">
                             {ep.status === "PUBLISHED" ? (
-                              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">Publié</span>
+                              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-500 border border-emerald-200 dark:border-emerald-500/20">Publié</span>
                             ) : ep.status === "DRAFT" ? (
-                              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-semibold bg-[#2A2A2A] text-[#B8B8B8] border border-[#3A3A3A]">Brouillon</span>
+                              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-semibold bg-[#F3F4F6] dark:bg-[#2A2A2A] text-[#4B5563] dark:text-[#B8B8B8] border border-[#E5E7EB] dark:border-[#3A3A3A]">Brouillon</span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-semibold bg-amber-500/10 text-amber-500 border border-amber-500/20">{ep.status}</span>
+                              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-semibold bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-500 border border-amber-200 dark:border-amber-500/20">{ep.status}</span>
                             )}
                           </td>
-                          <td className="px-6 py-4 text-[#B8B8B8]">
+                          <td className="px-6 py-4 text-[#4B5563] dark:text-[#B8B8B8]">
                             {ep.duration ? `${Math.floor(ep.duration / 60)} min` : "-"}
                           </td>
-                          <td className="px-6 py-4 text-[#B8B8B8]">
+                          <td className="px-6 py-4 text-[#4B5563] dark:text-[#B8B8B8]">
                             {ep.publishedAt ? new Date(ep.publishedAt).toLocaleDateString('fr-FR') : "-"}
                           </td>
                           <td className="px-6 py-4 text-right">
                             <div className="flex items-center justify-end gap-2 transition-opacity">
                               <AdminPageAccess href={`/admin/episodes/${ep.slug || ep.id}`}><Link href={`/admin/episodes/${ep.slug || ep.id}`}>
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-[#757575] hover:text-white hover:bg-[#2A2A2A]">
+                                <Button variant="ghost" size="icon" className="h-8 w-8 text-[#6B7280] dark:text-[#757575] hover:text-[#0B0B0B] dark:hover:text-white hover:bg-[#E5E7EB] dark:hover:bg-[#2A2A2A]">
                                   <Edit3 className="w-4 h-4" />
                                 </Button>
                               </Link></AdminPageAccess>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:text-red-400 hover:bg-red-500/10">
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-red-600 dark:text-red-500 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10">
                                 <Trash2 className="w-4 h-4" />
                               </Button>
                             </div>
@@ -1593,19 +1593,19 @@ export default function AdminPodcastDetailsPage() {
         {/* ONGLET: SOURCES RSS (ÉCRAN 12 — GESTION DU RSS) */}
         {activeTab === "Sources RSS" && (
           <div className="space-y-6 max-w-4xl animate-in fade-in">
-            <div className="bg-[#171717] border border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2A2A2A] pb-5">
+            <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-5">
                 <div>
-                  <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                    <RssIcon className="w-5 h-5 text-[#FFBF00]" />
+                  <h2 className="text-lg font-bold text-[#0B0B0B] dark:text-white flex items-center gap-2">
+                    <RssIcon className="w-5 h-5 text-[#9E6500] dark:text-[#FFBF00]" />
                     Gestion de la Source RSS
                   </h2>
-                  <p className="text-xs text-[#888888] mt-1">
+                  <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-1">
                     Supervisez la synchronisation continue avec le serveur d'hébergement distant du podcast.
                   </p>
                 </div>
                 {raw.rssFeed && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-green-500/10 text-green-400 border border-green-500/20">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-green-500/10 text-emerald-700 dark:text-green-400 border border-emerald-200 dark:border-green-500/20">
                     <CheckCircle className="w-3.5 h-3.5" /> Flux Actif & Synchronisé
                   </span>
                 )}
@@ -1614,13 +1614,13 @@ export default function AdminPodcastDetailsPage() {
               {raw.rssFeed ? (
                 <div className="space-y-6">
                   {/* Adresse et état de connexion */}
-                  <div className="bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-5 space-y-4">
+                  <div className="bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-5 space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-[#757575] uppercase tracking-wider">
+                        <label className="text-[10px] font-bold text-[#6B7280] dark:text-[#757575] uppercase tracking-wider">
                           Adresse URL du flux RSS
                         </label>
-                        <p className="text-sm font-bold text-white font-mono break-all">
+                        <p className="text-sm font-bold text-[#0B0B0B] dark:text-white font-mono break-all">
                           {raw.rssFeed.url}
                         </p>
                       </div>
@@ -1632,7 +1632,7 @@ export default function AdminPodcastDetailsPage() {
                             navigator.clipboard.writeText(raw.rssFeed.url);
                             alert("URL copiée dans le presse-papier !");
                           }}
-                          className="h-8 text-xs bg-[#171717] border-[#2A2A2A] hover:bg-[#262626] text-white"
+                          className="h-8 text-xs bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] hover:bg-[#F3F4F6] dark:hover:bg-[#262626] text-[#0B0B0B] dark:text-white"
                         >
                           <Copy className="w-3.5 h-3.5 mr-1" /> Copier
                         </Button>
@@ -1640,33 +1640,33 @@ export default function AdminPodcastDetailsPage() {
                           size="sm"
                           variant="outline"
                           onClick={() => window.open(raw.rssFeed.url, '_blank')}
-                          className="h-8 text-xs bg-[#171717] border-[#2A2A2A] hover:bg-[#262626] text-white"
+                          className="h-8 text-xs bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] hover:bg-[#F3F4F6] dark:hover:bg-[#262626] text-[#0B0B0B] dark:text-white"
                         >
                           <ExternalLink className="w-3.5 h-3.5 mr-1" /> Ouvrir
                         </Button>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-[#2A2A2A]/60 text-xs">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-[#E5E7EB] dark:border-[#2A2A2A]/60 text-xs">
                       <div>
-                        <span className="text-[#757575] block text-[11px]">Dernière synchro réussie</span>
-                        <span className="font-semibold text-white">
+                        <span className="text-[#6B7280] dark:text-[#757575] block text-[11px]">Dernière synchro réussie</span>
+                        <span className="font-semibold text-[#0B0B0B] dark:text-white">
                           {raw.rssFeed.lastSyncAt ? new Date(raw.rssFeed.lastSyncAt).toLocaleString('fr-FR') : "Jamais"}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#757575] block text-[11px]">Épisodes importés</span>
-                        <span className="font-semibold text-[#FFBF00]">
+                        <span className="text-[#6B7280] dark:text-[#757575] block text-[11px]">Épisodes importés</span>
+                        <span className="font-semibold text-[#9E6500] dark:text-[#FFBF00]">
                           {raw.episodes?.length || raw._count?.episodes || 0} épisode(s)
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#757575] block text-[11px]">Fréquence de scrutation</span>
-                        <span className="font-semibold text-white">Toutes les 30 min</span>
+                        <span className="text-[#6B7280] dark:text-[#757575] block text-[11px]">Fréquence de scrutation</span>
+                        <span className="font-semibold text-[#0B0B0B] dark:text-white">Toutes les 30 min</span>
                       </div>
                       <div>
-                        <span className="text-[#757575] block text-[11px]">Statut des nouveaux épisodes</span>
-                        <span className="font-semibold text-white">Brouillon</span>
+                        <span className="text-[#6B7280] dark:text-[#757575] block text-[11px]">Statut des nouveaux épisodes</span>
+                        <span className="font-semibold text-[#0B0B0B] dark:text-white">Brouillon</span>
                       </div>
                     </div>
                   </div>
@@ -1684,21 +1684,21 @@ export default function AdminPodcastDetailsPage() {
                     </Button></AdminAction>
                     <AdminAction permission="catalog.edit"><Button
                       variant="outline"
-                      className="bg-[#0B0B0B] border-[#2A2A2A] hover:bg-[#222222] text-white text-xs h-9"
+                      className="bg-[#F8F9FA] dark:bg-[#0B0B0B] border-[#E5E7EB] dark:border-[#2A2A2A] hover:bg-[#F3F4F6] dark:hover:bg-[#222222] text-[#0B0B0B] dark:text-white text-xs h-9"
                       onClick={() => alert("Modification des réglages de scrutation et publication automatique.")}
                     >
                       Modifier les réglages
                     </Button></AdminAction>
                     <AdminAction permission="catalog.edit"><Button
                       variant="outline"
-                      className="bg-[#0B0B0B] border-[#2A2A2A] hover:bg-[#222222] text-amber-400 text-xs h-9"
+                      className="bg-[#F8F9FA] dark:bg-[#0B0B0B] border-[#E5E7EB] dark:border-[#2A2A2A] hover:bg-amber-50 dark:hover:bg-[#222222] text-amber-700 dark:text-amber-400 text-xs h-9"
                       onClick={() => alert("La synchronisation automatique a été suspendue.")}
                     >
                       <PauseCircle className="w-3.5 h-3.5 mr-1.5" /> Suspendre la synchronisation
                     </Button></AdminAction>
                     <AdminAction permission="catalog.edit"><Button
                       variant="outline"
-                      className="bg-[#0B0B0B] border-red-500/20 hover:bg-red-500/10 text-red-400 text-xs h-9"
+                      className="bg-red-50 dark:bg-[#0B0B0B] border-red-200 dark:border-red-500/20 hover:bg-red-100 dark:hover:bg-red-500/10 text-red-700 dark:text-red-400 text-xs h-9"
                       onClick={async () => {
                         if (confirm("Déconnecter le flux conserve tous les épisodes déjà importés sur Bamako Podcast, mais arrêtera définitivement leur mise à jour automatique. Voulez-vous continuer ?")) {
                           alert("Flux RSS déconnecté avec succès.");
@@ -1710,8 +1710,8 @@ export default function AdminPodcastDetailsPage() {
                   </div>
 
                   {/* Avertissement explicite sur la déconnexion */}
-                  <div className="p-4 bg-[#141414] border border-[#2A2A2A] rounded-xl flex items-start gap-3 text-xs text-[#888888]">
-                    <Info className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
+                  <div className="p-4 bg-[#F8F9FA] dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl flex items-start gap-3 text-xs text-[#4B5563] dark:text-[#888888]">
+                    <Info className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] shrink-0 mt-0.5" />
                     <span>
                       <strong>Règle de découplage :</strong> Déconnecter le flux conserve l'ensemble des épisodes déjà importés dans le catalogue de Bamako Podcast. Seule la récupération des futures sorties et les mises à jour distantes seront interrompues.
                     </span>
@@ -1719,49 +1719,49 @@ export default function AdminPodcastDetailsPage() {
 
                   {/* Historique des synchronisations */}
                   <div className="space-y-3 pt-2">
-                    <h3 className="text-xs font-bold text-[#888888] uppercase tracking-wider">
+                    <h3 className="text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider">
                       Historique récent des synchronisations
                     </h3>
-                    <div className="border border-[#2A2A2A] rounded-xl overflow-hidden divide-y divide-[#2A2A2A] bg-[#0B0B0B] text-xs">
+                    <div className="border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl overflow-hidden divide-y divide-[#E5E7EB] dark:divide-[#2A2A2A] bg-[#F8F9FA] dark:bg-[#0B0B0B] text-xs">
                       <div className="p-3.5 flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <CheckCircle className="w-4 h-4 text-green-400 shrink-0" />
+                          <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-green-400 shrink-0" />
                           <div>
-                            <span className="font-semibold text-white">Synchronisation automatique périodique</span>
-                            <span className="text-[#757575] block text-[11px] mt-0.5">Aucun nouvel épisode détecté</span>
+                            <span className="font-semibold text-[#0B0B0B] dark:text-white">Synchronisation automatique périodique</span>
+                            <span className="text-[#6B7280] dark:text-[#757575] block text-[11px] mt-0.5">Aucun nouvel épisode détecté</span>
                           </div>
                         </div>
-                        <span className="text-[#888888]">{raw.rssFeed.lastSyncAt ? new Date(raw.rssFeed.lastSyncAt).toLocaleString('fr-FR') : "Récemment"}</span>
+                        <span className="text-[#6B7280] dark:text-[#888888]">{raw.rssFeed.lastSyncAt ? new Date(raw.rssFeed.lastSyncAt).toLocaleString('fr-FR') : "Récemment"}</span>
                       </div>
                       <div className="p-3.5 flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <CheckCircle className="w-4 h-4 text-green-400 shrink-0" />
+                          <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-green-400 shrink-0" />
                           <div>
-                            <span className="font-semibold text-white">Import initial du flux RSS</span>
-                            <span className="text-[#757575] block text-[11px] mt-0.5">{raw.episodes?.length || 4} épisode(s) ajoutés en brouillon</span>
+                            <span className="font-semibold text-[#0B0B0B] dark:text-white">Import initial du flux RSS</span>
+                            <span className="text-[#6B7280] dark:text-[#757575] block text-[11px] mt-0.5">{raw.episodes?.length || 4} épisode(s) ajoutés en brouillon</span>
                           </div>
                         </div>
-                        <span className="text-[#888888]">{new Date(raw.createdAt).toLocaleDateString('fr-FR')}</span>
+                        <span className="text-[#6B7280] dark:text-[#888888]">{new Date(raw.createdAt).toLocaleDateString('fr-FR')}</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Règle de surcharge locale sur les épisodes */}
-                  <div className="p-4 bg-[#141414] border border-[#2A2A2A] rounded-xl text-xs text-[#888888] space-y-1">
-                    <span className="font-bold text-white block">Surcharge locale des épisodes importés :</span>
+                  <div className="p-4 bg-[#F8F9FA] dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl text-xs text-[#4B5563] dark:text-[#888888] space-y-1">
+                    <span className="font-bold text-[#0B0B0B] dark:text-white block">Surcharge locale des épisodes importés :</span>
                     <p>
                       Dans chaque fiche d'épisode issu de ce flux, vous pouvez remplacer ou compléter le fichier audio/vidéo par un fichier local ou une URL YouTube. L'option <strong>« Conserver cette modification lors des synchronisations »</strong> protège vos ajustements contre toute réécriture lors des rafraîchissements automatiques.
                     </p>
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center p-12 bg-[#0B0B0B] border border-[#2A2A2A] border-dashed rounded-xl text-center space-y-3">
-                  <div className="w-14 h-14 rounded-2xl bg-[#171717] border border-[#2A2A2A] flex items-center justify-center text-[#FFBF00]">
+                <div className="flex flex-col items-center justify-center p-12 bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] border-dashed rounded-xl text-center space-y-3">
+                  <div className="w-14 h-14 rounded-2xl bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center text-[#9E6500] dark:text-[#FFBF00]">
                     <RssIcon className="w-7 h-7" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white">Aucun flux RSS attaché à cette émission</h3>
-                    <p className="text-xs text-[#757575] mt-1 max-w-sm">
+                    <h3 className="text-base font-bold text-[#0B0B0B] dark:text-white">Aucun flux RSS attaché à cette émission</h3>
+                    <p className="text-xs text-[#6B7280] dark:text-[#757575] mt-1 max-w-sm">
                       Cette émission est actuellement gérée manuellement. Vous pouvez connecter un flux RSS existant pour synchroniser automatiquement les futurs épisodes.
                     </p>
                   </div>
@@ -1780,54 +1780,54 @@ export default function AdminPodcastDetailsPage() {
         {/* ONGLET: YOUTUBE */}
         {activeTab === "YouTube" && (
           <div className="space-y-6 max-w-4xl animate-in fade-in">
-            <div className="bg-[#171717] border border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2A2A2A] pb-5">
+            <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-5">
                 <div>
-                  <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                    <Youtube className="w-5 h-5 text-red-500" />
+                  <h2 className="text-lg font-bold text-[#0B0B0B] dark:text-white flex items-center gap-2">
+                    <Youtube className="w-5 h-5 text-red-600 dark:text-red-500" />
                     Chaîne YouTube & Fusion Vidéo / Audio
                   </h2>
-                  <p className="text-xs text-[#888888] mt-1">
+                  <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-1">
                     Connectez la chaîne ou playlist YouTube de cette émission pour associer automatiquement les vidéos aux épisodes audio existants.
                   </p>
                 </div>
                 {ytChannel && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
                     <CheckCircle className="w-3.5 h-3.5" /> Chaîne connectée
                   </span>
                 )}
               </div>
 
               {isLoadingYt ? (
-                <div className="py-12 flex items-center justify-center text-[#757575]">
-                  <Loader2 className="w-6 h-6 animate-spin mr-2 text-[#FFBF00]" />
+                <div className="py-12 flex items-center justify-center text-[#6B7280] dark:text-[#757575]">
+                  <Loader2 className="w-6 h-6 animate-spin mr-2 text-[#9E6500] dark:text-[#FFBF00]" />
                   <span className="text-xs">Vérification de la connexion YouTube…</span>
                 </div>
               ) : ytChannel ? (
                 <div className="space-y-5">
-                  <div className="bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4 min-w-0">
                       {ytChannel.thumbnailUrl ? (
                         <img
                           src={ytChannel.thumbnailUrl}
                           alt={ytChannel.channelTitle}
-                          className="w-14 h-14 rounded-xl object-cover border border-[#2A2A2A] shrink-0"
+                          className="w-14 h-14 rounded-xl object-cover border border-[#E5E7EB] dark:border-[#2A2A2A] shrink-0"
                         />
                       ) : (
-                        <div className="w-14 h-14 rounded-xl bg-[#171717] border border-[#2A2A2A] flex items-center justify-center shrink-0">
-                          <Youtube className="w-7 h-7 text-red-500" />
+                        <div className="w-14 h-14 rounded-xl bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center shrink-0">
+                          <Youtube className="w-7 h-7 text-red-600 dark:text-red-500" />
                         </div>
                       )}
                       <div className="min-w-0 space-y-1">
-                        <p className="text-sm font-bold text-white truncate">{ytChannel.channelTitle}</p>
-                        <p className="text-xs text-[#757575] font-mono truncate">
+                        <p className="text-sm font-bold text-[#0B0B0B] dark:text-white truncate">{ytChannel.channelTitle}</p>
+                        <p className="text-xs text-[#6B7280] dark:text-[#757575] font-mono truncate">
                           ID : {ytChannel.channelId}
                         </p>
-                        <p className="text-xs text-[#A0A0A0]">
-                          Statut : <strong className="text-white">{ytChannel.syncStatus || "IDLE"}</strong>
+                        <p className="text-xs text-[#4B5563] dark:text-[#A0A0A0]">
+                          Statut : <strong className="text-[#0B0B0B] dark:text-white">{ytChannel.syncStatus || "IDLE"}</strong>
                           {" • "}
                           Dernière synchro :{" "}
-                          <strong className="text-white">
+                          <strong className="text-[#0B0B0B] dark:text-white">
                             {ytChannel.lastSyncAt
                               ? new Date(ytChannel.lastSyncAt).toLocaleString("fr-FR")
                               : "Jamais"}
@@ -1843,9 +1843,9 @@ export default function AdminPodcastDetailsPage() {
                           onClick={handleSyncYoutubeNow}
                           disabled={isSyncingYt}
                           variant="outline"
-                          className="bg-[#171717] border-[#2A2A2A] hover:bg-[#242424] text-white text-xs font-semibold h-9"
+                          className="bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] hover:bg-[#F3F4F6] dark:hover:bg-[#242424] text-[#0B0B0B] dark:text-white text-xs font-semibold h-9"
                         >
-                          <RefreshCw className={`w-3.5 h-3.5 mr-1.5 text-[#FFBF00] ${isSyncingYt ? "animate-spin" : ""}`} />
+                          <RefreshCw className={`w-3.5 h-3.5 mr-1.5 text-[#9E6500] dark:text-[#FFBF00] ${isSyncingYt ? "animate-spin" : ""}`} />
                           {isSyncingYt ? "Synchronisation…" : "Synchroniser"}
                         </Button>
                       </AdminAction>
@@ -1861,22 +1861,22 @@ export default function AdminPodcastDetailsPage() {
                     </div>
                   </div>
 
-                  <div className="p-4 bg-[#141414] border border-[#2A2A2A] rounded-xl flex items-start gap-3 text-xs text-[#A0A0A0]">
-                    <GitMerge className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
+                  <div className="p-4 bg-[#F8F9FA] dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl flex items-start gap-3 text-xs text-[#4B5563] dark:text-[#A0A0A0]">
+                    <GitMerge className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] shrink-0 mt-0.5" />
                     <span>
                       La fusion automatique associe chaque vidéo YouTube à son épisode audio correspondant sans créer de doublon, permettant aux auditeurs de basculer entre Audio et Vidéo sur le même épisode.
                     </span>
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center p-12 bg-[#0B0B0B] border border-[#2A2A2A] border-dashed rounded-xl text-center space-y-3">
-                  <div className="w-14 h-14 rounded-2xl bg-[#171717] border border-[#2A2A2A] flex items-center justify-center text-red-500">
+                <div className="flex flex-col items-center justify-center p-12 bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] border-dashed rounded-xl text-center space-y-3">
+                  <div className="w-14 h-14 rounded-2xl bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center text-red-600 dark:text-red-500">
                     <Youtube className="w-7 h-7" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white">Aucune chaîne YouTube connectée</h3>
-                    <p className="text-xs text-[#757575] mt-1 max-w-md">
-                      Associez une chaîne ou playlist YouTube à <strong className="text-white">{podcast.name}</strong> pour importer les vidéos et les fusionner automatiquement avec vos épisodes audio existants.
+                    <h3 className="text-base font-bold text-[#0B0B0B] dark:text-white">Aucune chaîne YouTube connectée</h3>
+                    <p className="text-xs text-[#6B7280] dark:text-[#757575] mt-1 max-w-md">
+                      Associez une chaîne ou playlist YouTube à <strong className="text-[#0B0B0B] dark:text-white">{podcast.name}</strong> pour importer les vidéos et les fusionner automatiquement avec vos épisodes audio existants.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
@@ -1906,11 +1906,11 @@ export default function AdminPodcastDetailsPage() {
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                    <Shield className="w-5 h-5 text-[#FFBF00]" />
+                  <h2 className="text-lg font-bold text-[#0B0B0B] dark:text-white flex items-center gap-2">
+                    <Shield className="w-5 h-5 text-[#9E6500] dark:text-[#FFBF00]" />
                     Membres autorisés du Studio
                   </h2>
-                  <p className="text-sm text-[#757575]">
+                  <p className="text-sm text-[#6B7280] dark:text-[#757575]">
                     Utilisateurs disposant d'un accès actif au Studio Bamako Podcast pour cette émission.
                   </p>
                 </div>
@@ -1919,7 +1919,7 @@ export default function AdminPodcastDetailsPage() {
                     <Button
                       variant="outline"
                       onClick={openTransferModal}
-                      className="bg-[#0B0B0B] border-[#FFBF00]/40 text-[#FFBF00] hover:bg-[#FFBF00]/10 hover:text-[#FFBF00] font-bold text-xs h-9 px-3.5 shrink-0"
+                      className="bg-[#FFF7DC] dark:bg-[#0B0B0B] border-[#FFBF00]/60 dark:border-[#FFBF00]/40 text-[#9E6500] dark:text-[#FFBF00] hover:bg-[#FFBF00]/20 dark:hover:bg-[#FFBF00]/10 hover:text-[#7A4F00] dark:hover:text-[#FFBF00] font-bold text-xs h-9 px-3.5 shrink-0"
                     >
                       <ArrowRightLeft className="w-3.5 h-3.5 mr-2" /> Transférer la propriété
                     </Button>
@@ -1943,42 +1943,42 @@ export default function AdminPodcastDetailsPage() {
               </div>
 
               {/* Règle métier explicative */}
-              <div className="p-4 bg-[#141414] border border-[#2A2A2A] rounded-xl flex items-start gap-3 text-xs text-[#A0A0A0]">
-                <Info className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
+              <div className="p-4 bg-[#F8F9FA] dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl flex items-start gap-3 text-xs text-[#4B5563] dark:text-[#A0A0A0]">
+                <Info className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] shrink-0 mt-0.5" />
                 <div>
-                  <strong className="text-white block mb-0.5">Règle d'ajout administratif direct :</strong>
+                  <strong className="text-[#0B0B0B] dark:text-white block mb-0.5">Règle d'ajout administratif direct :</strong>
                   L'appartenance et les droits deviennent immédiatement actifs dès validation. Aucune acceptation n'est requise et aucun jeton d'invitation n'est nécessaire. L'utilisateur reçoit une notification in-app, un email et un push avec le bouton <strong>« Ouvrir l'émission »</strong>.
                 </div>
               </div>
 
               {/* Table des membres */}
-              <div className="bg-[#171717] border border-[#2A2A2A] rounded-xl overflow-hidden">
+              <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl overflow-hidden">
                 {isLoadingTeam ? (
                   <div className="p-12 flex flex-col items-center justify-center text-center">
-                    <Loader2 className="w-6 h-6 animate-spin text-[#FFBF00] mb-2" />
-                    <p className="text-xs text-[#757575]">Chargement des membres de l'équipe…</p>
+                    <Loader2 className="w-6 h-6 animate-spin text-[#9E6500] dark:text-[#FFBF00] mb-2" />
+                    <p className="text-xs text-[#6B7280] dark:text-[#757575]">Chargement des membres de l'équipe…</p>
                   </div>
                 ) : teamMembers.length === 0 ? (
                   <div className="p-12 flex flex-col items-center text-center">
-                    <div className="w-12 h-12 bg-[#2A2A2A] rounded-full flex items-center justify-center mb-4">
-                      <Users className="w-6 h-6 text-[#757575]" />
+                    <div className="w-12 h-12 bg-[#F3F4F6] dark:bg-[#2A2A2A] rounded-full flex items-center justify-center mb-4">
+                      <Users className="w-6 h-6 text-[#6B7280] dark:text-[#757575]" />
                     </div>
-                    <h3 className="text-white font-bold mb-1">Aucun membre collaborateur</h3>
-                    <p className="text-sm text-[#757575] max-w-sm">
+                    <h3 className="text-[#0B0B0B] dark:text-white font-bold mb-1">Aucun membre collaborateur</h3>
+                    <p className="text-sm text-[#6B7280] dark:text-[#757575] max-w-sm">
                       Cette émission ne compte actuellement aucun membre d'équipe enregistré. Cliquez sur « Ajouter un membre » pour affecter un utilisateur existant.
                     </p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#2A2A2A]">
+                  <div className="divide-y divide-[#E5E7EB] dark:divide-[#2A2A2A]">
                     {teamMembers.map((m: any) => {
                       const ownerCount = teamMembers.filter((item: any) => item.role === "OWNER").length;
                       const isLastOwner = m.role === "OWNER" && ownerCount <= 1;
                       const isBusy = memberActionLoading === m.userId;
 
                       return (
-                        <div key={m.userId} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#202020] transition-colors">
+                        <div key={m.userId} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#F3F4F6] dark:hover:bg-[#202020] transition-colors">
                           <div className="flex items-center gap-3.5 min-w-0">
-                            <div className="w-10 h-10 rounded-full bg-[#2A2A2A] border border-[#3A3A3A] flex items-center justify-center text-white font-bold text-sm shrink-0 overflow-hidden">
+                            <div className="w-10 h-10 rounded-full bg-[#F3F4F6] dark:bg-[#2A2A2A] border border-[#E5E7EB] dark:border-[#3A3A3A] flex items-center justify-center text-[#0B0B0B] dark:text-white font-bold text-sm shrink-0 overflow-hidden">
                               {m.user?.avatar ? (
                                 <img src={m.user.avatar} alt={m.user.fullName || "Avatar"} className="w-full h-full object-cover" />
                               ) : (
@@ -1987,16 +1987,16 @@ export default function AdminPodcastDetailsPage() {
                             </div>
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
-                                <p className="text-sm font-bold text-white truncate">{m.user?.fullName || "Utilisateur"}</p>
+                                <p className="text-sm font-bold text-[#0B0B0B] dark:text-white truncate">{m.user?.fullName || "Utilisateur"}</p>
                                 {m.role === "OWNER" && (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-[#FFBF00]/15 text-[#FFBF00] border border-[#FFBF00]/30">
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-[#FFF7DC] dark:bg-[#FFBF00]/15 text-[#9E6500] dark:text-[#FFBF00] border border-[#FFBF00]/40 dark:border-[#FFBF00]/30">
                                     PROPRIÉTAIRE
                                   </span>
                                 )}
                               </div>
-                              <p className="text-xs text-[#757575] truncate">{m.user?.email || "-"}</p>
+                              <p className="text-xs text-[#6B7280] dark:text-[#757575] truncate">{m.user?.email || "-"}</p>
                               {m.user?.phoneNumber && (
-                                <p className="text-[11px] text-[#555555]">{m.user.phoneNumber}</p>
+                                <p className="text-[11px] text-[#9CA3AF] dark:text-[#555555]">{m.user.phoneNumber}</p>
                               )}
                             </div>
                           </div>
@@ -2015,7 +2015,7 @@ export default function AdminPodcastDetailsPage() {
                                   }
                                   handleUpdateRole(m.userId, newRole);
                                 }}
-                                className="bg-[#0B0B0B] border border-[#2A2A2A] hover:border-[#FFBF00]/50 text-white rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:border-[#FFBF00] outline-none"
+                                className="bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#FFBF00]/50 text-[#0B0B0B] dark:text-white rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:border-[#FFBF00] outline-none"
                               >
                                 <option value="OWNER">Propriétaire</option>
                                 <option value="ADMIN">Administrateur</option>
@@ -2034,8 +2034,8 @@ export default function AdminPodcastDetailsPage() {
                                 onClick={() => handleRemoveMember(m.userId, m.user?.fullName || m.user?.email || "ce membre")}
                                 className={`h-8 px-2.5 text-xs ${
                                   isLastOwner
-                                    ? "text-[#555555] cursor-not-allowed hover:bg-transparent"
-                                    : "text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                                    ? "text-[#9CA3AF] dark:text-[#555555] cursor-not-allowed hover:bg-transparent"
+                                    : "text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-500/10"
                                 }`}
                               >
                                 {isBusy ? (
@@ -2058,32 +2058,32 @@ export default function AdminPodcastDetailsPage() {
             </div>
 
             {/* 2. SECTION: CRÉDITS PUBLICS / PERSONNALITÉS DU CATALOGUE */}
-            <div className="space-y-4 pt-4 border-t border-[#2A2A2A]">
+            <div className="space-y-4 pt-4 border-t border-[#E5E7EB] dark:border-[#2A2A2A]">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-bold text-white">Générique & Intervenants publics</h3>
-                  <p className="text-xs text-[#757575]">Personnalités (animateurs, producteurs, réalisateurs) affichées au public dans les crédits de l'émission.</p>
+                  <h3 className="text-base font-bold text-[#0B0B0B] dark:text-white">Générique & Intervenants publics</h3>
+                  <p className="text-xs text-[#6B7280] dark:text-[#757575]">Personnalités (animateurs, producteurs, réalisateurs) affichées au public dans les crédits de l'émission.</p>
                 </div>
               </div>
 
-              <div className="bg-[#171717] border border-[#2A2A2A] rounded-xl overflow-hidden">
+              <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl overflow-hidden">
                 {!raw.permanentPersons || raw.permanentPersons.length === 0 ? (
                   <div className="p-8 flex flex-col items-center text-center">
-                    <p className="text-xs text-[#757575]">Aucune personnalité associée dans les crédits publics de ce podcast.</p>
+                    <p className="text-xs text-[#6B7280] dark:text-[#757575]">Aucune personnalité associée dans les crédits publics de ce podcast.</p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#2A2A2A]">
+                  <div className="divide-y divide-[#E5E7EB] dark:divide-[#2A2A2A]">
                     {raw.permanentPersons.map((pp: any) => (
-                      <div key={pp.id} className="p-3.5 flex items-center justify-between hover:bg-[#202020] transition-colors">
+                      <div key={pp.id} className="p-3.5 flex items-center justify-between hover:bg-[#F3F4F6] dark:hover:bg-[#202020] transition-colors">
                         <div className="flex items-center gap-3">
                           <img
                             src={pp.person.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(pp.person.name)}&background=2A2A2A&color=fff`}
                             alt={pp.person.name}
-                            className="w-8 h-8 rounded-full object-cover border border-[#2A2A2A]"
+                            className="w-8 h-8 rounded-full object-cover border border-[#E5E7EB] dark:border-[#2A2A2A]"
                           />
                           <div>
-                            <p className="text-xs font-bold text-white">{pp.person.name}</p>
-                            <p className="text-[11px] text-[#757575]">{pp.role}</p>
+                            <p className="text-xs font-bold text-[#0B0B0B] dark:text-white">{pp.person.name}</p>
+                            <p className="text-[11px] text-[#6B7280] dark:text-[#757575]">{pp.role}</p>
                           </div>
                         </div>
                       </div>
@@ -2095,24 +2095,24 @@ export default function AdminPodcastDetailsPage() {
 
             {/* MODAL: AJOUTER UN MEMBRE DIRECT (RÈGLE MÉTIER PRIORITAIRE) */}
             {showAddMemberModal && (
-              <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-                <div className="bg-[#141414] border border-[#2A2A2A] rounded-2xl max-w-lg w-full p-6 text-white space-y-5 max-h-[90vh] overflow-y-auto">
-                  <div className="flex items-center justify-between border-b border-[#2A2A2A] pb-3">
+              <div className="fixed inset-0 z-50 bg-black/60 dark:bg-black/80 flex items-center justify-center p-4">
+                <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl max-w-lg w-full p-6 text-[#0B0B0B] dark:text-white space-y-5 max-h-[90vh] overflow-y-auto">
+                  <div className="flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-3">
                     <div className="flex items-center gap-2">
-                      <UserCheck className="w-5 h-5 text-[#FFBF00]" />
-                      <h3 className="text-base font-bold text-white">Ajouter un membre à l'équipe</h3>
+                      <UserCheck className="w-5 h-5 text-[#9E6500] dark:text-[#FFBF00]" />
+                      <h3 className="text-base font-bold text-[#0B0B0B] dark:text-white">Ajouter un membre à l'équipe</h3>
                     </div>
                     <button
                       onClick={() => setShowAddMemberModal(false)}
-                      className="p-1 rounded-lg text-[#757575] hover:text-white hover:bg-[#222222]"
+                      className="p-1 rounded-lg text-[#6B7280] dark:text-[#757575] hover:text-[#0B0B0B] dark:hover:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#222222]"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
 
                   {/* Encadré règle prioritaire */}
-                  <div className="p-3.5 bg-[#1F1B0B] border border-[#FFBF00]/30 rounded-xl text-xs text-[#D8B146] space-y-1">
-                    <p className="font-bold text-[#FFBF00]">Ajout administratif direct et immédiat :</p>
+                  <div className="p-3.5 bg-[#FFF7DC] dark:bg-[#1F1B0B] border border-[#FFBF00]/40 dark:border-[#FFBF00]/30 rounded-xl text-xs text-[#7A4F00] dark:text-[#D8B146] space-y-1">
+                    <p className="font-bold text-[#9E6500] dark:text-[#FFBF00]">Ajout administratif direct et immédiat :</p>
                     <p>
                       Sélectionnez un compte utilisateur existant. L'appartenance et les permissions sont <strong>activées instantanément</strong>. Une notification in-app, un email et un push lui sont envoyés avec le bouton <strong>« Ouvrir l'émission »</strong>.
                     </p>
@@ -2120,7 +2120,7 @@ export default function AdminPodcastDetailsPage() {
 
                   {/* Recherche utilisateur existant */}
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-[#A0A0A0] uppercase tracking-wider block">
+                    <label className="text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider block">
                       1. Rechercher un utilisateur existant
                     </label>
                     <div className="relative">
@@ -2129,30 +2129,30 @@ export default function AdminPodcastDetailsPage() {
                         value={userSearchQuery}
                         onChange={(e) => handleSearchUsers(e.target.value)}
                         placeholder="Recherche par nom, prénom, email ou téléphone..."
-                        className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl px-4 py-2.5 text-xs text-white placeholder-[#555555] focus:border-[#FFBF00] outline-none pr-9"
+                        className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-4 py-2.5 text-xs text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555] focus:border-[#FFBF00] outline-none pr-9"
                       />
                       {isSearchingUsers ? (
-                        <Loader2 className="w-4 h-4 text-[#FFBF00] animate-spin absolute right-3 top-3" />
+                        <Loader2 className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] animate-spin absolute right-3 top-3" />
                       ) : (
-                        <Search className="w-4 h-4 text-[#757575] absolute right-3 top-3" />
+                        <Search className="w-4 h-4 text-[#6B7280] dark:text-[#757575] absolute right-3 top-3" />
                       )}
                     </div>
 
                     {/* Erreur ou aucun résultat */}
                     {userSearchError && !selectedUser && (
-                      <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-xs text-red-400">
+                      <div className="p-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-xl text-xs text-red-700 dark:text-red-400">
                         {userSearchError}
                       </div>
                     )}
                     {!isSearchingUsers && hasSearchedUsers && !userSearchError && userSearchResults.length === 0 && !selectedUser && userSearchQuery.trim().length >= 2 && (
-                      <div className="p-3 bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl text-xs text-[#A0A0A0]">
+                      <div className="p-3 bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl text-xs text-[#4B5563] dark:text-[#A0A0A0]">
                         Aucun utilisateur actif trouvé pour « {userSearchQuery.trim()} ».
                       </div>
                     )}
 
                     {/* Résultats de recherche */}
                     {userSearchResults.length > 0 && !selectedUser && (
-                      <div className="bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl max-h-48 overflow-y-auto divide-y divide-[#222222]">
+                      <div className="bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl max-h-48 overflow-y-auto divide-y divide-[#E5E7EB] dark:divide-[#222222]">
                         {userSearchResults.map((u: any) => {
                           const existing = teamMembers.find((m: any) => m.userId === u.id);
                           return (
@@ -2163,21 +2163,21 @@ export default function AdminPodcastDetailsPage() {
                                 setSelectedUser(u);
                                 setUserSearchResults([]);
                               }}
-                              className="w-full text-left p-3 hover:bg-[#1A1A1A] flex items-center justify-between gap-3 transition-colors"
+                              className="w-full text-left p-3 hover:bg-[#F3F4F6] dark:hover:bg-[#1A1A1A] flex items-center justify-between gap-3 transition-colors"
                             >
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2">
-                                  <p className="text-xs font-bold text-white truncate">{u.fullName || "Utilisateur sans nom"}</p>
+                                  <p className="text-xs font-bold text-[#0B0B0B] dark:text-white truncate">{u.fullName || "Utilisateur sans nom"}</p>
                                   {existing && (
-                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#262626] text-[#B8B8B8] border border-[#3A3A3A] shrink-0">
+                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#F3F4F6] dark:bg-[#262626] text-[#4B5563] dark:text-[#B8B8B8] border border-[#E5E7EB] dark:border-[#3A3A3A] shrink-0">
                                       Déjà {existing.role}
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-[11px] text-[#757575] truncate">{u.email}</p>
-                                {u.phoneNumber && <p className="text-[10px] text-[#555555]">{u.phoneNumber}</p>}
+                                <p className="text-[11px] text-[#6B7280] dark:text-[#757575] truncate">{u.email}</p>
+                                {u.phoneNumber && <p className="text-[10px] text-[#9CA3AF] dark:text-[#555555]">{u.phoneNumber}</p>}
                               </div>
-                              <span className="text-xs font-bold text-[#FFBF00] shrink-0">Choisir →</span>
+                              <span className="text-xs font-bold text-[#9E6500] dark:text-[#FFBF00] shrink-0">Choisir →</span>
                             </button>
                           );
                         })}
@@ -2186,20 +2186,20 @@ export default function AdminPodcastDetailsPage() {
 
                     {/* Utilisateur sélectionné */}
                     {selectedUser && (
-                      <div className="p-3 bg-[#1A1A1A] border border-[#FFBF00]/40 rounded-xl flex items-center justify-between gap-3">
+                      <div className="p-3 bg-[#FFF7DC]/70 dark:bg-[#1A1A1A] border border-[#FFBF00]/50 dark:border-[#FFBF00]/40 rounded-xl flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-8 h-8 rounded-full bg-[#FFBF00]/20 text-[#FFBF00] flex items-center justify-center font-bold text-xs shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-[#FFF7DC] dark:bg-[#FFBF00]/20 text-[#9E6500] dark:text-[#FFBF00] flex items-center justify-center font-bold text-xs shrink-0">
                             {(selectedUser.fullName || selectedUser.email).charAt(0).toUpperCase()}
                           </div>
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-white truncate">{selectedUser.fullName || "Sans nom"}</p>
-                            <p className="text-[11px] text-[#B8B8B8] truncate">{selectedUser.email}</p>
+                            <p className="text-xs font-bold text-[#0B0B0B] dark:text-white truncate">{selectedUser.fullName || "Sans nom"}</p>
+                            <p className="text-[11px] text-[#4B5563] dark:text-[#B8B8B8] truncate">{selectedUser.email}</p>
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={() => setSelectedUser(null)}
-                          className="text-xs text-[#757575] hover:text-red-400 font-semibold"
+                          className="text-xs text-[#6B7280] dark:text-[#757575] hover:text-red-600 dark:hover:text-red-400 font-semibold"
                         >
                           Changer
                         </button>
@@ -2209,7 +2209,7 @@ export default function AdminPodcastDetailsPage() {
 
                   {/* Choix du rôle et permissions */}
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-[#A0A0A0] uppercase tracking-wider block">
+                    <label className="text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider block">
                       2. Choisir le rôle et les permissions
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -2241,46 +2241,46 @@ export default function AdminPodcastDetailsPage() {
                           onClick={() => setSelectedRole(item.role)}
                           className={`p-3 rounded-xl border text-left transition-all ${
                             selectedRole === item.role
-                              ? "bg-[#FFBF00]/10 border-[#FFBF00] text-white"
-                              : "bg-[#0B0B0B] border-[#2A2A2A] text-[#888888] hover:border-[#444444]"
+                              ? "bg-[#FFF7DC] dark:bg-[#FFBF00]/10 border-[#FFBF00] text-[#0B0B0B] dark:text-white"
+                              : "bg-[#F8F9FA] dark:bg-[#0B0B0B] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#6B7280] dark:text-[#888888] hover:border-[#D1D5DB] dark:hover:border-[#444444]"
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1">
-                            <span className="font-bold text-xs text-white">{item.title}</span>
+                            <span className="font-bold text-xs text-[#0B0B0B] dark:text-white">{item.title}</span>
                             {selectedRole === item.role && (
                               <span className="w-2 h-2 rounded-full bg-[#FFBF00]" />
                             )}
                           </div>
-                          <p className="text-[11px] text-[#757575] leading-tight">{item.desc}</p>
+                          <p className="text-[11px] text-[#6B7280] dark:text-[#757575] leading-tight">{item.desc}</p>
                         </button>
                       ))}
                     </div>
                   </div>
 
                   {/* Parcours distinct si l'utilisateur n'existe pas */}
-                  <div className="p-3 bg-[#0B0B0B] border border-[#222222] rounded-xl text-[11px] text-[#757575]">
-                    <span className="text-white font-semibold">Le compte n'existe pas encore ?</span> Un compte inexistant ne peut pas recevoir d'appartenance active immédiate. Invitez d'abord la personne à créer son compte Bamako Podcast ou passez par une invitation externe par email.
+                  <div className="p-3 bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#222222] rounded-xl text-[11px] text-[#6B7280] dark:text-[#757575]">
+                    <span className="text-[#0B0B0B] dark:text-white font-semibold">Le compte n'existe pas encore ?</span> Un compte inexistant ne peut pas recevoir d'appartenance active immédiate. Invitez d'abord la personne à créer son compte Bamako Podcast ou passez par une invitation externe par email.
                   </div>
 
                   {/* Messages d'erreur ou succès */}
                   {addMemberError && (
-                    <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-xs text-red-300">
+                    <div className="p-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-xl text-xs text-red-700 dark:text-red-300">
                       {addMemberError}
                     </div>
                   )}
                   {addMemberSuccess && (
-                    <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-xs text-emerald-300">
+                    <div className="p-3 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-xl text-xs text-emerald-700 dark:text-emerald-300">
                       {addMemberSuccess}
                     </div>
                   )}
 
                   {/* Actions du modal */}
-                  <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#2A2A2A]">
+                  <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#E5E7EB] dark:border-[#2A2A2A]">
                     <Button
                       variant="ghost"
                       type="button"
                       onClick={() => setShowAddMemberModal(false)}
-                      className="text-xs text-[#757575] hover:text-white"
+                      className="text-xs text-[#6B7280] dark:text-[#757575] hover:text-[#0B0B0B] dark:hover:text-white"
                     >
                       Annuler
                     </Button>
@@ -2307,24 +2307,24 @@ export default function AdminPodcastDetailsPage() {
         {/* ONGLET: HISTORIQUE */}
         {activeTab === "Historique" && (
           <div className="space-y-6 max-w-4xl">
-            <div className="bg-[#171717] border border-[#2A2A2A] rounded-xl p-6">
-              <h2 className="text-base font-bold text-white mb-6">Historique des modifications</h2>
+            <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-6">
+              <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white mb-6">Historique des modifications</h2>
 
-              <div className="relative pl-6 border-l border-[#2A2A2A] space-y-8">
+              <div className="relative pl-6 border-l border-[#E5E7EB] dark:border-[#2A2A2A] space-y-8">
                 <div className="relative">
-                  <div className="absolute -left-[31px] bg-[#0B0B0B] p-1 rounded-full">
+                  <div className="absolute -left-[31px] bg-white dark:bg-[#0B0B0B] p-1 rounded-full">
                     <div className="w-3 h-3 bg-[#FFBF00] rounded-full" />
                   </div>
-                  <p className="text-sm font-bold text-white mb-1">Dernière mise à jour</p>
-                  <p className="text-xs text-[#757575]">{new Date(raw.updatedAt).toLocaleString('fr-FR')}</p>
+                  <p className="text-sm font-bold text-[#0B0B0B] dark:text-white mb-1">Dernière mise à jour</p>
+                  <p className="text-xs text-[#6B7280] dark:text-[#757575]">{new Date(raw.updatedAt).toLocaleString('fr-FR')}</p>
                 </div>
 
                 <div className="relative">
-                  <div className="absolute -left-[31px] bg-[#0B0B0B] p-1 rounded-full">
-                    <div className="w-3 h-3 bg-[#2A2A2A] rounded-full" />
+                  <div className="absolute -left-[31px] bg-white dark:bg-[#0B0B0B] p-1 rounded-full">
+                    <div className="w-3 h-3 bg-[#D1D5DB] dark:bg-[#2A2A2A] rounded-full" />
                   </div>
-                  <p className="text-sm font-bold text-white mb-1">Création du podcast</p>
-                  <p className="text-xs text-[#757575]">{new Date(raw.createdAt).toLocaleString('fr-FR')}</p>
+                  <p className="text-sm font-bold text-[#0B0B0B] dark:text-white mb-1">Création du podcast</p>
+                  <p className="text-xs text-[#6B7280] dark:text-[#757575]">{new Date(raw.createdAt).toLocaleString('fr-FR')}</p>
                 </div>
               </div>
             </div>

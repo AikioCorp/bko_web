@@ -37,7 +37,7 @@ export default function AboutPage() {
     >
       <div className="space-y-12 text-[#D0D0D0] leading-relaxed text-sm sm:text-base">
         {/* Mission principale */}
-        <section className="bg-[#141414] border border-[#262626] rounded-2xl p-6 sm:p-8 space-y-4">
+        <section className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 sm:p-8 space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#FFBF00] text-[#0B0B0B] flex items-center justify-center shrink-0 font-bold">
               <Sparkles className="w-5 h-5" />
@@ -58,13 +58,13 @@ export default function AboutPage() {
 
         {/* 3 piliers */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">1.</span>
             <h2>Nos 3 piliers fondateurs</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2">
               <div className="w-9 h-9 rounded-lg bg-[#FFBF00]/15 text-[#FFBF00] flex items-center justify-center font-bold">
                 <Globe2 className="w-4 h-4" />
               </div>
@@ -74,7 +74,7 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2">
               <div className="w-9 h-9 rounded-lg bg-[#FFBF00]/15 text-[#FFBF00] flex items-center justify-center font-bold">
                 <Mic className="w-4 h-4" />
               </div>
@@ -84,7 +84,7 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2">
               <div className="w-9 h-9 rounded-lg bg-[#FFBF00]/15 text-[#FFBF00] flex items-center justify-center font-bold">
                 <Award className="w-4 h-4" />
               </div>
@@ -97,7 +97,7 @@ export default function AboutPage() {
         </section>
 
         {/* Le Studio Physique à Faladié Sema */}
-        <section className="space-y-4 border border-[#262626] bg-[#121212] rounded-xl p-6 sm:p-8">
+        <section className="space-y-4 border border-[#E5E7EB] dark:border-[#262626] bg-white dark:bg-[#121212] rounded-xl p-6 sm:p-8">
           <div className="flex items-center gap-2.5 text-white font-bold text-base sm:text-lg">
             <Building2 className="w-5 h-5 text-[#FFBF00]" />
             <h3>2. Le Studio Physique de Bamako Podcast</h3>
@@ -106,19 +106,19 @@ export default function AboutPage() {
             Vous êtes podcasteur, entreprise, ONG ou créateur indépendant ? Notre studio situé à Faladié Sema vous ouvre ses portes pour des sessions d'enregistrement audio et vidéo dans des conditions acoustiques optimales :
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
-            <div className="bg-[#181818] p-3.5 rounded-lg border border-[#2A2A2A] flex items-center gap-2.5">
+            <div className="bg-[#F3F4F6] dark:bg-[#181818] p-3.5 rounded-lg border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-[#FFBF00] shrink-0" />
               <span>Micros de référence Shure SM7B & consoles broadcast Rodecaster Pro II</span>
             </div>
-            <div className="bg-[#181818] p-3.5 rounded-lg border border-[#2A2A2A] flex items-center gap-2.5">
+            <div className="bg-[#F3F4F6] dark:bg-[#181818] p-3.5 rounded-lg border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-[#FFBF00] shrink-0" />
               <span>Captation multi-caméras 4K Sony & habillage visuel en direct</span>
             </div>
-            <div className="bg-[#181818] p-3.5 rounded-lg border border-[#2A2A2A] flex items-center gap-2.5">
+            <div className="bg-[#F3F4F6] dark:bg-[#181818] p-3.5 rounded-lg border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-[#FFBF00] shrink-0" />
               <span>Cabines insonorisées traitées acoustiquement & confort premium</span>
             </div>
-            <div className="bg-[#181818] p-3.5 rounded-lg border border-[#2A2A2A] flex items-center gap-2.5">
+            <div className="bg-[#F3F4F6] dark:bg-[#181818] p-3.5 rounded-lg border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-[#FFBF00] shrink-0" />
               <span>Production express de capsules verticales (TikTok, Reels, Shorts)</span>
             </div>
@@ -136,11 +136,11 @@ export default function AboutPage() {
 
         {/* Contact et Partenariats */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">3.</span>
             <h2>Nous contacter & Partenariats</h2>
           </div>
-          <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-3 text-xs sm:text-sm text-[#AAAAAA]">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-3 text-xs sm:text-sm text-[#AAAAAA]">
             <p>
               Pour toute proposition de partenariat, projet éditorial, parrainage ou couverture médiatique :
             </p>

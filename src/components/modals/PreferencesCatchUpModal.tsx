@@ -128,7 +128,7 @@ export function PreferencesCatchUpModal() {
       onPointerDown={backdropPointerDown(handleDismiss)}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200"
     >
-      <div className="w-full max-w-md bg-[#141414] border border-[#262626] rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative">
+      <div className="w-full max-w-md bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative">
         {/* Bouton de fermeture discret (équivaut à Plus tard) */}
         <button
           type="button"
@@ -152,15 +152,15 @@ export function PreferencesCatchUpModal() {
             >
               Des écoutes qui vous ressemblent
             </h2>
-            <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
               Choisissez vos langues d’écoute et vos centres d’intérêt pour découvrir des émissions qui vous plaisent.
             </p>
           </div>
         </div>
 
         {/* Détails rassurants */}
-        <div className="p-3.5 bg-[#0E0E0E] border border-[#242424] rounded-2xl text-[11px] text-[#8E8E93] space-y-1.5">
-          <div className="flex items-center gap-2 text-[#D4D4D8]">
+        <div className="p-3.5 bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl text-[11px] text-[#8E8E93] space-y-1.5">
+          <div className="flex items-center gap-2 text-[#374151] dark:text-[#D4D4D8]">
             <Compass className="w-3.5 h-3.5 text-[#FFBF00]" />
             <span className="font-semibold">Recommandations sur mesure</span>
           </div>
@@ -182,7 +182,7 @@ export function PreferencesCatchUpModal() {
           <button
             type="button"
             onClick={handleDismiss}
-            className="py-3 px-4 rounded-xl bg-[#1C1C1E] hover:bg-[#2C2C2E] text-[#A1A1AA] hover:text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
+            className="py-3 px-4 rounded-xl bg-[#1C1C1E] hover:bg-[#2C2C2E] text-[#6B7280] dark:text-[#A1A1AA] hover:text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
           >
             <Clock className="w-3.5 h-3.5" />
             <span>Plus tard</span>

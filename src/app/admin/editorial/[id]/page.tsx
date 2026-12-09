@@ -252,15 +252,15 @@ export default function EditorialEditPage() {
 
   if (isLoading)
     return (
-      <div className="p-8 text-[#888888] flex items-center gap-3">
-        <Loader2 className="w-5 h-5 animate-spin text-[#FFBF00]" />
+      <div className="p-8 text-[#6B7280] dark:text-[#888888] flex items-center gap-3">
+        <Loader2 className="w-5 h-5 animate-spin text-[#9E6500] dark:text-[#FFBF00]" />
         Chargement de la section...
       </div>
     );
 
   if (error || !section)
     return (
-      <div className="p-8 text-red-500">
+      <div className="p-8 text-red-600 dark:text-red-500">
         Section introuvable ou erreur de chargement.
       </div>
     );
@@ -272,32 +272,32 @@ export default function EditorialEditPage() {
         <div className="flex items-center gap-4">
           <AdminPageAccess href="/admin/editorial"><Link
             href="/admin/editorial"
-            className="p-2 hover:bg-[#1A1A1A] rounded-full transition-colors text-[#888888] hover:text-white"
+            className="p-2 hover:bg-[#F3F4F6] dark:hover:bg-[#1A1A1A] rounded-full transition-colors text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white"
           >
             <ChevronLeft className="w-5 h-5" />
           </Link></AdminPageAccess>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-white leading-tight">
+              <h1 className="text-2xl font-bold text-[#0B0B0B] dark:text-white leading-tight">
                 {formData.title || section.title || "Éditer la section"}
               </h1>
               {formData.isActive ? (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-500/10 text-green-400 border border-green-500/20">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-50 text-green-700 border border-green-200 dark:bg-green-500/10 dark:text-green-400 dark:border-green-500/20">
                   Actif
                 </span>
               ) : (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20">
                   Inactif
                 </span>
               )}
             </div>
-            <p className="text-sm text-[#888888] mt-0.5">Identifiant : {section.slug}</p>
+            <p className="text-sm text-[#6B7280] dark:text-[#888888] mt-0.5">Identifiant : {section.slug}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
           {saveSuccess && (
-            <div className="flex items-center gap-1.5 text-xs text-green-400 font-medium bg-green-500/10 px-3 py-1.5 rounded-full border border-green-500/20">
+            <div className="flex items-center gap-1.5 text-xs text-green-700 dark:text-green-400 font-medium bg-green-50 dark:bg-green-500/10 px-3 py-1.5 rounded-full border border-green-200 dark:border-green-500/20">
               <CheckCircle2 className="w-4 h-4" />
               Enregistré !
             </div>
@@ -305,7 +305,7 @@ export default function EditorialEditPage() {
           <AdminAction permission="catalog.edit"><button
             onClick={handleSave}
             disabled={isSaving}
-            className="bg-white text-black px-5 py-2.5 rounded-full font-semibold text-sm hover:bg-gray-100 transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer shadow-sm"
+            className="bg-[#0B0B0B] text-white hover:bg-[#1F2937] dark:bg-white dark:text-black dark:hover:bg-gray-100 px-5 py-2.5 rounded-full font-semibold text-sm transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer shadow-sm"
           >
             {isSaving ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -320,11 +320,11 @@ export default function EditorialEditPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column: Settings */}
         <div className="space-y-6">
-          <div className="bg-[#141414] border border-[#2A2A2A] rounded-2xl p-6 space-y-6">
-            <h2 className="font-semibold text-white text-lg">Paramètres</h2>
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 space-y-6">
+            <h2 className="font-semibold text-[#0B0B0B] dark:text-white text-lg">Paramètres</h2>
 
             <div>
-              <label className="block text-sm font-medium text-[#888888] mb-1.5">
+              <label className="block text-sm font-medium text-[#6B7280] dark:text-[#888888] mb-1.5">
                 Titre
               </label>
               <input
@@ -333,12 +333,12 @@ export default function EditorialEditPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, title: e.target.value })
                 }
-                className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl px-4 py-2.5 text-white outline-none focus:border-[#FFBF00] transition-colors"
+                className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-4 py-2.5 text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] transition-colors"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#888888] mb-1.5">
+              <label className="block text-sm font-medium text-[#6B7280] dark:text-[#888888] mb-1.5">
                 Sous-titre (optionnel)
               </label>
               <input
@@ -348,12 +348,12 @@ export default function EditorialEditPage() {
                   setFormData({ ...formData, subtitle: e.target.value })
                 }
                 placeholder="Ex : Sélection hebdomadaire de la rédaction"
-                className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl px-4 py-2.5 text-white outline-none focus:border-[#FFBF00] transition-colors"
+                className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-4 py-2.5 text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] transition-colors"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#888888] mb-1.5">
+              <label className="block text-sm font-medium text-[#6B7280] dark:text-[#888888] mb-1.5">
                 Type d'affichage
               </label>
               <select
@@ -361,7 +361,7 @@ export default function EditorialEditPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, type: e.target.value })
                 }
-                className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl px-4 py-2.5 text-white outline-none focus:border-[#FFBF00] transition-colors"
+                className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-4 py-2.5 text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] transition-colors"
               >
                 <option value="HERO">Hero (Bannière d'en-tête)</option>
                 <option value="PODCAST_ROW">Ligne de Podcasts</option>
@@ -372,7 +372,7 @@ export default function EditorialEditPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#888888] mb-1.5">
+              <label className="block text-sm font-medium text-[#6B7280] dark:text-[#888888] mb-1.5">
                 Mode de contenu
               </label>
               <select
@@ -380,7 +380,7 @@ export default function EditorialEditPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, sourceMode: e.target.value })
                 }
-                className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl px-4 py-2.5 text-white outline-none focus:border-[#FFBF00] transition-colors"
+                className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-4 py-2.5 text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] transition-colors"
               >
                 <option value="MANUAL">Manuel (Éléments choisis à la main)</option>
                 <option value="AUTOMATIC">Automatique (Algorithme)</option>
@@ -392,7 +392,7 @@ export default function EditorialEditPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-[#888888] mb-1.5">
+                <label className="block text-sm font-medium text-[#6B7280] dark:text-[#888888] mb-1.5">
                   Nb max d'éléments
                 </label>
                 <input
@@ -406,11 +406,11 @@ export default function EditorialEditPage() {
                       maxItems: Number(e.target.value),
                     })
                   }
-                  className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl px-4 py-2.5 text-white outline-none focus:border-[#FFBF00] transition-colors"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-4 py-2.5 text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] transition-colors"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#888888] mb-1.5">
+                <label className="block text-sm font-medium text-[#6B7280] dark:text-[#888888] mb-1.5">
                   Priorité d'affichage
                 </label>
                 <input
@@ -422,17 +422,17 @@ export default function EditorialEditPage() {
                       priority: Number(e.target.value),
                     })
                   }
-                  className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl px-4 py-2.5 text-white outline-none focus:border-[#FFBF00] transition-colors"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-4 py-2.5 text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] transition-colors"
                 />
               </div>
             </div>
 
             <div className="flex items-center justify-between pt-2">
               <div>
-                <div className="font-medium text-white text-sm">
+                <div className="font-medium text-[#0B0B0B] dark:text-white text-sm">
                   Emplacement fixe
                 </div>
-                <div className="text-xs text-[#888888]">
+                <div className="text-xs text-[#6B7280] dark:text-[#888888]">
                   Ne pas réordonner cette section automatiquement
                 </div>
               </div>
@@ -450,12 +450,12 @@ export default function EditorialEditPage() {
             </div>
 
             {/* Status Toggle */}
-            <div className="flex items-center justify-between pt-4 border-t border-[#2A2A2A]">
+            <div className="flex items-center justify-between pt-4 border-t border-[#E5E7EB] dark:border-[#2A2A2A]">
               <div>
-                <div className="font-medium text-white text-sm">
+                <div className="font-medium text-[#0B0B0B] dark:text-white text-sm">
                   Statut d'affichage
                 </div>
-                <div className="text-xs text-[#888888]">
+                <div className="text-xs text-[#6B7280] dark:text-[#888888]">
                   {formData.isActive
                     ? "Visible sur l'accueil et découverte"
                     : "Masqué (inactif)"}
@@ -468,12 +468,12 @@ export default function EditorialEditPage() {
                 }
                 className={classNames(
                   "relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                  formData.isActive ? "bg-[#FFBF00]" : "bg-[#2A2A2A]"
+                  formData.isActive ? "bg-[#FFBF00]" : "bg-[#D1D5DB] dark:bg-[#2A2A2A]"
                 )}
               >
                 <span
                   className={classNames(
-                    "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-black shadow ring-0 transition duration-200 ease-in-out",
+                    "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white dark:bg-black shadow ring-0 transition duration-200 ease-in-out",
                     formData.isActive ? "translate-x-5" : "translate-x-0"
                   )}
                 />
@@ -482,24 +482,24 @@ export default function EditorialEditPage() {
           </div>
 
           {/* Delete Section Danger Card */}
-          <div className="bg-[#141414] border border-red-500/20 rounded-2xl p-6 space-y-4">
-            <h3 className="text-sm font-semibold text-red-400">
+          <div className="bg-white dark:bg-[#141414] border border-red-200 dark:border-red-500/20 rounded-2xl p-6 space-y-4">
+            <h3 className="text-sm font-semibold text-red-600 dark:text-red-400">
               Zone de danger
             </h3>
-            <p className="text-xs text-[#888888]">
+            <p className="text-xs text-[#6B7280] dark:text-[#888888]">
               Supprimer cette section éditoriale retirera tous ses éléments associés
               de la page d'accueil.
             </p>
             {showDeleteConfirm ? (
               <div className="space-y-3 pt-2">
-                <div className="flex items-center gap-2 text-xs text-amber-400">
+                <div className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-400">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   Êtes-vous sûr de vouloir supprimer cette sélection ?
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setShowDeleteConfirm(false)}
-                    className="flex-1 px-3 py-2 rounded-xl text-xs font-semibold bg-[#2A2A2A] text-white hover:bg-[#333333] transition-colors"
+                    className="flex-1 px-3 py-2 rounded-xl text-xs font-semibold bg-[#F3F4F6] dark:bg-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#E5E7EB] dark:hover:bg-[#333333] transition-colors"
                   >
                     Annuler
                   </button>
@@ -520,7 +520,7 @@ export default function EditorialEditPage() {
             ) : (
               <AdminAction permission="catalog.edit"><button
                 onClick={() => setShowDeleteConfirm(true)}
-                className="w-full text-center px-4 py-2 rounded-xl text-xs font-semibold text-red-400 bg-red-500/10 hover:bg-red-500/20 transition-colors border border-red-500/30"
+                className="w-full text-center px-4 py-2 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/10 hover:bg-red-100 dark:hover:bg-red-500/20 transition-colors border border-red-200 dark:border-red-500/30"
               >
                 Supprimer cette section
               </button></AdminAction>
@@ -530,19 +530,19 @@ export default function EditorialEditPage() {
 
         {/* Right Column: Items */}
         <div className="lg:col-span-2">
-          <div className="bg-[#141414] border border-[#2A2A2A] rounded-2xl p-6">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="font-semibold text-white text-lg">
+                <h2 className="font-semibold text-[#0B0B0B] dark:text-white text-lg">
                   Éléments de la section
                 </h2>
-                <p className="text-xs text-[#888888]">
+                <p className="text-xs text-[#6B7280] dark:text-[#888888]">
                   {section.items?.length || 0} élément(s) configuré(s)
                 </p>
               </div>
               <AdminAction permission="catalog.edit"><button
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
-                className="bg-white text-black hover:bg-gray-100 px-4 py-2 rounded-xl font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
+                className="bg-[#0B0B0B] text-white hover:bg-[#1F2937] dark:bg-white dark:text-black dark:hover:bg-gray-100 px-4 py-2 rounded-xl font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
               >
                 <Plus className="w-4 h-4" />
                 Ajouter un élément
@@ -551,9 +551,9 @@ export default function EditorialEditPage() {
 
             {/* Search Box */}
             {isSearchOpen && (
-              <div className="mb-6 p-4 border border-[#2A2A2A] rounded-xl bg-[#0B0B0B] space-y-3">
+              <div className="mb-6 p-4 border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl bg-[#F8F9FA] dark:bg-[#0B0B0B] space-y-3">
                 {/* Search Type Tabs */}
-                <div className="flex gap-2 pb-1 border-b border-[#242424]">
+                <div className="flex gap-2 pb-1 border-b border-[#E5E7EB] dark:border-[#242424]">
                   <button
                     type="button"
                     onClick={() => {
@@ -563,8 +563,8 @@ export default function EditorialEditPage() {
                     className={classNames(
                       "px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors",
                       searchType === "PODCAST"
-                        ? "bg-[#FFBF00] text-black"
-                        : "text-[#888888] hover:text-white bg-[#141414]"
+                        ? "bg-[#FFBF00] text-[#0B0B0B]"
+                        : "text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white bg-white dark:bg-[#141414]"
                     )}
                   >
                     <Radio className="w-3.5 h-3.5" />
@@ -579,8 +579,8 @@ export default function EditorialEditPage() {
                     className={classNames(
                       "px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors",
                       searchType === "EPISODE"
-                        ? "bg-[#FFBF00] text-black"
-                        : "text-[#888888] hover:text-white bg-[#141414]"
+                        ? "bg-[#FFBF00] text-[#0B0B0B]"
+                        : "text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white bg-white dark:bg-[#141414]"
                     )}
                   >
                     <FileAudio className="w-3.5 h-3.5" />
@@ -595,8 +595,8 @@ export default function EditorialEditPage() {
                     className={classNames(
                       "px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors",
                       searchType === "COLLECTION"
-                        ? "bg-[#FFBF00] text-black"
-                        : "text-[#888888] hover:text-white bg-[#141414]"
+                        ? "bg-[#FFBF00] text-[#0B0B0B]"
+                        : "text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white bg-white dark:bg-[#141414]"
                     )}
                   >
                     <Layers className="w-3.5 h-3.5" />
@@ -605,7 +605,7 @@ export default function EditorialEditPage() {
                 </div>
 
                 <div className="relative">
-                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#888888]" />
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280] dark:text-[#888888]" />
                   <input
                     autoFocus
                     type="text"
@@ -618,13 +618,13 @@ export default function EditorialEditPage() {
                         ? "Rechercher un épisode par titre..."
                         : "Rechercher une collection..."
                     }
-                    className="w-full bg-[#141414] border border-[#2A2A2A] rounded-xl pl-9 pr-4 py-2.5 text-sm text-white outline-none focus:border-[#FFBF00] transition-colors"
+                    className="w-full bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl pl-9 pr-4 py-2.5 text-sm text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] transition-colors"
                   />
                 </div>
 
                 {isSearching ? (
-                  <div className="flex items-center justify-center py-6 text-xs text-[#888888] gap-2">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#FFBF00]" />
+                  <div className="flex items-center justify-center py-6 text-xs text-[#6B7280] dark:text-[#888888] gap-2">
+                    <Loader2 className="w-4 h-4 animate-spin text-[#9E6500] dark:text-[#FFBF00]" />
                     Recherche en cours...
                   </div>
                 ) : searchResults.length > 0 ? (
@@ -632,32 +632,32 @@ export default function EditorialEditPage() {
                     {searchResults.map((res: any) => (
                       <li
                         key={res.id}
-                        className="flex items-center justify-between p-2.5 hover:bg-[#1A1A1A] rounded-xl transition-colors group border border-transparent hover:border-[#2A2A2A]"
+                        className="flex items-center justify-between p-2.5 hover:bg-white dark:hover:bg-[#1A1A1A] rounded-xl transition-colors group border border-transparent hover:border-[#E5E7EB] dark:hover:border-[#2A2A2A]"
                       >
                         <div className="flex items-center gap-3 min-w-0 pr-3">
                           {res.cover ? (
                             <img
                               src={res.cover}
                               alt=""
-                              className="w-11 h-11 rounded-lg object-cover shrink-0 border border-[#2A2A2A]"
+                              className="w-11 h-11 rounded-lg object-cover shrink-0 border border-[#E5E7EB] dark:border-[#2A2A2A]"
                             />
                           ) : (
-                            <div className="w-11 h-11 rounded-lg bg-[#1C1C1C] border border-[#2A2A2A] shrink-0 flex items-center justify-center text-xs text-[#666666]">
+                            <div className="w-11 h-11 rounded-lg bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2A2A2A] shrink-0 flex items-center justify-center text-xs text-[#6B7280] dark:text-[#666666]">
                               BKO
                             </div>
                           )}
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-white truncate">
+                            <p className="text-sm font-semibold text-[#0B0B0B] dark:text-white truncate">
                               {res.title}
                             </p>
-                            <p className="text-xs text-[#888888] truncate mt-0.5">
+                            <p className="text-xs text-[#6B7280] dark:text-[#888888] truncate mt-0.5">
                               {res.subtitle}
                             </p>
                           </div>
                         </div>
                         <AdminAction permission="catalog.edit"><button
                           onClick={() => handleAddItem(res)}
-                          className="shrink-0 text-xs font-bold bg-[#FFBF00] text-black px-3.5 py-1.5 rounded-full hover:bg-[#E5AC00] transition-colors"
+                          className="shrink-0 text-xs font-bold bg-[#FFBF00] text-[#0B0B0B] px-3.5 py-1.5 rounded-full hover:bg-[#E5AC00] transition-colors"
                         >
                           Ajouter
                         </button></AdminAction>
@@ -665,7 +665,7 @@ export default function EditorialEditPage() {
                     ))}
                   </ul>
                 ) : searchQuery ? (
-                  <div className="text-center py-6 text-sm text-[#888888]">
+                  <div className="text-center py-6 text-sm text-[#6B7280] dark:text-[#888888]">
                     Aucun résultat trouvé pour "{searchQuery}".
                   </div>
                 ) : null}
@@ -675,9 +675,9 @@ export default function EditorialEditPage() {
             {/* Items List */}
             <div className="space-y-2.5">
               {!section.items || section.items.length === 0 ? (
-                <div className="text-center py-12 border border-[#2A2A2A] border-dashed rounded-2xl text-[#888888] text-sm bg-[#0B0B0B] space-y-2">
-                  <p className="font-medium text-white">Cette section est vide.</p>
-                  <p className="text-xs text-[#777777]">
+                <div className="text-center py-12 border border-[#E5E7EB] dark:border-[#2A2A2A] border-dashed rounded-2xl text-[#6B7280] dark:text-[#888888] text-sm bg-[#F8F9FA] dark:bg-[#0B0B0B] space-y-2">
+                  <p className="font-medium text-[#0B0B0B] dark:text-white">Cette section est vide.</p>
+                  <p className="text-xs text-[#6B7280] dark:text-[#777777]">
                     Cliquez sur "Ajouter un élément" ci-dessus pour enrichir cette
                     sélection.
                   </p>
@@ -698,11 +698,11 @@ export default function EditorialEditPage() {
                   return (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-3.5 group hover:border-[#444444] transition-colors"
+                      className="flex items-center justify-between bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 group hover:border-[#D1D5DB] dark:hover:border-[#444444] transition-colors"
                     >
                       <div className="flex items-center gap-3.5 min-w-0 pr-3">
                         {/* Position indicator */}
-                        <span className="w-6 text-center text-xs font-mono text-[#666666] font-semibold shrink-0">
+                        <span className="w-6 text-center text-xs font-mono text-[#6B7280] dark:text-[#666666] font-semibold shrink-0">
                           {index + 1}
                         </span>
 
@@ -711,25 +711,25 @@ export default function EditorialEditPage() {
                           <img
                             src={itemCover}
                             alt=""
-                            className="w-12 h-12 rounded-lg object-cover border border-[#2A2A2A] shrink-0"
+                            className="w-12 h-12 rounded-lg object-cover border border-[#E5E7EB] dark:border-[#2A2A2A] shrink-0"
                           />
                         ) : (
-                          <div className="w-12 h-12 rounded-lg bg-[#1C1C1C] border border-[#2A2A2A] shrink-0 flex items-center justify-center text-xs text-[#666666]">
+                          <div className="w-12 h-12 rounded-lg bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2A2A2A] shrink-0 flex items-center justify-center text-xs text-[#6B7280] dark:text-[#666666]">
                             BKO
                           </div>
                         )}
 
                         {/* Title and metadata */}
                         <div className="min-w-0">
-                          <p className="font-semibold text-sm text-white truncate">
+                          <p className="font-semibold text-sm text-[#0B0B0B] dark:text-white truncate">
                             {itemTitle}
                           </p>
                           <div className="flex items-center gap-2 mt-0.5">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-[#1C1C1C] text-[#AAAAAA] border border-[#2A2A2A]">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-[#F3F4F6] dark:bg-[#1C1C1C] text-[#4B5563] dark:text-[#AAAAAA] border border-[#E5E7EB] dark:border-[#2A2A2A]">
                               {itemKind}
                             </span>
                             {target?.slug && (
-                              <span className="text-xs text-[#666666] truncate font-mono">
+                              <span className="text-xs text-[#6B7280] dark:text-[#666666] truncate font-mono">
                                 {target.slug}
                               </span>
                             )}
@@ -744,7 +744,7 @@ export default function EditorialEditPage() {
                           onClick={() => handleMoveItem(index, "up")}
                           disabled={index === 0}
                           title="Monter"
-                          className="p-1.5 text-[#888888] hover:text-white hover:bg-[#1A1A1A] rounded-lg transition-colors disabled:opacity-20 disabled:cursor-not-allowed"
+                          className="p-1.5 text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white hover:bg-[#E5E7EB] dark:hover:bg-[#1A1A1A] rounded-lg transition-colors disabled:opacity-20 disabled:cursor-not-allowed"
                         >
                           <ChevronUp className="w-4 h-4" />
                         </button></AdminAction>
@@ -753,14 +753,14 @@ export default function EditorialEditPage() {
                           onClick={() => handleMoveItem(index, "down")}
                           disabled={index === (section.items?.length || 0) - 1}
                           title="Descendre"
-                          className="p-1.5 text-[#888888] hover:text-white hover:bg-[#1A1A1A] rounded-lg transition-colors disabled:opacity-20 disabled:cursor-not-allowed"
+                          className="p-1.5 text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white hover:bg-[#E5E7EB] dark:hover:bg-[#1A1A1A] rounded-lg transition-colors disabled:opacity-20 disabled:cursor-not-allowed"
                         >
                           <ChevronDown className="w-4 h-4" />
                         </button></AdminAction>
                         <AdminAction permission="catalog.edit"><button
                           type="button"
                           onClick={() => handleRemoveItem(item.id)}
-                          className="p-1.5 text-[#888888] hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors ml-1"
+                          className="p-1.5 text-[#6B7280] dark:text-[#888888] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors ml-1"
                           title="Retirer de la section"
                         >
                           <Trash2 className="w-4 h-4" />

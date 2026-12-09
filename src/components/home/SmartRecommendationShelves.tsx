@@ -124,7 +124,7 @@ export function SmartRecommendationShelves({
           aria-labelledby={`smart-shelf-${shelf.id}`}
           className="space-y-4"
         >
-          <div className="flex items-end justify-between gap-4 border-b border-[#222222] pb-3">
+          <div className="flex items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <ShelfIcon shelf={shelf} />
@@ -136,7 +136,7 @@ export function SmartRecommendationShelves({
                 </h2>
               </div>
               {shelf.subtitle && (
-                <p className="mt-0.5 text-xs sm:text-sm text-[#8E8E8E] max-w-2xl">
+                <p className="mt-0.5 text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E] max-w-2xl">
                   {shelf.subtitle}
                 </p>
               )}

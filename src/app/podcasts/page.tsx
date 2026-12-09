@@ -63,13 +63,13 @@ function PodcastsCatalogContent() {
         <h1 className="text-3xl md:text-4xl font-headline font-black text-white">
           Tous les Podcasts & Émissions
         </h1>
-        <p className="text-xs md:text-sm text-[#B8B8B8] max-w-2xl leading-relaxed">
+        <p className="text-xs md:text-sm text-[#6B7280] dark:text-[#B8B8B8] max-w-2xl leading-relaxed">
           Découvrez la collection complète des séries audio et débats enregistrés à Bamako et dans toute la sous-région.
         </p>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-[#141414] border border-[#242424] rounded-2xl p-4 space-y-4 shadow-lg">
+      <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl p-4 space-y-4 shadow-lg">
         <div className="flex flex-col sm:flex-row items-center gap-4 justify-between">
           <div className="relative w-full sm:w-80">
             <Search className="w-4 h-4 text-[#757575] absolute left-3.5 top-3 pointer-events-none" />
@@ -78,7 +78,7 @@ function PodcastsCatalogContent() {
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
               placeholder="Filtrer les émissions..."
-              className="w-full bg-[#0E0E0E] border border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#757575] text-xs rounded-xl py-2 pl-9 pr-4 outline-none"
+              className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#757575] text-xs rounded-xl py-2 pl-9 pr-4 outline-none"
             />
           </div>
 
@@ -119,11 +119,11 @@ function PodcastsCatalogContent() {
           <span className="text-sm">Chargement du catalogue...</span>
         </div>
       ) : error ? (
-        <div className="bg-[#141414] border border-red-900/40 rounded-2xl p-8 text-center text-sm text-red-400">
+        <div className="bg-white dark:bg-[#141414] border border-red-900/40 rounded-2xl p-8 text-center text-sm text-red-400">
           Impossible de charger les podcasts pour le moment.
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-[#141414] border border-[#242424] rounded-2xl p-10 text-center text-sm text-[#888888]">
+        <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl p-10 text-center text-sm text-[#888888]">
           Aucun podcast ne correspond à vos critères.
         </div>
       ) : (
@@ -145,14 +145,14 @@ function PodcastsCatalogContent() {
               <Link
                 key={podcast.id}
                 href={`/podcasts/${podcast.slug}`}
-                className="bg-[#141414] hover:bg-[#1A1A1A] border border-[#242424] hover:border-[#383838] rounded-2xl p-4 flex flex-col gap-3 transition-all group shadow"
+                className="bg-white dark:bg-[#141414] hover:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#242424] hover:border-[#383838] rounded-2xl p-4 flex flex-col gap-3 transition-all group shadow"
               >
-                <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-[#282828] bg-[#0E0E0E]">
+                <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-[#E5E7EB] dark:border-[#282828] bg-[#F8F9FA] dark:bg-[#0E0E0E]">
                   <Image unoptimized src={coverSrc} alt={podcast.name} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
-                  <span className="absolute top-2 left-2 bg-[#0B0B0B]/90 text-[10px] text-white font-semibold px-2 py-0.5 rounded border border-[#333333]">
+                  <span className="absolute top-2 left-2 bg-[#0B0B0B]/90 text-[10px] text-white font-semibold px-2 py-0.5 rounded border border-[#E5E7EB] dark:border-[#333333]">
                     {badgeLabel}
                   </span>
-                  <span className="absolute bottom-2 right-2 bg-[#0B0B0B]/90 text-[10px] text-[#FFBF00] font-bold px-2 py-0.5 rounded border border-[#333333]">
+                  <span className="absolute bottom-2 right-2 bg-[#0B0B0B]/90 text-[10px] text-[#FFBF00] font-bold px-2 py-0.5 rounded border border-[#E5E7EB] dark:border-[#333333]">
                     {languageLabel}
                   </span>
                 </div>
@@ -162,7 +162,7 @@ function PodcastsCatalogContent() {
                     {decodeHtmlEntities(podcast.name)}
                   </h2>
                   <p className="text-xs text-[#757575]">{authorLabel}</p>
-                  <p className="text-xs text-[#B8B8B8] line-clamp-2 mt-1 leading-relaxed">
+                  <p className="text-xs text-[#6B7280] dark:text-[#B8B8B8] line-clamp-2 mt-1 leading-relaxed">
                     {podcast.shortDescription || podcast.description}
                   </p>
                   <p className="text-[11px] text-[#FFBF00] pt-2 font-medium">

@@ -112,7 +112,7 @@ export default function EpisodePage() {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-3">
         <h1 className="text-2xl font-extrabold text-white">Épisode introuvable</h1>
-        <p className="text-sm text-gray-400">Cet épisode n&apos;existe pas ou n&apos;est plus disponible.</p>
+        <p className="text-sm text-[#6B7280] dark:text-gray-400">Cet épisode n&apos;existe pas ou n&apos;est plus disponible.</p>
         <Link href={`/podcasts/${slug}`} className="inline-block text-[#FFBF00] font-bold text-sm">Voir le podcast</Link>
       </div>
     );
@@ -181,16 +181,16 @@ export default function EpisodePage() {
         deepLinkPath={`/podcasts/${encodeURIComponent(ep.podcast.slug)}/episodes/${encodeURIComponent(ep.slug)}`}
       />
 
-      <Link href={`/podcasts/${ep.podcast.slug}`} className="text-xs text-[#B8B8B8] hover:text-white">
+      <Link href={`/podcasts/${ep.podcast.slug}`} className="text-xs text-[#6B7280] dark:text-[#B8B8B8] hover:text-white">
         ← {ep.podcast.name}
       </Link>
 
       <header className="flex flex-col md:flex-row md:items-end gap-5 sm:gap-8 md:gap-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <div className="relative shrink-0">
-          <img src={ep.cover || ep.podcast.cover} alt="" className="w-32 h-32 sm:w-56 sm:h-56 md:w-64 md:h-64 shadow-2xl rounded-2xl object-cover bg-[#1C1C1C]" />
+          <img src={ep.cover || ep.podcast.cover} alt="" className="w-32 h-32 sm:w-56 sm:h-56 md:w-64 md:h-64 shadow-2xl rounded-2xl object-cover bg-[#F3F4F6] dark:bg-[#1C1C1C]" />
           {ep.isPremium && (
-            <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#0B0B0B] border border-[#FFBF00] text-[#FFBF00] text-xs font-bold flex items-center gap-1.5 shadow-lg">
+            <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#FFBF00] text-[#FFBF00] text-xs font-bold flex items-center gap-1.5 shadow-lg">
               <Crown className="w-3.5 h-3.5 fill-[#FFBF00]" />
               <span>PREMIUM</span>
             </div>
@@ -204,7 +204,7 @@ export default function EpisodePage() {
                 Épisode Premium ({ep.premiumPrice ? `${ep.premiumPrice.toLocaleString('fr-FR')} FCFA` : "Inclus dans le Pass"})
               </span>
             )}
-            <p className="text-[11px] text-[#8A8A8A]">
+            <p className="text-[11px] text-[#6B7280] dark:text-[#8A8A8A]">
               {ep.season ? `Saison ${ep.season.number} • ` : ""}
               {ep.episodeNumber ? `Épisode ${ep.episodeNumber} • ` : ""}
               {formatDate(ep.publishedAt)}
@@ -237,7 +237,7 @@ export default function EpisodePage() {
                   <button
                     onClick={() => start("VIDEO")}
                     disabled={!playable}
-                    className="inline-flex items-center gap-2 bg-[#1A1A1A] border border-[#FFBF00] text-white text-sm font-bold px-5 py-2.5 rounded-full disabled:opacity-40 hover:bg-[#262626] transition-colors"
+                    className="inline-flex items-center gap-2 bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#FFBF00] text-white text-sm font-bold px-5 py-2.5 rounded-full disabled:opacity-40 hover:bg-[#262626] transition-colors"
                   >
                     {isCurrent && isPlaying && usePlayerStore.getState().mode === "VIDEO" ? (
                       <Pause className="w-4 h-4 text-[#FFBF00]" />
@@ -265,7 +265,7 @@ export default function EpisodePage() {
                 addToQueue(toPlayerEpisode(ep, ep.podcast));
                 flash("Épisode ajouté à la file d'attente");
               }}
-              className="text-[#B8B8B8] hover:text-[#FFBF00] p-2 transition-colors"
+              className="text-[#6B7280] dark:text-[#B8B8B8] hover:text-[#FFBF00] p-2 transition-colors"
               aria-label="Ajouter à la file d'attente"
               title="Ajouter à la file d'attente"
             >
@@ -282,14 +282,14 @@ export default function EpisodePage() {
               <Heart className={`w-5 h-5 ${liked ? "fill-[#FFBF00] text-[#FFBF00]" : ""}`} />
             </button>
 
-            <button onClick={toggleSave} aria-pressed={saved} aria-label={saved ? "Retirer de la bibliothèque" : "Enregistrer"} title={saved ? "Retirer de la bibliothèque" : "Enregistrer dans la bibliothèque"} className="text-[#B8B8B8] hover:text-[#FFBF00] p-2 transition-colors">
+            <button onClick={toggleSave} aria-pressed={saved} aria-label={saved ? "Retirer de la bibliothèque" : "Enregistrer"} title={saved ? "Retirer de la bibliothèque" : "Enregistrer dans la bibliothèque"} className="text-[#6B7280] dark:text-[#B8B8B8] hover:text-[#FFBF00] p-2 transition-colors">
               {saved ? <BookmarkCheck className="w-5 h-5 text-[#FFBF00]" /> : <Bookmark className="w-5 h-5" />}
             </button>
             <button
               onClick={async () => {
                 if ((await shareOrCopy(ep.title, `/podcasts/${ep.podcast.slug}/episodes/${ep.slug}`)) === "copied") flash("Lien copié");
               }}
-              className="inline-flex items-center gap-1.5 text-xs text-[#B8B8B8] hover:text-white"
+              className="inline-flex items-center gap-1.5 text-xs text-[#6B7280] dark:text-[#B8B8B8] hover:text-white"
             >
               <Share2 className="w-3.5 h-3.5" /> Partager
             </button>
@@ -327,7 +327,7 @@ export default function EpisodePage() {
       )}
 
       {tabs.length > 1 && (
-        <div className="flex gap-1 border-b border-[#262626]" role="tablist">
+        <div className="flex gap-1 border-b border-[#E5E7EB] dark:border-[#262626]" role="tablist">
           {tabs.map((t) => (
             <button
               key={t.k}
@@ -369,12 +369,12 @@ export default function EpisodePage() {
           </div>
           {ep.people.length > 0 && (
             <div className="space-y-2">
-              <h2 className="text-xs font-bold uppercase tracking-wide text-[#8A8A8A]">Intervenants</h2>
+              <h2 className="text-xs font-bold uppercase tracking-wide text-[#6B7280] dark:text-[#8A8A8A]">Intervenants</h2>
               <div className="flex flex-wrap gap-2">
                 {ep.people.map((p) => (
-                  <Link key={p.person.slug} href={`/people/${p.person.slug}`} className="text-xs bg-[#1C1C1C] border border-[#2E2E2E] rounded-full px-3 py-1.5 hover:border-[#FFBF00]/50">
+                  <Link key={p.person.slug} href={`/people/${p.person.slug}`} className="text-xs bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2E2E2E] rounded-full px-3 py-1.5 hover:border-[#FFBF00]/50">
                     <span className="text-white font-semibold">{p.person.name}</span>
-                    <span className="text-[#8A8A8A]"> • {ROLE_LABEL[p.role] ?? p.role}</span>
+                    <span className="text-[#6B7280] dark:text-[#8A8A8A]"> • {ROLE_LABEL[p.role] ?? p.role}</span>
                   </Link>
                 ))}
               </div>
@@ -383,7 +383,7 @@ export default function EpisodePage() {
           {ep.topics.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {ep.topics.map((t) => (
-                <Link key={t.topic.slug} href={`/topics/${t.topic.slug}`} className="text-[11px] bg-[#1C1C1C] border border-[#2E2E2E] text-[#B8B8B8] hover:text-white px-2.5 py-1 rounded-full">
+                <Link key={t.topic.slug} href={`/topics/${t.topic.slug}`} className="text-[11px] bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2E2E2E] text-[#6B7280] dark:text-[#B8B8B8] hover:text-white px-2.5 py-1 rounded-full">
                   #{t.topic.name}
                 </Link>
               ))}
@@ -393,7 +393,7 @@ export default function EpisodePage() {
       )}
 
       {tab === "chapters" && (
-        <ul className="divide-y divide-[#1F1F1F] border border-[#1F1F1F] rounded-xl overflow-hidden">
+        <ul className="divide-y divide-[#1F1F1F] border border-[#E5E7EB] dark:border-[#1F1F1F] rounded-xl overflow-hidden">
           {chapters.map((c) => (
             <li key={c.id}>
               <button onClick={() => start(c.startTimeMs)} disabled={!playable} className="w-full text-left px-4 py-3 flex gap-4 hover:bg-[#1A1A1A] disabled:opacity-60">
@@ -411,7 +411,7 @@ export default function EpisodePage() {
             <li key={s.id}>
               <button onClick={() => start(s.startTimeMs)} disabled={!playable} className="w-full text-left px-3 py-2 rounded-lg flex gap-4 hover:bg-[#1A1A1A] disabled:opacity-60">
                 <span className="text-[11px] font-mono text-[#FFBF00] w-14 shrink-0 pt-0.5">{formatClock(s.startTimeMs)}</span>
-                <span className="text-sm text-[#CFCFCF]">
+                <span className="text-sm text-[#374151] dark:text-[#CFCFCF]">
                   {s.speakerLabel && <strong className="text-white">{s.speakerLabel} : </strong>}
                   {s.text}
                 </span>

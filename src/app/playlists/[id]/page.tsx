@@ -80,15 +80,15 @@ export default function PlaylistDetailPage() {
     } catch (e) {}
   };
 
-  if (loading) return <div className="p-12 text-center text-gray-400">Chargement de la playlist…</div>;
-  if (!playlist) return <div className="p-12 text-center text-gray-400">Playlist introuvable ou privée.</div>;
+  if (loading) return <div className="p-12 text-center text-[#6B7280] dark:text-gray-400">Chargement de la playlist…</div>;
+  if (!playlist) return <div className="p-12 text-center text-[#6B7280] dark:text-gray-400">Playlist introuvable ou privée.</div>;
 
   const items: any[] = playlist.items ?? [];
 
   return (
     <div className="w-full px-4 py-8 space-y-8">
       <div className="bg-[#121722] border border-[#1E2638] rounded-2xl p-8 space-y-4">
-        <button onClick={() => router.push("/library")} className="inline-flex items-center text-xs text-gray-400 hover:text-[#E5A93C]">
+        <button onClick={() => router.push("/library")} className="inline-flex items-center text-xs text-[#6B7280] dark:text-gray-400 hover:text-[#E5A93C]">
           <ArrowLeft className="w-4 h-4 mr-1" /> Ma bibliothèque
         </button>
 
@@ -99,7 +99,7 @@ export default function PlaylistDetailPage() {
             </div>
             <div>
               <h1 className="text-2xl font-black text-white">{playlist.name}</h1>
-              {playlist.description && <p className="text-xs text-gray-400 mt-1">{playlist.description}</p>}
+              {playlist.description && <p className="text-xs text-[#6B7280] dark:text-gray-400 mt-1">{playlist.description}</p>}
               <p className="text-[11px] text-gray-500 mt-1">
                 {items.length} épisode{items.length > 1 ? "s" : ""} • {playlist.visibility} • par{" "}
                 {playlist.user?.fullName ?? "—"}
@@ -111,7 +111,7 @@ export default function PlaylistDetailPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={handleRename}
-                className="bg-[#0A0D14] text-gray-200 border border-[#1E2638] px-3 py-2 rounded-lg text-xs font-semibold hover:border-[#E5A93C] transition flex items-center gap-1.5"
+                className="bg-[#0A0D14] text-[#374151] dark:text-gray-200 border border-[#1E2638] px-3 py-2 rounded-lg text-xs font-semibold hover:border-[#E5A93C] transition flex items-center gap-1.5"
               >
                 <Pencil className="w-3.5 h-3.5" /> Renommer
               </button>
@@ -127,7 +127,7 @@ export default function PlaylistDetailPage() {
       </div>
 
       {items.length === 0 ? (
-        <div className="bg-[#121722] border border-[#1E2638] rounded-2xl p-12 text-center text-xs text-gray-400">
+        <div className="bg-[#121722] border border-[#1E2638] rounded-2xl p-12 text-center text-xs text-[#6B7280] dark:text-gray-400">
           Cette playlist est vide. Ajoutez des épisodes depuis leur page.
         </div>
       ) : (

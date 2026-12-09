@@ -329,22 +329,22 @@ function AuthComponent() {
 
     return (
       <div className="w-full min-h-[calc(100vh-140px)] py-8 px-4 flex items-center justify-center animate-fade-in text-white select-none">
-        <div className="w-full max-w-md bg-[#121212] border border-[#242424] rounded-2xl sm:rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl mx-auto text-center">
+        <div className="w-full max-w-md bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl sm:rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl mx-auto text-center">
           <div className="w-16 h-16 rounded-full bg-[#FFBF00]/10 border border-[#FFBF00]/30 text-[#FFBF00] mx-auto flex items-center justify-center shadow-lg">
             <ShieldCheck className="w-8 h-8" />
           </div>
 
           <div className="space-y-2">
             <h1 className="text-xl sm:text-2xl font-extrabold text-white">Vous êtes déjà connecté</h1>
-            <p className="text-sm text-gray-300">
+            <p className="text-sm text-[#374151] dark:text-gray-300">
               Session active pour <span className="font-bold text-white">{user.fullName || user.email}</span>
             </p>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1A1A1A] border border-[#2A2A2A] text-[#FFBF00] text-xs font-bold uppercase tracking-wider mt-1">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2A2A2A] text-[#FFBF00] text-xs font-bold uppercase tracking-wider mt-1">
               {roleLabel}
             </div>
           </div>
 
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-[#6B7280] dark:text-gray-400">
             Redirection automatique vers votre espace de travail en cours...
           </p>
 
@@ -360,7 +360,7 @@ function AuthComponent() {
               onClick={async () => {
                 await logout();
               }}
-              className="py-3 px-4 rounded-xl bg-[#1A1A1A] hover:bg-[#242424] text-gray-300 font-semibold text-xs border border-[#2A2A2A] transition-all flex items-center justify-center gap-2"
+              className="py-3 px-4 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] hover:bg-[#242424] text-[#374151] dark:text-gray-300 font-semibold text-xs border border-[#E5E7EB] dark:border-[#2A2A2A] transition-all flex items-center justify-center gap-2"
             >
               <LogOut className="w-4 h-4 text-red-400" />
               <span>Changer de compte</span>
@@ -373,9 +373,9 @@ function AuthComponent() {
 
   return (
     <div className="w-full min-h-[calc(100vh-140px)] py-4 sm:py-8 md:py-12 px-3 sm:px-6 flex items-center justify-center animate-fade-in text-white select-none">
-      <div className="w-full max-w-md bg-[#121212] border border-[#242424] rounded-2xl sm:rounded-3xl p-5 sm:p-7 space-y-5 sm:space-y-6 shadow-2xl mx-auto">
+      <div className="w-full max-w-md bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl sm:rounded-3xl p-5 sm:p-7 space-y-5 sm:space-y-6 shadow-2xl mx-auto">
         {/* Tab Switcher: Connexion / Inscription */}
-        <div className="bg-[#181818] p-1 rounded-xl flex items-center gap-1 border border-[#262626]">
+        <div className="bg-[#F3F4F6] dark:bg-[#181818] p-1 rounded-xl flex items-center gap-1 border border-[#E5E7EB] dark:border-[#262626]">
           <button
             type="button"
             onClick={() => handleTabChange("login")}
@@ -416,7 +416,7 @@ function AuthComponent() {
         {activeTab === "login" ? (
           <div className="space-y-4">
             {/* Sous-sélecteur de méthode de connexion */}
-            <div className="flex rounded-xl bg-[#0E0E0E] p-1 border border-[#262626]">
+            <div className="flex rounded-xl bg-[#F8F9FA] dark:bg-[#0E0E0E] p-1 border border-[#E5E7EB] dark:border-[#262626]">
               <button
                 type="button"
                 onClick={() => {
@@ -465,7 +465,7 @@ function AuthComponent() {
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
                       placeholder="amadou@mail.com ou +223 70 00 00 00"
-                      className="w-full bg-[#0E0E0E] border border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-9 pr-4 outline-none transition-colors"
+                      className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-9 pr-4 outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -489,7 +489,7 @@ function AuthComponent() {
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
                       placeholder="••••••••••••"
-                      className="w-full bg-[#0E0E0E] border border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-10 outline-none transition-colors"
+                      className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-10 outline-none transition-colors"
                     />
                     <button
                       type="button"
@@ -503,7 +503,7 @@ function AuthComponent() {
 
                 {/* Remember Me & Recovery */}
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
-                  <label className="flex items-center gap-2 cursor-pointer text-[#B8B8B8] hover:text-white">
+                  <label className="flex items-center gap-2 cursor-pointer text-[#6B7280] dark:text-[#B8B8B8] hover:text-white">
                     <input
                       type="checkbox"
                       checked={rememberMe}
@@ -547,7 +547,7 @@ function AuthComponent() {
                           value={identifier}
                           onChange={(e) => setIdentifier(e.target.value)}
                           placeholder="votre.email@exemple.com"
-                          className="w-full bg-[#0E0E0E] border border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-4 outline-none transition-colors"
+                          className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-4 outline-none transition-colors"
                         />
                       </div>
                       <p className="text-[11px] text-[#757575] leading-relaxed pt-1">
@@ -595,7 +595,7 @@ function AuthComponent() {
                         value={otpCode}
                         onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
                         placeholder="123456"
-                        className="w-full bg-[#0E0E0E] border border-[#262626] focus:border-[#FFBF00] text-center font-mono tracking-widest text-lg sm:text-xl font-bold text-white placeholder-[#444444] rounded-xl py-2.5 sm:py-3 px-4 outline-none transition-colors"
+                        className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-center font-mono tracking-widest text-lg sm:text-xl font-bold text-white placeholder-[#444444] rounded-xl py-2.5 sm:py-3 px-4 outline-none transition-colors"
                       />
                     </div>
 
@@ -626,11 +626,11 @@ function AuthComponent() {
 
             {/* Séparateur pour options tierces */}
             <div className="relative flex py-1 items-center">
-              <div className="flex-grow border-t border-[#242424]" />
+              <div className="flex-grow border-t border-[#E5E7EB] dark:border-[#242424]" />
               <span className="flex-shrink mx-3 text-[10px] text-[#666666] uppercase font-bold tracking-wider">
                 ou continuer avec
               </span>
-              <div className="flex-grow border-t border-[#242424]" />
+              <div className="flex-grow border-t border-[#E5E7EB] dark:border-[#242424]" />
             </div>
 
             {/* Apple & Google Sign In */}
@@ -640,7 +640,7 @@ function AuthComponent() {
             </div>
 
             {/* Free Listening Card */}
-            <div className="bg-[#0E0E0E] border border-[#242424] rounded-2xl p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4">
+            <div className="bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-[#1C1A14] border border-[#FFBF00]/30 text-[#FFBF00] flex items-center justify-center shrink-0">
                   <Headphones className="w-4 h-4" />
@@ -653,7 +653,7 @@ function AuthComponent() {
 
               <Link
                 href="/"
-                className="w-full sm:w-auto text-center px-3 py-1.5 rounded-xl bg-[#1A1A1A] hover:bg-[#252525] border border-[#2E2E2E] text-white text-xs font-semibold whitespace-nowrap transition-colors"
+                className="w-full sm:w-auto text-center px-3 py-1.5 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] hover:bg-[#252525] border border-[#E5E7EB] dark:border-[#2E2E2E] text-white text-xs font-semibold whitespace-nowrap transition-colors"
               >
                 Continuer sans compte →
               </Link>
@@ -687,7 +687,7 @@ function AuthComponent() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="ex: Awa Traoré"
-                  className="w-full bg-[#0E0E0E] border border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-4 outline-none transition-colors"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-4 outline-none transition-colors"
                 />
               </div>
             </div>
@@ -706,7 +706,7 @@ function AuthComponent() {
                   value={registerEmail}
                   onChange={(e) => setRegisterEmail(e.target.value)}
                   placeholder="ex: awa.traore@gmail.com"
-                  className="w-full bg-[#0E0E0E] border border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-4 outline-none transition-colors"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-4 outline-none transition-colors"
                 />
               </div>
             </div>
@@ -726,10 +726,10 @@ function AuthComponent() {
                       setSelectedCountry(next);
                       setPhoneNumber(formatPhoneNumber(phoneNumber, next.code));
                     }}
-                    className="bg-[#181818] border border-[#262626] focus:border-[#FFBF00] text-xs font-semibold text-[#FFBF00] rounded-xl py-2.5 sm:py-3 pl-2.5 pr-6 appearance-none outline-none cursor-pointer"
+                    className="bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-xs font-semibold text-[#FFBF00] rounded-xl py-2.5 sm:py-3 pl-2.5 pr-6 appearance-none outline-none cursor-pointer"
                   >
                     {COUNTRIES.map((c) => (
-                      <option key={c.code} value={c.code} className="bg-[#181818] text-white">
+                      <option key={c.code} value={c.code} className="bg-[#F3F4F6] dark:bg-[#181818] text-white">
                         {c.flag} {c.dial}
                       </option>
                     ))}
@@ -743,7 +743,7 @@ function AuthComponent() {
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(formatPhoneNumber(e.target.value, selectedCountry.code))}
                   placeholder={selectedCountry.hint}
-                  className="w-full bg-[#0E0E0E] border border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 px-3.5 outline-none font-mono transition-colors"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 px-3.5 outline-none font-mono transition-colors"
                 />
               </div>
             </div>
@@ -762,7 +762,7 @@ function AuthComponent() {
                   value={registerPassword}
                   onChange={(e) => setRegisterPassword(e.target.value)}
                   placeholder="8+ caractères, 1 majuscule, 1 chiffre"
-                  className="w-full bg-[#0E0E0E] border border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-10 outline-none transition-colors"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-10 outline-none transition-colors"
                 />
                 <button
                   type="button"
@@ -796,7 +796,7 @@ function AuthComponent() {
             
 
             {/* Terms Checkbox */}
-            <label className="flex items-start gap-2 pt-1 cursor-pointer text-[11px] text-[#B8B8B8] leading-tight">
+            <label className="flex items-start gap-2 pt-1 cursor-pointer text-[11px] text-[#6B7280] dark:text-[#B8B8B8] leading-tight">
               <input
                 type="checkbox"
                 required
@@ -825,11 +825,11 @@ function AuthComponent() {
 
             {/* Séparateur pour options tierces */}
             <div className="relative flex py-1 items-center mt-2">
-              <div className="flex-grow border-t border-[#242424]" />
+              <div className="flex-grow border-t border-[#E5E7EB] dark:border-[#242424]" />
               <span className="flex-shrink mx-3 text-[10px] text-[#666666] uppercase font-bold tracking-wider">
                 ou s&apos;inscrire avec
               </span>
-              <div className="flex-grow border-t border-[#242424]" />
+              <div className="flex-grow border-t border-[#E5E7EB] dark:border-[#242424]" />
             </div>
 
             {/* Apple & Google Sign Up */}
@@ -845,7 +845,7 @@ function AuthComponent() {
 
             {/* Secondary actions */}
             <div className="pt-2 text-center space-y-2 text-xs">
-              <Link href="/" className="text-[#B8B8B8] hover:text-white block">
+              <Link href="/" className="text-[#6B7280] dark:text-[#B8B8B8] hover:text-white block">
                 Continuer à écouter sans compte →
               </Link>
               <p className="text-[#757575]">

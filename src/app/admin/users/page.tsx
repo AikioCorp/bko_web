@@ -75,32 +75,32 @@ const SUSPEND_REASON_PRESETS = [
 const ROLE_INFO_MAP: Record<string, { label: string; badgeBg: string; badgeText: string; icon: any }> = {
   SUPER_ADMIN: {
     label: "Super Admin",
-    badgeBg: "bg-[#2E2405] border border-[#FFBF00]/40",
-    badgeText: "text-[#FFBF00]",
+    badgeBg: "bg-amber-50 dark:bg-[#2E2405] border border-amber-300 dark:border-[#FFBF00]/40",
+    badgeText: "text-[#9E6500] dark:text-[#FFBF00]",
     icon: Crown,
   },
   ADMIN: {
     label: "Admin",
-    badgeBg: "bg-[#0F223D] border border-[#3B82F6]/40",
-    badgeText: "text-[#60A5FA]",
+    badgeBg: "bg-blue-50 dark:bg-[#0F223D] border border-blue-200 dark:border-[#3B82F6]/40",
+    badgeText: "text-blue-700 dark:text-[#60A5FA]",
     icon: Shield,
   },
   EDITOR: {
     label: "Éditeur",
-    badgeBg: "bg-[#0E2C2C] border border-[#14B8A6]/40",
-    badgeText: "text-[#2DD4BF]",
+    badgeBg: "bg-teal-50 dark:bg-[#0E2C2C] border border-teal-200 dark:border-[#14B8A6]/40",
+    badgeText: "text-teal-700 dark:text-[#2DD4BF]",
     icon: Sparkles,
   },
   CREATOR: {
     label: "Créateur",
-    badgeBg: "bg-[#27153E] border border-[#A855F7]/40",
-    badgeText: "text-[#C084FC]",
+    badgeBg: "bg-purple-50 dark:bg-[#27153E] border border-purple-200 dark:border-[#A855F7]/40",
+    badgeText: "text-purple-700 dark:text-[#C084FC]",
     icon: Radio,
   },
   USER: {
     label: "Auditeur",
-    badgeBg: "bg-[#1E1E1E] border border-[#333333]",
-    badgeText: "text-[#AAAAAA]",
+    badgeBg: "bg-[#F3F4F6] dark:bg-[#1E1E1E] border border-[#E5E7EB] dark:border-[#333333]",
+    badgeText: "text-[#4B5563] dark:text-[#AAAAAA]",
     icon: Users,
   },
 };
@@ -108,17 +108,17 @@ const ROLE_INFO_MAP: Record<string, { label: string; badgeBg: string; badgeText:
 const PLATFORM_BADGES: Record<string, { label: string; className: string; isMobile: boolean }> = {
   IOS: {
     label: "iPhone (iOS)",
-    className: "bg-[#152232] text-sky-300 border-sky-800/50",
+    className: "bg-sky-50 dark:bg-[#152232] text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800/50",
     isMobile: true,
   },
   ANDROID: {
     label: "Android",
-    className: "bg-[#13261B] text-emerald-300 border-emerald-800/50",
+    className: "bg-emerald-50 dark:bg-[#13261B] text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50",
     isMobile: true,
   },
   WEB: {
     label: "Web",
-    className: "bg-[#1E1E1E] text-amber-300 border-[#333333]",
+    className: "bg-amber-50 dark:bg-[#1E1E1E] text-amber-800 dark:text-amber-300 border-amber-200 dark:border-[#333333]",
     isMobile: false,
   },
 };
@@ -361,8 +361,8 @@ export default function UsersPage() {
     <div className="w-full pb-20">
       {/* Toast Feedback */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#161616] border border-[#2E2E2E] text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200">
-          <CheckCircle2 className="w-5 h-5 text-[#1DB954]" />
+        <div className="fixed bottom-6 right-6 z-50 bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#2E2E2E] text-[#0B0B0B] dark:text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200">
+          <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-[#1DB954]" />
           <span className="text-sm font-medium">{toastMessage}</span>
         </div>
       )}
@@ -371,12 +371,12 @@ export default function UsersPage() {
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-white tracking-tight">Utilisateurs & Rôles</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#1C1C1C] text-[#AAAAAA] border border-[#282828]">
+            <h1 className="text-2xl font-bold text-[#0B0B0B] dark:text-white tracking-tight">Utilisateurs & Rôles</h1>
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F3F4F6] dark:bg-[#1C1C1C] text-[#4B5563] dark:text-[#AAAAAA] border border-[#E5E7EB] dark:border-[#282828]">
               {stats.total} membres
             </span>
           </div>
-          <p className="text-[#888888] text-xs md:text-sm mt-1">
+          <p className="text-[#6B7280] dark:text-[#888888] text-xs md:text-sm mt-1">
             Supervision des membres, attribution des privilèges RBAC, certification créateur et sécurité des comptes.
           </p>
         </div>
@@ -384,18 +384,18 @@ export default function UsersPage() {
         {/* Barre de Recherche + Création */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
           <div className="relative w-full md:w-72">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#777777]" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280] dark:text-[#777777]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Rechercher nom, email, identifiant..."
-              className="w-full bg-[#111111] border border-[#242424] rounded-xl pl-9 pr-9 py-2.5 text-xs md:text-sm text-white outline-none focus:border-[#444444] transition-colors placeholder:text-[#555555]"
+              className="w-full bg-[#F8F9FA] dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#242424] rounded-xl pl-9 pr-9 py-2.5 text-xs md:text-sm text-[#0B0B0B] dark:text-white outline-none focus:border-[#9CA3AF] dark:focus:border-[#444444] transition-colors placeholder:text-[#9CA3AF] dark:placeholder:text-[#555555]"
             />
             {search && (
               <button
                 onClick={() => setSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#777777] hover:text-white"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] dark:text-[#777777] hover:text-[#0B0B0B] dark:hover:text-white"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -416,36 +416,36 @@ export default function UsersPage() {
 
       {/* Cartes Métriques Synthétiques */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        <div className="p-4 rounded-xl bg-[#111111] border border-[#222222]">
-          <div className="flex items-center justify-between text-[#888888] text-xs font-medium mb-1">
+        <div className="p-4 rounded-xl bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222]">
+          <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888] text-xs font-medium mb-1">
             <span>Comptes Actifs</span>
-            <CheckCircle2 className="w-4 h-4 text-[#1DB954]" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-[#1DB954]" />
           </div>
-          <div className="text-2xl font-bold text-white">{stats.active}</div>
+          <div className="text-2xl font-bold text-[#0B0B0B] dark:text-white">{stats.active}</div>
         </div>
 
-        <div className="p-4 rounded-xl bg-[#111111] border border-[#222222]">
-          <div className="flex items-center justify-between text-[#888888] text-xs font-medium mb-1">
+        <div className="p-4 rounded-xl bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222]">
+          <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888] text-xs font-medium mb-1">
             <span>Comptes Bloqués</span>
-            <Ban className="w-4 h-4 text-[#EF4444]" />
+            <Ban className="w-4 h-4 text-red-600 dark:text-[#EF4444]" />
           </div>
-          <div className="text-2xl font-bold text-[#EF4444]">{stats.suspended}</div>
+          <div className="text-2xl font-bold text-red-600 dark:text-[#EF4444]">{stats.suspended}</div>
         </div>
 
-        <div className="p-4 rounded-xl bg-[#111111] border border-[#222222]">
-          <div className="flex items-center justify-between text-[#888888] text-xs font-medium mb-1">
+        <div className="p-4 rounded-xl bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222]">
+          <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888] text-xs font-medium mb-1">
             <span>Créateurs Certifiés</span>
-            <BadgeCheck className="w-4 h-4 text-blue-400" />
+            <BadgeCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
           </div>
-          <div className="text-2xl font-bold text-blue-400">{stats.certified}</div>
+          <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.certified}</div>
         </div>
 
-        <div className="p-4 rounded-xl bg-[#111111] border border-[#222222]">
-          <div className="flex items-center justify-between text-[#888888] text-xs font-medium mb-1">
+        <div className="p-4 rounded-xl bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222]">
+          <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888] text-xs font-medium mb-1">
             <span>Administrateurs</span>
-            <Shield className="w-4 h-4 text-[#FFBF00]" />
+            <Shield className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" />
           </div>
-          <div className="text-2xl font-bold text-[#FFBF00]">{stats.admins}</div>
+          <div className="text-2xl font-bold text-[#9E6500] dark:text-[#FFBF00]">{stats.admins}</div>
         </div>
       </div>
 
@@ -456,8 +456,8 @@ export default function UsersPage() {
           className={classNames(
             "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0",
             activeTabFilter === "all"
-              ? "bg-white text-black"
-              : "bg-[#141414] text-[#888888] hover:text-white border border-[#242424]"
+              ? "bg-[#0B0B0B] text-white dark:bg-white dark:text-black"
+              : "bg-white dark:bg-[#141414] text-[#4B5563] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white border border-[#E5E7EB] dark:border-[#242424]"
           )}
         >
           Tous ({rawItems.length})
@@ -468,7 +468,7 @@ export default function UsersPage() {
             "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 flex items-center gap-1.5",
             activeTabFilter === "active"
               ? "bg-[#1DB954] text-black"
-              : "bg-[#141414] text-[#888888] hover:text-white border border-[#242424]"
+              : "bg-white dark:bg-[#141414] text-[#4B5563] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white border border-[#E5E7EB] dark:border-[#242424]"
           )}
         >
           <CheckCircle2 className="w-3.5 h-3.5" />
@@ -480,7 +480,7 @@ export default function UsersPage() {
             "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 flex items-center gap-1.5",
             activeTabFilter === "suspended"
               ? "bg-[#EF4444] text-white"
-              : "bg-[#141414] text-[#888888] hover:text-white border border-[#242424]"
+              : "bg-white dark:bg-[#141414] text-[#4B5563] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white border border-[#E5E7EB] dark:border-[#242424]"
           )}
         >
           <Ban className="w-3.5 h-3.5" />
@@ -492,7 +492,7 @@ export default function UsersPage() {
             "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 flex items-center gap-1.5",
             activeTabFilter === "certified"
               ? "bg-blue-500 text-white"
-              : "bg-[#141414] text-[#888888] hover:text-white border border-[#242424]"
+              : "bg-white dark:bg-[#141414] text-[#4B5563] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white border border-[#E5E7EB] dark:border-[#242424]"
           )}
         >
           <BadgeCheck className="w-3.5 h-3.5" />
@@ -504,7 +504,7 @@ export default function UsersPage() {
             "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 flex items-center gap-1.5",
             activeTabFilter === "admins"
               ? "bg-[#FFBF00] text-black"
-              : "bg-[#141414] text-[#888888] hover:text-white border border-[#242424]"
+              : "bg-white dark:bg-[#141414] text-[#4B5563] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white border border-[#E5E7EB] dark:border-[#242424]"
           )}
         >
           <Crown className="w-3.5 h-3.5" />
@@ -513,30 +513,30 @@ export default function UsersPage() {
       </div>
 
       {/* Tableau des Utilisateurs */}
-      <div className="bg-[#111111] border border-[#222222] rounded-2xl overflow-hidden shadow-xl">
+      <div className="bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl overflow-hidden shadow-sm dark:shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#222222] bg-[#0A0A0A]">
-                <th className="px-6 py-4 text-xs font-semibold text-[#888888] uppercase tracking-wider">Membre</th>
-                <th className="px-6 py-4 text-xs font-semibold text-[#888888] uppercase tracking-wider">Contact</th>
-                <th className="px-6 py-4 text-xs font-semibold text-[#888888] uppercase tracking-wider">Rôles RBAC</th>
-                <th className="px-6 py-4 text-xs font-semibold text-[#888888] uppercase tracking-wider">Activité &amp; Temps passé</th>
-                <th className="px-6 py-4 text-xs font-semibold text-[#888888] uppercase tracking-wider">Statut & Badge</th>
-                <th className="px-6 py-4 text-xs font-semibold text-[#888888] uppercase tracking-wider text-right">Actions</th>
+              <tr className="border-b border-[#E5E7EB] dark:border-[#222222] bg-[#F8F9FA] dark:bg-[#0A0A0A]">
+                <th className="px-6 py-4 text-xs font-semibold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider">Membre</th>
+                <th className="px-6 py-4 text-xs font-semibold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider">Contact</th>
+                <th className="px-6 py-4 text-xs font-semibold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider">Rôles RBAC</th>
+                <th className="px-6 py-4 text-xs font-semibold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider">Activité &amp; Temps passé</th>
+                <th className="px-6 py-4 text-xs font-semibold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider">Statut & Badge</th>
+                <th className="px-6 py-4 text-xs font-semibold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1C1C1C]">
+            <tbody className="divide-y divide-[#E5E7EB] dark:divide-[#1C1C1C]">
               {isLoading && !usersData ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-20 text-center text-[#888888]">
-                    <Loader2 className="w-6 h-6 animate-spin mx-auto mb-3 text-[#FFBF00]" />
+                  <td colSpan={6} className="px-6 py-20 text-center text-[#6B7280] dark:text-[#888888]">
+                    <Loader2 className="w-6 h-6 animate-spin mx-auto mb-3 text-[#9E6500] dark:text-[#FFBF00]" />
                     Chargement des comptes utilisateurs...
                   </td>
                 </tr>
               ) : filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-20 text-center text-[#888888]">
+                  <td colSpan={6} className="px-6 py-20 text-center text-[#6B7280] dark:text-[#888888]">
                     Aucun utilisateur correspondant à ce filtre.
                   </td>
                 </tr>
@@ -549,7 +549,7 @@ export default function UsersPage() {
                   return (
                     <tr
                       key={user.id}
-                      className="hover:bg-[#161616] transition-colors group cursor-pointer"
+                      className="hover:bg-[#F3F4F6] dark:hover:bg-[#161616] transition-colors group cursor-pointer"
                       onClick={() => openUserPanel(user)}
                     >
                       {/* Membre */}
@@ -559,29 +559,29 @@ export default function UsersPage() {
                             <img
                               src={user.avatar}
                               alt=""
-                              className="w-10 h-10 rounded-full object-cover border border-[#2E2E2E]"
+                              className="w-10 h-10 rounded-full object-cover border border-[#E5E7EB] dark:border-[#2E2E2E]"
                             />
                           ) : (
-                            <div className="w-10 h-10 rounded-full bg-[#1C1C1C] border border-[#2E2E2E] flex items-center justify-center font-bold text-white text-sm">
+                            <div className="w-10 h-10 rounded-full bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2E2E2E] flex items-center justify-center font-bold text-[#0B0B0B] dark:text-white text-sm">
                               {user.fullName?.charAt(0).toUpperCase() || "?"}
                             </div>
                           )}
                           <div>
-                            <div className="font-semibold text-white flex items-center gap-1.5 text-sm">
+                            <div className="font-semibold text-[#0B0B0B] dark:text-white flex items-center gap-1.5 text-sm">
                               {user.fullName || "Sans nom"}
                               {/* BADGE OFFICIEL : Apparaît UNIQUEMENT si le créateur est officiellement certifié */}
                               {isCert && (
                                 <span title="Créateur Officiel Certifié">
-                                  <BadgeCheck className="w-4 h-4 text-blue-400 shrink-0" />
+                                  <BadgeCheck className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                                 </span>
                               )}
                               {isCurrent && (
-                                <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-[#222222] text-[#AAAAAA] ml-1">
+                                <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-[#F3F4F6] dark:bg-[#222222] text-[#4B5563] dark:text-[#AAAAAA] ml-1">
                                   Vous
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-[#666666] font-mono mt-0.5 truncate max-w-[170px]">
+                            <div className="text-[11px] text-[#6B7280] dark:text-[#666666] font-mono mt-0.5 truncate max-w-[170px]">
                               {user.id}
                             </div>
                           </div>
@@ -590,11 +590,11 @@ export default function UsersPage() {
 
                       {/* Contact */}
                       <td className="px-6 py-4">
-                        <div className="text-sm text-gray-200">{user.email}</div>
+                        <div className="text-sm text-[#1F2937] dark:text-gray-200">{user.email}</div>
                         {user.phoneNumber ? (
-                          <div className="text-xs text-[#777777] mt-0.5 font-mono">{user.phoneNumber}</div>
+                          <div className="text-xs text-[#6B7280] dark:text-[#777777] mt-0.5 font-mono">{user.phoneNumber}</div>
                         ) : (
-                          <div className="text-[11px] text-[#555555] mt-0.5">Aucun téléphone</div>
+                          <div className="text-[11px] text-[#9CA3AF] dark:text-[#555555] mt-0.5">Aucun téléphone</div>
                         )}
                       </td>
 
@@ -605,8 +605,8 @@ export default function UsersPage() {
                             roles.map((roleName: string) => {
                               const meta = ROLE_INFO_MAP[roleName] || {
                                 label: roleName,
-                                badgeBg: "bg-[#222222] border border-[#333333]",
-                                badgeText: "text-gray-300",
+                                badgeBg: "bg-[#F3F4F6] dark:bg-[#222222] border border-[#E5E7EB] dark:border-[#333333]",
+                                badgeText: "text-[#374151] dark:text-gray-300",
                                 icon: Users,
                               };
                               const Icon = meta.icon;
@@ -625,7 +625,7 @@ export default function UsersPage() {
                               );
                             })
                           ) : (
-                            <span className="text-xs text-[#555555]">Auditeur</span>
+                            <span className="text-xs text-[#6B7280] dark:text-[#555555]">Auditeur</span>
                           )}
                         </div>
                       </td>
@@ -635,12 +635,12 @@ export default function UsersPage() {
                         <div className="flex flex-col gap-1 items-start">
                           <div className="flex flex-wrap items-center gap-1.5">
                             {user.isOnline ? (
-                              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#1DB954]">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#1DB954]" />
+                              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 dark:text-[#1DB954]">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-[#1DB954]" />
                                 En ligne
                               </span>
                             ) : user.lastActiveAt || user.lastLoginAt ? (
-                              <span className="text-xs text-gray-300">
+                              <span className="text-xs text-[#374151] dark:text-gray-300">
                                 {new Date(user.lastActiveAt || user.lastLoginAt).toLocaleString("fr-FR", {
                                   day: "2-digit",
                                   month: "2-digit",
@@ -650,7 +650,7 @@ export default function UsersPage() {
                                 })}
                               </span>
                             ) : (
-                              <span className="text-[11px] text-[#666666]">Aucune connexion</span>
+                              <span className="text-[11px] text-[#6B7280] dark:text-[#666666]">Aucune connexion</span>
                             )}
                             {user.lastDeviceType && (() => {
                               const badge = PLATFORM_BADGES[String(user.lastDeviceType).toUpperCase()] || PLATFORM_BADGES.WEB;
@@ -669,8 +669,8 @@ export default function UsersPage() {
                               );
                             })()}
                           </div>
-                          <span className="text-[11px] text-[#888888] flex items-center gap-1">
-                            <Clock className="w-3 h-3 text-[#FFBF00]" />
+                          <span className="text-[11px] text-[#6B7280] dark:text-[#888888] flex items-center gap-1">
+                            <Clock className="w-3 h-3 text-[#9E6500] dark:text-[#FFBF00]" />
                             {formatPlatformDuration(user.totalPlatformSeconds)} sur la plateforme
                           </span>
                         </div>
@@ -680,25 +680,25 @@ export default function UsersPage() {
                       <td className="px-6 py-4">
                         <div className="flex flex-col gap-1 items-start">
                           {user.isSuspended ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#2E1417] text-[#EF4444] border border-red-900/40">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-red-50 dark:bg-[#2E1417] text-red-700 dark:text-[#EF4444] border border-red-200 dark:border-red-900/40">
                               <Ban className="w-3.5 h-3.5" /> Compte Bloqué
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#102A1A] text-[#1DB954] border border-emerald-900/40">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 dark:bg-[#102A1A] text-emerald-700 dark:text-[#1DB954] border border-emerald-200 dark:border-emerald-900/40">
                               <CheckCircle2 className="w-3.5 h-3.5" /> Actif
                             </span>
                           )}
 
                           {isCert ? (
-                            <span className="text-[10px] font-semibold text-blue-400 flex items-center gap-1">
+                            <span className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1">
                               <BadgeCheck className="w-3 h-3" /> Créateur Certifié
                             </span>
                           ) : user.isEmailVerified ?? user.isVerified ? (
-                            <span className="text-[10px] text-[#777777] flex items-center gap-1">
-                              <MailCheck className="w-3 h-3 text-[#1DB954]" /> Email validé
+                            <span className="text-[10px] text-[#6B7280] dark:text-[#777777] flex items-center gap-1">
+                              <MailCheck className="w-3 h-3 text-emerald-600 dark:text-[#1DB954]" /> Email validé
                             </span>
                           ) : (
-                            <span className="text-[10px] text-[#666666]">Non certifié</span>
+                            <span className="text-[10px] text-[#6B7280] dark:text-[#666666]">Non certifié</span>
                           )}
                         </div>
                       </td>
@@ -710,7 +710,7 @@ export default function UsersPage() {
                           <AdminAction permission="users.edit"><button
                             title="Modifier les informations de l'utilisateur"
                             onClick={() => setUserToEdit(user)}
-                            className="px-2.5 py-1.5 rounded-lg bg-[#251D08] hover:bg-[#382C0C] text-[#FFBF00] border border-[#FFBF00]/40 text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-sm"
+                            className="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-[#251D08] dark:hover:bg-[#382C0C] text-[#9E6500] dark:text-[#FFBF00] border border-amber-300 dark:border-[#FFBF00]/40 text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-sm"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                             <span>Modifier</span>
@@ -719,17 +719,17 @@ export default function UsersPage() {
                           {/* Bouton Fiche Utilisateur (remplace Vue 360°) */}
                           <AdminPageAccess href={`/admin/users/${user.id}`}><Link
                             href={`/admin/users/${user.id}`}
-                            className="px-2.5 py-1.5 rounded-lg bg-[#181818] hover:bg-[#242424] text-white border border-[#2E2E2E] text-xs font-semibold transition-colors flex items-center gap-1.5"
+                            className="px-2.5 py-1.5 rounded-lg bg-[#F3F4F6] hover:bg-[#E5E7EB] dark:bg-[#181818] dark:hover:bg-[#242424] text-[#0B0B0B] dark:text-white border border-[#E5E7EB] dark:border-[#2E2E2E] text-xs font-semibold transition-colors flex items-center gap-1.5"
                             title="Consulter la fiche détaillée du membre"
                           >
-                            <User className="w-3.5 h-3.5 text-[#FFBF00]" />
+                            <User className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
                             <span>Fiche</span>
                           </Link></AdminPageAccess>
 
                           {/* Bouton Volet Gérer */}
                           <button
                             onClick={() => openUserPanel(user)}
-                            className="px-2.5 py-1.5 rounded-lg bg-[#141414] hover:bg-[#202020] text-[#AAAAAA] hover:text-white text-xs font-medium transition-colors border border-[#242424]"
+                            className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#F3F4F6] dark:bg-[#141414] dark:hover:bg-[#202020] text-[#4B5563] dark:text-[#AAAAAA] hover:text-[#0B0B0B] dark:hover:text-white text-xs font-medium transition-colors border border-[#E5E7EB] dark:border-[#242424]"
                             title="Ouvrir le panneau de gestion rapide"
                           >
                             Gérer
@@ -739,7 +739,7 @@ export default function UsersPage() {
                           <AdminAction permission="users.edit"><button
                             title="Gérer / Réinitialiser le mot de passe"
                             onClick={() => setUserToResetPassword(user)}
-                            className="p-2 rounded-lg bg-[#141414] hover:bg-[#202020] text-[#888888] hover:text-[#FFBF00] border border-[#242424] hover:border-[#FFBF00]/40 transition-colors"
+                            className="p-2 rounded-lg bg-white hover:bg-[#F3F4F6] dark:bg-[#141414] dark:hover:bg-[#202020] text-[#6B7280] dark:text-[#888888] hover:text-[#9E6500] dark:hover:text-[#FFBF00] border border-[#E5E7EB] dark:border-[#242424] hover:border-amber-300 dark:hover:border-[#FFBF00]/40 transition-colors"
                           >
                             <KeyRound className="w-4 h-4" />
                           </button></AdminAction>
@@ -756,8 +756,8 @@ export default function UsersPage() {
                                 className={classNames(
                                   "p-2 rounded-lg transition-colors border text-xs font-medium",
                                   user.isSuspended
-                                    ? "bg-[#142318] hover:bg-[#1B3021] text-[#1DB954] border-emerald-900/40"
-                                    : "bg-[#1E1416] hover:bg-[#2A1B1D] text-[#EF4444] border-red-900/40"
+                                    ? "bg-emerald-50 hover:bg-emerald-100 dark:bg-[#142318] dark:hover:bg-[#1B3021] text-emerald-700 dark:text-[#1DB954] border-emerald-200 dark:border-emerald-900/40"
+                                    : "bg-red-50 hover:bg-red-100 dark:bg-[#1E1416] dark:hover:bg-[#2A1B1D] text-red-700 dark:text-[#EF4444] border-red-200 dark:border-red-900/40"
                                 )}
                               >
                                 {user.isSuspended ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
@@ -771,7 +771,7 @@ export default function UsersPage() {
                                   setDeleteConfirmationInput("");
                                   setDeleteError(null);
                                 }}
-                                className="p-2 rounded-lg bg-[#141414] hover:bg-[#2A1517] text-[#888888] hover:text-[#EF4444] border border-[#242424] hover:border-red-900/40 transition-colors"
+                                className="p-2 rounded-lg bg-white hover:bg-red-50 dark:bg-[#141414] dark:hover:bg-[#2A1517] text-[#6B7280] dark:text-[#888888] hover:text-red-700 dark:hover:text-[#EF4444] border border-[#E5E7EB] dark:border-[#242424] hover:border-red-200 dark:hover:border-red-900/40 transition-colors"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button></AdminAction>
@@ -789,8 +789,8 @@ export default function UsersPage() {
 
         {/* Pagination */}
         {usersData && usersData.total > limit && (
-          <div className="p-4 border-t border-[#222222] flex items-center justify-between bg-[#0A0A0A]">
-            <span className="text-xs text-[#888888]">
+          <div className="p-4 border-t border-[#E5E7EB] dark:border-[#222222] flex items-center justify-between bg-[#F8F9FA] dark:bg-[#0A0A0A]">
+            <span className="text-xs text-[#6B7280] dark:text-[#888888]">
               Affichage {((page - 1) * limit) + 1} - {Math.min(page * limit, usersData.total)} sur {usersData.total}
             </span>
             <div className="flex gap-2">
@@ -799,7 +799,7 @@ export default function UsersPage() {
                 variant="ghost"
                 disabled={page === 1}
                 onClick={() => setPage(page - 1)}
-                className="bg-[#161616] text-white hover:bg-[#222222] border border-[#262626] text-xs"
+                className="bg-white dark:bg-[#161616] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#222222] border border-[#E5E7EB] dark:border-[#262626] text-xs"
               >
                 Précédent
               </Button>
@@ -808,7 +808,7 @@ export default function UsersPage() {
                 variant="ghost"
                 disabled={page * limit >= usersData.total}
                 onClick={() => setPage(page + 1)}
-                className="bg-[#161616] text-white hover:bg-[#222222] border border-[#262626] text-xs"
+                className="bg-white dark:bg-[#161616] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#222222] border border-[#E5E7EB] dark:border-[#262626] text-xs"
               >
                 Suivant
               </Button>
@@ -824,16 +824,16 @@ export default function UsersPage() {
             className="fixed inset-0 bg-black/75 z-40 transition-opacity backdrop-blur-sm"
             onClick={() => setIsPanelOpen(false)}
           />
-          <div className="fixed inset-y-0 right-0 z-50 w-full max-w-lg bg-[#111111] border-l border-[#242424] shadow-2xl flex flex-col animate-in slide-in-from-right duration-200">
+          <div className="fixed inset-y-0 right-0 z-50 w-full max-w-lg bg-[#F8F9FA] dark:bg-[#111111] border-l border-[#E5E7EB] dark:border-[#242424] shadow-2xl flex flex-col animate-in slide-in-from-right duration-200">
             {/* Header du Panel */}
-            <div className="p-6 border-b border-[#222222] flex items-center justify-between bg-[#0A0A0A]">
+            <div className="p-6 border-b border-[#E5E7EB] dark:border-[#222222] flex items-center justify-between bg-white dark:bg-[#0A0A0A]">
               <div className="flex items-center gap-2.5">
-                <Shield className="w-5 h-5 text-[#FFBF00]" />
-                <h2 className="text-lg font-bold text-white">Gestion du compte</h2>
+                <Shield className="w-5 h-5 text-[#9E6500] dark:text-[#FFBF00]" />
+                <h2 className="text-lg font-bold text-[#0B0B0B] dark:text-white">Gestion du compte</h2>
               </div>
               <button
                 onClick={() => setIsPanelOpen(false)}
-                className="text-[#888888] hover:text-white p-1 rounded-lg transition-colors"
+                className="text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white p-1 rounded-lg transition-colors"
               >
                 <XCircle className="w-5 h-5" />
               </button>
@@ -842,38 +842,38 @@ export default function UsersPage() {
             {/* Corps du Panel */}
             <div className="flex-1 overflow-y-auto p-6 space-y-7">
               {/* Carte Utilisateur */}
-              <div className="p-4 rounded-xl bg-[#161616] border border-[#262626]">
+              <div className="p-4 rounded-xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626]">
                 <div className="flex items-start gap-4">
                   {selectedUser.avatar ? (
                     <img
                       src={selectedUser.avatar}
                       alt=""
-                      className="w-16 h-16 rounded-full object-cover border-2 border-[#333333] shrink-0"
+                      className="w-16 h-16 rounded-full object-cover border-2 border-[#E5E7EB] dark:border-[#333333] shrink-0"
                     />
                   ) : (
-                    <div className="w-16 h-16 rounded-full bg-[#1F1F1F] border-2 border-[#333333] flex items-center justify-center text-xl font-bold text-white shrink-0">
+                    <div className="w-16 h-16 rounded-full bg-[#F3F4F6] dark:bg-[#1F1F1F] border-2 border-[#E5E7EB] dark:border-[#333333] flex items-center justify-center text-xl font-bold text-[#0B0B0B] dark:text-white shrink-0">
                       {selectedUser.fullName?.charAt(0).toUpperCase() || "?"}
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <h3 className="text-base font-bold text-white truncate">{selectedUser.fullName || "Sans nom"}</h3>
-                      {isCreatorVerified && <BadgeCheck className="w-4 h-4 text-blue-400 shrink-0" />}
+                      <h3 className="text-base font-bold text-[#0B0B0B] dark:text-white truncate">{selectedUser.fullName || "Sans nom"}</h3>
+                      {isCreatorVerified && <BadgeCheck className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />}
                     </div>
-                    <p className="text-xs text-[#888888] truncate mt-0.5">{selectedUser.email}</p>
+                    <p className="text-xs text-[#6B7280] dark:text-[#888888] truncate mt-0.5">{selectedUser.email}</p>
                     {selectedUser.phoneNumber && (
-                      <p className="text-xs text-[#777777] font-mono mt-0.5">{selectedUser.phoneNumber}</p>
+                      <p className="text-xs text-[#6B7280] dark:text-[#777777] font-mono mt-0.5">{selectedUser.phoneNumber}</p>
                     )}
                     <div className="flex items-center gap-2 mt-2">
                       <button
                         onClick={() => handleCopyId(selectedUser.id)}
-                        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#202020] text-[#999999] hover:text-white text-[10px] font-mono border border-[#2C2C2C] transition-colors"
+                        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#F3F4F6] dark:bg-[#202020] text-[#4B5563] dark:text-[#999999] hover:text-[#0B0B0B] dark:hover:text-white text-[10px] font-mono border border-[#E5E7EB] dark:border-[#2C2C2C] transition-colors"
                       >
-                        {copiedId ? <Check className="w-3 h-3 text-[#1DB954]" /> : <Copy className="w-3 h-3" />}
+                        {copiedId ? <Check className="w-3 h-3 text-emerald-600 dark:text-[#1DB954]" /> : <Copy className="w-3 h-3" />}
                         {copiedId ? "ID copié" : selectedUser.id}
                       </button>
                       {selectedUser.createdAt && (
-                        <span className="text-[10px] text-[#666666] flex items-center gap-1">
+                        <span className="text-[10px] text-[#6B7280] dark:text-[#666666] flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
                           Inscrit le {new Date(selectedUser.createdAt).toLocaleDateString("fr-FR")}
                         </span>
@@ -883,7 +883,7 @@ export default function UsersPage() {
                 </div>
 
                 {/* Actions principales d'administration */}
-                <div className="mt-4 pt-4 border-t border-[#222222] space-y-2">
+                <div className="mt-4 pt-4 border-t border-[#E5E7EB] dark:border-[#222222] space-y-2">
                   <AdminAction permission="users.edit"><button
                     type="button"
                     onClick={() => setUserToEdit(selectedUser)}
@@ -896,17 +896,17 @@ export default function UsersPage() {
                   <div className="grid grid-cols-2 gap-2">
                     <AdminPageAccess href={`/admin/users/${selectedUser.id}`}><Link
                       href={`/admin/users/${selectedUser.id}`}
-                      className="py-2 px-3 rounded-xl bg-[#1C1C1C] hover:bg-[#262626] text-white border border-[#2E2E2E] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                      className="py-2 px-3 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] dark:bg-[#1C1C1C] dark:hover:bg-[#262626] text-[#0B0B0B] dark:text-white border border-[#E5E7EB] dark:border-[#2E2E2E] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
                     >
-                      <User className="w-3.5 h-3.5 text-[#FFBF00]" />
+                      <User className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
                       <span>Fiche Utilisateur</span>
                     </Link></AdminPageAccess>
                     <AdminAction permission="users.edit"><button
                       type="button"
                       onClick={() => setUserToResetPassword(selectedUser)}
-                      className="py-2 px-3 rounded-xl bg-[#1C1C1C] hover:bg-[#262626] text-white border border-[#2E2E2E] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                      className="py-2 px-3 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] dark:bg-[#1C1C1C] dark:hover:bg-[#262626] text-[#0B0B0B] dark:text-white border border-[#E5E7EB] dark:border-[#2E2E2E] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
                     >
-                      <KeyRound className="w-3.5 h-3.5 text-[#FFBF00]" />
+                      <KeyRound className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
                       <span>Mot de passe</span>
                     </button></AdminAction>
                   </div>
@@ -915,23 +915,23 @@ export default function UsersPage() {
 
               {/* État Actuel */}
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold text-[#888888] uppercase tracking-wider">Statut d'accès</h4>
+                <h4 className="text-xs font-semibold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider">Statut d'accès</h4>
                 <div
                   className={classNames(
                     "p-3.5 rounded-xl border flex items-center justify-between",
                     isSuspended
-                      ? "bg-[#201012] border-red-900/40 text-red-300"
-                      : "bg-[#102014] border-emerald-900/40 text-emerald-300"
+                      ? "bg-red-50 dark:bg-[#201012] border-red-200 dark:border-red-900/40 text-red-700 dark:text-red-300"
+                      : "bg-emerald-50 dark:bg-[#102014] border-emerald-200 dark:border-emerald-900/40 text-emerald-700 dark:text-emerald-300"
                   )}
                 >
                   <div className="flex items-center gap-2.5">
                     {isSuspended ? (
-                      <Ban className="w-5 h-5 text-[#EF4444] shrink-0" />
+                      <Ban className="w-5 h-5 text-red-600 dark:text-[#EF4444] shrink-0" />
                     ) : (
-                      <CheckCircle2 className="w-5 h-5 text-[#1DB954] shrink-0" />
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-[#1DB954] shrink-0" />
                     )}
                     <div>
-                      <div className="text-sm font-bold text-white">
+                      <div className="text-sm font-bold text-[#0B0B0B] dark:text-white">
                         {isSuspended ? "Compte Suspendu (Bloqué)" : "Compte Actif"}
                       </div>
                       <div className="text-xs opacity-80 mt-0.5">
@@ -947,10 +947,10 @@ export default function UsersPage() {
               {/* Rôles RBAC avec descriptions claires */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-semibold text-[#888888] uppercase tracking-wider">
+                  <h4 className="text-xs font-semibold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider">
                     Privilèges & Rôles
                   </h4>
-                  <span className="text-[11px] text-[#666666]">
+                  <span className="text-[11px] text-[#6B7280] dark:text-[#666666]">
                     {userRoles.length} rôle(s) sélectionné(s)
                   </span>
                 </div>
@@ -966,8 +966,8 @@ export default function UsersPage() {
                         className={classNames(
                           "flex items-start gap-3 p-3.5 rounded-xl border transition-colors cursor-pointer",
                           isChecked
-                            ? "bg-[#181818] border-[#3E3E3E]"
-                            : "bg-[#131313] border-[#222222] hover:bg-[#171717]"
+                            ? "bg-white dark:bg-[#181818] border-[#D1D5DB] dark:border-[#3E3E3E]"
+                            : "bg-white dark:bg-[#131313] border-[#E5E7EB] dark:border-[#222222] hover:bg-[#F3F4F6] dark:hover:bg-[#171717]"
                         )}
                       >
                         <input
@@ -977,11 +977,11 @@ export default function UsersPage() {
                             if (e.target.checked) setUserRoles([...userRoles, role.name]);
                             else setUserRoles(userRoles.filter((r) => r !== role.name));
                           }}
-                          className="w-4 h-4 rounded bg-[#222222] border-[#444444] text-[#FFBF00] focus:ring-[#FFBF00] mt-0.5"
+                          className="w-4 h-4 rounded bg-[#F8F9FA] dark:bg-[#222222] border-[#D1D5DB] dark:border-[#444444] text-[#FFBF00] focus:ring-[#FFBF00] mt-0.5"
                         />
                         <div className="flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-white">{role.name}</span>
+                            <span className="text-sm font-bold text-[#0B0B0B] dark:text-white">{role.name}</span>
                             {meta && (
                               <span
                                 className={classNames(
@@ -994,7 +994,7 @@ export default function UsersPage() {
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-[#888888] mt-1 leading-relaxed">
+                          <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-1 leading-relaxed">
                             {role.description || "Aucune description renseignée."}
                           </p>
                         </div>
@@ -1015,23 +1015,23 @@ export default function UsersPage() {
 
               {/* Certification Créateur (MANUELLE UNIQUEMENT) */}
               <div className="space-y-3">
-                <h4 className="text-xs font-semibold text-[#888888] uppercase tracking-wider">
+                <h4 className="text-xs font-semibold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider">
                   Certification Officielle Créateur
                 </h4>
-                <div className="p-4 rounded-xl border border-[#242424] bg-[#161616]">
+                <div className="p-4 rounded-xl border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#161616]">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
-                      <div className="text-sm font-bold text-white flex items-center gap-2">
+                      <div className="text-sm font-bold text-[#0B0B0B] dark:text-white flex items-center gap-2">
                         {isCreatorVerified ? (
                           <>
-                            <BadgeCheck className="w-4 h-4 text-blue-400" />
+                            <BadgeCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                             Créateur Officiellement Certifié
                           </>
                         ) : (
                           "Non certifié"
                         )}
                       </div>
-                      <p className="text-xs text-[#888888] mt-1 leading-relaxed">
+                      <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-1 leading-relaxed">
                         Cette certification attribue le badge bleu officiel. Elle n'est <strong>jamais automatique</strong> et relève exclusivement de la décision de l'administrateur.
                       </p>
                     </div>
@@ -1042,7 +1042,7 @@ export default function UsersPage() {
                       disabled={isUpdating}
                       className={classNames(
                         "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                        isCreatorVerified ? "bg-blue-500" : "bg-[#333333]"
+                        isCreatorVerified ? "bg-blue-500" : "bg-[#D1D5DB] dark:bg-[#333333]"
                       )}
                     >
                       <span
@@ -1057,24 +1057,24 @@ export default function UsersPage() {
               </div>
 
               {/* ZONE DE CONTRÔLE DE SÉCURITÉ */}
-              <div className="space-y-4 pt-2 border-t border-[#222222]">
-                <h4 className="text-xs font-bold text-[#EF4444] uppercase tracking-wider flex items-center gap-1.5">
+              <div className="space-y-4 pt-2 border-t border-[#E5E7EB] dark:border-[#222222]">
+                <h4 className="text-xs font-bold text-red-600 dark:text-[#EF4444] uppercase tracking-wider flex items-center gap-1.5">
                   <ShieldAlert className="w-4 h-4" /> Zone de Sécurité & Modération
                 </h4>
 
                 {/* 1. Blocage / Déblocage */}
-                <div className="p-4 rounded-xl border border-[#2E2426] bg-[#161112]">
+                <div className="p-4 rounded-xl border border-red-200 dark:border-[#2E2426] bg-white dark:bg-[#161112]">
                   <div className="flex items-center gap-2 mb-2">
                     {isSuspended ? (
-                      <Unlock className="w-4 h-4 text-[#1DB954]" />
+                      <Unlock className="w-4 h-4 text-emerald-600 dark:text-[#1DB954]" />
                     ) : (
-                      <Lock className="w-4 h-4 text-[#EF4444]" />
+                      <Lock className="w-4 h-4 text-red-600 dark:text-[#EF4444]" />
                     )}
-                    <span className="text-sm font-bold text-white">
+                    <span className="text-sm font-bold text-[#0B0B0B] dark:text-white">
                       {isSuspended ? "Débloquer l'accès" : "Bloquer l'accès au compte"}
                     </span>
                   </div>
-                  <p className="text-xs text-[#888888] mb-3">
+                  <p className="text-xs text-[#6B7280] dark:text-[#888888] mb-3">
                     {isSuspended
                       ? "Rétablit l'accès pour ce compte. L'utilisateur pourra à nouveau se connecter."
                       : "Coupe immédiatement toutes les sessions actives et empêche toute nouvelle connexion."}
@@ -1091,8 +1091,8 @@ export default function UsersPage() {
                             className={classNames(
                               "text-[10px] px-2 py-1 rounded border transition-colors",
                               suspendReason === preset
-                                ? "bg-[#2E1417] text-red-300 border-red-800"
-                                : "bg-[#141414] text-[#888888] border-[#2E2E2E] hover:text-white"
+                                ? "bg-red-50 dark:bg-[#2E1417] text-red-700 dark:text-red-300 border-red-300 dark:border-red-800"
+                                : "bg-[#F8F9FA] dark:bg-[#141414] text-[#4B5563] dark:text-[#888888] border-[#E5E7EB] dark:border-[#2E2E2E] hover:text-[#0B0B0B] dark:hover:text-white"
                             )}
                           >
                             {preset}
@@ -1104,7 +1104,7 @@ export default function UsersPage() {
                         placeholder="Raison personnalisée..."
                         value={suspendReason}
                         onChange={(e) => setSuspendReason(e.target.value)}
-                        className="w-full bg-[#111111] border border-[#2E2E2E] rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-red-500"
+                        className="w-full bg-[#F8F9FA] dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#2E2E2E] rounded-lg px-3 py-2 text-xs text-[#0B0B0B] dark:text-white outline-none focus:border-red-500"
                       />
                     </div>
                   )}
@@ -1115,8 +1115,8 @@ export default function UsersPage() {
                     className={classNames(
                       "w-full text-xs font-bold transition-colors py-2.5 rounded-xl",
                       isSuspended
-                        ? "bg-[#102A1A] hover:bg-[#183D26] text-[#1DB954] border border-emerald-900/50"
-                        : "bg-[#2E1417] hover:bg-[#401B20] text-[#EF4444] border border-red-900/50"
+                        ? "bg-emerald-50 hover:bg-emerald-100 dark:bg-[#102A1A] dark:hover:bg-[#183D26] text-emerald-700 dark:text-[#1DB954] border border-emerald-200 dark:border-emerald-900/50"
+                        : "bg-red-50 hover:bg-red-100 dark:bg-[#2E1417] dark:hover:bg-[#401B20] text-red-700 dark:text-[#EF4444] border border-red-200 dark:border-red-900/50"
                     )}
                   >
                     {isUpdating ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
@@ -1125,18 +1125,18 @@ export default function UsersPage() {
                 </div>
 
                 {/* 2. Suppression Définitive */}
-                <div className="p-4 rounded-xl border border-red-900/40 bg-[#160E10]">
+                <div className="p-4 rounded-xl border border-red-200 dark:border-red-900/40 bg-red-50 dark:bg-[#160E10]">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <Trash2 className="w-4 h-4 text-[#EF4444]" />
-                    <span className="text-sm font-bold text-red-400">Suppression définitive du compte</span>
+                    <Trash2 className="w-4 h-4 text-red-600 dark:text-[#EF4444]" />
+                    <span className="text-sm font-bold text-red-700 dark:text-red-400">Suppression définitive du compte</span>
                   </div>
-                  <p className="text-xs text-[#999999] mb-4 leading-relaxed">
+                  <p className="text-xs text-[#4B5563] dark:text-[#999999] mb-4 leading-relaxed">
                     Supprime l'intégralité du compte, ses sessions, ses préférences et ses données associées.
-                    <strong className="text-white"> Cette action est irréversible.</strong>
+                    <strong className="text-[#0B0B0B] dark:text-white"> Cette action est irréversible.</strong>
                   </p>
 
                   {currentUser?.id === selectedUser.id ? (
-                    <div className="p-3 rounded-lg bg-[#222222] text-[#888888] text-xs">
+                    <div className="p-3 rounded-lg bg-[#F3F4F6] dark:bg-[#222222] text-[#6B7280] dark:text-[#888888] text-xs">
                       Vous ne pouvez pas supprimer votre propre compte administrateur.
                     </div>
                   ) : (
@@ -1163,41 +1163,41 @@ export default function UsersPage() {
       {userToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
           <div
-            className="w-full max-w-md bg-[#141414] border border-[#2A2A2A] rounded-2xl shadow-2xl p-6 overflow-hidden animate-in zoom-in-95 duration-200"
+            className="w-full max-w-md bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl shadow-2xl p-6 overflow-hidden animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-[#2E1417] border border-red-900/50 flex items-center justify-center text-[#EF4444] shrink-0">
+              <div className="w-10 h-10 rounded-full bg-red-50 dark:bg-[#2E1417] border border-red-200 dark:border-red-900/50 flex items-center justify-center text-red-600 dark:text-[#EF4444] shrink-0">
                 <AlertOctagon className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">Supprimer définitivement ce compte ?</h3>
-                <p className="text-xs text-[#888888]">Opération irréversible de sécurité</p>
+                <h3 className="text-base font-bold text-[#0B0B0B] dark:text-white">Supprimer définitivement ce compte ?</h3>
+                <p className="text-xs text-[#6B7280] dark:text-[#888888]">Opération irréversible de sécurité</p>
               </div>
             </div>
 
             {/* Détails Utilisateur */}
-            <div className="p-3.5 rounded-xl bg-[#1A1A1A] border border-[#282828] mb-4">
-              <div className="text-sm font-semibold text-white">{userToDelete.fullName}</div>
-              <div className="text-xs text-[#AAAAAA] mt-0.5">{userToDelete.email}</div>
-              <div className="text-[10px] text-[#666666] font-mono mt-1">ID: {userToDelete.id}</div>
+            <div className="p-3.5 rounded-xl bg-[#F8F9FA] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#282828] mb-4">
+              <div className="text-sm font-semibold text-[#0B0B0B] dark:text-white">{userToDelete.fullName}</div>
+              <div className="text-xs text-[#4B5563] dark:text-[#AAAAAA] mt-0.5">{userToDelete.email}</div>
+              <div className="text-[10px] text-[#6B7280] dark:text-[#666666] font-mono mt-1">ID: {userToDelete.id}</div>
             </div>
 
-            <p className="text-xs text-[#AAAAAA] mb-4 leading-relaxed">
+            <p className="text-xs text-[#4B5563] dark:text-[#AAAAAA] mb-4 leading-relaxed">
               Toutes les données associées (profil créateur, playlists, écoutes, avis, abonnements et jetons) seront
               immédiatement purgées de la base de données.
             </p>
 
             {deleteError && (
-              <div className="p-3 rounded-lg bg-[#2E1417] border border-red-900/50 text-red-300 text-xs mb-4">
+              <div className="p-3 rounded-lg bg-red-50 dark:bg-[#2E1417] border border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-300 text-xs mb-4">
                 {deleteError}
               </div>
             )}
 
             {/* Champ de confirmation */}
             <div className="space-y-1.5 mb-5">
-              <label className="text-[11px] font-semibold text-[#888888] uppercase tracking-wider">
+              <label className="text-[11px] font-semibold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider">
                 Pour confirmer, saisissez l'adresse email exacte :
               </label>
               <input
@@ -1205,7 +1205,7 @@ export default function UsersPage() {
                 placeholder={userToDelete.email}
                 value={deleteConfirmationInput}
                 onChange={(e) => setDeleteConfirmationInput(e.target.value)}
-                className="w-full bg-[#0D0D0D] border border-[#2A2A2A] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-red-500 font-mono"
+                className="w-full bg-[#F8F9FA] dark:bg-[#0D0D0D] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-3 py-2 text-xs text-[#0B0B0B] dark:text-white outline-none focus:border-red-500 font-mono"
               />
             </div>
 
@@ -1219,7 +1219,7 @@ export default function UsersPage() {
                   setDeleteError(null);
                 }}
                 disabled={isDeleting}
-                className="bg-[#202020] hover:bg-[#2A2A2A] text-white text-xs font-semibold px-4 py-2 rounded-xl"
+                className="bg-[#F3F4F6] hover:bg-[#E5E7EB] dark:bg-[#202020] dark:hover:bg-[#2A2A2A] text-[#0B0B0B] dark:text-white text-xs font-semibold px-4 py-2 rounded-xl"
               >
                 Annuler
               </Button>
@@ -1243,7 +1243,7 @@ export default function UsersPage() {
       {userToSuspend && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
           <div
-            className="w-full max-w-md bg-[#141414] border border-[#2A2A2A] rounded-2xl shadow-2xl p-6 overflow-hidden animate-in zoom-in-95 duration-200"
+            className="w-full max-w-md bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl shadow-2xl p-6 overflow-hidden animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 mb-4">
@@ -1251,21 +1251,21 @@ export default function UsersPage() {
                 className={classNames(
                   "w-10 h-10 rounded-full border flex items-center justify-center shrink-0",
                   userToSuspend.isSuspended
-                    ? "bg-[#102A1A] border-emerald-900/50 text-[#1DB954]"
-                    : "bg-[#2E1417] border-red-900/50 text-[#EF4444]"
+                    ? "bg-emerald-50 dark:bg-[#102A1A] border-emerald-200 dark:border-emerald-900/50 text-emerald-600 dark:text-[#1DB954]"
+                    : "bg-red-50 dark:bg-[#2E1417] border-red-200 dark:border-red-900/50 text-red-600 dark:text-[#EF4444]"
                 )}
               >
                 {userToSuspend.isSuspended ? <Unlock className="w-5 h-5" /> : <Lock className="w-5 h-5" />}
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">
+                <h3 className="text-base font-bold text-[#0B0B0B] dark:text-white">
                   {userToSuspend.isSuspended ? "Débloquer cet utilisateur ?" : "Bloquer cet utilisateur ?"}
                 </h3>
-                <p className="text-xs text-[#888888]">{userToSuspend.fullName} ({userToSuspend.email})</p>
+                <p className="text-xs text-[#6B7280] dark:text-[#888888]">{userToSuspend.fullName} ({userToSuspend.email})</p>
               </div>
             </div>
 
-            <p className="text-xs text-[#AAAAAA] mb-4 leading-relaxed">
+            <p className="text-xs text-[#4B5563] dark:text-[#AAAAAA] mb-4 leading-relaxed">
               {userToSuspend.isSuspended
                 ? "L'utilisateur sera réactivé et pourra se reconnecter sur l'application mobile et le site web."
                 : "Toutes les sessions de l'utilisateur seront immédiatement révoquées et son accès sera bloqué."}
@@ -1273,7 +1273,7 @@ export default function UsersPage() {
 
             {!userToSuspend.isSuspended && (
               <div className="space-y-2 mb-5">
-                <label className="text-[11px] font-semibold text-[#888888] uppercase tracking-wider">
+                <label className="text-[11px] font-semibold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider">
                   Motif du blocage :
                 </label>
                 <div className="flex flex-wrap gap-1">
@@ -1285,8 +1285,8 @@ export default function UsersPage() {
                       className={classNames(
                         "text-[10px] px-2 py-1 rounded border transition-colors",
                         quickSuspendReason === preset
-                          ? "bg-[#2E1417] text-red-300 border-red-800"
-                          : "bg-[#141414] text-[#888888] border-[#2E2E2E] hover:text-white"
+                          ? "bg-red-50 dark:bg-[#2E1417] text-red-700 dark:text-red-300 border-red-300 dark:border-red-800"
+                          : "bg-[#F8F9FA] dark:bg-[#141414] text-[#4B5563] dark:text-[#888888] border-[#E5E7EB] dark:border-[#2E2E2E] hover:text-[#0B0B0B] dark:hover:text-white"
                       )}
                     >
                       {preset}
@@ -1298,7 +1298,7 @@ export default function UsersPage() {
                   placeholder="Motif (ex: violation des règles)..."
                   value={quickSuspendReason}
                   onChange={(e) => setQuickSuspendReason(e.target.value)}
-                  className="w-full bg-[#0D0D0D] border border-[#2A2A2A] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-red-500"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0D0D0D] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-3 py-2 text-xs text-[#0B0B0B] dark:text-white outline-none focus:border-red-500"
                 />
               </div>
             )}
@@ -1311,7 +1311,7 @@ export default function UsersPage() {
                   setQuickSuspendReason("");
                 }}
                 disabled={isQuickSuspending}
-                className="bg-[#202020] hover:bg-[#2A2A2A] text-white text-xs font-semibold px-4 py-2 rounded-xl"
+                className="bg-[#F3F4F6] hover:bg-[#E5E7EB] dark:bg-[#202020] dark:hover:bg-[#2A2A2A] text-[#0B0B0B] dark:text-white text-xs font-semibold px-4 py-2 rounded-xl"
               >
                 Annuler
               </Button>

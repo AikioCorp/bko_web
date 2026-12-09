@@ -60,10 +60,10 @@ export function UserDropdown() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-56 bg-[#141414] border border-[#282828] rounded-2xl p-2 shadow-2xl z-50 animate-fade-in space-y-1">
+        <div className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#282828] rounded-2xl p-2 shadow-2xl z-50 animate-fade-in space-y-1">
           {!mounted || !isAuthenticated ? (
             <>
-              <div className="px-3 py-2 border-b border-[#222222]">
+              <div className="px-3 py-2 border-b border-[#E5E7EB] dark:border-[#222222]">
                 <p className="text-xs font-bold text-white">Bienvenue</p>
                 <p className="text-[10px] text-[#757575]">
                   Accédez à vos podcasts et synchronisez vos écoutes.
@@ -90,7 +90,7 @@ export function UserDropdown() {
             </>
           ) : (
             <>
-              <div className="px-3 py-2.5 border-b border-[#222222]">
+              <div className="px-3 py-2.5 border-b border-[#E5E7EB] dark:border-[#222222]">
                 <div className="flex items-center justify-between gap-1.5">
                   <p className="text-xs font-bold text-white truncate">{user?.fullName || "Utilisateur"}</p>
                   <span className="text-[9px] font-extrabold uppercase bg-[#FFBF00] text-[#0B0B0B] px-1.5 py-0.5 rounded shrink-0">
@@ -130,7 +130,7 @@ export function UserDropdown() {
                 <Link
                   href={canAccessConsole ? "/admin/profile" : (isCreator ? "/studio/profile" : "/profile")}
                   onClick={() => setIsOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-[#B8B8B8] hover:text-white hover:bg-[#1E1E1E] transition-colors"
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-[#6B7280] dark:text-[#B8B8B8] hover:text-white hover:bg-[#1E1E1E] transition-colors"
                 >
                   <User className="w-3.5 h-3.5" />
                   <span>Mon Profil</span>
@@ -138,12 +138,12 @@ export function UserDropdown() {
                 <Link
                   href="/library"
                   onClick={() => setIsOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-[#B8B8B8] hover:text-white hover:bg-[#1E1E1E] transition-colors"
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-[#6B7280] dark:text-[#B8B8B8] hover:text-white hover:bg-[#1E1E1E] transition-colors"
                 >
                   <Bookmark className="w-3.5 h-3.5" />
                   <span>Ma Bibliothèque</span>
                 </Link>
-                <Link href="/support" onClick={() => setIsOpen(false)} className="block px-3 py-2 rounded-lg text-xs text-[#B8B8B8] hover:text-white">Aide et mes demandes</Link>
+                <Link href="/support" onClick={() => setIsOpen(false)} className="block px-3 py-2 rounded-lg text-xs text-[#6B7280] dark:text-[#B8B8B8] hover:text-white">Aide et mes demandes</Link>
                 <Link
                   href="/settings/subscription"
                   onClick={() => setIsOpen(false)}
@@ -154,7 +154,7 @@ export function UserDropdown() {
                 </Link>
               </div>
 
-              <div className="pt-1 border-t border-[#222222]">
+              <div className="pt-1 border-t border-[#E5E7EB] dark:border-[#222222]">
                 <button
                   onClick={async () => {
                     await logout();

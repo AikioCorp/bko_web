@@ -26,7 +26,7 @@ export const PodcastCardCompact: React.FC<{ podcast: PodcastItem }> = ({ podcast
       href={`/podcasts/${podcast.slug}`}
       className="group flex items-center gap-3 py-2 transition-opacity hover:opacity-90"
     >
-      <div className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-[#161B22]">
+      <div className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-[#F3F4F6] dark:bg-[#161B22]">
         <Image
           src={podcast.cover || "/brand/favicon.png"}
           alt={podcast.name}
@@ -35,10 +35,10 @@ export const PodcastCardCompact: React.FC<{ podcast: PodcastItem }> = ({ podcast
         />
       </div>
       <div className="min-w-0 flex-1">
-        <h4 className="text-sm font-semibold text-[#F0F6FC] truncate group-hover:text-[#E6B009] transition-colors">
+        <h4 className="text-sm font-semibold text-[#0B0B0B] dark:text-[#F0F6FC] truncate group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors">
           {podcast.name}
         </h4>
-        {subtitle && <p className="text-xs text-[#8B949E] truncate">{subtitle}</p>}
+        {subtitle && <p className="text-xs text-[#4B5563] dark:text-[#8B949E] truncate">{subtitle}</p>}
       </div>
     </Link>
   );
@@ -49,7 +49,7 @@ export const PodcastCardStandard: React.FC<{ podcast: PodcastItem }> = ({ podcas
   return (
     <Link href={`/podcasts/${podcast.slug}`} className="group flex flex-col space-y-2.5 transition-all">
       {/* Cover is the Card */}
-      <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-[#161B22] shadow-md">
+      <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-[#F3F4F6] dark:bg-[#161B22] shadow-md">
         <Image
           src={podcast.cover || "/brand/favicon.png"}
           alt={podcast.name}
@@ -61,18 +61,18 @@ export const PodcastCardStandard: React.FC<{ podcast: PodcastItem }> = ({ podcas
 
       {/* Text Below Cover */}
       <div className="space-y-0.5 px-0.5">
-        <h3 className="text-sm font-bold text-[#F0F6FC] group-hover:text-[#E6B009] transition-colors line-clamp-1">
+        <h3 className="text-sm font-bold text-[#0B0B0B] dark:text-[#F0F6FC] group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors line-clamp-1">
           {podcast.name}
         </h3>
-        {subtitle && <p className="text-xs text-[#8B949E] line-clamp-1">{subtitle}</p>}
+        {subtitle && <p className="text-xs text-[#4B5563] dark:text-[#8B949E] line-clamp-1">{subtitle}</p>}
       </div>
     </Link>
   );
 };
 
 export const PodcastCardFeatured: React.FC<{ podcast: PodcastItem }> = ({ podcast }) => (
-  <div className="group relative rounded-3xl bg-[#161B22] overflow-hidden p-6 md:p-8 flex flex-col md:flex-row gap-8 items-center border border-[#21262D]">
-    <div className="relative w-48 h-48 md:w-64 md:h-64 rounded-2xl overflow-hidden flex-shrink-0 bg-[#0B0F17] shadow-2xl">
+  <div className="group relative rounded-3xl bg-white dark:bg-[#161B22] overflow-hidden p-6 md:p-8 flex flex-col md:flex-row gap-8 items-center border border-[#E5E7EB] dark:border-[#21262D] shadow-sm">
+    <div className="relative w-48 h-48 md:w-64 md:h-64 rounded-2xl overflow-hidden flex-shrink-0 bg-[#F3F4F6] dark:bg-[#0B0F17] shadow-xl">
       <Image
         src={podcast.cover || "/brand/favicon.png"}
         alt={podcast.name}
@@ -81,13 +81,13 @@ export const PodcastCardFeatured: React.FC<{ podcast: PodcastItem }> = ({ podcas
       />
     </div>
     <div className="flex-1 min-w-0 space-y-3">
-      <span className="text-[10px] font-bold text-[#E6B009] uppercase tracking-widest">À LA UNE</span>
-      <h2 className="text-2xl md:text-4xl font-black text-[#F0F6FC] line-clamp-2">{podcast.name}</h2>
-      <p className="text-xs md:text-sm text-[#8B949E] line-clamp-3 leading-relaxed">{podcast.description}</p>
+      <span className="text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-widest">À LA UNE</span>
+      <h2 className="text-2xl md:text-4xl font-black text-[#0B0B0B] dark:text-[#F0F6FC] line-clamp-2">{podcast.name}</h2>
+      <p className="text-xs md:text-sm text-[#4B5563] dark:text-[#8B949E] line-clamp-3 leading-relaxed">{podcast.description}</p>
       <div className="pt-3">
         <Link
           href={`/podcasts/${podcast.slug}`}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#E6B009] text-[#0B0F17] font-extrabold text-xs rounded-xl hover:bg-[#F5B82E] transition-colors shadow-lg"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FFBF00] text-[#0B0B0B] font-extrabold text-xs rounded-xl hover:bg-[#E5AB00] transition-colors shadow-sm"
         >
           <span>Découvrir le podcast</span>
           <span>→</span>
@@ -113,9 +113,9 @@ export const EpisodeCardHorizontal: React.FC<{ episode: EpisodeItem; onPlay?: ()
   episode,
   onPlay,
 }) => (
-  <div className="group flex items-center justify-between p-3.5 rounded-2xl hover:bg-[#161B22] transition-colors border border-transparent hover:border-[#21262D]">
+  <div className="group flex items-center justify-between p-3.5 rounded-2xl hover:bg-[#F3F4F6] dark:hover:bg-[#161B22] transition-colors border border-transparent hover:border-[#E5E7EB] dark:hover:border-[#21262D]">
     <div className="flex items-center gap-4 min-w-0 pr-4">
-      <div className="relative w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 bg-[#161B22]">
+      <div className="relative w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 bg-[#F3F4F6] dark:bg-[#161B22]">
         <Image
           src={episode.cover || episode.podcast.cover || "/brand/favicon.png"}
           alt={episode.title}
@@ -127,7 +127,7 @@ export const EpisodeCardHorizontal: React.FC<{ episode: EpisodeItem; onPlay?: ()
           className="absolute inset-0 bg-[#0B0F17]/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
           aria-label="Écouter"
         >
-          <span className="w-6 h-6 rounded-full bg-[#E6B009] text-[#0B0F17] flex items-center justify-center font-bold text-[10px]">
+          <span className="w-6 h-6 rounded-full bg-[#FFBF00] text-[#0B0B0B] flex items-center justify-center font-bold text-[10px]">
             ▶
           </span>
         </button>
@@ -136,23 +136,23 @@ export const EpisodeCardHorizontal: React.FC<{ episode: EpisodeItem; onPlay?: ()
       <div className="min-w-0 space-y-0.5">
         <Link
           href={`/podcasts/${episode.podcast.slug}/episodes/${episode.slug}`}
-          className="text-xs font-bold text-[#F0F6FC] hover:text-[#E6B009] transition-colors line-clamp-1"
+          className="text-xs font-bold text-[#0B0B0B] dark:text-[#F0F6FC] hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors line-clamp-1"
         >
           {episode.title}
         </Link>
-        <p className="text-[11px] text-[#8B949E] truncate">{episode.podcast.name}</p>
+        <p className="text-[11px] text-[#4B5563] dark:text-[#8B949E] truncate">{episode.podcast.name}</p>
       </div>
     </div>
 
     <div className="flex items-center gap-3 shrink-0">
       {episode.durationSeconds ? (
-        <span className="text-[11px] font-mono text-[#8B949E]">
+        <span className="text-[11px] font-mono text-[#4B5563] dark:text-[#8B949E]">
           {Math.floor(episode.durationSeconds / 60)} min
         </span>
       ) : null}
       <button
         onClick={onPlay}
-        className="w-8 h-8 rounded-full bg-[#161B22] group-hover:bg-[#E6B009] text-[#8B949E] group-hover:text-[#0B0F17] flex items-center justify-center font-bold text-xs transition-colors"
+        className="w-8 h-8 rounded-full bg-[#F3F4F6] dark:bg-[#161B22] group-hover:bg-[#FFBF00] text-[#4B5563] dark:text-[#8B949E] group-hover:text-[#0B0B0B] flex items-center justify-center font-bold text-xs transition-colors"
       >
         ▶
       </button>
@@ -171,8 +171,8 @@ export const CategoryChip: React.FC<{ label: string; active?: boolean; onClick?:
     onClick={onClick}
     className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap ${
       active
-        ? "bg-[#E6B009] text-[#0B0F17]"
-        : "bg-[#161B22] text-[#8B949E] border border-[#21262D] hover:text-[#F0F6FC] hover:border-[#30363D]"
+        ? "bg-[#FFBF00] text-[#0B0B0B]"
+        : "bg-white dark:bg-[#161B22] text-[#4B5563] dark:text-[#8B949E] border border-[#E5E7EB] dark:border-[#21262D] hover:text-[#0B0B0B] dark:hover:text-[#F0F6FC] hover:border-[#D1D5DB] dark:hover:border-[#30363D]"
     }`}
   >
     {label}
@@ -186,13 +186,13 @@ export const CategoryCard: React.FC<{ name: string; slug: string; icon?: string;
 }) => (
   <Link
     href={`/categories/${slug}`}
-    className="group flex flex-col justify-between p-4 rounded-2xl bg-[#161B22] border border-[#21262D] hover:border-[#E6B009] transition-all min-h-[90px]"
+    className="group flex flex-col justify-between p-4 rounded-2xl bg-white dark:bg-[#161B22] border border-[#E5E7EB] dark:border-[#21262D] hover:border-[#FFBF00] transition-all min-h-[90px]"
   >
     <div>
-      <h3 className="text-xs font-bold text-[#F0F6FC] group-hover:text-[#E6B009] transition-colors">{name}</h3>
-      {count ? <p className="text-[10px] text-[#8B949E] mt-1">{count} émissions</p> : null}
+      <h3 className="text-xs font-bold text-[#0B0B0B] dark:text-[#F0F6FC] group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors">{name}</h3>
+      {count ? <p className="text-[10px] text-[#4B5563] dark:text-[#8B949E] mt-1">{count} émissions</p> : null}
     </div>
-    <span className="text-[10px] text-[#E6B009] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
+    <span className="text-[10px] text-[#9E6500] dark:text-[#FFBF00] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
       Explorer →
     </span>
   </Link>
@@ -202,7 +202,7 @@ export const CategoryCard: React.FC<{ name: string; slug: string; icon?: string;
 
 export const PersonAvatar: React.FC<{ name: string; photo?: string; role?: string }> = ({ name, photo, role }) => (
   <div className="flex flex-col items-center text-center group cursor-pointer space-y-2">
-    <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-[#161B22] border border-[#21262D] group-hover:border-[#E6B009] transition-all shadow-md">
+    <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-[#F3F4F6] dark:bg-[#161B22] border border-[#E5E7EB] dark:border-[#21262D] group-hover:border-[#FFBF00] transition-all shadow-md">
       <Image
         src={photo || "/brand/favicon.png"}
         alt={name}
@@ -211,10 +211,10 @@ export const PersonAvatar: React.FC<{ name: string; photo?: string; role?: strin
       />
     </div>
     <div>
-      <h4 className="text-xs font-bold text-[#F0F6FC] group-hover:text-[#E6B009] transition-colors line-clamp-1">
+      <h4 className="text-xs font-bold text-[#0B0B0B] dark:text-[#F0F6FC] group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors line-clamp-1">
         {name}
       </h4>
-      {role ? <p className="text-[10px] text-[#8B949E] line-clamp-1">{role}</p> : null}
+      {role ? <p className="text-[10px] text-[#4B5563] dark:text-[#8B949E] line-clamp-1">{role}</p> : null}
     </div>
   </div>
 );

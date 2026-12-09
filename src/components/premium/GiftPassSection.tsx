@@ -82,8 +82,8 @@ export function GiftPassSection({ plansData, onRedeemed }: GiftPassSectionProps)
   };
 
   return (
-    <div className="bg-[#121212] border border-[#242424] rounded-2xl p-6 sm:p-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#222222] pb-4">
+    <div className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#1C1810] border border-[#FFBF00]/30 text-[#FFBF00] flex items-center justify-center shrink-0">
             <Gift className="w-5 h-5" />
@@ -96,7 +96,7 @@ export function GiftPassSection({ plansData, onRedeemed }: GiftPassSectionProps)
           </div>
         </div>
 
-        <div className="flex bg-[#181818] p-1 rounded-xl border border-[#282828] shrink-0">
+        <div className="flex bg-[#F3F4F6] dark:bg-[#181818] p-1 rounded-xl border border-[#E5E7EB] dark:border-[#282828] shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -132,13 +132,13 @@ export function GiftPassSection({ plansData, onRedeemed }: GiftPassSectionProps)
 
       {tab === "BUY" ? (
         generatedCode ? (
-          <div className="p-6 rounded-2xl bg-[#161616] border border-emerald-500/30 text-center space-y-3">
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#161616] border border-emerald-500/30 text-center space-y-3">
             <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
             <h3 className="text-base font-bold text-white">Pass Cadeau prêt !</h3>
             <p className="text-xs text-[#AAA]">
               Partagez ce code avec votre proche pour activer son abonnement :
             </p>
-            <div className="inline-block px-5 py-2.5 rounded-xl bg-[#0B0B0B] border border-[#FFBF00]/40 font-mono text-lg font-black text-[#FFBF00] tracking-wider">
+            <div className="inline-block px-5 py-2.5 rounded-xl bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#FFBF00]/40 font-mono text-lg font-black text-[#FFBF00] tracking-wider">
               {generatedCode}
             </div>
             <div>
@@ -158,7 +158,7 @@ export function GiftPassSection({ plansData, onRedeemed }: GiftPassSectionProps)
               <select
                 value={selectedPlanId}
                 onChange={(e) => setPlanId(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#181818] border border-[#2A2A2A] text-white outline-none focus:border-[#FFBF00]"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-white outline-none focus:border-[#FFBF00]"
               >
                 {availablePlans.map((p: any) => (
                   <option key={p.id} value={p.id}>
@@ -173,7 +173,7 @@ export function GiftPassSection({ plansData, onRedeemed }: GiftPassSectionProps)
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#181818] border border-[#2A2A2A] text-white outline-none focus:border-[#FFBF00]"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-white outline-none focus:border-[#FFBF00]"
               >
                 <option value="ORANGE_MONEY">Orange Money</option>
                 <option value="WAVE">Wave</option>
@@ -189,7 +189,7 @@ export function GiftPassSection({ plansData, onRedeemed }: GiftPassSectionProps)
                 value={recipientName}
                 onChange={(e) => setRecipientName(e.target.value)}
                 placeholder="Ex: Moussa Traoré"
-                className="w-full px-3 py-2.5 rounded-xl bg-[#181818] border border-[#2A2A2A] text-white outline-none focus:border-[#FFBF00]"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-white outline-none focus:border-[#FFBF00]"
               />
             </div>
 
@@ -200,7 +200,7 @@ export function GiftPassSection({ plansData, onRedeemed }: GiftPassSectionProps)
                 value={recipientEmail}
                 onChange={(e) => setRecipientEmail(e.target.value)}
                 placeholder="proche@exemple.com"
-                className="w-full px-3 py-2.5 rounded-xl bg-[#181818] border border-[#2A2A2A] text-white outline-none focus:border-[#FFBF00]"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-white outline-none focus:border-[#FFBF00]"
               />
             </div>
 
@@ -211,7 +211,7 @@ export function GiftPassSection({ plansData, onRedeemed }: GiftPassSectionProps)
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Bonne écoute sur Bamako Podcast !"
-                className="w-full px-3 py-2.5 rounded-xl bg-[#181818] border border-[#2A2A2A] text-white outline-none focus:border-[#FFBF00]"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-white outline-none focus:border-[#FFBF00]"
               />
             </div>
 
@@ -242,7 +242,7 @@ export function GiftPassSection({ plansData, onRedeemed }: GiftPassSectionProps)
               value={redeemCode}
               onChange={(e) => setRedeemCode(e.target.value.toUpperCase())}
               placeholder="BKO-GIFT-XXXX-XXXX"
-              className="flex-1 px-4 py-3 rounded-xl bg-[#181818] border border-[#2A2A2A] text-sm text-white font-mono uppercase outline-none focus:border-[#FFBF00]"
+              className="flex-1 px-4 py-3 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-sm text-white font-mono uppercase outline-none focus:border-[#FFBF00]"
             />
             <button
               type="submit"

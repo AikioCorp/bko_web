@@ -28,32 +28,32 @@ import { ClientPortal } from "@/components/ui/ClientPortal";
 const ROLE_INFO_MAP: Record<string, { label: string; badgeBg: string; badgeText: string; icon: any }> = {
   SUPER_ADMIN: {
     label: "Super Admin",
-    badgeBg: "bg-[#2E2405] border border-[#FFBF00]/40",
-    badgeText: "text-[#FFBF00]",
+    badgeBg: "bg-[#FFF7DC] dark:bg-[#2E2405] border border-[#FFBF00]/50 dark:border-[#FFBF00]/40",
+    badgeText: "text-[#9E6500] dark:text-[#FFBF00]",
     icon: Crown,
   },
   ADMIN: {
     label: "Admin",
-    badgeBg: "bg-[#0F223D] border border-[#3B82F6]/40",
-    badgeText: "text-[#60A5FA]",
+    badgeBg: "bg-blue-50 dark:bg-[#0F223D] border border-blue-200 dark:border-[#3B82F6]/40",
+    badgeText: "text-blue-700 dark:text-[#60A5FA]",
     icon: Shield,
   },
   EDITOR: {
     label: "Éditeur",
-    badgeBg: "bg-[#0E2C2C] border border-[#14B8A6]/40",
-    badgeText: "text-[#2DD4BF]",
+    badgeBg: "bg-teal-50 dark:bg-[#0E2C2C] border border-teal-200 dark:border-[#14B8A6]/40",
+    badgeText: "text-teal-700 dark:text-[#2DD4BF]",
     icon: Sparkles,
   },
   CREATOR: {
     label: "Créateur",
-    badgeBg: "bg-[#27153E] border border-[#A855F7]/40",
-    badgeText: "text-[#C084FC]",
+    badgeBg: "bg-purple-50 dark:bg-[#27153E] border border-purple-200 dark:border-[#A855F7]/40",
+    badgeText: "text-purple-700 dark:text-[#C084FC]",
     icon: Radio,
   },
   USER: {
     label: "Auditeur",
-    badgeBg: "bg-[#1E1E1E] border border-[#333333]",
-    badgeText: "text-[#AAAAAA]",
+    badgeBg: "bg-[#F3F4F6] dark:bg-[#1E1E1E] border border-[#E5E7EB] dark:border-[#333333]",
+    badgeText: "text-[#4B5563] dark:text-[#AAAAAA]",
     icon: Users,
   },
 };
@@ -159,18 +159,18 @@ export function AdminCreateUserModal({
         onClick={onClose}
       >
         <div
-          className="bg-[#0F0F0F] border border-[#262626] rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden"
+          className="bg-white dark:bg-[#0F0F0F] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
           {/* En-tête */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-[#202020] bg-[#141414]">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] dark:border-[#202020] bg-[#F8F9FA] dark:bg-[#141414]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#1F1800] border border-[#FFBF00]/40 flex items-center justify-center text-[#FFBF00]">
+              <div className="w-10 h-10 rounded-xl bg-[#FFF7DC] dark:bg-[#1F1800] border border-[#FFBF00]/50 dark:border-[#FFBF00]/40 flex items-center justify-center text-[#9E6500] dark:text-[#FFBF00]">
                 <UserPlus className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-white">Créer un compte utilisateur</h2>
-                <p className="text-xs text-[#888888]">
+                <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">Créer un compte utilisateur</h2>
+                <p className="text-xs text-[#6B7280] dark:text-[#888888]">
                   Compte directement opérationnel avec rôles et validation personnalisés.
                 </p>
               </div>
@@ -178,7 +178,7 @@ export function AdminCreateUserModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-lg text-[#888888] hover:text-white hover:bg-[#1E1E1E] transition-colors"
+              className="p-2 rounded-lg text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white hover:bg-[#E5E7EB] dark:hover:bg-[#1E1E1E] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -187,7 +187,7 @@ export function AdminCreateUserModal({
           {/* Corps du formulaire */}
           <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-5">
             {errorMessage && (
-              <div className="p-3.5 rounded-xl bg-[#2A0E0E] border border-[#EF4444]/40 text-[#FCA5A5] text-xs flex items-start gap-2.5">
+              <div className="p-3.5 rounded-xl bg-red-50 dark:bg-[#2A0E0E] border border-red-200 dark:border-[#EF4444]/40 text-red-700 dark:text-[#FCA5A5] text-xs flex items-start gap-2.5">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#EF4444]" />
                 <span>{errorMessage}</span>
               </div>
@@ -196,70 +196,70 @@ export function AdminCreateUserModal({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Nom complet */}
               <div>
-                <label className="block text-xs font-semibold text-[#CCCCCC] mb-1.5">
-                  Nom complet <span className="text-[#FFBF00]">*</span>
+                <label className="block text-xs font-semibold text-[#374151] dark:text-[#CCCCCC] mb-1.5">
+                  Nom complet <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#666666]" />
+                  <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] dark:text-[#666666]" />
                   <input
                     type="text"
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Ex: Apple Review"
-                    className="w-full bg-[#161616] border border-[#282828] rounded-xl pl-9 pr-3 py-2.5 text-sm text-white outline-none focus:border-[#FFBF00] transition-colors placeholder:text-[#555555]"
+                    className="w-full bg-[#F8F9FA] dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#282828] rounded-xl pl-9 pr-3 py-2.5 text-sm text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] transition-colors placeholder:text-[#9CA3AF] dark:placeholder:text-[#555555]"
                   />
                 </div>
               </div>
 
               {/* Email */}
               <div>
-                <label className="block text-xs font-semibold text-[#CCCCCC] mb-1.5">
-                  Adresse e-mail <span className="text-[#FFBF00]">*</span>
+                <label className="block text-xs font-semibold text-[#374151] dark:text-[#CCCCCC] mb-1.5">
+                  Adresse e-mail <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#666666]" />
+                  <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] dark:text-[#666666]" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="nom@bamakopodcast.studio"
-                    className="w-full bg-[#161616] border border-[#282828] rounded-xl pl-9 pr-3 py-2.5 text-sm text-white outline-none focus:border-[#FFBF00] transition-colors placeholder:text-[#555555]"
+                    className="w-full bg-[#F8F9FA] dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#282828] rounded-xl pl-9 pr-3 py-2.5 text-sm text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] transition-colors placeholder:text-[#9CA3AF] dark:placeholder:text-[#555555]"
                   />
                 </div>
               </div>
 
               {/* Identifiant (optionnel) */}
               <div>
-                <label className="block text-xs font-semibold text-[#CCCCCC] mb-1.5">
-                  Nom d&apos;utilisateur <span className="text-[#666666] font-normal">(optionnel)</span>
+                <label className="block text-xs font-semibold text-[#374151] dark:text-[#CCCCCC] mb-1.5">
+                  Nom d&apos;utilisateur <span className="text-[#6B7280] dark:text-[#666666] font-normal">(optionnel)</span>
                 </label>
                 <div className="relative">
-                  <AtSign className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#666666]" />
+                  <AtSign className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] dark:text-[#666666]" />
                   <input
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="pseudo_unique"
-                    className="w-full bg-[#161616] border border-[#282828] rounded-xl pl-9 pr-3 py-2.5 text-sm text-white outline-none focus:border-[#FFBF00] transition-colors placeholder:text-[#555555]"
+                    className="w-full bg-[#F8F9FA] dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#282828] rounded-xl pl-9 pr-3 py-2.5 text-sm text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] transition-colors placeholder:text-[#9CA3AF] dark:placeholder:text-[#555555]"
                   />
                 </div>
               </div>
 
               {/* Téléphone (optionnel) */}
               <div>
-                <label className="block text-xs font-semibold text-[#CCCCCC] mb-1.5">
-                  Téléphone <span className="text-[#666666] font-normal">(optionnel)</span>
+                <label className="block text-xs font-semibold text-[#374151] dark:text-[#CCCCCC] mb-1.5">
+                  Téléphone <span className="text-[#6B7280] dark:text-[#666666] font-normal">(optionnel)</span>
                 </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#666666]" />
+                  <Phone className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] dark:text-[#666666]" />
                   <input
                     type="tel"
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
                     placeholder="+223 70 00 00 00"
-                    className="w-full bg-[#161616] border border-[#282828] rounded-xl pl-9 pr-3 py-2.5 text-sm text-white outline-none focus:border-[#FFBF00] transition-colors placeholder:text-[#555555]"
+                    className="w-full bg-[#F8F9FA] dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#282828] rounded-xl pl-9 pr-3 py-2.5 text-sm text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] transition-colors placeholder:text-[#9CA3AF] dark:placeholder:text-[#555555]"
                   />
                 </div>
               </div>
@@ -267,11 +267,11 @@ export function AdminCreateUserModal({
 
             {/* Mot de passe */}
             <div>
-              <label className="block text-xs font-semibold text-[#CCCCCC] mb-1.5">
-                Mot de passe initial <span className="text-[#FFBF00]">*</span>
+              <label className="block text-xs font-semibold text-[#374151] dark:text-[#CCCCCC] mb-1.5">
+                Mot de passe initial <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#666666]" />
+                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] dark:text-[#666666]" />
                 <input
                   type={showPassword ? "text" : "password"}
                   required
@@ -279,12 +279,12 @@ export function AdminCreateUserModal({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 8 caractères"
-                  className="w-full bg-[#161616] border border-[#282828] rounded-xl pl-9 pr-10 py-2.5 text-sm text-white outline-none focus:border-[#FFBF00] transition-colors placeholder:text-[#555555]"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#282828] rounded-xl pl-9 pr-10 py-2.5 text-sm text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] transition-colors placeholder:text-[#9CA3AF] dark:placeholder:text-[#555555]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#777777] hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] dark:text-[#777777] hover:text-[#0B0B0B] dark:hover:text-white"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -292,7 +292,7 @@ export function AdminCreateUserModal({
             </div>
 
             {/* Statut Vérifié */}
-            <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#141414] border border-[#242424] cursor-pointer hover:border-[#333333] transition-colors">
+            <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#F8F9FA] dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#242424] cursor-pointer hover:border-[#D1D5DB] dark:hover:border-[#333333] transition-colors">
               <input
                 type="checkbox"
                 checked={isVerified}
@@ -300,11 +300,11 @@ export function AdminCreateUserModal({
                 className="mt-0.5 accent-[#FFBF00] w-4 h-4"
               />
               <div>
-                <div className="text-xs font-semibold text-white flex items-center gap-1.5">
+                <div className="text-xs font-semibold text-[#0B0B0B] dark:text-white flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-[#1DB954]" />
                   Compte immédiatement vérifié (sans code OTP requis)
                 </div>
-                <p className="text-[11px] text-[#888888] mt-0.5">
+                <p className="text-[11px] text-[#6B7280] dark:text-[#888888] mt-0.5">
                   Recommandé pour les comptes créés par l&apos;administration ou les comptes de test.
                 </p>
               </div>
@@ -312,7 +312,7 @@ export function AdminCreateUserModal({
 
             {/* Rôles */}
             <div>
-              <label className="block text-xs font-semibold text-[#CCCCCC] mb-2">
+              <label className="block text-xs font-semibold text-[#374151] dark:text-[#CCCCCC] mb-2">
                 Rôles attribués
               </label>
               <div className="flex flex-wrap gap-2">
@@ -321,8 +321,8 @@ export function AdminCreateUserModal({
                   const active = selectedRoles.includes(roleName);
                   const meta = ROLE_INFO_MAP[roleName] || {
                     label: roleName,
-                    badgeBg: "bg-[#1C1C1C] border border-[#333333]",
-                    badgeText: "text-[#DDDDDD]",
+                    badgeBg: "bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#333333]",
+                    badgeText: "text-[#374151] dark:text-[#DDDDDD]",
                     icon: Shield,
                   };
                   const Icon = meta.icon;
@@ -333,8 +333,8 @@ export function AdminCreateUserModal({
                       onClick={() => toggleRole(roleName)}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                         active
-                          ? "bg-[#1F1800] border-[#FFBF00] text-[#FFBF00]"
-                          : "bg-[#161616] border-[#282828] text-[#999999] hover:text-white"
+                          ? "bg-[#FFF7DC] dark:bg-[#1F1800] border-[#FFBF00] text-[#9E6500] dark:text-[#FFBF00]"
+                          : "bg-[#F8F9FA] dark:bg-[#161616] border-[#E5E7EB] dark:border-[#282828] text-[#4B5563] dark:text-[#999999] hover:text-[#0B0B0B] dark:hover:text-white"
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
@@ -347,11 +347,11 @@ export function AdminCreateUserModal({
             </div>
 
             {/* Pied de modale */}
-            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#202020]">
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E5E7EB] dark:border-[#202020]">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#181818] text-[#CCCCCC] hover:text-white border border-[#2A2A2A] transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#F3F4F6] dark:bg-[#181818] text-[#374151] dark:text-[#CCCCCC] hover:text-[#0B0B0B] dark:hover:text-white border border-[#E5E7EB] dark:border-[#2A2A2A] transition-colors"
               >
                 Annuler
               </button>

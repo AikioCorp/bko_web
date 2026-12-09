@@ -49,7 +49,7 @@ export function ReportButton({ targetType, targetId }: { targetType: "PODCAST" |
     <>
       <button
         onClick={() => (isAuthenticated ? setOpen(true) : promptAuth("open", [], "signaler ce contenu"))}
-        className="inline-flex items-center gap-1.5 text-xs text-[#B8B8B8] hover:text-white"
+        className="inline-flex items-center gap-1.5 text-xs text-[#6B7280] dark:text-[#B8B8B8] hover:text-white"
       >
         <Flag className="w-3.5 h-3.5" /> Signaler
       </button>
@@ -67,7 +67,7 @@ export function ReportButton({ targetType, targetId }: { targetType: "PODCAST" |
             aria-modal="true"
             aria-label="Signaler un contenu"
           >
-            <div className="w-full max-w-md bg-[#161616] border border-[#262626] rounded-2xl p-6 space-y-4">
+            <div className="w-full max-w-md bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 space-y-4">
               <h2 className="text-lg font-bold text-white">Signaler ce contenu</h2>
               {state === "done" ? (
                 <>
@@ -78,17 +78,17 @@ export function ReportButton({ targetType, targetId }: { targetType: "PODCAST" |
                 </>
               ) : (
                 <>
-                  <label className="block space-y-1.5 text-xs font-bold text-gray-300">
+                  <label className="block space-y-1.5 text-xs font-bold text-[#374151] dark:text-gray-300">
                     Motif
-                    <select value={reason} onChange={(e) => setReason(e.target.value)} className="w-full bg-[#0B0B0B] border border-[#262626] rounded-lg px-3 py-2.5 text-sm text-white font-normal">
+                    <select value={reason} onChange={(e) => setReason(e.target.value)} className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#262626] rounded-lg px-3 py-2.5 text-sm text-white font-normal">
                       {REASONS.map(([v, l]) => (
                         <option key={v} value={v}>{l}</option>
                       ))}
                     </select>
                   </label>
-                  <label className="block space-y-1.5 text-xs font-bold text-gray-300">
+                  <label className="block space-y-1.5 text-xs font-bold text-[#374151] dark:text-gray-300">
                     Précisions (facultatif)
-                    <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} maxLength={2000} className="w-full bg-[#0B0B0B] border border-[#262626] rounded-lg px-3 py-2.5 text-sm text-white font-normal" />
+                    <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} maxLength={2000} className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#262626] rounded-lg px-3 py-2.5 text-sm text-white font-normal" />
                   </label>
                   {error && <p className="text-xs text-red-400">{error}</p>}
                   <div className="flex justify-end gap-2">

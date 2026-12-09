@@ -681,10 +681,10 @@ export default function PodcastYoutubePage() {
   return (
     <div className="w-full space-y-6 pb-16">
       {/* Header */}
-      <div className="space-y-1.5 border-b border-[#1F1F23] pb-5">
+      <div className="space-y-1.5 border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-5">
         <Link
           href={`/studio/podcasts/${podcastId}`}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] dark:text-[#A1A1AA] hover:text-white transition-colors"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
           <span>Retour à l&apos;émission</span>
@@ -698,7 +698,7 @@ export default function PodcastYoutubePage() {
         <h1 className="text-2xl sm:text-3xl font-headline font-bold tracking-tight text-white">
           Importation & synchronisation YouTube
         </h1>
-        <p className="text-xs sm:text-sm text-[#A1A1AA] max-w-3xl leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A1A1AA] max-w-3xl leading-relaxed">
           Associez une chaîne YouTube à votre émission. Les épisodes utilisent le lecteur officiel YouTube et vos modifications éditoriales locales restent protégées.
         </p>
       </div>
@@ -744,15 +744,15 @@ export default function PodcastYoutubePage() {
         </div>
       ) : channelStatus ? (
         /* Connected Channel */
-        <div className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 sm:p-6 space-y-6">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#1C1C20] pb-5">
+        <div className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-5 sm:p-6 space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#1C1C20] pb-5">
             <div className="flex items-start gap-4">
               {channelStatus.thumbnailUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={channelStatus.thumbnailUrl}
                   alt={channelStatus.channelTitle}
-                  className="w-14 h-14 rounded-2xl border border-[#27272A] object-cover bg-[#09090B] shrink-0"
+                  className="w-14 h-14 rounded-2xl border border-[#27272A] object-cover bg-[#F8F9FA] dark:bg-[#09090B] shrink-0"
                 />
               )}
               <div className="space-y-1 min-w-0">
@@ -772,7 +772,7 @@ export default function PodcastYoutubePage() {
                     {channelStatus.syncStatus}
                   </span>
                 </div>
-                <p className="text-xs text-[#A1A1AA] font-mono break-all">
+                <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA] font-mono break-all">
                   ID : {channelStatus.channelId}{" "}
                   {channelStatus.customUrl && `• ${channelStatus.customUrl}`}
                 </p>
@@ -825,7 +825,7 @@ export default function PodcastYoutubePage() {
 
               <Link
                 href="/studio/episodes"
-                className="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                className="px-3.5 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
               >
                 <ListVideo className="w-3.5 h-3.5 text-[#FFBF00]" />
                 <span>Voir les épisodes</span>
@@ -835,7 +835,7 @@ export default function PodcastYoutubePage() {
                 type="button"
                 onClick={handleSyncNow}
                 disabled={syncing}
-                className="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                className="px-3.5 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 text-[#FFBF00] ${
@@ -851,7 +851,7 @@ export default function PodcastYoutubePage() {
                 type="button"
                 onClick={handleToggleSync}
                 disabled={updatingSettings}
-                className="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                className="px-3.5 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
               >
                 {channelStatus.syncEnabled ? (
                   <Pause className="w-3.5 h-3.5 text-amber-400" />
@@ -869,7 +869,7 @@ export default function PodcastYoutubePage() {
                   setShowHistoricalModal(true);
                   if (historicalVideos.length === 0) handleFetchHistorical();
                 }}
-                className="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                className="px-3.5 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
               >
                 <History className="w-3.5 h-3.5 text-[#FFBF00]" />
                 <span>Archives</span>
@@ -888,7 +888,7 @@ export default function PodcastYoutubePage() {
 
           {/* Metrics */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-            <div className="rounded-xl bg-[#09090B] border border-[#222227] p-4 space-y-1">
+            <div className="rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#222227] p-4 space-y-1">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
                 Vidéos importées
               </span>
@@ -910,7 +910,7 @@ export default function PodcastYoutubePage() {
               )}
             </div>
 
-            <div className="rounded-xl bg-[#09090B] border border-[#222227] p-4 space-y-1">
+            <div className="rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#222227] p-4 space-y-1">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
                 Dernière vérification
               </span>
@@ -921,7 +921,7 @@ export default function PodcastYoutubePage() {
               </p>
             </div>
 
-            <div className="rounded-xl bg-[#09090B] border border-[#222227] p-4 space-y-1">
+            <div className="rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#222227] p-4 space-y-1">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
                 Prochaine vérification
               </span>
@@ -934,7 +934,7 @@ export default function PodcastYoutubePage() {
               </p>
             </div>
 
-            <div className="rounded-xl bg-[#09090B] border border-[#222227] p-4 space-y-2">
+            <div className="rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#222227] p-4 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
                   Mode publication
@@ -946,7 +946,7 @@ export default function PodcastYoutubePage() {
               <div
                 role="group"
                 aria-label="Mode publication des prochains imports"
-                className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#111113] border border-[#27272A]"
+                className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-white dark:bg-[#111113] border border-[#27272A]"
               >
                 <button
                   type="button"
@@ -984,15 +984,15 @@ export default function PodcastYoutubePage() {
           </div>
 
           {channelStatus.syncRuns && channelStatus.syncRuns.length > 0 && (
-            <div className="space-y-3 pt-4 border-t border-[#1C1C20]">
-              <h3 className="text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider">
+            <div className="space-y-3 pt-4 border-t border-[#E5E7EB] dark:border-[#1C1C20]">
+              <h3 className="text-xs font-semibold text-[#6B7280] dark:text-[#A1A1AA] uppercase tracking-wider">
                 Dernières synchronisations
               </h3>
               <div className="space-y-2">
                 {channelStatus.syncRuns.map((run: any) => (
                   <div
                     key={run.id}
-                    className="rounded-xl bg-[#09090B] border border-[#222227] p-3.5 flex flex-wrap items-center justify-between text-xs gap-2"
+                    className="rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#222227] p-3.5 flex flex-wrap items-center justify-between text-xs gap-2"
                   >
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -1000,12 +1000,12 @@ export default function PodcastYoutubePage() {
                         {new Date(run.startedAt).toLocaleString("fr-FR")}
                       </span>
                       {run.trigger && (
-                        <span className="text-[10px] text-[#A1A1AA] uppercase px-2 py-0.5 rounded-md bg-[#18181B] border border-[#27272A]">
+                        <span className="text-[10px] text-[#6B7280] dark:text-[#A1A1AA] uppercase px-2 py-0.5 rounded-md bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A]">
                           {run.trigger}
                         </span>
                       )}
                     </div>
-                    <div className="text-[#A1A1AA] flex flex-wrap items-center gap-3">
+                    <div className="text-[#6B7280] dark:text-[#A1A1AA] flex flex-wrap items-center gap-3">
                       {run.errorMessage && (
                         <p className="w-full whitespace-pre-wrap text-red-400">
                           {run.errorMessage}
@@ -1026,7 +1026,7 @@ export default function PodcastYoutubePage() {
                       </span>
                       <span>
                         Ignorés :{" "}
-                        <strong className="text-[#A1A1AA]">
+                        <strong className="text-[#6B7280] dark:text-[#A1A1AA]">
                           {run.videosSkipped}
                         </strong>
                       </span>
@@ -1045,7 +1045,7 @@ export default function PodcastYoutubePage() {
         <div className="space-y-6">
           <form
             onSubmit={handlePreview}
-            className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 sm:p-6 space-y-4"
+            className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-5 sm:p-6 space-y-4"
           >
             <div className="space-y-1">
               <label
@@ -1093,27 +1093,27 @@ export default function PodcastYoutubePage() {
           </form>
 
           {previewData?.note && (
-            <p className="text-xs text-[#A1A1AA]">{previewData.note}</p>
+            <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA]">{previewData.note}</p>
           )}
 
           {previewData && (
-            <div className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 sm:p-6 space-y-6">
+            <div className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-5 sm:p-6 space-y-6">
               {/* Channel Summary */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1C1C20] pb-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#1C1C20] pb-5">
                 <div className="flex items-center gap-4">
                   {previewData.channel.thumbnailUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={previewData.channel.thumbnailUrl}
                       alt={previewData.channel.title}
-                      className="w-14 h-14 rounded-2xl border border-[#27272A] object-cover bg-[#09090B] shrink-0"
+                      className="w-14 h-14 rounded-2xl border border-[#27272A] object-cover bg-[#F8F9FA] dark:bg-[#09090B] shrink-0"
                     />
                   )}
                   <div className="min-w-0">
                     <h2 className="text-lg font-bold text-white">
                       {previewData.channel.title}
                     </h2>
-                    <p className="text-xs text-[#A1A1AA] font-mono">
+                    <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA] font-mono">
                       ID : {previewData.channel.channelId}{" "}
                       {previewData.channel.customUrl &&
                         `• ${previewData.channel.customUrl}`}
@@ -1124,7 +1124,7 @@ export default function PodcastYoutubePage() {
                   </div>
                 </div>
 
-                <div className="text-xs sm:text-right text-[#A1A1AA] shrink-0 space-y-0.5">
+                <div className="text-xs sm:text-right text-[#6B7280] dark:text-[#A1A1AA] shrink-0 space-y-0.5">
                   <p>
                     Parcourues :{" "}
                     <strong className="text-white">
@@ -1150,7 +1150,7 @@ export default function PodcastYoutubePage() {
               </div>
 
               {/* Controls & Filters */}
-              <div className="rounded-xl bg-[#09090B] border border-[#222227] p-4 space-y-4 text-xs">
+              <div className="rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#222227] p-4 space-y-4 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2 text-white font-semibold">
                     <Sliders className="w-4 h-4 text-[#FFBF00]" />
@@ -1172,7 +1172,7 @@ export default function PodcastYoutubePage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-[#A1A1AA] font-medium block">
+                    <label className="text-[#6B7280] dark:text-[#A1A1AA] font-medium block">
                       Mode d&apos;import initial
                     </label>
                     <select
@@ -1192,7 +1192,7 @@ export default function PodcastYoutubePage() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[#A1A1AA] font-medium block">
+                    <label className="text-[#6B7280] dark:text-[#A1A1AA] font-medium block">
                       Publications recherchées
                     </label>
                     <select
@@ -1214,7 +1214,7 @@ export default function PodcastYoutubePage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-[#A1A1AA] font-medium block">
+                    <label className="text-[#6B7280] dark:text-[#A1A1AA] font-medium block">
                       Mots-clés requis (séparés par des virgules)
                     </label>
                     <input
@@ -1227,7 +1227,7 @@ export default function PodcastYoutubePage() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[#A1A1AA] font-medium block">
+                    <label className="text-[#6B7280] dark:text-[#A1A1AA] font-medium block">
                       Mots-clés exclus (séparés par des virgules)
                     </label>
                     <input
@@ -1241,7 +1241,7 @@ export default function PodcastYoutubePage() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
-                  <label className="flex items-center gap-2 cursor-pointer text-[#D4D4D8]">
+                  <label className="flex items-center gap-2 cursor-pointer text-[#374151] dark:text-[#D4D4D8]">
                     <input
                       type="checkbox"
                       checked={autoSync}
@@ -1251,7 +1251,7 @@ export default function PodcastYoutubePage() {
                     <span>Synchroniser les futures vidéos</span>
                   </label>
 
-                  <label className="flex items-center gap-2 cursor-pointer text-[#D4D4D8]">
+                  <label className="flex items-center gap-2 cursor-pointer text-[#374151] dark:text-[#D4D4D8]">
                     <input
                       type="checkbox"
                       checked={autoPublish}
@@ -1261,7 +1261,7 @@ export default function PodcastYoutubePage() {
                     <span>Publier directement</span>
                   </label>
 
-                  <label className="flex items-center gap-2 cursor-pointer text-[#D4D4D8]">
+                  <label className="flex items-center gap-2 cursor-pointer text-[#374151] dark:text-[#D4D4D8]">
                     <input
                       type="checkbox"
                       checked={keepManualEdits}
@@ -1287,7 +1287,7 @@ export default function PodcastYoutubePage() {
               </div>
 
               {/* Selection Bar */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs border-b border-[#1C1C20] pb-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs border-b border-[#E5E7EB] dark:border-[#1C1C20] pb-3">
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
@@ -1300,7 +1300,7 @@ export default function PodcastYoutubePage() {
                   <button
                     type="button"
                     onClick={deselectAll}
-                    className="text-[#A1A1AA] font-semibold hover:text-white"
+                    className="text-[#6B7280] dark:text-[#A1A1AA] font-semibold hover:text-white"
                   >
                     Tout désélectionner
                   </button>
@@ -1339,7 +1339,7 @@ export default function PodcastYoutubePage() {
                           className="w-4 h-4 rounded accent-[#FFBF00] shrink-0"
                         />
                         {video.thumbnailUrl && (
-                          <div className="relative w-20 h-12 bg-[#09090B] rounded-lg overflow-hidden shrink-0 border border-[#27272A]">
+                          <div className="relative w-20 h-12 bg-[#F8F9FA] dark:bg-[#09090B] rounded-lg overflow-hidden shrink-0 border border-[#27272A]">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={video.thumbnailUrl}
@@ -1395,7 +1395,7 @@ export default function PodcastYoutubePage() {
                               target="_blank"
                               rel="noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="text-[#A1A1AA] hover:text-white inline-flex items-center gap-0.5"
+                              className="text-[#6B7280] dark:text-[#A1A1AA] hover:text-white inline-flex items-center gap-0.5"
                             >
                               <span>Voir</span>
                               <ExternalLink className="w-2.5 h-2.5" />
@@ -1406,7 +1406,7 @@ export default function PodcastYoutubePage() {
 
                       <div className="shrink-0">
                         {isAlready ? (
-                          <span className="text-[10px] uppercase font-bold text-[#A1A1AA] bg-[#18181B] border border-[#27272A] px-2 py-0.5 rounded-full">
+                          <span className="text-[10px] uppercase font-bold text-[#6B7280] dark:text-[#A1A1AA] bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] px-2 py-0.5 rounded-full">
                             Déjà importé
                           </span>
                         ) : isNonEmbeddable ? (
@@ -1418,7 +1418,7 @@ export default function PodcastYoutubePage() {
                             Sélectionné
                           </span>
                         ) : (
-                          <span className="text-[10px] uppercase font-bold text-[#71717A] bg-[#18181B] px-2 py-0.5 rounded-full">
+                          <span className="text-[10px] uppercase font-bold text-[#71717A] bg-[#F3F4F6] dark:bg-[#18181B] px-2 py-0.5 rounded-full">
                             Exclu
                           </span>
                         )}
@@ -1429,8 +1429,8 @@ export default function PodcastYoutubePage() {
               </div>
 
               {/* Footer Confirm */}
-              <div className="pt-4 border-t border-[#1C1C20] flex flex-col sm:flex-row items-center justify-between gap-4">
-                <p className="text-xs text-[#A1A1AA]">
+              <div className="pt-4 border-t border-[#E5E7EB] dark:border-[#1C1C20] flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA]">
                   <strong className="text-white">
                     {selectedIds.size} vidéo(s)
                   </strong>{" "}
@@ -1469,8 +1469,8 @@ export default function PodcastYoutubePage() {
           }}
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
         >
-          <div className="bg-[#111113] border border-[#27272A] rounded-2xl w-full max-w-md overflow-hidden">
-            <div className="p-5 border-b border-[#1C1C20] flex items-center justify-between">
+          <div className="bg-white dark:bg-[#111113] border border-[#27272A] rounded-2xl w-full max-w-md overflow-hidden">
+            <div className="p-5 border-b border-[#E5E7EB] dark:border-[#1C1C20] flex items-center justify-between">
               <div className="flex items-center gap-2 text-white font-bold text-sm">
                 <Send className="w-4 h-4 text-[#FFBF00]" />
                 <span>Publier les brouillons YouTube</span>
@@ -1479,14 +1479,14 @@ export default function PodcastYoutubePage() {
                 type="button"
                 disabled={publishingDrafts}
                 onClick={() => setShowPublishConfirm(false)}
-                className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-[#18181B] disabled:opacity-50"
+                className="p-1.5 rounded-lg text-[#6B7280] dark:text-[#A1A1AA] hover:text-white hover:bg-[#18181B] disabled:opacity-50"
                 aria-label="Fermer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-5 space-y-3 text-xs text-[#A1A1AA] leading-relaxed">
+            <div className="p-5 space-y-3 text-xs text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
               <p>
                 Vous êtes sur le point de publier{" "}
                 <strong className="text-white">
@@ -1503,12 +1503,12 @@ export default function PodcastYoutubePage() {
               </p>
             </div>
 
-            <div className="p-4 border-t border-[#1C1C20] flex items-center justify-end gap-2 text-xs">
+            <div className="p-4 border-t border-[#E5E7EB] dark:border-[#1C1C20] flex items-center justify-end gap-2 text-xs">
               <button
                 type="button"
                 disabled={publishingDrafts}
                 onClick={() => setShowPublishConfirm(false)}
-                className="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold disabled:opacity-50"
+                className="px-3.5 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold disabled:opacity-50"
               >
                 Annuler
               </button>
@@ -1540,8 +1540,8 @@ export default function PodcastYoutubePage() {
           }}
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
         >
-          <div className="bg-[#111113] border border-[#27272A] rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
-            <div className="p-5 border-b border-[#1C1C20] flex items-center justify-between">
+          <div className="bg-white dark:bg-[#111113] border border-[#27272A] rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div className="p-5 border-b border-[#E5E7EB] dark:border-[#1C1C20] flex items-center justify-between">
               <div className="flex items-center gap-2 text-white font-bold text-sm">
                 <History className="w-4 h-4 text-[#FFBF00]" />
                 <span>Archives anciennes</span>
@@ -1549,7 +1549,7 @@ export default function PodcastYoutubePage() {
               <button
                 type="button"
                 onClick={() => setShowHistoricalModal(false)}
-                className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-[#18181B]"
+                className="p-1.5 rounded-lg text-[#6B7280] dark:text-[#A1A1AA] hover:text-white hover:bg-[#18181B]"
                 aria-label="Fermer"
               >
                 <X className="w-4 h-4" />
@@ -1579,7 +1579,7 @@ export default function PodcastYoutubePage() {
                   return (
                     <div
                       key={vid}
-                      className="bg-[#09090B] p-3 rounded-xl border border-[#222227] flex items-center gap-3 text-xs"
+                      className="bg-[#F8F9FA] dark:bg-[#09090B] p-3 rounded-xl border border-[#E5E7EB] dark:border-[#222227] flex items-center gap-3 text-xs"
                     >
                       <input
                         type="checkbox"
@@ -1601,7 +1601,7 @@ export default function PodcastYoutubePage() {
                         <img
                           src={item.thumbnailUrl}
                           alt={item.title}
-                          className="w-16 h-10 object-cover rounded-lg bg-[#18181B]"
+                          className="w-16 h-10 object-cover rounded-lg bg-[#F3F4F6] dark:bg-[#18181B]"
                         />
                       )}
                       <div className="min-w-0 flex-1">
@@ -1650,8 +1650,8 @@ export default function PodcastYoutubePage() {
               )}
             </div>
 
-            <div className="p-4 border-t border-[#1C1C20] flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-[#A1A1AA]">
+            <div className="p-4 border-t border-[#E5E7EB] dark:border-[#1C1C20] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-[#6B7280] dark:text-[#A1A1AA]">
                 {historicalVideos.length} vidéo(s) chargée(s)
               </span>
               <div className="flex items-center gap-2">
@@ -1662,7 +1662,7 @@ export default function PodcastYoutubePage() {
                       handleFetchHistorical(historicalNextPageToken)
                     }
                     disabled={loadingHistorical}
-                    className="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold disabled:opacity-50"
+                    className="px-3.5 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold disabled:opacity-50"
                   >
                     Page suivante
                   </button>

@@ -22,8 +22,8 @@ export default function TopicDetailPage() {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) return <div className="p-8 text-center text-gray-400">Chargement du sujet...</div>;
-  if (!topic) return <div className="p-8 text-center text-gray-400">Sujet non trouvé.</div>;
+  if (loading) return <div className="p-8 text-center text-[#6B7280] dark:text-gray-400">Chargement du sujet...</div>;
+  if (!topic) return <div className="p-8 text-center text-[#6B7280] dark:text-gray-400">Sujet non trouvé.</div>;
 
   return (
     <div className="w-full px-4 py-8 space-y-8">
@@ -33,10 +33,10 @@ export default function TopicDetailPage() {
           <span>Sujet / Topic</span>
         </div>
         <h1 className="text-3xl font-black text-white">#{topic.name}</h1>
-        <p className="text-gray-400 text-sm">{topic.description}</p>
+        <p className="text-[#6B7280] dark:text-gray-400 text-sm">{topic.description}</p>
         {topic.aliases?.length > 0 && (
           <div className="flex items-center space-x-2 pt-2 text-xs">
-            <span className="text-gray-400">Alias & Variantes Bamanankan :</span>
+            <span className="text-[#6B7280] dark:text-gray-400">Alias & Variantes Bamanankan :</span>
             {topic.aliases.map((a: any) => (
               <span key={a.id} className="bg-[#E5A93C]/10 text-[#E5A93C] px-2 py-0.5 rounded-full border border-[#E5A93C]/30 font-semibold">
                 {a.alias}
@@ -57,7 +57,7 @@ export default function TopicDetailPage() {
                   <a href={`/podcasts/${p.slug}`} className="font-bold text-white hover:text-[#E5A93C] transition block">
                     {p.name}
                   </a>
-                  <p className="text-xs text-gray-400">{p.country?.name} • {p.primaryLanguage?.name}</p>
+                  <p className="text-xs text-[#6B7280] dark:text-gray-400">{p.country?.name} • {p.primaryLanguage?.name}</p>
                 </div>
               </div>
             </div>

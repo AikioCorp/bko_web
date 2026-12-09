@@ -31,7 +31,7 @@ export default function CookiesPage() {
     >
       <div className="space-y-12 text-[#D0D0D0] leading-relaxed text-sm sm:text-base">
         {/* Résumé de notre approche */}
-        <section className="bg-[#141414] border border-[#262626] rounded-2xl p-6 sm:p-8 space-y-4">
+        <section className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 sm:p-8 space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#FFBF00] text-[#0B0B0B] flex items-center justify-center shrink-0 font-bold">
               <Cookie className="w-5 h-5" />
@@ -52,18 +52,18 @@ export default function CookiesPage() {
 
         {/* 1. Qu'est-ce qu'un cookie ? */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">1.</span>
             <h2>Qu'est-ce qu'un cookie et un traceur local ?</h2>
           </div>
           <p className="text-xs sm:text-sm text-[#AAAAAA]">
-            Un cookie est un petit fichier texte déposé sur votre terminal (ordinateur, tablette ou smartphone) lors de la visite d'un site web. Il permet au site de mémoriser temporairement des données de session (par exemple, si vous êtes connecté) ou des préférences d'interface. Nous utilisons également le stockage local du navigateur (<code className="text-[#FFBF00] bg-[#161616] px-1 py-0.5 rounded text-xs">localStorage</code> et <code className="text-[#FFBF00] bg-[#161616] px-1 py-0.5 rounded text-xs">sessionStorage</code>) pour sauvegarder la position d'un épisode audio lorsque vous changez de page.
+            Un cookie est un petit fichier texte déposé sur votre terminal (ordinateur, tablette ou smartphone) lors de la visite d'un site web. Il permet au site de mémoriser temporairement des données de session (par exemple, si vous êtes connecté) ou des préférences d'interface. Nous utilisons également le stockage local du navigateur (<code className="text-[#FFBF00] bg-white dark:bg-[#161616] px-1 py-0.5 rounded text-xs">localStorage</code> et <code className="text-[#FFBF00] bg-white dark:bg-[#161616] px-1 py-0.5 rounded text-xs">sessionStorage</code>) pour sauvegarder la position d'un épisode audio lorsque vous changez de page.
           </p>
         </section>
 
         {/* 2. Tableau détaillé des cookies utilisés */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">2.</span>
             <h2>Traceurs utilisés sur Bamako Podcast</h2>
           </div>
@@ -71,7 +71,7 @@ export default function CookiesPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
-                <tr className="border-b border-[#262626] text-white bg-[#141414]">
+                <tr className="border-b border-[#E5E7EB] dark:border-[#262626] text-white bg-white dark:bg-[#141414]">
                   <th className="py-3 px-4 font-bold">Nom / Clé</th>
                   <th className="py-3 px-4 font-bold">Type</th>
                   <th className="py-3 px-4 font-bold">Finalité</th>
@@ -94,7 +94,7 @@ export default function CookiesPage() {
                 <tr>
                   <td className="py-3 px-4 font-mono text-white text-xs">bko_player_progress</td>
                   <td className="py-3 px-4">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#1F1F1F] text-white border border-[#333333]">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F3F4F6] dark:bg-[#1F1F1F] text-white border border-[#E5E7EB] dark:border-[#333333]">
                       Fonctionnel
                     </span>
                   </td>
@@ -106,7 +106,7 @@ export default function CookiesPage() {
                 <tr>
                   <td className="py-3 px-4 font-mono text-white text-xs">bko_player_volume</td>
                   <td className="py-3 px-4">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#1F1F1F] text-white border border-[#333333]">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F3F4F6] dark:bg-[#1F1F1F] text-white border border-[#E5E7EB] dark:border-[#333333]">
                       Fonctionnel
                     </span>
                   </td>
@@ -118,7 +118,7 @@ export default function CookiesPage() {
                 <tr>
                   <td className="py-3 px-4 font-mono text-white text-xs">scroll-[path]</td>
                   <td className="py-3 px-4">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#1F1F1F] text-white border border-[#333333]">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F3F4F6] dark:bg-[#1F1F1F] text-white border border-[#E5E7EB] dark:border-[#333333]">
                       Fonctionnel
                     </span>
                   </td>
@@ -130,7 +130,7 @@ export default function CookiesPage() {
                 <tr>
                   <td className="py-3 px-4 font-mono text-white text-xs">theme / lang</td>
                   <td className="py-3 px-4">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#1F1F1F] text-white border border-[#333333]">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F3F4F6] dark:bg-[#1F1F1F] text-white border border-[#E5E7EB] dark:border-[#333333]">
                       Préférence
                     </span>
                   </td>
@@ -146,11 +146,11 @@ export default function CookiesPage() {
 
         {/* 3. Traceurs de tiers (YouTube & Vidéo) */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">3.</span>
             <h2>Traceurs et lecteurs multimédias tiers</h2>
           </div>
-          <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-3 text-xs sm:text-sm text-[#AAAAAA]">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-3 text-xs sm:text-sm text-[#AAAAAA]">
             <p>
               Lorsque vous lisez un épisode vidéo au format YouTube directement sur Bamako Podcast, le lecteur officiel de YouTube peut déposer des cookies techniques indispensables à la lecture vidéo et à la comptabilisation des vues pour le créateur.
             </p>
@@ -170,7 +170,7 @@ export default function CookiesPage() {
 
         {/* 4. Comment contrôler vos cookies */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">4.</span>
             <h2>Comment désactiver ou gérer vos cookies ?</h2>
           </div>
@@ -178,25 +178,25 @@ export default function CookiesPage() {
             Vous pouvez à tout moment configurer votre navigateur internet pour être averti de la création de cookies, bloquer les cookies tiers ou supprimer l'ensemble des cookies existants :
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2 text-xs">
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-4 space-y-1">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-4 space-y-1">
               <p className="font-bold text-white">Google Chrome</p>
               <p className="text-[#888888]">
                 Paramètres &gt; Confidentialité et sécurité &gt; Cookies et données de sites.
               </p>
             </div>
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-4 space-y-1">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-4 space-y-1">
               <p className="font-bold text-white">Mozilla Firefox</p>
               <p className="text-[#888888]">
                 Options &gt; Vie privée et sécurité &gt; Protection renforcée contre le pistage.
               </p>
             </div>
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-4 space-y-1">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-4 space-y-1">
               <p className="font-bold text-white">Apple Safari (iOS / Mac)</p>
               <p className="text-[#888888]">
                 Réglages Safari &gt; Confidentialité &gt; Bloquer tous les cookies.
               </p>
             </div>
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-4 space-y-1">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-4 space-y-1">
               <p className="font-bold text-white">Microsoft Edge</p>
               <p className="text-[#888888]">
                 Paramètres &gt; Cookies et autorisations de site &gt; Gérer et supprimer les cookies.

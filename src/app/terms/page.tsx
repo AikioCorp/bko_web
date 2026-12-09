@@ -35,7 +35,7 @@ export default function TermsPage() {
     >
       <div className="space-y-12 text-[#D0D0D0] leading-relaxed text-sm sm:text-base">
         {/* Préambule */}
-        <section className="bg-[#141414] border border-[#262626] rounded-2xl p-6 sm:p-8 space-y-4">
+        <section className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 sm:p-8 space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#FFBF00] text-[#0B0B0B] flex items-center justify-center shrink-0 font-bold">
               <FileText className="w-5 h-5" />
@@ -50,13 +50,13 @@ export default function TermsPage() {
             </div>
           </div>
           <p className="text-xs sm:text-sm text-[#AAAAAA] pt-2">
-            Les présentes Conditions Générales d’Utilisation (ci-après les « <strong className="text-white">CGU</strong> ») définissent les règles d&apos;accès et d&apos;utilisation de la plateforme numérique <strong className="text-white">Bamako Podcast</strong>, un produit édité par <strong className="text-white">Aikio Corp. S.A.S</strong> (RCCM MA.BKO.2017.B.8613, NIF 084130402C — <a href="https://aikio.co" target="_blank" rel="noopener noreferrer" className="text-[#FFBF00] hover:underline">aikio.co</a>), accessible via le site internet <code className="text-[#FFBF00] bg-[#161616] px-1 py-0.5 rounded text-xs">www.bamakopodcast.studio</code> et ses applications mobiles associées. En naviguant sur le site, en écoutant un contenu ou en créant un compte, vous acceptez sans réserve les présentes CGU.
+            Les présentes Conditions Générales d’Utilisation (ci-après les « <strong className="text-white">CGU</strong> ») définissent les règles d&apos;accès et d&apos;utilisation de la plateforme numérique <strong className="text-white">Bamako Podcast</strong>, un produit édité par <strong className="text-white">Aikio Corp. S.A.S</strong> (RCCM MA.BKO.2017.B.8613, NIF 084130402C — <a href="https://aikio.co" target="_blank" rel="noopener noreferrer" className="text-[#FFBF00] hover:underline">aikio.co</a>), accessible via le site internet <code className="text-[#FFBF00] bg-white dark:bg-[#161616] px-1 py-0.5 rounded text-xs">www.bamakopodcast.studio</code> et ses applications mobiles associées. En naviguant sur le site, en écoutant un contenu ou en créant un compte, vous acceptez sans réserve les présentes CGU.
           </p>
         </section>
 
         {/* 1. Objet et Description du Service */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">1.</span>
             <h2>Objet et description de la plateforme</h2>
           </div>
@@ -74,7 +74,7 @@ export default function TermsPage() {
 
         {/* 2. Accès, Inscription et Sécurité du Compte */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">2.</span>
             <h2>Accès, inscription et sécurité du compte</h2>
           </div>
@@ -93,11 +93,11 @@ export default function TermsPage() {
 
         {/* 3. Règles applicables aux Auditeurs */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">3.</span>
             <h2>Engagements et règles applicables aux auditeurs</h2>
           </div>
-          <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-3 text-xs sm:text-sm">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-3 text-xs sm:text-sm">
             <p className="text-white font-semibold">Dans le cadre de l'utilisation de la plateforme, il est strictement interdit de :</p>
             <ul className="list-disc list-inside space-y-1.5 text-[#AAAAAA] pl-2">
               <li>Capturer, aspirer (scraping massif), réenregistrer ou redistribuer les fichiers audio ou vidéo en dehors du cadre d'écoute personnelle proposé.</li>
@@ -110,7 +110,7 @@ export default function TermsPage() {
 
         {/* 4. Règles applicables aux Créateurs & Studio */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">4.</span>
             <h2>Règles applicables aux créateurs et producteurs</h2>
           </div>
@@ -128,7 +128,7 @@ export default function TermsPage() {
         </section>
 
         {/* 5. Intégration YouTube & Services tiers */}
-        <section className="space-y-4 border border-[#FFBF00]/30 bg-[#121212] rounded-xl p-6">
+        <section className="space-y-4 border border-[#FFBF00]/30 bg-white dark:bg-[#121212] rounded-xl p-6">
           <div className="flex items-center gap-2.5 text-white font-bold text-base sm:text-lg">
             <Youtube className="w-5 h-5 text-[#FF0000]" />
             <h3>5. Conditions relatives aux services d'API YouTube</h3>
@@ -167,7 +167,7 @@ export default function TermsPage() {
 
         {/* 6. Propriété intellectuelle de Bamako Podcast */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">6.</span>
             <h2>Propriété intellectuelle de la plateforme</h2>
           </div>
@@ -178,7 +178,7 @@ export default function TermsPage() {
 
         {/* 7. Suspension et Clôture de Compte */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">7.</span>
             <h2>Sanctions, suspension et résiliation</h2>
           </div>
@@ -192,11 +192,11 @@ export default function TermsPage() {
 
         {/* 8. Droit Applicable et Juridiction Compétente */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">8.</span>
             <h2>Droit applicable et règlement des litiges</h2>
           </div>
-          <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2 text-xs sm:text-sm text-[#AAAAAA]">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2 text-xs sm:text-sm text-[#AAAAAA]">
             <p>
               Les présentes Conditions Générales d'Utilisation sont régies et interprétées conformément au <strong className="text-white">droit de la République du Mali</strong> et aux traités régionaux applicables (OHADA, UEMOA).
             </p>

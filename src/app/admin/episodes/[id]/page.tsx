@@ -96,10 +96,10 @@ export default function AdminEditEpisodePage() {
   }, [episode]);
 
   if (!episode && !error) {
-    return <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-[#757575]" /></div>;
+    return <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-[#6B7280] dark:text-[#757575]" /></div>;
   }
   if (error) {
-    return <div className="p-12 text-center text-red-500">Erreur lors du chargement de l'épisode.</div>;
+    return <div className="p-12 text-center text-red-600 dark:text-red-500">Erreur lors du chargement de l'épisode.</div>;
   }
 
   const podcast = episode?.podcast;
@@ -295,23 +295,23 @@ export default function AdminEditEpisodePage() {
 
   return (
     <div className="w-full">
-      <div className="mb-6 flex items-center gap-4 text-sm text-[#757575]">
-        <AdminPageAccess href="/admin/podcasts"><Link href="/admin/podcasts" className="hover:text-white transition-colors">Podcasts</Link></AdminPageAccess>
+      <div className="mb-6 flex items-center gap-4 text-sm text-[#6B7280] dark:text-[#757575]">
+        <AdminPageAccess href="/admin/podcasts"><Link href="/admin/podcasts" className="hover:text-[#0B0B0B] dark:hover:text-white transition-colors">Podcasts</Link></AdminPageAccess>
         <span>/</span>
-        <AdminPageAccess href={`/admin/podcasts/${podcast?.slug || podcast?.id}`}><Link href={`/admin/podcasts/${podcast?.slug || podcast?.id}`} className="hover:text-white transition-colors">{podcast?.title || "Podcast"}</Link></AdminPageAccess>
+        <AdminPageAccess href={`/admin/podcasts/${podcast?.slug || podcast?.id}`}><Link href={`/admin/podcasts/${podcast?.slug || podcast?.id}`} className="hover:text-[#0B0B0B] dark:hover:text-white transition-colors">{podcast?.title || "Podcast"}</Link></AdminPageAccess>
         <span>/</span>
-        <span className="text-white">Édition de l'épisode</span>
+        <span className="text-[#0B0B0B] dark:text-white">Édition de l'épisode</span>
       </div>
 
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-white mb-1">{title || "Nouvel épisode"}</h1>
-          <p className="text-sm text-[#757575]">
-            État : {episode.status === "PUBLISHED" ? <span className="text-green-500">Publié</span> : episode.status === "SCHEDULED" ? <span className="text-yellow-500">Programmé</span> : "Brouillon"}
+          <h1 className="text-2xl font-bold text-[#0B0B0B] dark:text-white mb-1">{title || "Nouvel épisode"}</h1>
+          <p className="text-sm text-[#6B7280] dark:text-[#757575]">
+            État : {episode.status === "PUBLISHED" ? <span className="text-green-600 dark:text-green-500">Publié</span> : episode.status === "SCHEDULED" ? <span className="text-amber-600 dark:text-yellow-500">Programmé</span> : "Brouillon"}
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <AdminAction permission="catalog.edit"><Button variant="outline" className="border-[#2A2A2A] text-white hover:bg-[#1A1A1A]" onClick={() => handlePublish("DRAFT")}>
+          <AdminAction permission="catalog.edit"><Button variant="outline" className="border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#1A1A1A]" onClick={() => handlePublish("DRAFT")}>
             Enregistrer le brouillon
           </Button></AdminAction>
           <AdminAction permission="catalog.edit"><Button
@@ -330,9 +330,9 @@ export default function AdminEditEpisodePage() {
         <div className="flex-1 space-y-8">
 
           {/* 1. Informations de l'épisode */}
-          <div className="bg-[#171717] border border-[#2A2A2A] rounded-xl p-6">
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-              <h2 className="text-lg font-bold text-white">1. Informations de l&apos;épisode</h2>
+              <h2 className="text-lg font-bold text-[#0B0B0B] dark:text-white">1. Informations de l&apos;épisode</h2>
               <AdminAction permission="catalog.edit">
                 <Button
                   type="button"
@@ -347,35 +347,35 @@ export default function AdminEditEpisodePage() {
               </AdminAction>
             </div>
             {saveError && (
-              <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/25 text-xs text-red-400">
+              <div className="mb-4 p-3 rounded-lg bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/25 text-xs text-red-700 dark:text-red-400">
                 {saveError}
               </div>
             )}
             {saveMessage && (
-              <div className="mb-4 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-400">
+              <div className="mb-4 p-3 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 text-xs text-emerald-700 dark:text-emerald-400">
                 {saveMessage}
               </div>
             )}
 
             <div className="space-y-5">
               <div>
-                <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Titre *</label>
-                <input type="text" value={title} onChange={e => setTitle(e.target.value)} onBlur={() => handleSaveInfo()} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" />
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Titre *</label>
+                <input type="text" value={title} onChange={e => setTitle(e.target.value)} onBlur={() => handleSaveInfo()} className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white" />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Résumé court</label>
-                <input type="text" value={summary} onChange={e => setSummary(e.target.value)} onBlur={() => handleSaveInfo()} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" placeholder="Utilisé dans les cartes (optionnel)" />
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Résumé court</label>
+                <input type="text" value={summary} onChange={e => setSummary(e.target.value)} onBlur={() => handleSaveInfo()} className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white" placeholder="Utilisé dans les cartes (optionnel)" />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Description</label>
-                <textarea value={description} onChange={e => setDescription(e.target.value)} onBlur={() => handleSaveInfo()} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white h-32 resize-y" placeholder="Présentation complète, liens et intervenants" />
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Description</label>
+                <textarea value={description} onChange={e => setDescription(e.target.value)} onBlur={() => handleSaveInfo()} className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white h-32 resize-y" placeholder="Présentation complète, liens et intervenants" />
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Langues de l&apos;épisode</label>
+                  <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Langues de l&apos;épisode</label>
                   <LanguageMultiSelect
                     value={selectedLanguages}
                     options={languagesData}
@@ -386,7 +386,7 @@ export default function AdminEditEpisodePage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Type d&apos;épisode</label>
+                  <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Type d&apos;épisode</label>
                   <select
                     value={episodeType}
                     onChange={e => {
@@ -394,7 +394,7 @@ export default function AdminEditEpisodePage() {
                       setEpisodeType(nextType);
                       void handleSaveInfo({ episodeType: nextType });
                     }}
-                    className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white appearance-none"
+                    className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white appearance-none"
                   >
                     <option value="FULL">Épisode complet</option>
                     <option value="TRAILER">Bande-annonce</option>
@@ -405,36 +405,36 @@ export default function AdminEditEpisodePage() {
 
               <div className="grid grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Saison (opt.)</label>
-                  <input type="number" value={seasonNumber} onChange={e => setSeasonNumber(e.target.value ? Number(e.target.value) : "")} onBlur={() => handleSaveInfo()} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" />
+                  <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Saison (opt.)</label>
+                  <input type="number" value={seasonNumber} onChange={e => setSeasonNumber(e.target.value ? Number(e.target.value) : "")} onBlur={() => handleSaveInfo()} className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white" />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#757575] uppercase mb-2">Numéro (opt.)</label>
-                  <input type="number" value={episodeNumber} onChange={e => setEpisodeNumber(e.target.value ? Number(e.target.value) : "")} onBlur={() => handleSaveInfo()} className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" />
+                  <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-2">Numéro (opt.)</label>
+                  <input type="number" value={episodeNumber} onChange={e => setEpisodeNumber(e.target.value ? Number(e.target.value) : "")} onBlur={() => handleSaveInfo()} className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white" />
                 </div>
               </div>
 
               <div className="pt-2 flex items-center gap-3">
-                <input type="checkbox" id="explicit" checked={explicit} onChange={e => { const nextExplicit = e.target.checked; setExplicit(nextExplicit); void handleSaveInfo({ explicit: nextExplicit }); }} className="w-4 h-4 bg-[#0B0B0B] border-[#2A2A2A] rounded accent-[#FFBF00]" />
-                <label htmlFor="explicit" className="text-sm text-white">Contenu explicite (langage injurieux, etc.)</label>
+                <input type="checkbox" id="explicit" checked={explicit} onChange={e => { const nextExplicit = e.target.checked; setExplicit(nextExplicit); void handleSaveInfo({ explicit: nextExplicit }); }} className="w-4 h-4 bg-[#F8F9FA] dark:bg-[#0B0B0B] border-[#E5E7EB] dark:border-[#2A2A2A] rounded accent-[#FFBF00]" />
+                <label htmlFor="explicit" className="text-sm text-[#0B0B0B] dark:text-white">Contenu explicite (langage injurieux, etc.)</label>
               </div>
             </div>
           </div>
 
           {/* 2. Sources de lecture */}
-          <div className="bg-[#171717] border border-[#2A2A2A] rounded-xl p-6">
-            <h2 className="text-lg font-bold text-white mb-6">2. Sources de lecture</h2>
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-6">
+            <h2 className="text-lg font-bold text-[#0B0B0B] dark:text-white mb-6">2. Sources de lecture</h2>
 
             <div className="space-y-8">
               {/* AUDIO */}
-              <div className="bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-5">
+              <div className="bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-5">
                 <div className="flex items-center gap-3 mb-4">
-                  <Headphones className="w-5 h-5 text-blue-400" />
-                  <h3 className="font-bold text-white">Version audio</h3>
+                  <Headphones className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  <h3 className="font-bold text-[#0B0B0B] dark:text-white">Version audio</h3>
                 </div>
 
                 {audioProcessing && (
-                  <div className="bg-blue-500/10 border border-blue-500/30 text-blue-400 p-4 rounded-lg flex items-center gap-3">
+                  <div className="bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 text-blue-700 dark:text-blue-400 p-4 rounded-lg flex items-center gap-3">
                     <Loader2 className="w-5 h-5 animate-spin" />
                     <div>
                       <p className="font-bold text-sm">Traitement en cours</p>
@@ -444,63 +444,63 @@ export default function AdminEditEpisodePage() {
                 )}
 
                 {hasAudioReady && (
-                  <div className="bg-[#1A1A1A] border border-[#2A2A2A] p-4 rounded-lg flex items-center justify-between">
+                  <div className="bg-white dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2A2A2A] p-4 rounded-lg flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-[#2A2A2A] rounded-full flex items-center justify-center">
-                        <CheckCircle2 className="w-5 h-5 text-green-500" />
+                      <div className="w-10 h-10 bg-[#F3F4F6] dark:bg-[#2A2A2A] rounded-full flex items-center justify-center">
+                        <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-500" />
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-white">{effectiveAudioUrl?.split('/').pop() || audioSource?.filename || "Fichier audio prêt"}</p>
-                        <p className="text-xs text-[#757575]">Fichier prêt • {Math.round(audioSource?.durationSeconds ? audioSource.durationSeconds / 60 : ((episode.durationMs || 0) / 60000))} min</p>
+                        <p className="text-sm font-bold text-[#0B0B0B] dark:text-white">{effectiveAudioUrl?.split('/').pop() || audioSource?.filename || "Fichier audio prêt"}</p>
+                        <p className="text-xs text-[#6B7280] dark:text-[#757575]">Fichier prêt • {Math.round(audioSource?.durationSeconds ? audioSource.durationSeconds / 60 : ((episode.durationMs || 0) / 60000))} min</p>
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm" className="border-[#2A2A2A] text-white hover:bg-[#2A2A2A]" onClick={() => setPreviewMode("AUDIO")}>Écouter</Button>
-                      <AdminAction permission="catalog.edit"><Button variant="outline" size="sm" className="border-[#2A2A2A] text-red-500 hover:bg-[#2A2A2A] hover:text-red-400" onClick={handleRemoveAudio}>Retirer</Button></AdminAction>
+                      <Button variant="outline" size="sm" className="border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#2A2A2A]" onClick={() => setPreviewMode("AUDIO")}>Écouter</Button>
+                      <AdminAction permission="catalog.edit"><Button variant="outline" size="sm" className="border-[#E5E7EB] dark:border-[#2A2A2A] text-red-600 dark:text-red-500 hover:bg-red-50 dark:hover:bg-[#2A2A2A] hover:text-red-700 dark:hover:text-red-400" onClick={handleRemoveAudio}>Retirer</Button></AdminAction>
                     </div>
                   </div>
                 )}
 
                 {!hasAudioReady && !audioProcessing && (
                   <div className="space-y-4">
-                    <div className="border-2 border-dashed border-[#2A2A2A] rounded-lg p-6 text-center hover:border-[#FFBF00] transition-colors relative cursor-pointer">
+                    <div className="border-2 border-dashed border-[#D1D5DB] dark:border-[#2A2A2A] rounded-lg p-6 text-center hover:border-[#FFBF00] transition-colors relative cursor-pointer">
                       <input type="file" accept="audio/*" onChange={handleAudioUpload} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" disabled={uploadingAudio} />
-                      <Upload className="w-6 h-6 text-[#757575] mx-auto mb-2" />
-                      <p className="text-sm text-white font-bold mb-1">
+                      <Upload className="w-6 h-6 text-[#6B7280] dark:text-[#757575] mx-auto mb-2" />
+                      <p className="text-sm text-[#0B0B0B] dark:text-white font-bold mb-1">
                         {uploadingAudio ? `Envoi en cours... ${uploadProgress}%` : "Déposer un fichier audio ou parcourir"}
                       </p>
-                      <p className="text-xs text-[#757575]">MP3, M4A, WAV (Max 250 Mo)</p>
+                      <p className="text-xs text-[#6B7280] dark:text-[#757575]">MP3, M4A, WAV (Max 250 Mo)</p>
 
                       {uploadingAudio && (
-                        <div className="mt-4 h-1.5 w-full bg-[#2A2A2A] rounded-full overflow-hidden">
+                        <div className="mt-4 h-1.5 w-full bg-[#E5E7EB] dark:bg-[#2A2A2A] rounded-full overflow-hidden">
                           <div className="h-full bg-[#FFBF00]" style={{ width: `${uploadProgress}%` }} />
                         </div>
                       )}
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <div className="h-px bg-[#2A2A2A] flex-1"></div>
-                      <span className="text-xs text-[#757575] font-bold uppercase">Ou utiliser une adresse directe</span>
-                      <div className="h-px bg-[#2A2A2A] flex-1"></div>
+                      <div className="h-px bg-[#E5E7EB] dark:bg-[#2A2A2A] flex-1"></div>
+                      <span className="text-xs text-[#6B7280] dark:text-[#757575] font-bold uppercase">Ou utiliser une adresse directe</span>
+                      <div className="h-px bg-[#E5E7EB] dark:bg-[#2A2A2A] flex-1"></div>
                     </div>
 
                     <div className="flex gap-2">
-                      <input type="url" value={audioUrlInput} onChange={e => setAudioUrlInput(e.target.value)} placeholder="https://..." className="flex-1 bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" />
-                      <AdminAction permission="catalog.edit"><Button onClick={handleSetAudioUrl} disabled={!audioUrlInput} className="bg-[#2A2A2A] text-white hover:bg-[#333]">Valider</Button></AdminAction>
+                      <input type="url" value={audioUrlInput} onChange={e => setAudioUrlInput(e.target.value)} placeholder="https://..." className="flex-1 bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white" />
+                      <AdminAction permission="catalog.edit"><Button onClick={handleSetAudioUrl} disabled={!audioUrlInput} className="bg-[#F3F4F6] dark:bg-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#E5E7EB] dark:hover:bg-[#333]">Valider</Button></AdminAction>
                     </div>
                   </div>
                 )}
               </div>
 
               {/* YOUTUBE */}
-              <div className="bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-5">
+              <div className="bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-5">
                 <div className="flex items-center gap-3 mb-4">
-                  <Youtube className="w-5 h-5 text-red-500" />
-                  <h3 className="font-bold text-white">Vidéo YouTube <span className="text-[#757575] font-normal">— facultative</span></h3>
+                  <Youtube className="w-5 h-5 text-red-600 dark:text-red-500" />
+                  <h3 className="font-bold text-[#0B0B0B] dark:text-white">Vidéo YouTube <span className="text-[#6B7280] dark:text-[#757575] font-normal">— facultative</span></h3>
                 </div>
 
                 {hasYoutubeReady && !youtubePreview && (
-                  <div className="bg-[#1A1A1A] border border-[#2A2A2A] p-4 rounded-lg flex flex-col sm:flex-row items-center gap-4 justify-between">
+                  <div className="bg-white dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2A2A2A] p-4 rounded-lg flex flex-col sm:flex-row items-center gap-4 justify-between">
                     <div className="flex items-center gap-4">
                       <div className="w-24 h-14 bg-black rounded overflow-hidden relative flex-shrink-0">
                         <img src={`https://i.ytimg.com/vi/${effectiveYoutubeId}/mqdefault.jpg`} className="w-full h-full object-cover" />
@@ -509,23 +509,23 @@ export default function AdminEditEpisodePage() {
                         </div>
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-white line-clamp-1">{episode.title}</p>
-                        <p className="text-xs text-[#757575]">ID: {effectiveYoutubeId}</p>
+                        <p className="text-sm font-bold text-[#0B0B0B] dark:text-white line-clamp-1">{episode.title}</p>
+                        <p className="text-xs text-[#6B7280] dark:text-[#757575]">ID: {effectiveYoutubeId}</p>
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm" className="border-[#2A2A2A] text-white hover:bg-[#2A2A2A]" onClick={() => setPreviewMode("YOUTUBE")}>Regarder</Button>
-                      <AdminAction permission="catalog.edit"><Button variant="outline" size="sm" className="border-[#2A2A2A] text-red-500 hover:bg-[#2A2A2A] hover:text-red-400" onClick={handleRemoveYoutube}>Retirer</Button></AdminAction>
+                      <Button variant="outline" size="sm" className="border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#2A2A2A]" onClick={() => setPreviewMode("YOUTUBE")}>Regarder</Button>
+                      <AdminAction permission="catalog.edit"><Button variant="outline" size="sm" className="border-[#E5E7EB] dark:border-[#2A2A2A] text-red-600 dark:text-red-500 hover:bg-red-50 dark:hover:bg-[#2A2A2A] hover:text-red-700 dark:hover:text-red-400" onClick={handleRemoveYoutube}>Retirer</Button></AdminAction>
                     </div>
                   </div>
                 )}
 
                 {!hasYoutubeReady && !youtubePreview && (
                   <div className="space-y-3">
-                    <label className="block text-xs font-bold text-[#757575] uppercase">Adresse de la vidéo</label>
+                    <label className="block text-xs font-bold text-[#6B7280] dark:text-[#757575] uppercase">Adresse de la vidéo</label>
                     <div className="flex gap-2">
-                      <input type="url" value={youtubeUrlInput} onChange={e => setYoutubeUrlInput(e.target.value)} placeholder="https://www.youtube.com/watch?v=..." className="flex-1 bg-[#0B0B0B] border border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-white" />
-                      <AdminAction permission="catalog.edit"><Button onClick={handlePreviewYoutube} disabled={!youtubeUrlInput || checkingYoutube} className="bg-[#2A2A2A] text-white hover:bg-[#333]">
+                      <input type="url" value={youtubeUrlInput} onChange={e => setYoutubeUrlInput(e.target.value)} placeholder="https://www.youtube.com/watch?v=..." className="flex-1 bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white" />
+                      <AdminAction permission="catalog.edit"><Button onClick={handlePreviewYoutube} disabled={!youtubeUrlInput || checkingYoutube} className="bg-[#F3F4F6] dark:bg-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#E5E7EB] dark:hover:bg-[#333]">
                         {checkingYoutube ? <Loader2 className="w-4 h-4 animate-spin" /> : "Vérifier la vidéo"}
                       </Button></AdminAction>
                     </div>
@@ -533,12 +533,12 @@ export default function AdminEditEpisodePage() {
                 )}
 
                 {youtubePreview && (
-                  <div className="bg-[#1A1A1A] border border-[#2A2A2A] p-4 rounded-lg flex flex-col items-center text-center">
+                  <div className="bg-white dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2A2A2A] p-4 rounded-lg flex flex-col items-center text-center">
                     <img src={youtubePreview.thumbnailUrl || youtubePreview.thumbnail} className="w-48 rounded-lg shadow-lg mb-3" />
-                    <h4 className="text-sm font-bold text-white mb-1">{youtubePreview.title}</h4>
-                    <p className="text-xs text-[#757575] mb-4">{youtubePreview.channelTitle || youtubePreview.channel}</p>
+                    <h4 className="text-sm font-bold text-[#0B0B0B] dark:text-white mb-1">{youtubePreview.title}</h4>
+                    <p className="text-xs text-[#6B7280] dark:text-[#757575] mb-4">{youtubePreview.channelTitle || youtubePreview.channel}</p>
                     <div className="flex gap-3">
-                      <Button variant="outline" onClick={() => setYoutubePreview(null)} className="border-[#2A2A2A] text-white hover:bg-[#2A2A2A]">Annuler</Button>
+                      <Button variant="outline" onClick={() => setYoutubePreview(null)} className="border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#2A2A2A]">Annuler</Button>
                       <AdminAction permission="catalog.edit"><Button onClick={handleConfirmYoutube} className="bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold">Confirmer cette vidéo</Button></AdminAction>
                     </div>
                   </div>
@@ -552,12 +552,12 @@ export default function AdminEditEpisodePage() {
         {/* COLONNE DROITE : Aperçu & Checklist */}
         <div className="w-full lg:w-[380px] space-y-6">
 
-          <div className="bg-[#171717] border border-[#2A2A2A] rounded-xl p-5 sticky top-6">
-            <h3 className="text-sm font-bold text-[#757575] uppercase mb-4">Aperçu public</h3>
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-5 sticky top-6">
+            <h3 className="text-sm font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-4">Aperçu public</h3>
 
-            <div className="bg-[#0B0B0B] rounded-xl overflow-hidden border border-[#2A2A2A]">
+            <div className="bg-[#F8F9FA] dark:bg-[#0B0B0B] rounded-xl overflow-hidden border border-[#E5E7EB] dark:border-[#2A2A2A]">
               {/* Cover area */}
-              <div className="aspect-video bg-[#2A2A2A] relative flex items-center justify-center overflow-hidden">
+              <div className="aspect-video bg-[#E5E7EB] dark:bg-[#2A2A2A] relative flex items-center justify-center overflow-hidden">
                 {coverUrl ? (
                   <img src={coverUrl} className="absolute inset-0 w-full h-full object-cover blur-sm opacity-50" />
                 ) : null}
@@ -578,9 +578,9 @@ export default function AdminEditEpisodePage() {
               </div>
 
               <div className="p-4">
-                <p className="text-[#FFBF00] text-xs font-bold mb-1 uppercase tracking-wider">{podcast?.title}</p>
-                <h4 className="text-white font-bold text-lg leading-tight mb-2">{title || "Titre de l'épisode"}</h4>
-                <p className="text-[#757575] text-xs line-clamp-2 mb-4">{summary || description || "Le résumé de l'épisode apparaîtra ici."}</p>
+                <p className="text-[#9E6500] dark:text-[#FFBF00] text-xs font-bold mb-1 uppercase tracking-wider">{podcast?.title}</p>
+                <h4 className="text-[#0B0B0B] dark:text-white font-bold text-lg leading-tight mb-2">{title || "Titre de l'épisode"}</h4>
+                <p className="text-[#6B7280] dark:text-[#757575] text-xs line-clamp-2 mb-4">{summary || description || "Le résumé de l'épisode apparaîtra ici."}</p>
 
                 {/* Audio Player if active */}
                 {previewMode === "AUDIO" && hasAudioReady && effectiveAudioUrl && (
@@ -595,7 +595,7 @@ export default function AdminEditEpisodePage() {
                     <Button
                       variant={previewMode === "AUDIO" ? "default" : "outline"}
                       size="sm"
-                      className={`flex-1 ${previewMode === "AUDIO" ? "bg-white text-black hover:bg-gray-200" : "border-[#2A2A2A] text-white hover:bg-[#1A1A1A]"}`}
+                      className={`flex-1 ${previewMode === "AUDIO" ? "bg-[#0B0B0B] text-white hover:bg-[#1F2937] dark:bg-white dark:text-black dark:hover:bg-gray-200" : "border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#1A1A1A]"}`}
                       onClick={() => setPreviewMode("AUDIO")}
                     >
                       <Headphones className="w-4 h-4 mr-2" /> Écouter
@@ -605,7 +605,7 @@ export default function AdminEditEpisodePage() {
                     <Button
                       variant={previewMode === "YOUTUBE" ? "default" : "outline"}
                       size="sm"
-                      className={`flex-1 ${previewMode === "YOUTUBE" ? "bg-white text-black hover:bg-gray-200" : "border-[#2A2A2A] text-white hover:bg-[#1A1A1A]"}`}
+                      className={`flex-1 ${previewMode === "YOUTUBE" ? "bg-[#0B0B0B] text-white hover:bg-[#1F2937] dark:bg-white dark:text-black dark:hover:bg-gray-200" : "border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#1A1A1A]"}`}
                       onClick={() => setPreviewMode("YOUTUBE")}
                     >
                       <Youtube className="w-4 h-4 mr-2" /> Regarder
@@ -616,29 +616,29 @@ export default function AdminEditEpisodePage() {
             </div>
 
             {/* Checklist */}
-            <div className="mt-6 border-t border-[#2A2A2A] pt-6">
-              <h3 className="text-sm font-bold text-white mb-4">Prêt pour publication ?</h3>
+            <div className="mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] pt-6">
+              <h3 className="text-sm font-bold text-[#0B0B0B] dark:text-white mb-4">Prêt pour publication ?</h3>
               <ul className="space-y-3">
                 <li className="flex items-center gap-3 text-sm">
-                  {hasTitle ? <CheckCircle2 className="w-4 h-4 text-green-500" /> : <div className="w-4 h-4 rounded-full border-2 border-[#2A2A2A]" />}
-                  <span className={hasTitle ? "text-[#B8B8B8]" : "text-[#757575]"}>Titre renseigné</span>
+                  {hasTitle ? <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-500" /> : <div className="w-4 h-4 rounded-full border-2 border-[#D1D5DB] dark:border-[#2A2A2A]" />}
+                  <span className={hasTitle ? "text-[#374151] dark:text-[#B8B8B8]" : "text-[#6B7280] dark:text-[#757575]"}>Titre renseigné</span>
                 </li>
                 <li className="flex items-center gap-3 text-sm">
-                  {hasPodcast ? <CheckCircle2 className="w-4 h-4 text-green-500" /> : <div className="w-4 h-4 rounded-full border-2 border-[#2A2A2A]" />}
-                  <span className={hasPodcast ? "text-[#B8B8B8]" : "text-[#757575]"}>Podcast sélectionné</span>
+                  {hasPodcast ? <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-500" /> : <div className="w-4 h-4 rounded-full border-2 border-[#D1D5DB] dark:border-[#2A2A2A]" />}
+                  <span className={hasPodcast ? "text-[#374151] dark:text-[#B8B8B8]" : "text-[#6B7280] dark:text-[#757575]"}>Podcast sélectionné</span>
                 </li>
                 <li className="flex items-center gap-3 text-sm">
-                  {hasLanguage ? <CheckCircle2 className="w-4 h-4 text-green-500" /> : <div className="w-4 h-4 rounded-full border-2 border-[#2A2A2A]" />}
-                  <span className={hasLanguage ? "text-[#B8B8B8]" : "text-[#757575]"}>Langue renseignée</span>
+                  {hasLanguage ? <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-500" /> : <div className="w-4 h-4 rounded-full border-2 border-[#D1D5DB] dark:border-[#2A2A2A]" />}
+                  <span className={hasLanguage ? "text-[#374151] dark:text-[#B8B8B8]" : "text-[#6B7280] dark:text-[#757575]"}>Langue renseignée</span>
                 </li>
                 <li className="flex items-center gap-3 text-sm">
-                  {hasSource ? <CheckCircle2 className="w-4 h-4 text-green-500" /> : <div className="w-4 h-4 rounded-full border-2 border-[#2A2A2A]" />}
-                  <span className={hasSource ? "text-[#B8B8B8]" : "text-[#757575]"}>Une source de lecture disponible</span>
+                  {hasSource ? <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-500" /> : <div className="w-4 h-4 rounded-full border-2 border-[#D1D5DB] dark:border-[#2A2A2A]" />}
+                  <span className={hasSource ? "text-[#374151] dark:text-[#B8B8B8]" : "text-[#6B7280] dark:text-[#757575]"}>Une source de lecture disponible</span>
                 </li>
                 {audioProcessing && (
                   <li className="flex items-center gap-3 text-sm">
-                    <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />
-                    <span className="text-blue-400">Traitement audio en cours</span>
+                    <Loader2 className="w-4 h-4 text-blue-600 dark:text-blue-500 animate-spin" />
+                    <span className="text-blue-600 dark:text-blue-400">Traitement audio en cours</span>
                   </li>
                 )}
               </ul>

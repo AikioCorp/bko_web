@@ -415,8 +415,8 @@ export const PersistentPlayer = () => {
 
       {/* Lecteur vidéo / embed miniature visible (Picture-in-Picture ancré) lorsque le grand lecteur est réduit */}
       {currentEpisode && !isExpanded && mounted && (kind === "video" || (kind === "embed" && embedUrl)) && (
-        <div className="fixed bottom-[calc(168px+env(safe-area-inset-bottom))] lg:bottom-24 right-4 z-50 w-72 sm:w-80 bg-[#0B0B0B] border border-[#262626] rounded-2xl overflow-hidden">
-          <div className="flex items-center justify-between px-3 py-1.5 bg-[#141414] border-b border-[#242424] text-[11px] text-gray-300">
+        <div className="fixed bottom-[calc(168px+env(safe-area-inset-bottom))] lg:bottom-24 right-4 z-50 w-72 sm:w-80 bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl overflow-hidden">
+          <div className="flex items-center justify-between px-3 py-1.5 bg-white dark:bg-[#141414] border-b border-[#E5E7EB] dark:border-[#242424] text-[11px] text-[#374151] dark:text-gray-300">
             <span className="truncate font-bold">{currentEpisode.title}</span>
             <div className="flex items-center gap-1.5 shrink-0">
               <button
@@ -438,8 +438,8 @@ export const PersistentPlayer = () => {
             </div>
           </div>
           {videoError ? (
-            <div className="w-full aspect-video bg-[#121212] p-4 flex flex-col items-center justify-center text-center">
-              <p className="text-xs text-gray-300 font-bold mb-2">Lecture intégrée indisponible</p>
+            <div className="w-full aspect-video bg-white dark:bg-[#121212] p-4 flex flex-col items-center justify-center text-center">
+              <p className="text-xs text-[#374151] dark:text-gray-300 font-bold mb-2">Lecture intégrée indisponible</p>
               {activeSource?.externalUrl && (
                 <a
                   href={activeSource.externalUrl}
@@ -500,7 +500,7 @@ export const PersistentPlayer = () => {
       {currentEpisode && (
       <>
       {isExpanded && (
-        <div className="fixed inset-0 z-[60] bg-[#0B0B0B] flex flex-col animate-in slide-in-from-bottom-6 duration-300 overflow-hidden select-none">
+        <div className="fixed inset-0 z-[60] bg-[#F8F9FA] dark:bg-[#0B0B0B] flex flex-col animate-in slide-in-from-bottom-6 duration-300 overflow-hidden select-none">
           <div className="flex-1 flex flex-col items-center justify-between p-6 sm:p-8 md:p-10 max-w-xl mx-auto w-full relative h-full">
             
             {/* Header supérieur avec retour haptique & statut */}
@@ -515,7 +515,7 @@ export const PersistentPlayer = () => {
               </button>
 
               {/* Statut sonore dynamique Apple */}
-              <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141414] border border-[#242424] shadow-sm">
+              <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#242424] shadow-sm">
                 {isPlaying ? (
                   <div className="flex items-end gap-[2px] h-3">
                     <div className="w-0.5 bg-[#FFBF00] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-full" />
@@ -556,7 +556,7 @@ export const PersistentPlayer = () => {
             {/* Pochette avec comportement physique Apple tactile ou Lecteur Vidéo */}
             <div className="my-auto py-2 flex flex-col items-center w-full">
               {hasDualSources && (
-                <div className="flex items-center p-1 rounded-full bg-[#141414] border border-[#242424] mb-4">
+                <div className="flex items-center p-1 rounded-full bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#242424] mb-4">
                   <button
                     onClick={() => setMode("AUDIO")}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 ${
@@ -579,16 +579,16 @@ export const PersistentPlayer = () => {
               )}
 
               {videoError ? (
-                <div className="w-full aspect-video max-w-[480px] bg-[#121212] rounded-2xl border border-[#262626] p-6 flex flex-col items-center justify-center text-center shadow-2xl">
-                  <div className="w-12 h-12 rounded-full bg-[#1F1F1F] flex items-center justify-center mb-3 text-[#FFBF00]">
+                <div className="w-full aspect-video max-w-[480px] bg-white dark:bg-[#121212] rounded-2xl border border-[#E5E7EB] dark:border-[#262626] p-6 flex flex-col items-center justify-center text-center shadow-2xl">
+                  <div className="w-12 h-12 rounded-full bg-[#F3F4F6] dark:bg-[#1F1F1F] flex items-center justify-center mb-3 text-[#FFBF00]">
                     <ExternalLink className="w-6 h-6" />
                   </div>
                   <h3 className="text-white font-bold text-sm mb-1">Lecture vidéo indisponible</h3>
-                  <p className="text-gray-400 text-xs mb-4 max-w-xs">{videoError}</p>
+                  <p className="text-[#6B7280] dark:text-gray-400 text-xs mb-4 max-w-xs">{videoError}</p>
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => setVideoError(null)}
-                      className="px-4 py-2 rounded-xl bg-[#222222] hover:bg-[#2A2A2A] text-xs font-bold text-white transition-colors"
+                      className="px-4 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] hover:bg-[#2A2A2A] text-xs font-bold text-white transition-colors"
                     >
                       Réessayer
                     </button>
@@ -707,13 +707,13 @@ export const PersistentPlayer = () => {
                 <div className="relative">
                   <button
                     onClick={() => setShowOptionsMenu(!showOptionsMenu)}
-                    className="w-10 h-10 rounded-full bg-[#161616] border border-[#262626] flex items-center justify-center text-white hover:bg-[#222222] hover:border-[#FFBF00]/40 transition-colors active:scale-95"
+                    className="w-10 h-10 rounded-full bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626] flex items-center justify-center text-white hover:bg-[#222222] hover:border-[#FFBF00]/40 transition-colors active:scale-95"
                     aria-label="Options de l'épisode"
                   >
                     <MoreHorizontal className="w-5 h-5" />
                   </button>
                 {showOptionsMenu && (
-                  <div className="absolute bottom-full right-0 mb-3 w-56 bg-[#161616] rounded-2xl shadow-2xl border border-[#282828] overflow-hidden py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute bottom-full right-0 mb-3 w-56 bg-white dark:bg-[#161616] rounded-2xl shadow-2xl border border-[#E5E7EB] dark:border-[#282828] overflow-hidden py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
                     <button
                       className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#222222] transition-colors"
                       onClick={() => {
@@ -789,7 +789,7 @@ export const PersistentPlayer = () => {
                       </span>
                     </button>
                     <button
-                      className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold text-[#B8B8B8] hover:text-white hover:bg-[#222222] transition-colors"
+                      className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold text-[#6B7280] dark:text-[#B8B8B8] hover:text-white hover:bg-[#222222] transition-colors"
                       onClick={() => {
                         const epId = currentEpisode.id;
                         useVisitorPreferencesStore.getState().hide("EPISODE", epId);
@@ -824,7 +824,7 @@ export const PersistentPlayer = () => {
                 {/* Bulle de prévisualisation au survol */}
                 {scrubHoverTime !== null && (
                   <div
-                    className="absolute -top-7 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#181818] text-[#FFBF00] border border-[#2E2E2E] text-[10px] font-mono font-bold pointer-events-none shadow-xl z-20"
+                    className="absolute -top-7 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#F3F4F6] dark:bg-[#181818] text-[#FFBF00] border border-[#E5E7EB] dark:border-[#2E2E2E] text-[10px] font-mono font-bold pointer-events-none shadow-xl z-20"
                     style={{ left: `${scrubHoverPct}%` }}
                   >
                     {fmt(scrubHoverTime)}
@@ -837,7 +837,7 @@ export const PersistentPlayer = () => {
                   max={total}
                   value={Math.min(currentTime, total)}
                   onChange={(e) => seek(parseFloat(e.target.value))}
-                  className="w-full h-1.5 sm:h-2 bg-[#222222] accent-[#FFBF00] rounded-full cursor-pointer appearance-none transition-all group-hover:h-2.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:bg-[#FFBF00] [&::-webkit-slider-thumb]:rounded-full group-hover:[&::-webkit-slider-thumb]:scale-125 [&::-webkit-slider-thumb]:transition-transform"
+                  className="w-full h-1.5 sm:h-2 bg-[#F3F4F6] dark:bg-[#222222] accent-[#FFBF00] rounded-full cursor-pointer appearance-none transition-all group-hover:h-2.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:bg-[#FFBF00] [&::-webkit-slider-thumb]:rounded-full group-hover:[&::-webkit-slider-thumb]:scale-125 [&::-webkit-slider-thumb]:transition-transform"
                 />
               </div>
 
@@ -853,13 +853,13 @@ export const PersistentPlayer = () => {
               <div className="relative">
                 <button
                   onClick={() => setShowSpeedMenu(!showSpeedMenu)}
-                  className="px-3 py-1.5 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#262626] text-xs font-bold text-white hover:text-[#FFBF00] transition-colors active:scale-95 flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-full bg-white dark:bg-[#161616] hover:bg-[#222222] border border-[#E5E7EB] dark:border-[#262626] text-xs font-bold text-white hover:text-[#FFBF00] transition-colors active:scale-95 flex items-center gap-1"
                   title="Vitesse de lecture"
                 >
                   <span>x{playbackRate}</span>
                 </button>
                 {showSpeedMenu && (
-                  <div className="absolute bottom-full left-0 mb-3 bg-[#181818] rounded-2xl shadow-2xl border border-[#2A2A2A] py-1.5 w-36 overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute bottom-full left-0 mb-3 bg-[#F3F4F6] dark:bg-[#181818] rounded-2xl shadow-2xl border border-[#E5E7EB] dark:border-[#2A2A2A] py-1.5 w-36 overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150">
                     {[0.8, 1, 1.25, 1.5, 2].map((r) => (
                       <button
                         key={r}
@@ -1099,7 +1099,7 @@ export const PersistentPlayer = () => {
         {/* Right Panel: File d'attente */}
         {showRightPanel && (
           <div className={`absolute bottom-full right-0 mb-3 w-80 max-h-96 bg-[#141414]/95 backdrop-blur-xl border border-[#262626] rounded-2xl flex flex-col overflow-hidden ${isExpanded ? 'z-[70]' : 'z-50'}`}>
-            <div className="p-3 border-b border-[#242424] flex items-center justify-between">
+            <div className="p-3 border-b border-[#E5E7EB] dark:border-[#242424] flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ListMusic className="w-4 h-4 text-[#FFBF00]" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-white">
@@ -1110,7 +1110,7 @@ export const PersistentPlayer = () => {
                 {queue.length > 0 && (
                   <button
                     onClick={clearQueue}
-                    className="text-[10px] text-[#A0A0A0] hover:text-[#FFBF00] transition-colors font-semibold"
+                    className="text-[10px] text-[#6B7280] dark:text-[#A0A0A0] hover:text-[#FFBF00] transition-colors font-semibold"
                   >
                     Vider
                   </button>
@@ -1123,7 +1123,7 @@ export const PersistentPlayer = () => {
             <div className="p-3 overflow-y-auto flex-1 space-y-3 custom-scrollbar">
               <div>
                 <p className="text-[10px] font-bold text-[#FFBF00] uppercase tracking-wider mb-2">En cours de lecture</p>
-                <div className="flex items-center gap-3 bg-[#1E1E1E] p-2 rounded-xl border border-[#282828]">
+                <div className="flex items-center gap-3 bg-[#F3F4F6] dark:bg-[#1E1E1E] p-2 rounded-xl border border-[#E5E7EB] dark:border-[#282828]">
                   <img src={currentEpisode.cover || currentEpisode.podcast.cover} alt="" className="w-10 h-10 rounded-lg object-cover" />
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold text-white truncate">{decodeHtmlEntities(currentEpisode.title)}</p>
@@ -1180,7 +1180,7 @@ export const PersistentPlayer = () => {
                             className="flex items-center gap-3 p-2 hover:bg-[#1E1E1E] rounded-xl border border-transparent hover:border-[#282828] group transition-colors cursor-pointer"
                             title="Cliquer pour lancer cet épisode immédiatement"
                           >
-                            <img src={ep.effectiveCover || ep.cover || ep.podcast?.cover || ""} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0 bg-[#1A1A1A]" />
+                            <img src={ep.effectiveCover || ep.cover || ep.podcast?.cover || ""} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0 bg-[#F3F4F6] dark:bg-[#1A1A1A]" />
                             <div className="min-w-0 flex-1">
                               <p className="text-xs font-medium text-white truncate group-hover:text-[#FFBF00] transition-colors">
                                 {decodeHtmlEntities(ep.title)}
@@ -1194,7 +1194,7 @@ export const PersistentPlayer = () => {
                       )}
                     </div>
                   ) : (
-                    <div className="py-6 px-4 text-center rounded-xl bg-[#181818]/50 border border-[#222222] space-y-1">
+                    <div className="py-6 px-4 text-center rounded-xl bg-[#181818]/50 border border-[#E5E7EB] dark:border-[#222222] space-y-1">
                       <p className="text-xs font-semibold text-white/80">File d'attente vide</p>
                       <p className="text-[10px] text-[#777]">
                         {autoPlayUpNext

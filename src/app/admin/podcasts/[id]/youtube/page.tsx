@@ -421,12 +421,12 @@ export default function AdminYoutubeChannelPage() {
   }
 
   const inputCls =
-    "mt-2 w-full rounded-xl border border-[#2A2A2A] bg-[#0B0B0B] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#FFBF00] disabled:opacity-60";
+    "mt-2 w-full rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-[#F8F9FA] dark:bg-[#0B0B0B] px-3.5 py-2.5 text-sm text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] disabled:opacity-60";
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-24 text-[#757575]" role="status">
-        <Loader2 className="w-6 h-6 animate-spin mr-2 text-[#FFBF00]" />
+      <div className="flex items-center justify-center py-24 text-[#6B7280] dark:text-[#757575]" role="status">
+        <Loader2 className="w-6 h-6 animate-spin mr-2 text-[#9E6500] dark:text-[#FFBF00]" />
         Chargement de la chaîne…
       </div>
     );
@@ -435,19 +435,19 @@ export default function AdminYoutubeChannelPage() {
   if (!channel) {
     return (
       <section className="py-10 max-w-xl">
-        <h1 className="text-xl font-bold text-white">
+        <h1 className="text-xl font-bold text-[#0B0B0B] dark:text-white">
           {error ? "Impossible de charger cette chaîne" : "Aucune chaîne connectée"}
         </h1>
-        <p className="mt-3 text-sm text-white/60">
+        <p className="mt-3 text-sm text-[#6B7280] dark:text-white/60">
           {error ? error.message : "Cette émission ne possède plus de connexion YouTube."}
         </p>
         <div className="mt-5 flex items-center gap-4">
           {error && (
-            <button onClick={() => void mutate()} className="text-sm font-semibold text-[#FFBF00]">
+            <button onClick={() => void mutate()} className="text-sm font-semibold text-[#9E6500] dark:text-[#FFBF00]">
               Réessayer
             </button>
           )}
-          <Link className="text-sm font-semibold text-[#FFBF00] hover:underline" href="/admin/podcasts/import-youtube">
+          <Link className="text-sm font-semibold text-[#9E6500] dark:text-[#FFBF00] hover:underline" href="/admin/podcasts/import-youtube">
             Retour aux chaînes
           </Link>
         </div>
@@ -456,18 +456,18 @@ export default function AdminYoutubeChannelPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl pb-14 text-white">
+    <div className="mx-auto max-w-6xl pb-14 text-[#0B0B0B] dark:text-white">
       <Link
         href="/admin/podcasts/import-youtube"
         onClick={guardNavigation}
-        className="mb-6 inline-flex items-center gap-2 text-sm text-white/60 hover:text-white transition-colors"
+        className="mb-6 inline-flex items-center gap-2 text-sm text-[#6B7280] dark:text-white/60 hover:text-[#0B0B0B] dark:hover:text-white transition-colors"
       >
         <ArrowLeft size={16} />
         Toutes les chaînes YouTube
       </Link>
 
       {/* En-tête */}
-      <header className="bg-[#171717] border border-[#2A2A2A] rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <header className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="flex items-start gap-4 min-w-0">
           <input
             ref={headerCoverInputRef}
@@ -486,7 +486,7 @@ export default function AdminYoutubeChannelPage() {
               onClick={() => headerCoverInputRef.current?.click()}
               disabled={!!busy}
               title="Cliquer pour changer le logo de l'émission"
-              className="relative h-20 w-20 rounded-2xl overflow-hidden bg-[#0B0B0B] border border-[#2A2A2A] hover:border-[#FFBF00] flex items-center justify-center shrink-0 group transition-colors cursor-pointer"
+              className="relative h-20 w-20 rounded-2xl overflow-hidden bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#FFBF00] flex items-center justify-center shrink-0 group transition-colors cursor-pointer"
             >
               {podcastForm?.cover || podcastData?.cover || channel.thumbnailUrl ? (
                 <img
@@ -495,7 +495,7 @@ export default function AdminYoutubeChannelPage() {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <Youtube className="h-10 w-10 text-[#FFBF00]" />
+                <Youtube className="h-10 w-10 text-[#9E6500] dark:text-[#FFBF00]" />
               )}
               {busy === "upload-cover" ? (
                 <span className="absolute inset-0 bg-black/75 flex items-center justify-center">
@@ -512,25 +512,25 @@ export default function AdminYoutubeChannelPage() {
             <img
               src={podcastForm?.cover || podcastData?.cover || channel.thumbnailUrl}
               alt={podcastData?.name || channel.channelTitle}
-              className="h-20 w-20 rounded-2xl object-cover border border-[#2A2A2A] shrink-0"
+              className="h-20 w-20 rounded-2xl object-cover border border-[#E5E7EB] dark:border-[#2A2A2A] shrink-0"
             />
           ) : (
-            <div className="h-20 w-20 rounded-2xl bg-[#0B0B0B] border border-[#2A2A2A] flex items-center justify-center shrink-0">
-              <Youtube className="h-10 w-10 text-[#FFBF00]" />
+            <div className="h-20 w-20 rounded-2xl bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center shrink-0">
+              <Youtube className="h-10 w-10 text-[#9E6500] dark:text-[#FFBF00]" />
             </div>
           )}
           <div className="min-w-0">
-            <p className="mb-1 text-xs font-bold uppercase tracking-wider text-[#FFBF00]">
+            <p className="mb-1 text-xs font-bold uppercase tracking-wider text-[#9E6500] dark:text-[#FFBF00]">
               Chaîne YouTube
             </p>
-            <h1 className="text-2xl font-extrabold text-white truncate">{channel.channelTitle}</h1>
-            <p className="mt-1.5 text-sm text-[#B8B8B8]">
+            <h1 className="text-2xl font-extrabold text-[#0B0B0B] dark:text-white truncate">{channel.channelTitle}</h1>
+            <p className="mt-1.5 text-sm text-[#4B5563] dark:text-[#B8B8B8]">
               Émission liée :{" "}
-              <span className="text-white font-semibold">
+              <span className="text-[#0B0B0B] dark:text-white font-semibold">
                 {podcastData?.name || channel.podcast?.name || "Émission"}
               </span>
             </p>
-            <p className="mt-1 break-all text-xs text-white/45 font-mono">{channel.channelId}</p>
+            <p className="mt-1 break-all text-xs text-[#6B7280] dark:text-white/45 font-mono">{channel.channelId}</p>
           </div>
         </div>
 
@@ -538,7 +538,7 @@ export default function AdminYoutubeChannelPage() {
           <Link
             href={`/admin/podcasts/${encodeURIComponent(id)}`}
             onClick={guardNavigation}
-            className="inline-flex items-center gap-2 rounded-xl bg-white text-[#0B0B0B] hover:bg-[#E5E5E5] px-4 py-2.5 text-xs font-bold transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0B0B0B] text-white hover:bg-[#222222] dark:bg-white dark:text-[#0B0B0B] dark:hover:bg-[#E5E5E5] px-4 py-2.5 text-xs font-bold transition-colors"
           >
             <Settings2 size={15} />
             Gérer l&apos;émission complète
@@ -559,7 +559,7 @@ export default function AdminYoutubeChannelPage() {
             <button
               disabled={!!busy}
               onClick={() => void toggleSync()}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#2A2A2A] bg-[#0B0B0B] hover:bg-[#222222] px-3.5 py-2.5 text-xs font-semibold text-white disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-[#F8F9FA] dark:bg-[#0B0B0B] hover:bg-[#F3F4F6] dark:hover:bg-[#222222] px-3.5 py-2.5 text-xs font-semibold text-[#0B0B0B] dark:text-white disabled:opacity-50 transition-colors"
             >
               {channel.syncEnabled ? <Pause size={14} /> : <Play size={14} />}
               {channel.syncEnabled ? "Suspendre" : "Reprendre"}
@@ -570,7 +570,7 @@ export default function AdminYoutubeChannelPage() {
             href={`https://www.youtube.com/channel/${encodeURIComponent(channel.channelId)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#2A2A2A] bg-[#0B0B0B] hover:bg-[#222222] px-3.5 py-2.5 text-xs font-semibold text-white/80 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-[#F8F9FA] dark:bg-[#0B0B0B] hover:bg-[#F3F4F6] dark:hover:bg-[#222222] px-3.5 py-2.5 text-xs font-semibold text-[#4B5563] dark:text-white/80 hover:text-[#0B0B0B] dark:hover:text-white transition-colors"
           >
             YouTube
             <ExternalLink size={13} />
@@ -579,13 +579,13 @@ export default function AdminYoutubeChannelPage() {
       </header>
 
       {/* Bannière publication & brouillons */}
-      <div className="mt-5 bg-[#171717] border border-[#2A2A2A] rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="mt-5 bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#888888]">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#888888]">
             Mode de publication :
           </span>
           <AdminAction permission="catalog.edit">
-            <div className="inline-flex rounded-xl bg-[#0B0B0B] border border-[#2A2A2A] p-1">
+            <div className="inline-flex rounded-xl bg-[#F3F4F6] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] p-1">
               <button
                 type="button"
                 disabled={!!busy}
@@ -593,7 +593,7 @@ export default function AdminYoutubeChannelPage() {
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                   isAutoPublish
                     ? "bg-[#FFBF00] text-[#0B0B0B]"
-                    : "text-[#A0A0A0] hover:text-white"
+                    : "text-[#4B5563] dark:text-[#A0A0A0] hover:text-[#0B0B0B] dark:hover:text-white"
                 }`}
               >
                 Publication automatique
@@ -604,8 +604,8 @@ export default function AdminYoutubeChannelPage() {
                 onClick={() => void toggleAutoPublish(false)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                   !isAutoPublish
-                    ? "bg-[#262626] text-white"
-                    : "text-[#A0A0A0] hover:text-white"
+                    ? "bg-white dark:bg-[#262626] text-[#0B0B0B] dark:text-white border border-[#E5E7EB] dark:border-transparent"
+                    : "text-[#4B5563] dark:text-[#A0A0A0] hover:text-[#0B0B0B] dark:hover:text-white"
                 }`}
               >
                 Brouillons
@@ -613,12 +613,12 @@ export default function AdminYoutubeChannelPage() {
             </div>
           </AdminAction>
           {busy === "autoPublish" && (
-            <Loader2 className="w-4 h-4 animate-spin text-[#FFBF00]" />
+            <Loader2 className="w-4 h-4 animate-spin text-[#9E6500] dark:text-[#FFBF00]" />
           )}
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="text-xs text-[#A0A0A0]">
+          <span className="text-xs text-[#4B5563] dark:text-[#A0A0A0]">
             {draftCount > 0
               ? `${draftCount} brouillon${draftCount > 1 ? "s" : ""} en attente`
               : "Aucun brouillon en attente"}
@@ -628,7 +628,7 @@ export default function AdminYoutubeChannelPage() {
               type="button"
               disabled={draftCount === 0 || !!busy}
               onClick={() => setShowPublishModal(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-[#262626] disabled:text-[#666666] px-4 py-2 text-xs font-bold text-white transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-[#E5E7EB] dark:disabled:bg-[#262626] disabled:text-[#9CA3AF] dark:disabled:text-[#666666] px-4 py-2 text-xs font-bold text-white transition-colors"
             >
               <Send size={14} />
               Publier les brouillons{draftCount > 0 ? ` (${draftCount})` : ""}
@@ -641,7 +641,7 @@ export default function AdminYoutubeChannelPage() {
       {(failure || error) && (
         <div
           role="alert"
-          className="mt-4 p-4 rounded-xl bg-red-500/10 border border-red-500/25 text-sm text-red-400 flex items-center gap-2.5"
+          className="mt-4 p-4 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/25 text-sm text-red-700 dark:text-red-400 flex items-center gap-2.5"
         >
           <AlertCircle size={16} className="shrink-0" />
           <span>
@@ -652,7 +652,7 @@ export default function AdminYoutubeChannelPage() {
       {message && (
         <div
           role="status"
-          className="mt-4 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-sm text-emerald-300 flex items-center gap-2.5"
+          className="mt-4 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 text-sm text-emerald-700 dark:text-emerald-300 flex items-center gap-2.5"
         >
           <CheckCircle2 size={16} className="shrink-0" />
           <span>{message}</span>
@@ -660,7 +660,7 @@ export default function AdminYoutubeChannelPage() {
       )}
 
       {dirty && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FFBF00]/10 border border-[#FFBF00]/30 p-4 text-sm text-[#FFBF00]">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 dark:bg-[#FFBF00]/10 border border-amber-200 dark:border-[#FFBF00]/30 p-4 text-sm text-[#9E6500] dark:text-[#FFBF00]">
           <p>Modifications non enregistrées.</p>
           <button
             type="button"
@@ -686,7 +686,7 @@ export default function AdminYoutubeChannelPage() {
       {/* Onglets */}
       <nav
         aria-label="Sections de la chaîne"
-        className="mt-6 flex gap-6 overflow-x-auto border-b border-[#2A2A2A]"
+        className="mt-6 flex gap-6 overflow-x-auto border-b border-[#E5E7EB] dark:border-[#2A2A2A]"
       >
         {(
           [
@@ -704,8 +704,8 @@ export default function AdminYoutubeChannelPage() {
             onClick={() => setTab(key)}
             className={`shrink-0 border-b-2 pb-3 text-sm font-semibold transition-colors ${
               tab === key
-                ? "border-[#FFBF00] text-[#FFBF00]"
-                : "border-transparent text-[#757575] hover:text-white"
+                ? "border-[#9E6500] dark:border-[#FFBF00] text-[#9E6500] dark:text-[#FFBF00]"
+                : "border-transparent text-[#6B7280] dark:text-[#757575] hover:text-[#0B0B0B] dark:hover:text-white"
             }`}
           >
             {label}
@@ -725,38 +725,38 @@ export default function AdminYoutubeChannelPage() {
             ].map(([label, value]) => (
               <div
                 key={String(label)}
-                className="bg-[#171717] border border-[#2A2A2A] rounded-xl p-4"
+                className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-4"
               >
-                <p className="text-xs text-[#757575]">{label}</p>
-                <p className="mt-1.5 text-lg font-bold text-white">{value}</p>
+                <p className="text-xs text-[#6B7280] dark:text-[#757575]">{label}</p>
+                <p className="mt-1.5 text-lg font-bold text-[#0B0B0B] dark:text-white">{value}</p>
               </div>
             ))}
           </div>
 
           {channel.errorMessage && (
-            <div className="rounded-xl bg-red-500/10 border border-red-500/25 p-4">
-              <p className="font-semibold text-red-400 text-sm">Dernière erreur</p>
-              <p className="mt-1.5 whitespace-pre-wrap break-words text-sm text-red-300">
+            <div className="rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/25 p-4">
+              <p className="font-semibold text-red-700 dark:text-red-400 text-sm">Dernière erreur</p>
+              <p className="mt-1.5 whitespace-pre-wrap break-words text-sm text-red-600 dark:text-red-300">
                 {channel.errorMessage}
               </p>
             </div>
           )}
 
-          <div className="bg-[#171717] border border-[#2A2A2A] rounded-xl p-5 space-y-3">
-            <h2 className="text-base font-bold text-white">À propos de cette connexion</h2>
-            <p className="whitespace-pre-wrap break-words text-sm leading-6 text-[#B8B8B8]">
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-5 space-y-3">
+            <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">À propos de cette connexion</h2>
+            <p className="whitespace-pre-wrap break-words text-sm leading-6 text-[#4B5563] dark:text-[#B8B8B8]">
               {channel.channelDescription || "Aucune description renseignée."}
             </p>
-            <div className="pt-3 border-t border-[#2A2A2A] flex flex-wrap gap-6 text-xs text-[#A0A0A0]">
+            <div className="pt-3 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex flex-wrap gap-6 text-xs text-[#4B5563] dark:text-[#A0A0A0]">
               <span>
                 Nouveaux épisodes :{" "}
-                <strong className="text-white">
+                <strong className="text-[#0B0B0B] dark:text-white">
                   {isAutoPublish ? "Publication automatique" : "Brouillon"}
                 </strong>
               </span>
               <span>
                 Prochaine vérification :{" "}
-                <strong className="text-white">
+                <strong className="text-[#0B0B0B] dark:text-white">
                   {channel.syncEnabled
                     ? channel.nextSyncAt
                       ? formatDate(channel.nextSyncAt)
@@ -772,7 +772,7 @@ export default function AdminYoutubeChannelPage() {
               <Link
                 href={`/admin/podcasts/import-youtube?podcastId=${encodeURIComponent(id)}&archives=1`}
                 onClick={guardNavigation}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#2A2A2A] bg-[#171717] hover:bg-[#222222] px-4 py-2.5 text-sm font-semibold text-white transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white dark:bg-[#171717] hover:bg-[#F3F4F6] dark:hover:bg-[#222222] px-4 py-2.5 text-sm font-semibold text-[#0B0B0B] dark:text-white transition-colors"
               >
                 Parcourir et importer les archives
               </Link>
@@ -780,7 +780,7 @@ export default function AdminYoutubeChannelPage() {
             <button
               type="button"
               onClick={() => setTab("podcast")}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#2A2A2A] bg-[#171717] hover:bg-[#222222] px-4 py-2.5 text-sm font-semibold text-[#FFBF00] transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white dark:bg-[#171717] hover:bg-[#F3F4F6] dark:hover:bg-[#222222] px-4 py-2.5 text-sm font-semibold text-[#9E6500] dark:text-[#FFBF00] transition-colors"
             >
               <Sliders size={15} />
               Modifier les infos de l&apos;émission liée
@@ -793,26 +793,26 @@ export default function AdminYoutubeChannelPage() {
       {tab === "podcast" && (
         <section className="mt-7 max-w-3xl">
           {!podcastForm ? (
-            <div className="py-12 flex items-center text-sm text-[#757575]">
-              <Loader2 className="w-5 h-5 animate-spin mr-2 text-[#FFBF00]" />
+            <div className="py-12 flex items-center text-sm text-[#6B7280] dark:text-[#757575]">
+              <Loader2 className="w-5 h-5 animate-spin mr-2 text-[#9E6500] dark:text-[#FFBF00]" />
               Chargement des informations de l&apos;émission…
             </div>
           ) : (
             <form
               onSubmit={savePodcastInfo}
-              className="bg-[#171717] border border-[#2A2A2A] rounded-2xl p-6 space-y-5"
+              className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 space-y-5"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2A2A2A] pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
                 <div>
-                  <h2 className="text-base font-bold text-white">Informations de l&apos;émission liée</h2>
-                  <p className="text-xs text-[#757575] mt-0.5">
+                  <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">Informations de l&apos;émission liée</h2>
+                  <p className="text-xs text-[#6B7280] dark:text-[#757575] mt-0.5">
                     Modifiez directement la fiche publique de l&apos;émission sans quitter cette page.
                   </p>
                 </div>
                 <Link
                   href={`/admin/podcasts/${encodeURIComponent(id)}`}
                   onClick={guardNavigation}
-                  className="text-xs font-bold text-[#FFBF00] hover:underline"
+                  className="text-xs font-bold text-[#9E6500] dark:text-[#FFBF00] hover:underline"
                 >
                   Ouvrir la fiche complète →
                 </Link>
@@ -820,7 +820,7 @@ export default function AdminYoutubeChannelPage() {
 
               <fieldset disabled={!canEdit || !!busy} className="space-y-5 disabled:opacity-70">
                 <div>
-                  <label className="block text-xs font-bold text-[#A0A0A0] uppercase tracking-wider">
+                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider">
                     Titre de l&apos;émission *
                   </label>
                   <input
@@ -833,7 +833,7 @@ export default function AdminYoutubeChannelPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#A0A0A0] uppercase tracking-wider">
+                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider">
                     Description courte
                   </label>
                   <input
@@ -846,7 +846,7 @@ export default function AdminYoutubeChannelPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#A0A0A0] uppercase tracking-wider">
+                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider">
                     Description complète
                   </label>
                   <textarea
@@ -867,7 +867,7 @@ export default function AdminYoutubeChannelPage() {
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#A0A0A0] uppercase tracking-wider mb-2">
+                    <label className="block text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider mb-2">
                       Langues de l&apos;émission
                     </label>
                     <LanguageMultiSelect
@@ -879,7 +879,7 @@ export default function AdminYoutubeChannelPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#A0A0A0] uppercase tracking-wider">
+                    <label className="block text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider">
                       Statut de l&apos;émission
                     </label>
                     <select
@@ -896,7 +896,7 @@ export default function AdminYoutubeChannelPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#A0A0A0] uppercase tracking-wider mb-2.5">
+                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider mb-2.5">
                     Catégories
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -909,8 +909,8 @@ export default function AdminYoutubeChannelPage() {
                           onClick={() => toggleCategory(c.id)}
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
                             selected
-                              ? "bg-[#FFBF00]/15 border-[#FFBF00] text-[#FFBF00]"
-                              : "bg-[#0B0B0B] border-[#2A2A2A] text-[#B8B8B8] hover:border-[#555555]"
+                              ? "bg-[#FFBF00]/15 border-[#FFBF00] text-[#9E6500] dark:text-[#FFBF00]"
+                              : "bg-[#F8F9FA] dark:bg-[#0B0B0B] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#4B5563] dark:text-[#B8B8B8] hover:border-[#D1D5DB] dark:hover:border-[#555555]"
                           }`}
                         >
                           <CategoryIcon icon={c.icon} name={c.name} />
@@ -923,7 +923,7 @@ export default function AdminYoutubeChannelPage() {
               </fieldset>
 
               <AdminAction permission="catalog.edit">
-                <div className="pt-3 border-t border-[#2A2A2A] flex items-center justify-end">
+                <div className="pt-3 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-end">
                   <button
                     type="submit"
                     disabled={!dirtyPodcast || !!busy || !podcastForm.name.trim()}
@@ -946,7 +946,7 @@ export default function AdminYoutubeChannelPage() {
       {/* ONGLET: VIDÉOS IMPORTÉES */}
       {tab === "videos" && (
         <section className="mt-6">
-          <label className="block max-w-md text-xs font-bold uppercase tracking-wider text-[#A0A0A0]">
+          <label className="block max-w-md text-xs font-bold uppercase tracking-wider text-[#4B5563] dark:text-[#A0A0A0]">
             Rechercher une vidéo
             <input
               type="search"
@@ -957,26 +957,26 @@ export default function AdminYoutubeChannelPage() {
             />
           </label>
           {loadingVideos && (
-            <p role="status" className="py-6 text-sm text-[#757575]">
+            <p role="status" className="py-6 text-sm text-[#6B7280] dark:text-[#757575]">
               Chargement…
             </p>
           )}
           {videosError && (
-            <p role="alert" className="py-6 text-sm text-red-400">
+            <p role="alert" className="py-6 text-sm text-red-600 dark:text-red-400">
               Impossible de charger les vidéos.
             </p>
           )}
-          <div className="mt-5 bg-[#171717] border border-[#2A2A2A] rounded-xl divide-y divide-[#2A2A2A]">
+          <div className="mt-5 bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl divide-y divide-[#E5E7EB] dark:divide-[#2A2A2A]">
             {videos?.items?.map((video: any) => (
               <article
                 key={video.id}
                 className="flex flex-wrap items-center justify-between gap-4 p-4"
               >
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-sm font-semibold text-white truncate">
+                  <h2 className="text-sm font-semibold text-[#0B0B0B] dark:text-white truncate">
                     {video.localEpisode?.title || video.videoTitle}
                   </h2>
-                  <p className="mt-1 text-xs text-white/50">
+                  <p className="mt-1 text-xs text-[#6B7280] dark:text-white/50">
                     {video.localEpisode?.status || "Épisode local absent"} ·{" "}
                     {formatDate(video.publishedAt)}
                   </p>
@@ -986,7 +986,7 @@ export default function AdminYoutubeChannelPage() {
                     <Link
                       href={`/admin/episodes/${video.localEpisode.id}`}
                       onClick={guardNavigation}
-                      className="rounded-lg border border-[#2A2A2A] bg-[#0B0B0B] hover:bg-[#222222] px-3 py-1.5 text-xs font-semibold text-white transition-colors"
+                      className="rounded-lg border border-[#E5E7EB] dark:border-[#2A2A2A] bg-[#F8F9FA] dark:bg-[#0B0B0B] hover:bg-[#F3F4F6] dark:hover:bg-[#222222] px-3 py-1.5 text-xs font-semibold text-[#0B0B0B] dark:text-white transition-colors"
                     >
                       Ouvrir l’épisode
                     </Link>
@@ -996,7 +996,7 @@ export default function AdminYoutubeChannelPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Voir ${video.videoTitle} sur YouTube`}
-                    className="p-2 text-white/60 hover:text-white"
+                    className="p-2 text-[#6B7280] dark:text-white/60 hover:text-[#0B0B0B] dark:hover:text-white"
                   >
                     <ExternalLink size={16} />
                   </a>
@@ -1004,18 +1004,18 @@ export default function AdminYoutubeChannelPage() {
               </article>
             ))}
             {videos?.total === 0 && (
-              <p className="p-8 text-center text-sm text-white/50">
+              <p className="p-8 text-center text-sm text-[#6B7280] dark:text-white/50">
                 Aucune vidéo correspondant à cette recherche.
               </p>
             )}
           </div>
           {videos && videos.total > 0 && (
-            <div className="mt-5 flex flex-wrap items-center gap-5 text-sm text-[#B8B8B8]">
+            <div className="mt-5 flex flex-wrap items-center gap-5 text-sm text-[#4B5563] dark:text-[#B8B8B8]">
               <button
                 type="button"
                 disabled={page === 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="disabled:opacity-30 hover:text-white"
+                className="disabled:opacity-30 hover:text-[#0B0B0B] dark:hover:text-white"
               >
                 Précédent
               </button>
@@ -1026,7 +1026,7 @@ export default function AdminYoutubeChannelPage() {
                 type="button"
                 disabled={page * videos.pageSize >= videos.total}
                 onClick={() => setPage((p) => p + 1)}
-                className="disabled:opacity-30 hover:text-white"
+                className="disabled:opacity-30 hover:text-[#0B0B0B] dark:hover:text-white"
               >
                 Suivant
               </button>
@@ -1039,14 +1039,14 @@ export default function AdminYoutubeChannelPage() {
       {tab === "settings" && draft && (
         <form
           onSubmit={saveChannelSettings}
-          className="mt-7 max-w-3xl bg-[#171717] border border-[#2A2A2A] rounded-2xl p-6 space-y-6"
+          className="mt-7 max-w-3xl bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 space-y-6"
         >
-          <p className="text-sm leading-6 text-white/60">
+          <p className="text-sm leading-6 text-[#6B7280] dark:text-white/60">
             Ces réglages concernent Bamako Podcast. Le nom de la chaîne sur YouTube et les épisodes
             déjà publiés ne sont pas modifiés.
           </p>
           <fieldset disabled={!canEdit || !!busy} className="space-y-5 disabled:opacity-70">
-            <label className="block text-sm font-semibold text-white">
+            <label className="block text-sm font-semibold text-[#0B0B0B] dark:text-white">
               Nom affiché de la chaîne
               <input
                 required
@@ -1056,7 +1056,7 @@ export default function AdminYoutubeChannelPage() {
                 className={inputCls}
               />
             </label>
-            <label className="block text-sm font-semibold text-white">
+            <label className="block text-sm font-semibold text-[#0B0B0B] dark:text-white">
               Description de la connexion
               <textarea
                 maxLength={5000}
@@ -1075,7 +1075,7 @@ export default function AdminYoutubeChannelPage() {
                   ["keepManualEdits", "Protéger les titres et descriptions modifiés localement"],
                 ] as const
               ).map(([key, label]) => (
-                <label key={key} className="flex items-center gap-3 text-sm text-white/90">
+                <label key={key} className="flex items-center gap-3 text-sm text-[#1F2937] dark:text-white/90">
                   <input
                     type="checkbox"
                     className="h-4 w-4 accent-[#FFBF00]"
@@ -1086,10 +1086,10 @@ export default function AdminYoutubeChannelPage() {
                 </label>
               ))}
             </div>
-            <p className="text-xs text-white/50">
+            <p className="text-xs text-[#6B7280] dark:text-white/50">
               Si la publication directe est désactivée, les imports sont créés en brouillon.
             </p>
-            <label className="block text-sm font-semibold text-white">
+            <label className="block text-sm font-semibold text-[#0B0B0B] dark:text-white">
               Mots-clés à inclure
               <input
                 maxLength={2000}
@@ -1099,7 +1099,7 @@ export default function AdminYoutubeChannelPage() {
                 className={inputCls}
               />
             </label>
-            <label className="block text-sm font-semibold text-white">
+            <label className="block text-sm font-semibold text-[#0B0B0B] dark:text-white">
               Mots-clés à exclure
               <input
                 maxLength={2000}
@@ -1108,19 +1108,19 @@ export default function AdminYoutubeChannelPage() {
                 className={inputCls}
               />
             </label>
-            <p className="text-xs text-white/50">
+            <p className="text-xs text-[#6B7280] dark:text-white/50">
               Séparez les mots-clés par des virgules. Au maximum 30 expressions de 100 caractères
               par liste.
             </p>
           </fieldset>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#2A2A2A]">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#E5E7EB] dark:border-[#2A2A2A]">
             <AdminAction permission="catalog.delete">
               <button
                 type="button"
                 disabled={!!busy}
                 onClick={() => void disconnect()}
-                className="inline-flex items-center gap-2 text-xs font-semibold text-red-400 hover:text-red-300"
+                className="inline-flex items-center gap-2 text-xs font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
               >
                 <Trash2 size={15} />
                 Déconnecter la chaîne
@@ -1144,28 +1144,28 @@ export default function AdminYoutubeChannelPage() {
       {/* ONGLET: HISTORIQUE */}
       {tab === "history" && (
         <section className="mt-7">
-          <h2 className="text-base font-bold text-white">Les 10 dernières synchronisations</h2>
-          <div className="mt-4 bg-[#171717] border border-[#2A2A2A] rounded-xl divide-y divide-[#2A2A2A]">
+          <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">Les 10 dernières synchronisations</h2>
+          <div className="mt-4 bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl divide-y divide-[#E5E7EB] dark:divide-[#2A2A2A]">
             {channel.syncRuns?.map((run: any) => (
               <article key={run.id} className="p-4">
                 <div className="flex flex-wrap justify-between gap-3 text-sm">
-                  <p className="font-semibold text-white">{statusLabel(run.status)}</p>
-                  <p className="text-xs text-white/50">{formatDate(run.startedAt)}</p>
+                  <p className="font-semibold text-[#0B0B0B] dark:text-white">{statusLabel(run.status)}</p>
+                  <p className="text-xs text-[#6B7280] dark:text-white/50">{formatDate(run.startedAt)}</p>
                 </div>
-                <p className="mt-2 text-xs text-white/60">
+                <p className="mt-2 text-xs text-[#4B5563] dark:text-white/60">
                   {run.videosDiscovered} découvertes · {run.videosImported} importées ·{" "}
                   {run.videosUpdated} mises à jour · {run.videosSkipped} ignorées ·{" "}
                   {run.videosFailed} erreurs
                 </p>
                 {run.errorMessage && (
-                  <p className="mt-2 whitespace-pre-wrap break-words text-xs text-red-400">
+                  <p className="mt-2 whitespace-pre-wrap break-words text-xs text-red-600 dark:text-red-400">
                     {run.errorMessage}
                   </p>
                 )}
               </article>
             ))}
             {!channel.syncRuns?.length && (
-              <p className="p-8 text-center text-sm text-white/50">
+              <p className="p-8 text-center text-sm text-[#6B7280] dark:text-white/50">
                 Aucune synchronisation enregistrée.
               </p>
             )}
@@ -1180,22 +1180,22 @@ export default function AdminYoutubeChannelPage() {
           onClick={() => !busy && setShowPublishModal(false)}
         >
           <div
-            className="bg-[#171717] border border-[#2A2A2A] rounded-2xl max-w-md w-full p-6 space-y-4"
+            className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl max-w-md w-full p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white">Publier les brouillons</h3>
+              <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white">Publier les brouillons</h3>
               <button
                 type="button"
                 onClick={() => setShowPublishModal(false)}
-                className="text-[#757575] hover:text-white"
+                className="text-[#6B7280] dark:text-[#757575] hover:text-[#0B0B0B] dark:hover:text-white"
               >
                 <X size={18} />
               </button>
             </div>
-            <p className="text-sm text-[#B8B8B8]">
+            <p className="text-sm text-[#4B5563] dark:text-[#B8B8B8]">
               Vous allez publier{" "}
-              <strong className="text-white">
+              <strong className="text-[#0B0B0B] dark:text-white">
                 {draftCount} épisode{draftCount > 1 ? "s" : ""} en brouillon
               </strong>{" "}
               de cette émission. Ils seront immédiatement visibles sur Bamako Podcast.
@@ -1205,7 +1205,7 @@ export default function AdminYoutubeChannelPage() {
                 type="button"
                 disabled={!!busy}
                 onClick={() => setShowPublishModal(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-[#A0A0A0] hover:text-white"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-[#4B5563] dark:text-[#A0A0A0] hover:text-[#0B0B0B] dark:hover:text-white"
               >
                 Annuler
               </button>

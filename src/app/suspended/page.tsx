@@ -66,7 +66,7 @@ export default function SuspendedPage() {
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white flex flex-col items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-lg bg-[#141414] border border-[#262626] rounded-2xl p-6 sm:p-8 space-y-6 text-center">
+      <div className="w-full max-w-lg bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 sm:p-8 space-y-6 text-center">
         {/* En-tête statut */}
         <div className="mx-auto w-14 h-14 rounded-2xl bg-red-950/40 border border-red-500/30 flex items-center justify-center text-red-400">
           <ShieldAlert className="w-7 h-7" />
@@ -86,8 +86,8 @@ export default function SuspendedPage() {
 
         {/* Profil de la personne bloquée */}
         {(profile?.fullName || profile?.email) && (
-          <div className="bg-[#181818] border border-[#282828] rounded-xl p-4 text-left flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-[#262626] border border-[#333333] flex items-center justify-center text-white font-bold text-sm shrink-0 overflow-hidden">
+          <div className="bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#282828] rounded-xl p-4 text-left flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-xl bg-[#262626] border border-[#E5E7EB] dark:border-[#333333] flex items-center justify-center text-white font-bold text-sm shrink-0 overflow-hidden">
               {profile.avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -122,16 +122,16 @@ export default function SuspendedPage() {
         )}
 
         {/* Motif notifié */}
-        <div className="bg-[#181818] border border-[#282828] rounded-xl p-4 text-left space-y-2">
+        <div className="bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#282828] rounded-xl p-4 text-left space-y-2">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#AAAAAA]">
             <AlertCircle className="w-3.5 h-3.5 text-[#FFBF00]" />
             <span>Motif communiqué par la modération</span>
           </div>
-          <p className="text-sm text-[#CCCCCC] leading-relaxed font-medium">
+          <p className="text-sm text-[#374151] dark:text-[#CCCCCC] leading-relaxed font-medium">
             {reason}
           </p>
           {formattedDate && (
-            <p className="text-[11px] text-[#666666] pt-1 border-t border-[#242424]">
+            <p className="text-[11px] text-[#666666] pt-1 border-t border-[#E5E7EB] dark:border-[#242424]">
               Date de notification : {formattedDate}
             </p>
           )}
@@ -149,7 +149,7 @@ export default function SuspendedPage() {
 
           <Link
             href="/"
-            className="w-full py-3 px-4 rounded-xl bg-[#1C1C1C] hover:bg-[#252525] border border-[#303030] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
+            className="w-full py-3 px-4 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1C] hover:bg-[#252525] border border-[#303030] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
           >
             <Home className="w-4 h-4 text-[#888888]" />
             Retour à l&apos;accueil public

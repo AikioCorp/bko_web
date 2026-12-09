@@ -278,7 +278,7 @@ export function StudioInvoiceModal({
       >
         <div className="w-full max-w-3xl my-4 sm:my-6 space-y-3">
           {/* Barre d'actions top (masquée à l'impression) */}
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#111113] border border-[#27272A] rounded-2xl px-4 py-3 print:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-[#111113] border border-[#27272A] rounded-2xl px-4 py-3 print:hidden">
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="w-2 h-2 rounded-full bg-[#FFBF00] shrink-0" />
               <span className="text-xs font-semibold text-white truncate">
@@ -301,7 +301,7 @@ export function StudioInvoiceModal({
                   type="button"
                   disabled={downloadingPdf}
                   onClick={onDownloadServerPdf}
-                  className="px-3 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-[#D4D4D8] hover:text-white text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-[#374151] dark:text-[#D4D4D8] hover:text-white text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {downloadingPdf ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -316,7 +316,7 @@ export function StudioInvoiceModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Fermer l'aperçu de facture"
-                className="p-2 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
+                className="p-2 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#27272A] text-[#6B7280] dark:text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -333,7 +333,7 @@ export function StudioInvoiceModal({
               <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 border-b border-zinc-200 pb-7">
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#09090B] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] flex items-center justify-center shrink-0">
                       <Headphones className="w-5 h-5 text-[#FFBF00]" />
                     </div>
                     <div>
@@ -432,7 +432,7 @@ export function StudioInvoiceModal({
               <div className="rounded-xl border border-zinc-200 overflow-hidden">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#09090B] text-white text-[10px] uppercase tracking-[0.14em]">
+                    <tr className="bg-[#F8F9FA] dark:bg-[#09090B] text-white text-[10px] uppercase tracking-[0.14em]">
                       <th className="py-3 px-4 font-semibold">Désignation &amp; Détails</th>
                       <th className="py-3 px-3 font-semibold text-right whitespace-nowrap">
                         Qté / Durée
@@ -522,8 +522,8 @@ export function StudioInvoiceModal({
                     ) : null}
                   </div>
 
-                  <div className="px-4 py-3.5 bg-[#09090B] text-white flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-zinc-300">
+                  <div className="px-4 py-3.5 bg-[#F8F9FA] dark:bg-[#09090B] text-white flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#374151] dark:text-zinc-300">
                       Total TTC
                     </span>
                     <span className="text-base font-mono font-bold text-[#FFBF00] tabular-nums">

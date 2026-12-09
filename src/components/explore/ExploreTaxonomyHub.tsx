@@ -149,9 +149,9 @@ function PodcastSquareCard({ podcast }: { podcast: any }) {
   return (
     <Link
       href={`/podcasts/${podcast.slug}`}
-      className="group flex flex-col rounded-2xl bg-[#141414] border border-[#222222] hover:border-[#FFBF00]/50 hover:bg-[#191919] p-3 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+      className="group flex flex-col rounded-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] hover:border-[#FFBF00]/50 hover:bg-[#191919] p-3 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
     >
-      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#1F1F1F] mb-3">
+      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#F3F4F6] dark:bg-[#1F1F1F] mb-3">
         {podcast.cover ? (
           <img
             src={podcast.cover}
@@ -175,7 +175,7 @@ function PodcastSquareCard({ podcast }: { podcast: any }) {
         {decodeHtmlEntities(podcast.name)}
       </h3>
       {subtitle && (
-        <p className="mt-1 text-xs text-[#8E8E8E] truncate">
+        <p className="mt-1 text-xs text-[#6B7280] dark:text-[#8E8E8E] truncate">
           {subtitle}
         </p>
       )}
@@ -200,7 +200,7 @@ function EpisodeCompactRow({
     : "/explore";
 
   return (
-    <div className="group flex items-center gap-3 rounded-2xl bg-[#141414] border border-[#202020] hover:border-[#333333] hover:bg-[#191919] p-3 transition-all">
+    <div className="group flex items-center gap-3 rounded-2xl bg-white dark:bg-[#141414] border border-[#202020] hover:border-[#333333] hover:bg-[#191919] p-3 transition-all">
       <button
         type="button"
         onClick={() => onPlay(episode)}
@@ -209,7 +209,7 @@ function EpisodeCompactRow({
             ? `Mettre en pause ${decodeHtmlEntities(episode.title)}`
             : `Lire ${decodeHtmlEntities(episode.title)}`
         }
-        className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#222222] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+        className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#F3F4F6] dark:bg-[#222222] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
       >
         <img
           src={episode.cover || episode.podcast?.cover || "/images/default-cover.jpg"}
@@ -245,7 +245,7 @@ function EpisodeCompactRow({
         {episode.podcast?.name && (
           <Link
             href={podcastSlug ? `/podcasts/${podcastSlug}` : "/explore"}
-            className="block text-xs font-medium text-[#9A9A9A] hover:text-white truncate"
+            className="block text-xs font-medium text-[#6B7280] dark:text-[#9A9A9A] hover:text-white truncate"
           >
             {decodeHtmlEntities(episode.podcast.name)}
           </Link>
@@ -755,22 +755,22 @@ export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHub
   // État chargement
   if (isLoading) {
     return (
-      <div className="p-4 sm:p-6 md:p-8 w-full space-y-8 pb-36 bg-[#0B0B0B] min-h-screen">
-        <div className="h-5 w-28 rounded-lg bg-[#1A1A1A] animate-pulse" />
-        <div className="h-44 sm:h-52 w-full rounded-3xl bg-[#141414] border border-[#222222] animate-pulse" />
+      <div className="p-4 sm:p-6 md:p-8 w-full space-y-8 pb-36 bg-[#F8F9FA] dark:bg-[#0B0B0B] min-h-screen">
+        <div className="h-5 w-28 rounded-lg bg-[#F3F4F6] dark:bg-[#1A1A1A] animate-pulse" />
+        <div className="h-44 sm:h-52 w-full rounded-3xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] animate-pulse" />
         <div className="space-y-4">
-          <div className="h-6 w-52 rounded-lg bg-[#1A1A1A] animate-pulse" />
+          <div className="h-6 w-52 rounded-lg bg-[#F3F4F6] dark:bg-[#1A1A1A] animate-pulse" />
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-20 rounded-2xl bg-[#141414] border border-[#202020] animate-pulse" />
+              <div key={i} className="h-20 rounded-2xl bg-white dark:bg-[#141414] border border-[#202020] animate-pulse" />
             ))}
           </div>
         </div>
         <div className="space-y-4">
-          <div className="h-6 w-44 rounded-lg bg-[#1A1A1A] animate-pulse" />
+          <div className="h-6 w-44 rounded-lg bg-[#F3F4F6] dark:bg-[#1A1A1A] animate-pulse" />
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-56 rounded-2xl bg-[#141414] border border-[#202020] animate-pulse" />
+              <div key={i} className="h-56 rounded-2xl bg-white dark:bg-[#141414] border border-[#202020] animate-pulse" />
             ))}
           </div>
         </div>
@@ -782,11 +782,11 @@ export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHub
   if (hasNetworkError) {
     return (
       <div className="p-4 sm:p-6 md:p-8 w-full min-h-[70vh] flex flex-col items-center justify-center text-center space-y-4 pb-36">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#141414] border border-[#262626] text-[#FFBF00]">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] text-[#FFBF00]">
           <Radio className="h-8 w-8" />
         </div>
         <h1 className="text-xl font-black text-white">Impossible de charger cette page</h1>
-        <p className="text-sm text-[#8E8E8E] max-w-md">
+        <p className="text-sm text-[#6B7280] dark:text-[#8E8E8E] max-w-md">
           Une erreur est survenue lors du chargement du catalogue. Vérifiez votre connexion et réessayez.
         </p>
         <div className="flex items-center gap-3 pt-2">
@@ -800,7 +800,7 @@ export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHub
           </button>
           <Link
             href="/explore"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#141414] border border-[#2A2A2A] px-5 py-2.5 text-xs font-bold text-white hover:border-[#444444] transition"
+            className="inline-flex items-center gap-2 rounded-xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] px-5 py-2.5 text-xs font-bold text-white hover:border-[#444444] transition"
           >
             Retour à Explorer
           </Link>
@@ -813,12 +813,12 @@ export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHub
   if (isNotFound) {
     return (
       <div className="p-4 sm:p-6 md:p-8 w-full space-y-10 pb-36">
-        <div className="rounded-3xl bg-[#141414] border border-[#242424] p-10 sm:p-14 text-center space-y-4">
+        <div className="rounded-3xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#242424] p-10 sm:p-14 text-center space-y-4">
           <Radio className="h-14 w-14 text-[#FFBF00]/60 mx-auto" />
           <h1 className="text-2xl font-black text-white">
             {mode === "category" ? "Catégorie introuvable" : "Langue introuvable"}
           </h1>
-          <p className="text-sm text-[#8E8E8E] max-w-md mx-auto">
+          <p className="text-sm text-[#6B7280] dark:text-[#8E8E8E] max-w-md mx-auto">
             {mode === "category"
               ? "Cette catégorie n'existe pas ou n'est plus disponible."
               : "Cette langue n'est pas encore référencée sur Bamako Podcast."}
@@ -891,7 +891,7 @@ export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHub
       <nav aria-label="Fil d'Ariane" className="flex items-center justify-between gap-3">
         <Link
           href="/explore"
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#A0A0A0] hover:text-white transition-colors"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#6B7280] dark:text-[#A0A0A0] hover:text-white transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Explorer</span>
@@ -899,7 +899,7 @@ export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHub
 
         <Link
           href={exploreFilterHref}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#141414] border border-[#262626] hover:border-[#FFBF00]/50 px-3.5 py-1.5 text-xs font-semibold text-[#C4C4C4] hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] hover:border-[#FFBF00]/50 px-3.5 py-1.5 text-xs font-semibold text-[#C4C4C4] hover:text-white transition-colors"
         >
           <span>Filtrer dans Explorer</span>
           <ArrowRight className="h-3.5 w-3.5 text-[#FFBF00]" />
@@ -971,10 +971,10 @@ export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHub
 
       {/* État vide si aucun contenu publié */}
       {!hasAnyContent && (
-        <section className="rounded-3xl bg-[#141414] border border-[#222222] p-12 text-center space-y-3">
+        <section className="rounded-3xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] p-12 text-center space-y-3">
           <Radio className="h-12 w-12 text-[#444444] mx-auto" />
           <h2 className="text-lg font-black text-white">Aucun contenu publié pour le moment</h2>
-          <p className="text-sm text-[#8E8E8E] max-w-md mx-auto">
+          <p className="text-sm text-[#6B7280] dark:text-[#8E8E8E] max-w-md mx-auto">
             {mode === "charts"
               ? "Aucun classement n'est encore disponible."
               : mode === "videos"
@@ -1021,7 +1021,7 @@ export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHub
                 <li key={podcast.id}>
                   <Link
                     href={`/podcasts/${podcast.slug}`}
-                    className="group flex items-center gap-3.5 rounded-2xl bg-[#141414] border border-[#202020] hover:border-[#FFBF00]/50 hover:bg-[#191919] p-3 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                    className="group flex items-center gap-3.5 rounded-2xl bg-white dark:bg-[#141414] border border-[#202020] hover:border-[#FFBF00]/50 hover:bg-[#191919] p-3 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
                   >
                     <span
                       className={`w-7 shrink-0 text-center font-black tabular-nums ${
@@ -1031,7 +1031,7 @@ export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHub
                       {idx + 1}
                     </span>
 
-                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#222222]">
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#F3F4F6] dark:bg-[#222222]">
                       {podcast.cover ? (
                         <img
                           src={podcast.cover}
@@ -1051,7 +1051,7 @@ export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHub
                         {decodeHtmlEntities(podcast.name)}
                       </h3>
                       {subtitle && (
-                        <p className="text-xs text-[#8E8E8E] truncate mt-0.5">{subtitle}</p>
+                        <p className="text-xs text-[#6B7280] dark:text-[#8E8E8E] truncate mt-0.5">{subtitle}</p>
                       )}
                       {epCount > 0 && (
                         <p className="text-[11px] font-semibold text-[#6E6E6E] mt-0.5">
@@ -1104,7 +1104,7 @@ export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHub
             </h2>
 
             {showFormatSwitcher && (
-              <div className="flex items-center p-1 rounded-xl bg-[#141414] border border-[#222222]">
+              <div className="flex items-center p-1 rounded-xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222]">
                 {(["ALL", "AUDIO", "VIDEO"] as const).map((fmt) => (
                   <button
                     key={fmt}
@@ -1185,7 +1185,7 @@ export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHub
 
           {newEpisodes.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-xs font-black uppercase tracking-wider text-[#8E8E8E]">
+              <h3 className="text-xs font-black uppercase tracking-wider text-[#6B7280] dark:text-[#8E8E8E]">
                 {mode === "videos" ? "Derniers épisodes vidéo publiés" : "Derniers épisodes publiés"}
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -1203,7 +1203,7 @@ export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHub
 
           {newPodcasts.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-xs font-black uppercase tracking-wider text-[#8E8E8E]">
+              <h3 className="text-xs font-black uppercase tracking-wider text-[#6B7280] dark:text-[#8E8E8E]">
                 {mode === "videos" ? "Nouvelles émissions vidéo" : "Nouvelles émissions"}
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
@@ -1226,7 +1226,7 @@ export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHub
                   {sub.title}
                 </h2>
                 {sub.subtitle && (
-                  <p className="text-xs text-[#8E8E8E] mt-0.5">{sub.subtitle}</p>
+                  <p className="text-xs text-[#6B7280] dark:text-[#8E8E8E] mt-0.5">{sub.subtitle}</p>
                 )}
               </div>
 
@@ -1258,7 +1258,7 @@ export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHub
       {/* 6B. LANGUES PRÉSENTES DANS CETTE CATÉGORIE (si multilingue) */}
       {mode === "category" && categoryLanguages.length > 0 && (
         <section aria-label="Langues dans cette catégorie" className="space-y-3">
-          <h2 className="text-sm font-black uppercase tracking-wider text-[#9A9A9A]">
+          <h2 className="text-sm font-black uppercase tracking-wider text-[#6B7280] dark:text-[#9A9A9A]">
             Langues représentées dans {displayTitle}
           </h2>
           <div className="flex flex-wrap gap-2.5">
@@ -1266,7 +1266,7 @@ export function ExploreTaxonomyHub({ mode, identifier = "" }: ExploreTaxonomyHub
               <Link
                 key={lang.code}
                 href={`/explore/lang/${encodeURIComponent(lang.code)}`}
-                className="inline-flex items-center gap-2 rounded-full bg-[#141414] border border-[#262626] hover:border-[#FFBF00]/60 px-4 py-2 text-xs font-bold text-white transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] hover:border-[#FFBF00]/60 px-4 py-2 text-xs font-bold text-white transition-colors"
               >
                 <LanguagesIcon className="h-3.5 w-3.5 text-[#FFBF00]" />
                 <span>{lang.name}</span>

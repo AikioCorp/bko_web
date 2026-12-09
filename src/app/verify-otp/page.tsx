@@ -127,13 +127,13 @@ function VerifyOtpInner() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-16 animate-fade-in select-none">
-      <div className="bg-[#121212] border border-[#242424] rounded-3xl p-8 space-y-6 shadow-2xl">
+      <div className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#242424] rounded-3xl p-8 space-y-6 shadow-2xl">
         <div className="text-center space-y-2">
           <div className="mx-auto w-12 h-12 rounded-full bg-[#1C180E] border border-[#FFBF00]/40 flex items-center justify-center">
             <ShieldCheck className="w-6 h-6 text-[#FFBF00]" />
           </div>
           <h1 className="text-2xl font-black text-white tracking-tight">Vérifiez votre compte</h1>
-          <p className="text-xs text-[#A0A0A0] leading-relaxed">
+          <p className="text-xs text-[#6B7280] dark:text-[#A0A0A0] leading-relaxed">
             Un code de vérification à 6 chiffres a été envoyé à :
             <br />
             {email ? (
@@ -153,7 +153,7 @@ function VerifyOtpInner() {
               submitCode(devCode);
             }}
             title="Cliquer pour renseigner et valider le code"
-            className="flex items-center justify-center space-x-2 text-xs py-1.5 px-3.5 bg-[#1C180E] border border-[#FFBF00]/40 hover:border-[#FFBF00] rounded-full w-fit mx-auto text-[#D4D4D4] hover:text-white cursor-pointer transition shadow-sm"
+            className="flex items-center justify-center space-x-2 text-xs py-1.5 px-3.5 bg-[#1C180E] border border-[#FFBF00]/40 hover:border-[#FFBF00] rounded-full w-fit mx-auto text-[#374151] dark:text-[#D4D4D4] hover:text-white cursor-pointer transition shadow-sm"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-[#FFBF00]" />
             <span>Code dev :</span>
@@ -184,7 +184,7 @@ function VerifyOtpInner() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
-              <label className="block text-xs font-bold text-[#CCCCCC] text-center">
+              <label className="block text-xs font-bold text-[#374151] dark:text-[#CCCCCC] text-center">
                 Saisissez votre code à 6 chiffres
               </label>
               <input
@@ -197,7 +197,7 @@ function VerifyOtpInner() {
                 value={otpCode}
                 onChange={(e) => handleInputChange(e.target.value)}
                 placeholder="••••••"
-                className="w-full bg-[#0E0E0E] border border-[#2A2A2A] rounded-2xl py-3.5 px-4 text-center text-3xl tracking-[0.5em] font-black text-white outline-none focus:border-[#FFBF00] transition-colors placeholder-[#333333]"
+                className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl py-3.5 px-4 text-center text-3xl tracking-[0.5em] font-black text-white outline-none focus:border-[#FFBF00] transition-colors placeholder-[#333333]"
               />
             </div>
 
@@ -217,7 +217,7 @@ function VerifyOtpInner() {
           <p className="text-xs text-[#757575]">
             Vous n'avez pas reçu l'email ?{" "}
             {countdown > 0 ? (
-              <span className="text-[#A0A0A0] font-medium">
+              <span className="text-[#6B7280] dark:text-[#A0A0A0] font-medium">
                 Renvoyer dans {countdown}s
               </span>
             ) : (
@@ -233,7 +233,7 @@ function VerifyOtpInner() {
             )}
           </p>
 
-          <div className="pt-3 border-t border-[#222222] text-xs text-[#757575] flex items-center justify-between">
+          <div className="pt-3 border-t border-[#E5E7EB] dark:border-[#222222] text-xs text-[#757575] flex items-center justify-between">
             <Link href="/login?tab=register" className="text-[#999999] hover:text-white">
               ← Changer d'adresse
             </Link>

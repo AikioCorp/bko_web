@@ -361,7 +361,7 @@ export default function StudioImportYoutube() {
   return (
     <div className="space-y-6 w-full max-w-5xl mx-auto pb-16">
       {/* En-tête avec navigation d'étapes */}
-      <div className="border-b border-[#1F1F23] pb-6">
+      <div className="border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-6">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFBF00]">
@@ -371,14 +371,14 @@ export default function StudioImportYoutube() {
               <Youtube className="w-6 h-6 text-[#FFBF00]" />
               Connecter une chaîne YouTube
             </h1>
-            <p className="text-sm text-[#A1A1AA] mt-1">
+            <p className="text-sm text-[#6B7280] dark:text-[#A1A1AA] mt-1">
               Analysez votre chaîne YouTube, visualisez ses vidéos et choisissez de créer une nouvelle émission ou d&apos;enrichir une émission existante.
             </p>
           </div>
 
           <Link
             href="/studio/episodes"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#111113] hover:bg-[#18181B] border border-[#27272A] text-white text-xs font-semibold transition-colors self-start shrink-0"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-[#111113] hover:bg-[#18181B] border border-[#27272A] text-white text-xs font-semibold transition-colors self-start shrink-0"
           >
             <ListVideo className="w-3.5 h-3.5 text-[#FFBF00]" />
             <span>Voir les épisodes</span>
@@ -386,7 +386,7 @@ export default function StudioImportYoutube() {
         </div>
 
         {/* Indicateur d'étapes */}
-        <div className="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-[#1F1F23]">
+        <div className="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-[#E5E7EB] dark:border-[#1F1F23]">
           <div
             className={`flex items-center gap-2 text-xs font-semibold ${
               step >= 1 ? "text-[#FFBF00]" : "text-[#52525B]"
@@ -467,7 +467,7 @@ export default function StudioImportYoutube() {
       {connectedChannels && connectedChannels.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A1A1AA]">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B7280] dark:text-[#A1A1AA]">
               Chaînes YouTube connectées ({connectedChannels.length})
             </h2>
           </div>
@@ -482,7 +482,7 @@ export default function StudioImportYoutube() {
                 return (
                   <div
                     key={podcastId}
-                    className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 space-y-4"
+                    className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-5 space-y-4"
                   >
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                       <div className="flex items-center gap-3.5 min-w-0">
@@ -491,10 +491,10 @@ export default function StudioImportYoutube() {
                           <img
                             src={channel.thumbnailUrl}
                             alt={channel.channelTitle}
-                            className="w-12 h-12 rounded-xl object-cover border border-[#27272A] bg-[#09090B] shrink-0"
+                            className="w-12 h-12 rounded-xl object-cover border border-[#27272A] bg-[#F8F9FA] dark:bg-[#09090B] shrink-0"
                           />
                         ) : (
-                          <div className="w-12 h-12 rounded-xl bg-[#09090B] border border-[#27272A] flex items-center justify-center shrink-0">
+                          <div className="w-12 h-12 rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#27272A] flex items-center justify-center shrink-0">
                             <Youtube className="w-5 h-5 text-[#FFBF00]" />
                           </div>
                         )}
@@ -503,7 +503,7 @@ export default function StudioImportYoutube() {
                             <h3 className="text-sm font-bold text-white truncate">
                               {channel.channelTitle}
                             </h3>
-                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#18181B] border border-[#27272A] text-[#A1A1AA]">
+                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] text-[#6B7280] dark:text-[#A1A1AA]">
                               {podcastName}
                             </span>
                           </div>
@@ -553,7 +553,7 @@ export default function StudioImportYoutube() {
 
                         <Link
                           href="/studio/episodes"
-                          className="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                          className="px-3.5 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                         >
                           <ListVideo className="w-3.5 h-3.5 text-[#FFBF00]" />
                           <span>Voir les épisodes</span>
@@ -561,7 +561,7 @@ export default function StudioImportYoutube() {
 
                         <Link
                           href={`/studio/podcasts/${podcastId}/youtube`}
-                          className="px-3 py-2 rounded-xl bg-[#09090B] hover:bg-[#18181B] border border-[#27272A] text-[#A1A1AA] hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                          className="px-3 py-2 rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] hover:bg-[#18181B] border border-[#27272A] text-[#6B7280] dark:text-[#A1A1AA] hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                         >
                           <span>Gérer</span>
                           <ExternalLink className="w-3 h-3" />
@@ -570,7 +570,7 @@ export default function StudioImportYoutube() {
                     </div>
 
                     {/* Carte Mode publication interactive */}
-                    <div className="rounded-xl bg-[#09090B] border border-[#222227] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#222227] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
@@ -580,7 +580,7 @@ export default function StudioImportYoutube() {
                             <Loader2 className="w-3 h-3 text-[#FFBF00] animate-spin" />
                           )}
                         </div>
-                        <p className="text-xs text-[#A1A1AA] mt-0.5">
+                        <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA] mt-0.5">
                           {isAutoPublish
                             ? "Les prochains imports YouTube seront publiés automatiquement."
                             : "Les prochains imports YouTube arriveront en brouillons."}
@@ -590,7 +590,7 @@ export default function StudioImportYoutube() {
                       <div
                         role="group"
                         aria-label={`Mode publication pour ${channel.channelTitle}`}
-                        className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#111113] border border-[#27272A] shrink-0"
+                        className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-white dark:bg-[#111113] border border-[#27272A] shrink-0"
                       >
                         <button
                           type="button"
@@ -634,7 +634,7 @@ export default function StudioImportYoutube() {
 
       {/* Étape 1 : Saisie de l'URL et analyse */}
       {step === 1 && (
-        <div className="bg-[#111111] border border-[#222222] rounded-2xl p-6 space-y-6">
+        <div className="bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-6 space-y-6">
           <div className="space-y-2">
             <label className="text-xs font-bold uppercase tracking-wider text-[#AAAAAA]">
               Adresse ou identifiant de la chaîne YouTube
@@ -646,7 +646,7 @@ export default function StudioImportYoutube() {
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleAnalyze()}
-                className="flex-1 bg-[#181818] border border-[#333333] rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#FFBF00] transition-colors"
+                className="flex-1 bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#333333] rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#FFBF00] transition-colors"
               />
               <Button
                 onClick={() => handleAnalyze()}
@@ -671,7 +671,7 @@ export default function StudioImportYoutube() {
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#181818] border border-[#262626] text-xs text-[#AAAAAA] space-y-2">
+          <div className="p-4 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] text-xs text-[#AAAAAA] space-y-2">
             <div className="flex items-center gap-2 text-white font-bold">
               <Info className="w-4 h-4 text-[#FFBF00]" />
               Règle de respect des droits et format
@@ -687,8 +687,8 @@ export default function StudioImportYoutube() {
       {step >= 2 && previewData && (
         <div className="space-y-6">
           {/* Carte Résumé de la chaîne détectée */}
-          <div className="bg-[#111111] border border-[#222222] rounded-2xl p-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#222222] pb-5">
+          <div className="bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-5">
               <div className="flex items-center gap-4">
                 {cover || previewData.channel?.thumbnailUrl ? (
                   <img
@@ -720,7 +720,7 @@ export default function StudioImportYoutube() {
                 <Button
                   variant="outline"
                   onClick={() => setStep(1)}
-                  className="bg-[#181818] border-[#333] text-white hover:bg-[#222] text-xs"
+                  className="bg-[#F3F4F6] dark:bg-[#181818] border-[#333] text-white hover:bg-[#222] text-xs"
                 >
                   Modifier le lien
                 </Button>
@@ -791,7 +791,7 @@ export default function StudioImportYoutube() {
 
                 {/* Formulaire selon l'option choisie */}
                 {targetMode === "new" ? (
-                  <div className="mt-4 p-5 rounded-xl bg-[#141414] border border-[#222222] space-y-4">
+                  <div className="mt-4 p-5 rounded-xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] space-y-4">
                     <h4 className="text-xs font-bold text-[#AAAAAA] uppercase tracking-wider">
                       Métadonnées de l'émission à créer
                     </h4>
@@ -802,7 +802,7 @@ export default function StudioImportYoutube() {
                           type="text"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
-                          className="w-full bg-[#181818] border border-[#333] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
+                          className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#333] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
                         />
                       </div>
                       <div>
@@ -810,7 +810,7 @@ export default function StudioImportYoutube() {
                         <select
                           value={countryId}
                           onChange={(e) => setCountryId(e.target.value)}
-                          className="w-full bg-[#181818] border border-[#333] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
+                          className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#333] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
                         >
                           {countries.map((c: any) => (
                             <option key={c.id || c.code} value={c.id || c.code}>
@@ -834,7 +834,7 @@ export default function StudioImportYoutube() {
                         rows={2}
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
-                        className="w-full bg-[#181818] border border-[#333] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
+                        className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#333] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
                       />
                     </div>
                     <CoverImageUploader
@@ -846,14 +846,14 @@ export default function StudioImportYoutube() {
                     />
                   </div>
                 ) : (
-                  <div className="mt-4 p-5 rounded-xl bg-[#141414] border border-[#222222] space-y-3">
+                  <div className="mt-4 p-5 rounded-xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] space-y-3">
                     <h4 className="text-xs font-bold text-[#AAAAAA] uppercase tracking-wider">
                       Sélectionnez l'émission de destination
                     </h4>
                     <select
                       value={existingPodcastId}
                       onChange={(e) => setExistingPodcastId(e.target.value)}
-                      className="w-full bg-[#181818] border border-[#333] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
+                      className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#333] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
                     >
                       {existingPodcasts.map((p: any) => (
                         <option key={p.id} value={p.id}>
@@ -880,8 +880,8 @@ export default function StudioImportYoutube() {
 
           {/* Étape 3 : Réglages détaillés et sélection des vidéos */}
           {step === 3 && (
-            <div className="bg-[#111111] border border-[#222222] rounded-2xl p-6 space-y-6">
-              <div className="flex items-center justify-between border-b border-[#222222] pb-4">
+            <div className="bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-6 space-y-6">
+              <div className="flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#222222] pb-4">
                 <div>
                   <h3 className="text-base font-bold text-white flex items-center gap-2">
                     <Sliders className="w-4 h-4 text-[#FFBF00]" />
@@ -894,7 +894,7 @@ export default function StudioImportYoutube() {
                 <Button
                   variant="outline"
                   onClick={() => setStep(2)}
-                  className="bg-[#181818] border-[#333] text-white hover:bg-[#222] text-xs"
+                  className="bg-[#F3F4F6] dark:bg-[#181818] border-[#333] text-white hover:bg-[#222] text-xs"
                 >
                   <ChevronLeft className="w-3.5 h-3.5 mr-1" />
                   Retour
@@ -903,7 +903,7 @@ export default function StudioImportYoutube() {
 
               {/* Toggles de réglages */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <label className="flex items-start gap-3 p-4 rounded-xl bg-[#161616] border border-[#262626] cursor-pointer">
+                <label className="flex items-start gap-3 p-4 rounded-xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={autoSync}
@@ -918,7 +918,7 @@ export default function StudioImportYoutube() {
                   </div>
                 </label>
 
-                <label className="flex items-start gap-3 p-4 rounded-xl bg-[#161616] border border-[#262626] cursor-pointer">
+                <label className="flex items-start gap-3 p-4 rounded-xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={excludeShorts}
@@ -945,7 +945,7 @@ export default function StudioImportYoutube() {
                   </div>
                 </label>
 
-                <label className="flex items-start gap-3 p-4 rounded-xl bg-[#161616] border border-[#262626] cursor-pointer">
+                <label className="flex items-start gap-3 p-4 rounded-xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={autoPublish}
@@ -962,7 +962,7 @@ export default function StudioImportYoutube() {
               </div>
 
               {/* Sélection des vidéos initiales */}
-              <div className="space-y-3 pt-4 border-t border-[#222222]">
+              <div className="space-y-3 pt-4 border-t border-[#E5E7EB] dark:border-[#222222]">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-white">Vidéos à importer</span>
@@ -1050,7 +1050,7 @@ export default function StudioImportYoutube() {
               </div>
 
               {/* Bouton de confirmation final */}
-              <div className="pt-4 border-t border-[#222222] flex items-center justify-between">
+              <div className="pt-4 border-t border-[#E5E7EB] dark:border-[#222222] flex items-center justify-between">
                 <span className="text-xs text-[#888]">
                   Destination :{" "}
                   <strong className="text-white">
@@ -1086,8 +1086,8 @@ export default function StudioImportYoutube() {
           }}
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
         >
-          <div className="bg-[#111113] border border-[#27272A] rounded-2xl w-full max-w-md overflow-hidden">
-            <div className="p-5 border-b border-[#1C1C20] flex items-center justify-between">
+          <div className="bg-white dark:bg-[#111113] border border-[#27272A] rounded-2xl w-full max-w-md overflow-hidden">
+            <div className="p-5 border-b border-[#E5E7EB] dark:border-[#1C1C20] flex items-center justify-between">
               <div className="flex items-center gap-2 text-white font-bold text-sm">
                 <Send className="w-4 h-4 text-[#FFBF00]" />
                 <span>Publier les brouillons YouTube</span>
@@ -1096,14 +1096,14 @@ export default function StudioImportYoutube() {
                 type="button"
                 disabled={Boolean(publishingPodcastId)}
                 onClick={() => setConfirmPublishChannel(null)}
-                className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-[#18181B] disabled:opacity-50"
+                className="p-1.5 rounded-lg text-[#6B7280] dark:text-[#A1A1AA] hover:text-white hover:bg-[#18181B] disabled:opacity-50"
                 aria-label="Fermer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-5 space-y-3 text-xs text-[#A1A1AA] leading-relaxed">
+            <div className="p-5 space-y-3 text-xs text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
               <p>
                 Vous êtes sur le point de publier{" "}
                 <strong className="text-white">
@@ -1120,12 +1120,12 @@ export default function StudioImportYoutube() {
               </p>
             </div>
 
-            <div className="p-4 border-t border-[#1C1C20] flex items-center justify-end gap-2 text-xs">
+            <div className="p-4 border-t border-[#E5E7EB] dark:border-[#1C1C20] flex items-center justify-end gap-2 text-xs">
               <button
                 type="button"
                 disabled={Boolean(publishingPodcastId)}
                 onClick={() => setConfirmPublishChannel(null)}
-                className="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold disabled:opacity-50"
+                className="px-3.5 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold disabled:opacity-50"
               >
                 Annuler
               </button>

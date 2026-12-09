@@ -130,7 +130,7 @@ export default function StudioSettingsPage() {
   return (
     <div className="space-y-8 w-full pb-16">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#1F1F23] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-6">
         <div className="flex flex-col gap-1.5">
           <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFBF00]">
             Configuration
@@ -138,7 +138,7 @@ export default function StudioSettingsPage() {
           <h1 className="text-2xl sm:text-3xl font-headline font-bold tracking-tight text-white">
             Paramètres Studio
           </h1>
-          <p className="text-sm text-[#A1A1AA]">
+          <p className="text-sm text-[#6B7280] dark:text-[#A1A1AA]">
             Configurez votre profil public, vos coordonnées de reversement et vos alertes Studio.
           </p>
         </div>
@@ -147,7 +147,7 @@ export default function StudioSettingsPage() {
           <Link
             href={`/creators/${creatorProfile.slug}`}
             target="_blank"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#27272A] bg-[#141417] hover:bg-[#18181B] text-[#A1A1AA] hover:text-white text-xs font-medium transition-colors self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#27272A] bg-white dark:bg-[#141417] hover:bg-[#18181B] text-[#6B7280] dark:text-[#A1A1AA] hover:text-white text-xs font-medium transition-colors self-start sm:self-auto"
           >
             <span>Voir mon profil public</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -190,8 +190,8 @@ export default function StudioSettingsPage() {
       {/* TAB 1: PROFIL PUBLIC & RÉSEAUX */}
       {activeTab === "profile" && (
         <form onSubmit={handleSaveProfile} className="space-y-6">
-          <div className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-6 sm:p-7 space-y-6">
-            <div className="border-b border-[#1F1F23] pb-4">
+          <div className="bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] rounded-2xl p-6 sm:p-7 space-y-6">
+            <div className="border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-4">
               <h2 className="text-base font-headline font-bold text-white flex items-center gap-2">
                 <Mic2 className="w-4 h-4 text-[#FFBF00]" />
                 <span>Identité publique de créateur</span>
@@ -271,8 +271,8 @@ export default function StudioSettingsPage() {
             </Field>
           </div>
 
-          <div className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-6 sm:p-7 space-y-6">
-            <div className="border-b border-[#1F1F23] pb-4">
+          <div className="bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] rounded-2xl p-6 sm:p-7 space-y-6">
+            <div className="border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-4">
               <h2 className="text-base font-headline font-bold text-white flex items-center gap-2">
                 <Share2 className="w-4 h-4 text-[#FFBF00]" />
                 <span>Réseaux sociaux & liens externes</span>
@@ -353,8 +353,8 @@ export default function StudioSettingsPage() {
 
       {/* TAB 2: MONÉTISATION & REVERSEMENTS */}
       {activeTab === "payouts" && (
-        <div className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-6 sm:p-7 space-y-6">
-          <div className="border-b border-[#1F1F23] pb-4">
+        <div className="bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] rounded-2xl p-6 sm:p-7 space-y-6">
+          <div className="border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-4">
             <h2 className="text-base font-headline font-bold text-white flex items-center gap-2">
               <DollarSign className="w-4 h-4 text-[#FFBF00]" />
               <span>Coordonnées de reversement Mobile Money</span>
@@ -418,12 +418,12 @@ export default function StudioSettingsPage() {
             </Field>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#09090B] border border-[#1F1F23] space-y-1.5 text-xs">
+          <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#1F1F23] space-y-1.5 text-xs">
             <span className="font-semibold text-white flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-[#FFBF00]" />
               <span>Règle de reversement et commissions</span>
             </span>
-            <p className="text-[#A1A1AA] leading-relaxed">
+            <p className="text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
               Les reversements sont traités le 5 de chaque mois civil dès 10 000 FCFA de ventes nettes cumulées. Les frais d&apos;opérateurs Mobile Money sont pris en charge.
             </p>
           </div>
@@ -449,8 +449,8 @@ export default function StudioSettingsPage() {
 
       {/* TAB 3: NOTIFICATIONS STUDIO */}
       {activeTab === "notifications" && (
-        <div className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-6 sm:p-7 space-y-6">
-          <div className="border-b border-[#1F1F23] pb-4">
+        <div className="bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] rounded-2xl p-6 sm:p-7 space-y-6">
+          <div className="border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-4">
             <h2 className="text-base font-headline font-bold text-white flex items-center gap-2">
               <Bell className="w-4 h-4 text-[#FFBF00]" />
               <span>Préférences d&apos;alertes & notifications</span>
@@ -461,7 +461,7 @@ export default function StudioSettingsPage() {
           </div>
 
           <div className="space-y-3">
-            <label className="flex items-start gap-3.5 p-4 rounded-xl bg-[#09090B] border border-[#1F1F23] hover:border-[#2E2E34] transition-colors cursor-pointer">
+            <label className="flex items-start gap-3.5 p-4 rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#1F1F23] hover:border-[#2E2E34] transition-colors cursor-pointer">
               <input
                 type="checkbox"
                 defaultChecked
@@ -477,7 +477,7 @@ export default function StudioSettingsPage() {
               </div>
             </label>
 
-            <label className="flex items-start gap-3.5 p-4 rounded-xl bg-[#09090B] border border-[#1F1F23] hover:border-[#2E2E34] transition-colors cursor-pointer">
+            <label className="flex items-start gap-3.5 p-4 rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#1F1F23] hover:border-[#2E2E34] transition-colors cursor-pointer">
               <input
                 type="checkbox"
                 defaultChecked
@@ -493,7 +493,7 @@ export default function StudioSettingsPage() {
               </div>
             </label>
 
-            <label className="flex items-start gap-3.5 p-4 rounded-xl bg-[#09090B] border border-[#1F1F23] hover:border-[#2E2E34] transition-colors cursor-pointer">
+            <label className="flex items-start gap-3.5 p-4 rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#1F1F23] hover:border-[#2E2E34] transition-colors cursor-pointer">
               <input
                 type="checkbox"
                 defaultChecked

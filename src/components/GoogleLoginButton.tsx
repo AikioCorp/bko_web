@@ -86,7 +86,7 @@ export const GoogleLoginButton: React.FC<GoogleLoginButtonProps> = ({
           type="button"
           disabled={isLoading}
           aria-label={label}
-          className="h-[46px] w-full rounded-xl bg-[#161616] group-hover:bg-[#1F1F1F] disabled:opacity-60 border border-[#262626] group-hover:border-[#3A3A3A] text-white font-semibold text-xs sm:text-sm transition-all duration-150 group-active:scale-[0.97] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBF00] flex items-center justify-center gap-2.5 px-4 cursor-pointer"
+          className="h-[46px] w-full rounded-xl bg-white dark:bg-[#161616] group-hover:bg-[#1F1F1F] disabled:opacity-60 border border-[#E5E7EB] dark:border-[#262626] group-hover:border-[#3A3A3A] text-white font-semibold text-xs sm:text-sm transition-all duration-150 group-active:scale-[0.97] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBF00] flex items-center justify-center gap-2.5 px-4 cursor-pointer"
         >
           <svg
             aria-hidden="true"

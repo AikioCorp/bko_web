@@ -38,7 +38,7 @@ export default function PrivacyPage() {
     >
       <div className="space-y-12 text-[#D0D0D0] leading-relaxed text-sm sm:text-base">
         {/* Résumé exécutif en encadré solide */}
-        <section className="bg-[#141414] border border-[#262626] rounded-2xl p-6 sm:p-8 space-y-4">
+        <section className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 sm:p-8 space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#FFBF00] text-[#0B0B0B] flex items-center justify-center shrink-0 font-bold">
               <ShieldCheck className="w-5 h-5" />
@@ -54,7 +54,7 @@ export default function PrivacyPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-            <div className="bg-[#1A1A1A] p-4 rounded-xl border border-[#2D2D2D] space-y-1.5">
+            <div className="bg-[#F3F4F6] dark:bg-[#1A1A1A] p-4 rounded-xl border border-[#2D2D2D] space-y-1.5">
               <span className="text-xs font-bold text-[#FFBF00] uppercase tracking-wide">
                 1. Zéro Revente
               </span>
@@ -63,7 +63,7 @@ export default function PrivacyPage() {
               </p>
             </div>
 
-            <div className="bg-[#1A1A1A] p-4 rounded-xl border border-[#2D2D2D] space-y-1.5">
+            <div className="bg-[#F3F4F6] dark:bg-[#1A1A1A] p-4 rounded-xl border border-[#2D2D2D] space-y-1.5">
               <span className="text-xs font-bold text-[#FFBF00] uppercase tracking-wide">
                 2. Intégration YouTube Certifiée
               </span>
@@ -72,7 +72,7 @@ export default function PrivacyPage() {
               </p>
             </div>
 
-            <div className="bg-[#1A1A1A] p-4 rounded-xl border border-[#2D2D2D] space-y-1.5">
+            <div className="bg-[#F3F4F6] dark:bg-[#1A1A1A] p-4 rounded-xl border border-[#2D2D2D] space-y-1.5">
               <span className="text-xs font-bold text-[#FFBF00] uppercase tracking-wide">
                 3. Maîtrise & Droit à l'oubli
               </span>
@@ -81,7 +81,7 @@ export default function PrivacyPage() {
               </p>
             </div>
 
-            <div className="bg-[#1A1A1A] p-4 rounded-xl border border-[#2D2D2D] space-y-1.5">
+            <div className="bg-[#F3F4F6] dark:bg-[#1A1A1A] p-4 rounded-xl border border-[#2D2D2D] space-y-1.5">
               <span className="text-xs font-bold text-[#FFBF00] uppercase tracking-wide">
                 4. Régulation Malienne & APDP
               </span>
@@ -94,7 +94,7 @@ export default function PrivacyPage() {
 
         {/* 1. Responsable de Traitement */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">1.</span>
             <h2>Responsable du traitement des données</h2>
           </div>
@@ -102,12 +102,12 @@ export default function PrivacyPage() {
             La présente Politique de Confidentialité s’applique à l’ensemble des services numériques édités par{" "}
             <strong className="text-white">Aikio Corp. S.A.S</strong> sous la marque{" "}
             <strong className="text-white">Bamako Podcast</strong>, comprenant notamment le site web{" "}
-            <code className="text-[#FFBF00] bg-[#161616] px-1.5 py-0.5 rounded text-xs">
+            <code className="text-[#FFBF00] bg-white dark:bg-[#161616] px-1.5 py-0.5 rounded text-xs">
               https://www.bamakopodcast.studio
             </code>
             , le portail studio, ainsi que les applications mobiles pour Android et iOS.
           </p>
-          <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 text-xs sm:text-sm space-y-2">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 text-xs sm:text-sm space-y-2">
             <p className="text-white font-semibold">Identité de l&apos;éditeur :</p>
             <ul className="space-y-1 text-[#AAAAAA]">
               <li>
@@ -155,7 +155,7 @@ export default function PrivacyPage() {
 
         {/* 2. Données collectées */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">2.</span>
             <h2>Données personnelles que nous collectons</h2>
           </div>
@@ -164,7 +164,7 @@ export default function PrivacyPage() {
           </p>
 
           <div className="space-y-4">
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2">
               <h3 className="font-bold text-white text-sm sm:text-base flex items-center gap-2">
                 <UserCheck className="w-4 h-4 text-[#FFBF00]" />
                 A. Données de compte utilisateur (si inscription)
@@ -174,7 +174,7 @@ export default function PrivacyPage() {
               </p>
             </div>
 
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2">
               <h3 className="font-bold text-white text-sm sm:text-base flex items-center gap-2">
                 <Headphones className="w-4 h-4 text-[#FFBF00]" />
                 B. Données d'activité et d'écoute
@@ -184,7 +184,7 @@ export default function PrivacyPage() {
               </p>
             </div>
 
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2">
               <h3 className="font-bold text-white text-sm sm:text-base flex items-center gap-2">
                 <Smartphone className="w-4 h-4 text-[#FFBF00]" />
                 C. Notifications Push et données d'appareil (App mobile)
@@ -194,7 +194,7 @@ export default function PrivacyPage() {
               </p>
             </div>
 
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2">
               <h3 className="font-bold text-white text-sm sm:text-base flex items-center gap-2">
                 <Server className="w-4 h-4 text-[#FFBF00]" />
                 D. Données créateur & Studio
@@ -207,7 +207,7 @@ export default function PrivacyPage() {
         </section>
 
         {/* 3. CONFORMITÉ SPÉCIFIQUE YOUTUBE API SERVICES */}
-        <section className="space-y-4 border-2 border-[#FFBF00]/40 bg-[#121212] rounded-2xl p-6 sm:p-8">
+        <section className="space-y-4 border-2 border-[#FFBF00]/40 bg-white dark:bg-[#121212] rounded-2xl p-6 sm:p-8">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg bg-[#FF0000] text-white flex items-center justify-center shrink-0">
               <Youtube className="w-5 h-5 fill-current" />
@@ -227,7 +227,7 @@ export default function PrivacyPage() {
               Bamako Podcast utilise les <strong className="text-white">services d'API YouTube (YouTube API Services)</strong> pour permettre aux créateurs d'émissions de lier leur chaîne YouTube publique et de diffuser leurs épisodes vidéo au moyen du lecteur officiel YouTube intégré.
             </p>
 
-            <div className="bg-[#181818] border border-[#2A2A2A] rounded-xl p-4 space-y-2">
+            <div className="bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-4 space-y-2">
               <p className="font-bold text-white flex items-center gap-2">
                 <ExternalLink className="w-4 h-4 text-[#FFBF00]" />
                 Documents contractuels tiers obligatoires :
@@ -296,7 +296,7 @@ export default function PrivacyPage() {
 
         {/* 4. Finalités du traitement */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">4.</span>
             <h2>Finalités et bases légales des traitements</h2>
           </div>
@@ -304,7 +304,7 @@ export default function PrivacyPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
-                <tr className="border-b border-[#262626] text-white bg-[#141414]">
+                <tr className="border-b border-[#E5E7EB] dark:border-[#262626] text-white bg-white dark:bg-[#141414]">
                   <th className="py-3 px-4 font-bold">Finalité du traitement</th>
                   <th className="py-3 px-4 font-bold">Données concernées</th>
                   <th className="py-3 px-4 font-bold">Base légale (APDP & RGPD)</th>
@@ -360,7 +360,7 @@ export default function PrivacyPage() {
 
         {/* 5. Sécurité et Chiffrement */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">5.</span>
             <h2>Mesures techniques de sécurité et stockage</h2>
           </div>
@@ -368,7 +368,7 @@ export default function PrivacyPage() {
             Bamako Podcast applique les standards industriels les plus rigoureux pour assurer la confidentialité et l'intégrité de vos données :
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 pt-2">
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-4 space-y-1.5">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-4 space-y-1.5">
               <div className="flex items-center gap-2 text-white font-bold text-sm">
                 <Lock className="w-4 h-4 text-[#FFBF00]" />
                 Chiffrement TLS 1.3
@@ -378,7 +378,7 @@ export default function PrivacyPage() {
               </p>
             </div>
 
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-4 space-y-1.5">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-4 space-y-1.5">
               <div className="flex items-center gap-2 text-white font-bold text-sm">
                 <Key className="w-4 h-4 text-[#FFBF00]" />
                 Hachage Bcrypt
@@ -388,7 +388,7 @@ export default function PrivacyPage() {
               </p>
             </div>
 
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-4 space-y-1.5">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-4 space-y-1.5">
               <div className="flex items-center gap-2 text-white font-bold text-sm">
                 <Database className="w-4 h-4 text-[#FFBF00]" />
                 Protection SSRF & Rôles
@@ -402,7 +402,7 @@ export default function PrivacyPage() {
 
         {/* 6. Durée de conservation */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">6.</span>
             <h2>Durée de conservation des données</h2>
           </div>
@@ -427,7 +427,7 @@ export default function PrivacyPage() {
 
         {/* 7. Vos Droits et Modalités d'exercice */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">7.</span>
             <h2>Vos droits fondamentaux sur vos données</h2>
           </div>
@@ -436,21 +436,21 @@ export default function PrivacyPage() {
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2">
               <h3 className="font-bold text-white text-sm">Droit d'accès et de portabilité</h3>
               <p className="text-xs text-[#888888]">
                 Vous pouvez télécharger une copie intégrale de vos données personnelles au format JSON directement depuis votre espace personnel ou sur simple demande.
               </p>
             </div>
 
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2">
               <h3 className="font-bold text-white text-sm">Droit de rectification</h3>
               <p className="text-xs text-[#888888]">
                 Vous pouvez modifier votre nom, photo, pays ou préférences linguistiques à tout instant depuis les paramètres de votre compte.
               </p>
             </div>
 
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2">
               <h3 className="font-bold text-white text-sm">Droit à l'effacement (« Droit à l'oubli »)</h3>
               <p className="text-xs text-[#888888]">
                 Vous pouvez supprimer définitivement votre compte et toutes vos données associées à tout moment via notre page dédiée :{" "}
@@ -464,7 +464,7 @@ export default function PrivacyPage() {
               </p>
             </div>
 
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2">
               <h3 className="font-bold text-white text-sm">Droit d'opposition et de retrait du consentement</h3>
               <p className="text-xs text-[#888888]">
                 Vous pouvez révoquer votre consentement aux notifications push ou à la synchronisation à tout moment sans incidence sur la gratuité de l'écoute.
@@ -472,7 +472,7 @@ export default function PrivacyPage() {
             </div>
           </div>
 
-          <div className="bg-[#161616] border border-[#2A2A2A] rounded-xl p-5 mt-4 text-xs sm:text-sm">
+          <div className="bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-5 mt-4 text-xs sm:text-sm">
             <p className="font-bold text-white mb-1">Comment exercer vos droits ?</p>
             <p className="text-[#AAAAAA]">
               Contactez notre Délégué à la Protection des Données par email à :{" "}
@@ -490,14 +490,14 @@ export default function PrivacyPage() {
 
         {/* 8. Autorité de Contrôle (APDP) */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">8.</span>
             <h2>Autorité de régulation et réclamations</h2>
           </div>
           <p className="text-xs sm:text-sm text-[#AAAAAA]">
             Si vous estimez, après nous avoir contactés, que vos droits ne sont pas respectés, vous avez le droit d’introduire une réclamation auprès de l'autorité compétente en République du Mali :
           </p>
-          <div className="bg-[#141414] border border-[#262626] rounded-xl p-4 text-xs text-[#B8B8B8] space-y-1">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-4 text-xs text-[#6B7280] dark:text-[#B8B8B8] space-y-1">
             <p className="font-bold text-white">
               Autorité de Protection des Données à Caractère Personnel (APDP) du Mali
             </p>
@@ -518,7 +518,7 @@ export default function PrivacyPage() {
 
         {/* 9. Modifications de la politique */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">9.</span>
             <h2>Mises à jour de la présente politique</h2>
           </div>

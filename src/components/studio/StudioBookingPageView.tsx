@@ -196,13 +196,13 @@ function OfferDetailsAccordion({
 }: OfferDetailsAccordionProps) {
   const panelId = `accordion-panel-${id}`;
   return (
-    <div className="border-t border-[#1F1F23] pt-3">
+    <div className="border-t border-[#E5E7EB] dark:border-[#1F1F23] pt-3">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
         aria-controls={panelId}
-        className="w-full flex items-center justify-between gap-2 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white transition-colors cursor-pointer group"
+        className="w-full flex items-center justify-between gap-2 py-1.5 text-xs font-medium text-[#6B7280] dark:text-[#A1A1AA] hover:text-white transition-colors cursor-pointer group"
       >
         <span>{isOpen ? openLabel : closedLabel}</span>
         <ChevronDown
@@ -346,13 +346,13 @@ export function StudioBookingPageView() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-[#F4F4F5] selection:bg-[#FFBF00] selection:text-[#09090B]">
+    <div className="min-h-screen bg-[#F8F9FA] dark:bg-[#09090B] text-[#F4F4F5] selection:bg-[#FFBF00] selection:text-[#09090B]">
       {/* BANDEAU PANIER / BROUILLON SAUVEGARDÉ */}
       {savedDraft && !isModalOpen && (
         <div className="sticky top-[57px] z-30 border-b border-[#FFBF00]/30 bg-[#111113]/95 backdrop-blur-md">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0 flex-1">
-              <span className="w-8 h-8 rounded-xl bg-[#18181B] border border-[#FFBF00]/35 text-[#FFBF00] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#FFBF00]/35 text-[#FFBF00] flex items-center justify-center shrink-0">
                 <ShoppingBag className="w-4 h-4" />
               </span>
               <div className="min-w-0">
@@ -360,11 +360,11 @@ export function StudioBookingPageView() {
                   <p className="text-xs sm:text-sm font-semibold text-white leading-tight">
                     Réservation en cours sauvegardée
                   </p>
-                  <span className="px-2 py-0.5 rounded-md bg-[#18181B] border border-[#FFBF00]/30 text-[#FFBF00] text-[11px] font-mono font-semibold tabular-nums">
+                  <span className="px-2 py-0.5 rounded-md bg-[#F3F4F6] dark:bg-[#18181B] border border-[#FFBF00]/30 text-[#FFBF00] text-[11px] font-mono font-semibold tabular-nums">
                     {savedDraft.formattedTotal}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#A1A1AA] truncate mt-0.5">
+                <p className="text-[11px] text-[#6B7280] dark:text-[#A1A1AA] truncate mt-0.5">
                   {savedDraft.summaryTitle}
                   {savedDraft.summaryItems.length > 1
                     ? ` · ${savedDraft.summaryItems.length} éléments`
@@ -386,7 +386,7 @@ export function StudioBookingPageView() {
               <button
                 type="button"
                 onClick={handleClearSavedDraft}
-                className="px-3 py-2 rounded-xl bg-[#18181B] hover:bg-red-950/40 border border-[#27272A] hover:border-red-500/40 text-[#A1A1AA] hover:text-red-300 text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-red-950/40 border border-[#27272A] hover:border-red-500/40 text-[#6B7280] dark:text-[#A1A1AA] hover:text-red-300 text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                 title="Vider le panier en cours"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -398,11 +398,11 @@ export function StudioBookingPageView() {
       )}
 
       {/* HERO ÉDITORIAL ASYMÉTRIQUE (STYLE STUDIO PRO / CAL.COM) */}
-      <section className="border-b border-[#1F1F23] px-4 sm:px-6 md:px-10 pt-14 pb-16 sm:pt-20 sm:pb-20">
+      <section className="border-b border-[#E5E7EB] dark:border-[#1F1F23] px-4 sm:px-6 md:px-10 pt-14 pb-16 sm:pt-20 sm:pb-20">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
           {/* Colonne principale */}
           <div className="lg:col-span-7 space-y-7">
-            <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A1A1AA]">
+            <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B7280] dark:text-[#A1A1AA]">
               <span className="inline-flex items-center gap-2 text-[#FFBF00]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#FFBF00]" />
                 Réservation Studio
@@ -417,7 +417,7 @@ export function StudioBookingPageView() {
               <span className="text-[#FFBF00]">Enregistrez sans friction.</span>
             </h1>
 
-            <p className="text-sm sm:text-base text-[#A1A1AA] leading-relaxed max-w-xl">
+            <p className="text-sm sm:text-base text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed max-w-xl">
               Cabine acoustique, micros broadcast Shure SM7B, caméras 4K et ingénieur du son dédié. Choisissez votre formule à l&apos;heure, un pack mensuel ou une visite gratuite du studio.
             </p>
 
@@ -440,7 +440,7 @@ export function StudioBookingPageView() {
               <button
                 type="button"
                 onClick={openStudioVisit}
-                className="px-5 py-3.5 rounded-xl bg-[#111113] hover:bg-[#18181B] border border-[#27272A] hover:border-[#FFBF00]/45 text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer inline-flex items-center gap-2"
+                className="px-5 py-3.5 rounded-xl bg-white dark:bg-[#111113] hover:bg-[#18181B] border border-[#27272A] hover:border-[#FFBF00]/45 text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer inline-flex items-center gap-2"
               >
                 <Compass className="w-4 h-4 text-[#FFBF00]" />
                 <span>Visite gratuite (15–30 min)</span>
@@ -450,7 +450,7 @@ export function StudioBookingPageView() {
                 href="https://wa.me/22390759090?text=Bonjour%20Bamako%20Podcast,%20je%20souhaite%20r%C3%A9server%20un%20cr%C3%A9neau%20au%20studio"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-3.5 rounded-xl text-[#A1A1AA] hover:text-white font-medium text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5"
+                className="px-4 py-3.5 rounded-xl text-[#6B7280] dark:text-[#A1A1AA] hover:text-white font-medium text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5"
               >
                 <Phone className="w-4 h-4 text-[#FFBF00]" />
                 <span>+223 90 75 90 90</span>
@@ -460,9 +460,9 @@ export function StudioBookingPageView() {
 
           {/* Colonne droite : Fiche de régie tactile */}
           <div className="lg:col-span-5">
-            <div className="rounded-2xl bg-[#111113] border border-[#1F1F23] divide-y divide-[#1F1F23] overflow-hidden">
-              <div className="px-5 py-3.5 flex items-center justify-between bg-[#141417]">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A1A1AA]">
+            <div className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] divide-y divide-[#1F1F23] overflow-hidden">
+              <div className="px-5 py-3.5 flex items-center justify-between bg-white dark:bg-[#141417]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B7280] dark:text-[#A1A1AA]">
                   Fiche studio en direct
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-400">
@@ -477,7 +477,7 @@ export function StudioBookingPageView() {
                     À partir de
                   </span>
                   <span className="text-lg font-headline font-bold text-white font-mono tabular-nums">
-                    20 000 <span className="text-xs font-normal text-[#A1A1AA]">FCFA/h</span>
+                    20 000 <span className="text-xs font-normal text-[#6B7280] dark:text-[#A1A1AA]">FCFA/h</span>
                   </span>
                 </div>
                 <div className="space-y-1">
@@ -493,7 +493,7 @@ export function StudioBookingPageView() {
                 </div>
               </div>
 
-              <div className="px-5 py-4 space-y-2.5 text-xs text-[#D4D4D8]">
+              <div className="px-5 py-4 space-y-2.5 text-xs text-[#374151] dark:text-[#D4D4D8]">
                 <div className="flex items-start gap-2.5">
                   <MapPin className="w-3.5 h-3.5 text-[#FFBF00] shrink-0 mt-0.5" />
                   <span>Faladié Sema, Rue 826, Porte 272, Bamako, Mali</span>
@@ -533,7 +533,7 @@ export function StudioBookingPageView() {
       {/* SECTION 01 : FORMULES À L'HEURE & ESPACES */}
       <section
         id="formules"
-        className="px-4 sm:px-6 md:px-10 py-16 sm:py-20 border-b border-[#1F1F23] bg-[#0C0C0E]"
+        className="px-4 sm:px-6 md:px-10 py-16 sm:py-20 border-b border-[#E5E7EB] dark:border-[#1F1F23] bg-[#0C0C0E]"
       >
         <div className="max-w-6xl mx-auto space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -545,7 +545,7 @@ export function StudioBookingPageView() {
                 Choisissez votre formule
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-[#A1A1AA] max-w-md">
+            <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A1A1AA] max-w-md">
               Réservez directement ou dépliez une formule pour consulter les tarifs par salle et le matériel inclus.
             </p>
           </div>
@@ -595,7 +595,7 @@ export function StudioBookingPageView() {
                         <span className="text-xl sm:text-2xl font-headline font-bold text-[#FFBF00] font-mono tabular-nums">
                           {pkg.price}
                         </span>
-                        <span className="text-xs font-medium text-[#A1A1AA]">
+                        <span className="text-xs font-medium text-[#6B7280] dark:text-[#A1A1AA]">
                           {pkg.unit}
                         </span>
                       </div>
@@ -605,7 +605,7 @@ export function StudioBookingPageView() {
                       <h3 className="text-lg sm:text-xl font-headline font-bold text-white leading-snug">
                         {pkg.name}
                       </h3>
-                      <p className="text-xs sm:text-[13px] text-[#A1A1AA] truncate">
+                      <p className="text-xs sm:text-[13px] text-[#6B7280] dark:text-[#A1A1AA] truncate">
                         {pkg.description}
                       </p>
                     </div>
@@ -633,7 +633,7 @@ export function StudioBookingPageView() {
                     isOpen={isOpen}
                     onToggle={() => toggleDetails(detailKey)}
                   >
-                    <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                    <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
                       {pkg.description}
                     </p>
 
@@ -642,7 +642,7 @@ export function StudioBookingPageView() {
                         <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717A] block">
                           Tarifs par espace
                         </span>
-                        <div className="divide-y divide-[#1F1F23] rounded-xl border border-[#1F1F23] bg-[#09090B] overflow-hidden">
+                        <div className="divide-y divide-[#1F1F23] rounded-xl border border-[#E5E7EB] dark:border-[#1F1F23] bg-[#F8F9FA] dark:bg-[#09090B] overflow-hidden">
                           {spaceRates.map((space, sIdx) => {
                             const [basePrice, rawTeaserPrice] = space.price
                               .split(/\s*\|\s*/)
@@ -669,11 +669,11 @@ export function StudioBookingPageView() {
                                   className="px-4 py-3 flex items-center justify-between gap-3 opacity-50 cursor-not-allowed select-none"
                                 >
                                   <div className="flex items-center gap-3 min-w-0">
-                                    <span className="w-8 h-8 rounded-lg bg-[#141417] border border-[#1F1F23] flex items-center justify-center shrink-0 grayscale">
+                                    <span className="w-8 h-8 rounded-lg bg-white dark:bg-[#141417] border border-[#E5E7EB] dark:border-[#1F1F23] flex items-center justify-center shrink-0 grayscale">
                                       {getSpaceIcon(space.label)}
                                     </span>
                                     <div className="min-w-0">
-                                      <p className="text-xs font-semibold text-[#A1A1AA] truncate">
+                                      <p className="text-xs font-semibold text-[#6B7280] dark:text-[#A1A1AA] truncate">
                                         {space.label}
                                       </p>
                                       <p className="text-[11px] text-[#71717A]">
@@ -703,7 +703,7 @@ export function StudioBookingPageView() {
                                 className="w-full px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#141417] transition-colors text-left cursor-pointer group"
                               >
                                 <div className="flex items-center gap-3 min-w-0">
-                                  <span className="w-8 h-8 rounded-lg bg-[#141417] group-hover:bg-[#FFBF00]/15 border border-[#1F1F23] group-hover:border-[#FFBF00]/30 flex items-center justify-center shrink-0 transition-colors">
+                                  <span className="w-8 h-8 rounded-lg bg-white dark:bg-[#141417] group-hover:bg-[#FFBF00]/15 border border-[#E5E7EB] dark:border-[#1F1F23] group-hover:border-[#FFBF00]/30 flex items-center justify-center shrink-0 transition-colors">
                                     {getSpaceIcon(space.label)}
                                   </span>
                                   <div className="min-w-0">
@@ -740,7 +740,7 @@ export function StudioBookingPageView() {
                         <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717A] block">
                           Inclus dans la session
                         </span>
-                        <ul className="space-y-2 text-xs text-[#D4D4D8]">
+                        <ul className="space-y-2 text-xs text-[#374151] dark:text-[#D4D4D8]">
                           {inclusions.map((inc, iIdx) => (
                             <li key={iIdx} className="flex items-start gap-2.5 leading-relaxed">
                               <Check className="w-3.5 h-3.5 text-[#FFBF00] shrink-0 mt-0.5" />
@@ -756,7 +756,7 @@ export function StudioBookingPageView() {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#111113] border border-[#1F1F23] px-4 py-3 text-xs text-[#A1A1AA]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] px-4 py-3 text-xs text-[#6B7280] dark:text-[#A1A1AA]">
             <div className="flex items-center gap-2.5">
               <Clock className="w-4 h-4 text-[#FFBF00] shrink-0" />
               <span>
@@ -772,7 +772,7 @@ export function StudioBookingPageView() {
       </section>
 
       {/* SECTION 02 : PACKS PODCAST (STUDIO PRINCIPAL) */}
-      <section id="packs" className="px-4 sm:px-6 md:px-10 py-16 sm:py-20 border-b border-[#1F1F23]">
+      <section id="packs" className="px-4 sm:px-6 md:px-10 py-16 sm:py-20 border-b border-[#E5E7EB] dark:border-[#1F1F23]">
         <div className="max-w-6xl mx-auto space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2">
@@ -783,7 +783,7 @@ export function StudioBookingPageView() {
                 Forfaits récurrents au Studio Principal
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-[#A1A1AA] max-w-md leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A1A1AA] max-w-md leading-relaxed">
               Planifiez plusieurs séances dès la commande. Modifiables gratuitement jusqu&apos;à 72h ouvrées avant chaque tournage.
             </p>
           </div>
@@ -813,7 +813,7 @@ export function StudioBookingPageView() {
                   {/* Résumé compact */}
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="w-9 h-9 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] flex items-center justify-center shrink-0">
                         {getPackIcon(pack.iconName, pack.name)}
                       </div>
                       <span
@@ -842,13 +842,13 @@ export function StudioBookingPageView() {
                           {pack.price}
                         </span>
                         {pack.unit && (
-                          <span className="text-[11px] font-medium text-[#A1A1AA]">
+                          <span className="text-[11px] font-medium text-[#6B7280] dark:text-[#A1A1AA]">
                             {pack.unit}
                           </span>
                         )}
                       </div>
 
-                      <p className="text-xs text-[#A1A1AA] truncate">
+                      <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA] truncate">
                         {pack.description}
                       </p>
                     </div>
@@ -874,8 +874,8 @@ export function StudioBookingPageView() {
                     isOpen={isOpen}
                     onToggle={() => toggleDetails(detailKey)}
                   >
-                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-medium text-[#A1A1AA]">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#09090B] border border-[#1F1F23]">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-medium text-[#6B7280] dark:text-[#A1A1AA]">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#1F1F23]">
                         {isStudioOnly ? (
                           <Building2 className="w-3 h-3 text-[#FFBF00]" />
                         ) : (
@@ -886,14 +886,14 @@ export function StudioBookingPageView() {
                         </span>
                       </span>
                       {!meta.isQuote && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#09090B] border border-[#1F1F23]">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#1F1F23]">
                           <Clock className="w-3 h-3 text-[#71717A]" />
                           <span>{meta.validityLabel}</span>
                         </span>
                       )}
                     </div>
 
-                    <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                    <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
                       {pack.description}
                     </p>
 
@@ -902,7 +902,7 @@ export function StudioBookingPageView() {
                         {pack.features.map((feat, fIdx) => (
                           <li
                             key={fIdx}
-                            className="flex items-start gap-2 text-[11px] text-[#D4D4D8] leading-snug"
+                            className="flex items-start gap-2 text-[11px] text-[#374151] dark:text-[#D4D4D8] leading-snug"
                           >
                             <Check className="w-3.5 h-3.5 text-[#FFBF00] shrink-0 mt-0.5" />
                             <span className="break-words">{feat}</span>
@@ -925,13 +925,13 @@ export function StudioBookingPageView() {
           </div>
 
           {/* Conditions des packs — accordéon discret fermé par défaut */}
-          <div className="rounded-xl bg-[#111113] border border-[#1F1F23] px-4 py-3">
+          <div className="rounded-xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] px-4 py-3">
             <button
               type="button"
               onClick={() => setShowPackConditions((prev) => !prev)}
               aria-expanded={showPackConditions}
               aria-controls="accordion-panel-pack-conditions"
-              className="w-full flex items-center justify-between gap-2 text-xs font-semibold text-[#D4D4D8] hover:text-white transition-colors cursor-pointer group"
+              className="w-full flex items-center justify-between gap-2 text-xs font-semibold text-[#374151] dark:text-[#D4D4D8] hover:text-white transition-colors cursor-pointer group"
             >
               <span>
                 {showPackConditions
@@ -957,7 +957,7 @@ export function StudioBookingPageView() {
             >
               <div className="overflow-hidden">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4">
-                  <div className="rounded-xl bg-[#09090B] border border-[#1F1F23] p-4 space-y-1.5">
+                  <div className="rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#1F1F23] p-4 space-y-1.5">
                     <div className="flex items-center gap-2 text-xs font-semibold text-white">
                       <Building2 className="w-3.5 h-3.5 text-[#FFBF00]" />
                       <span>Studio Principal uniquement</span>
@@ -967,7 +967,7 @@ export function StudioBookingPageView() {
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-[#09090B] border border-[#1F1F23] p-4 space-y-1.5">
+                  <div className="rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#1F1F23] p-4 space-y-1.5">
                     <div className="flex items-center gap-2 text-xs font-semibold text-white">
                       <CalendarClock className="w-3.5 h-3.5 text-emerald-400" />
                       <span>Modif gratuite 72h ouvrées</span>
@@ -977,7 +977,7 @@ export function StudioBookingPageView() {
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-[#09090B] border border-[#1F1F23] p-4 space-y-1.5">
+                  <div className="rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#1F1F23] p-4 space-y-1.5">
                     <div className="flex items-center gap-2 text-xs font-semibold text-white">
                       <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
                       <span>Annulation &lt; 48h ouvrées</span>
@@ -987,7 +987,7 @@ export function StudioBookingPageView() {
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-[#09090B] border border-[#1F1F23] p-4 space-y-1.5">
+                  <div className="rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#1F1F23] p-4 space-y-1.5">
                     <div className="flex items-center gap-2 text-xs font-semibold text-white">
                       <CreditCard className="w-3.5 h-3.5 text-[#FFBF00]" />
                       <span>Paiement d&apos;avance</span>
@@ -1006,7 +1006,7 @@ export function StudioBookingPageView() {
       {/* SECTION 03 : OPTIONS À LA CARTE */}
       <section
         id="options"
-        className="px-4 sm:px-6 md:px-10 py-16 sm:py-20 bg-[#0C0C0E] border-b border-[#1F1F23]"
+        className="px-4 sm:px-6 md:px-10 py-16 sm:py-20 bg-[#0C0C0E] border-b border-[#E5E7EB] dark:border-[#1F1F23]"
       >
         <div className="max-w-6xl mx-auto space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -1018,7 +1018,7 @@ export function StudioBookingPageView() {
                 Habillage &amp; extraits verticaux
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-[#A1A1AA] max-w-md">
+            <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A1A1AA] max-w-md">
               Ajoutez un générique animé sur mesure ou des extraits 9:16 sous-titrés pour prolonger la portée de chaque épisode.
             </p>
           </div>
@@ -1037,12 +1037,12 @@ export function StudioBookingPageView() {
               return (
                 <div
                   key={service.id}
-                  className="rounded-2xl bg-[#111113] border border-[#1F1F23] hover:border-[#2E2E34] p-6 transition-colors flex flex-col gap-4"
+                  className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] hover:border-[#2E2E34] p-6 transition-colors flex flex-col gap-4"
                 >
                   {/* Résumé compact */}
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] flex items-center justify-center shrink-0">
                         {getServiceIcon(service.iconName)}
                       </div>
                       <div className="text-right">
@@ -1061,7 +1061,7 @@ export function StudioBookingPageView() {
                       <h3 className="text-base font-headline font-bold text-white">
                         {service.name}
                       </h3>
-                      <p className="text-xs text-[#A1A1AA] truncate">
+                      <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA] truncate">
                         {service.description}
                       </p>
                     </div>
@@ -1073,7 +1073,7 @@ export function StudioBookingPageView() {
                     onClick={() =>
                       openBooking(`${service.name} (${service.price} ${service.unit || ""})`)
                     }
-                    className="w-full py-2.5 rounded-xl bg-[#18181B] hover:bg-[#FFBF00] border border-[#27272A] hover:border-[#FFBF00] text-white hover:text-[#09090B] text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#FFBF00] border border-[#27272A] hover:border-[#FFBF00] text-white hover:text-[#09090B] text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <span>Réserver</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -1085,7 +1085,7 @@ export function StudioBookingPageView() {
                     isOpen={isOpen}
                     onToggle={() => toggleDetails(detailKey)}
                   >
-                    <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                    <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
                       {service.description}
                     </p>
                     {Array.isArray(service.features) && service.features.length > 0 && (
@@ -1093,7 +1093,7 @@ export function StudioBookingPageView() {
                         {service.features.map((feat: string, idx: number) => (
                           <li
                             key={idx}
-                            className="flex items-start gap-2 text-xs text-[#D4D4D8]"
+                            className="flex items-start gap-2 text-xs text-[#374151] dark:text-[#D4D4D8]"
                           >
                             <Check className="w-3.5 h-3.5 text-[#FFBF00] shrink-0 mt-0.5" />
                             <span>{feat}</span>

@@ -59,7 +59,7 @@ export default function DevicesPage() {
       <div className="flex justify-between items-center border-b border-[#1E2638] pb-6">
         <div>
           <h1 className="text-2xl font-black text-white">Appareils Connectés</h1>
-          <p className="text-xs text-gray-400">Gérez vos sessions et révoquez l'accès à tout appareil suspect</p>
+          <p className="text-xs text-[#6B7280] dark:text-gray-400">Gérez vos sessions et révoquez l'accès à tout appareil suspect</p>
         </div>
 
         <button
@@ -84,7 +84,7 @@ export default function DevicesPage() {
               </div>
               <div>
                 <h4 className="font-bold text-white text-sm">{device.deviceName || device.deviceType}</h4>
-                <p className="text-xs text-gray-400">Dernière activité : {new Date(device.lastActiveAt).toLocaleString("fr-FR")}</p>
+                <p className="text-xs text-[#6B7280] dark:text-gray-400">Dernière activité : {new Date(device.lastActiveAt).toLocaleString("fr-FR")}</p>
               </div>
             </div>
 

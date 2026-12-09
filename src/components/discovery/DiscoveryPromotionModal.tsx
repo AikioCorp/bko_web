@@ -99,13 +99,13 @@ export function DiscoveryPromotionModal({
         className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
       >
       <div
-        className="relative w-full max-w-md bg-[#141414] border border-[#262626] rounded-3xl overflow-hidden shadow-2xl text-white animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-md bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-3xl overflow-hidden shadow-2xl text-white animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Bouton de fermeture discret */}
         <button
           onClick={handleDismiss}
-          className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-[#1F1F1F] hover:bg-[#2A2A2A] border border-[#333333] flex items-center justify-center text-[#888888] hover:text-white transition-colors cursor-pointer"
+          className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-[#F3F4F6] dark:bg-[#1F1F1F] hover:bg-[#2A2A2A] border border-[#E5E7EB] dark:border-[#333333] flex items-center justify-center text-[#888888] hover:text-white transition-colors cursor-pointer"
           aria-label="Fermer la mise en avant"
         >
           <X className="w-4 h-4" />
@@ -113,20 +113,20 @@ export function DiscoveryPromotionModal({
 
         {/* Visuel d'illustration */}
         {config.coverUrl ? (
-          <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0B0B0B] border-b border-[#242424]">
+          <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#F8F9FA] dark:bg-[#0B0B0B] border-b border-[#E5E7EB] dark:border-[#242424]">
             <img
               src={config.coverUrl}
               alt={config.title}
               className="w-full h-full object-cover"
             />
-            <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#0B0B0B]/80 backdrop-blur-md border border-[#242424] text-[10px] font-black uppercase tracking-wider text-[#FFBF00] flex items-center gap-1.5">
+            <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#0B0B0B]/80 backdrop-blur-md border border-[#E5E7EB] dark:border-[#242424] text-[10px] font-black uppercase tracking-wider text-[#FFBF00] flex items-center gap-1.5">
               <Sparkles className="w-3 h-3 text-[#FFBF00]" />
               À découvrir
             </div>
           </div>
         ) : (
           <div className="pt-6 px-6 flex items-center gap-2">
-            <span className="px-2.5 py-1 rounded-full bg-[#1E1E1E] border border-[#2E2E2E] text-[10px] font-black uppercase tracking-wider text-[#FFBF00] flex items-center gap-1.5">
+            <span className="px-2.5 py-1 rounded-full bg-[#F3F4F6] dark:bg-[#1E1E1E] border border-[#E5E7EB] dark:border-[#2E2E2E] text-[10px] font-black uppercase tracking-wider text-[#FFBF00] flex items-center gap-1.5">
               <Sparkles className="w-3 h-3 text-[#FFBF00]" />
               Sélection spéciale
             </span>
@@ -146,7 +146,7 @@ export function DiscoveryPromotionModal({
           <div className="flex items-center gap-3">
             <button
               onClick={handleDismiss}
-              className="flex-1 py-3 px-4 rounded-full bg-[#1A1A1A] hover:bg-[#242424] text-xs font-bold text-[#888888] hover:text-white transition-colors cursor-pointer text-center"
+              className="flex-1 py-3 px-4 rounded-full bg-[#F3F4F6] dark:bg-[#1A1A1A] hover:bg-[#242424] text-xs font-bold text-[#888888] hover:text-white transition-colors cursor-pointer text-center"
             >
               Plus tard
             </button>

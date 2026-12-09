@@ -25,32 +25,32 @@ import { ClientPortal } from "@/components/ui/ClientPortal";
 const ROLE_INFO_MAP: Record<string, { label: string; badgeBg: string; badgeText: string; icon: any }> = {
   SUPER_ADMIN: {
     label: "Super Admin",
-    badgeBg: "bg-[#2E2405] border border-[#FFBF00]/40",
-    badgeText: "text-[#FFBF00]",
+    badgeBg: "bg-[#FFF7DC] dark:bg-[#2E2405] border border-[#FFBF00]/50 dark:border-[#FFBF00]/40",
+    badgeText: "text-[#9E6500] dark:text-[#FFBF00]",
     icon: Crown,
   },
   ADMIN: {
     label: "Admin",
-    badgeBg: "bg-[#0F223D] border border-[#3B82F6]/40",
-    badgeText: "text-[#60A5FA]",
+    badgeBg: "bg-blue-50 dark:bg-[#0F223D] border border-blue-200 dark:border-[#3B82F6]/40",
+    badgeText: "text-blue-700 dark:text-[#60A5FA]",
     icon: Shield,
   },
   EDITOR: {
     label: "Éditeur",
-    badgeBg: "bg-[#0E2C2C] border border-[#14B8A6]/40",
-    badgeText: "text-[#2DD4BF]",
+    badgeBg: "bg-teal-50 dark:bg-[#0E2C2C] border border-teal-200 dark:border-[#14B8A6]/40",
+    badgeText: "text-teal-700 dark:text-[#2DD4BF]",
     icon: Sparkles,
   },
   CREATOR: {
     label: "Créateur",
-    badgeBg: "bg-[#27153E] border border-[#A855F7]/40",
-    badgeText: "text-[#C084FC]",
+    badgeBg: "bg-purple-50 dark:bg-[#27153E] border border-purple-200 dark:border-[#A855F7]/40",
+    badgeText: "text-purple-700 dark:text-[#C084FC]",
     icon: Radio,
   },
   USER: {
     label: "Auditeur",
-    badgeBg: "bg-[#1E1E1E] border border-[#333333]",
-    badgeText: "text-[#AAAAAA]",
+    badgeBg: "bg-[#F3F4F6] dark:bg-[#1E1E1E] border border-[#E5E7EB] dark:border-[#333333]",
+    badgeText: "text-[#4B5563] dark:text-[#AAAAAA]",
     icon: Users,
   },
 };
@@ -180,21 +180,21 @@ export function AdminEditUserModal({
         }}
         className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
       >
-      <div className="relative w-full max-w-lg bg-[#141414] border border-[#262626] rounded-2xl shadow-2xl text-white overflow-hidden max-h-[92vh] flex flex-col">
+      <div className="relative w-full max-w-lg bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl text-[#0B0B0B] dark:text-white overflow-hidden max-h-[92vh] flex flex-col">
         {/* Header Modal */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-[#222222] bg-[#111111] shrink-0">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-[#E5E7EB] dark:border-[#222222] bg-[#F8F9FA] dark:bg-[#111111] shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#221A05] border border-[#FFBF00]/40 flex items-center justify-center text-[#FFBF00]">
+            <div className="w-10 h-10 rounded-xl bg-[#FFF7DC] dark:bg-[#221A05] border border-[#FFBF00]/50 dark:border-[#FFBF00]/40 flex items-center justify-center text-[#9E6500] dark:text-[#FFBF00]">
               <User className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">Modifier l&apos;utilisateur</h2>
-              <p className="text-xs text-[#888888] font-mono">ID: {user.id}</p>
+              <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">Modifier l&apos;utilisateur</h2>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] font-mono">ID: {user.id}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-[#777777] hover:text-white rounded-lg hover:bg-[#1F1F1F] transition-colors"
+            className="p-2 text-[#6B7280] dark:text-[#777777] hover:text-[#0B0B0B] dark:hover:text-white rounded-lg hover:bg-[#E5E7EB] dark:hover:bg-[#1F1F1F] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -202,7 +202,7 @@ export function AdminEditUserModal({
 
         {/* Message d'erreur */}
         {errorMessage && (
-          <div className="mx-6 mt-4 p-3.5 rounded-xl bg-[#251012] border border-red-900/50 flex items-start gap-2.5 text-xs text-red-300 shrink-0">
+          <div className="mx-6 mt-4 p-3.5 rounded-xl bg-red-50 dark:bg-[#251012] border border-red-200 dark:border-red-900/50 flex items-start gap-2.5 text-xs text-red-700 dark:text-red-300 shrink-0">
             <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0 mt-0.5" />
             <span>{errorMessage}</span>
           </div>
@@ -212,36 +212,36 @@ export function AdminEditUserModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
           {/* Nom complet */}
           <div>
-            <label className="block text-xs font-semibold text-[#AAAAAA] uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-[#4B5563] dark:text-[#AAAAAA] uppercase tracking-wider mb-1.5">
               Nom complet *
             </label>
             <div className="relative">
-              <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#666666]" />
+              <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] dark:text-[#666666]" />
               <input
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="ex. Mamadou Diarra"
                 required
-                className="w-full bg-[#0D0D0D] border border-[#242424] rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-[#555555] outline-none focus:border-[#FFBF00] transition-colors"
+                className="w-full bg-[#F8F9FA] dark:bg-[#0D0D0D] border border-[#E5E7EB] dark:border-[#242424] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#0B0B0B] dark:text-white placeholder:text-[#9CA3AF] dark:placeholder:text-[#555555] outline-none focus:border-[#FFBF00] transition-colors"
               />
             </div>
           </div>
 
           {/* Email */}
           <div>
-            <label className="block text-xs font-semibold text-[#AAAAAA] uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-[#4B5563] dark:text-[#AAAAAA] uppercase tracking-wider mb-1.5">
               Adresse email *
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#666666]" />
+              <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] dark:text-[#666666]" />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="adresse@domaine.com"
                 required
-                className="w-full bg-[#0D0D0D] border border-[#242424] rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-[#555555] outline-none focus:border-[#FFBF00] transition-colors"
+                className="w-full bg-[#F8F9FA] dark:bg-[#0D0D0D] border border-[#E5E7EB] dark:border-[#242424] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#0B0B0B] dark:text-white placeholder:text-[#9CA3AF] dark:placeholder:text-[#555555] outline-none focus:border-[#FFBF00] transition-colors"
               />
             </div>
           </div>
@@ -249,46 +249,46 @@ export function AdminEditUserModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Username */}
             <div>
-              <label className="block text-xs font-semibold text-[#AAAAAA] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-[#4B5563] dark:text-[#AAAAAA] uppercase tracking-wider mb-1.5">
                 Nom d&apos;utilisateur
               </label>
               <div className="relative">
-                <AtSign className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#666666]" />
+                <AtSign className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] dark:text-[#666666]" />
                 <input
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="nom_utilisateur"
-                  className="w-full bg-[#0D0D0D] border border-[#242424] rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-[#555555] outline-none focus:border-[#FFBF00] transition-colors"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0D0D0D] border border-[#E5E7EB] dark:border-[#242424] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#0B0B0B] dark:text-white placeholder:text-[#9CA3AF] dark:placeholder:text-[#555555] outline-none focus:border-[#FFBF00] transition-colors"
                 />
               </div>
             </div>
 
             {/* Téléphone */}
             <div>
-              <label className="block text-xs font-semibold text-[#AAAAAA] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-[#4B5563] dark:text-[#AAAAAA] uppercase tracking-wider mb-1.5">
                 Téléphone
               </label>
               <div className="relative">
-                <Phone className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#666666]" />
+                <Phone className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] dark:text-[#666666]" />
                 <input
                   type="tel"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
                   placeholder="+223 ..."
-                  className="w-full bg-[#0D0D0D] border border-[#242424] rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-[#555555] outline-none focus:border-[#FFBF00] transition-colors"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0D0D0D] border border-[#E5E7EB] dark:border-[#242424] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#0B0B0B] dark:text-white placeholder:text-[#9CA3AF] dark:placeholder:text-[#555555] outline-none focus:border-[#FFBF00] transition-colors"
                 />
               </div>
             </div>
           </div>
 
           {/* Toggle Compte Vérifié */}
-          <div className="p-3.5 rounded-xl bg-[#171717] border border-[#242424] flex items-center justify-between">
+          <div className="p-3.5 rounded-xl bg-[#F8F9FA] dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#242424] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <ShieldCheck className="w-5 h-5 text-blue-400 shrink-0" />
+              <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
               <div>
-                <div className="text-xs font-bold text-white">Statut du compte vérifié</div>
-                <div className="text-[11px] text-[#888888]">
+                <div className="text-xs font-bold text-[#0B0B0B] dark:text-white">Statut du compte vérifié</div>
+                <div className="text-[11px] text-[#6B7280] dark:text-[#888888]">
                   Valide l&apos;adresse email et active les privilèges auditeur complets.
                 </div>
               </div>
@@ -298,7 +298,7 @@ export function AdminEditUserModal({
               type="button"
               onClick={() => setIsVerified(!isVerified)}
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                isVerified ? "bg-[#1DB954]" : "bg-[#2E2E2E]"
+                isVerified ? "bg-[#1DB954]" : "bg-[#D1D5DB] dark:bg-[#2E2E2E]"
               }`}
             >
               <span
@@ -313,11 +313,11 @@ export function AdminEditUserModal({
           {assignableRoles && assignableRoles.length > 0 && (
             <div className="space-y-2 pt-1">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-[#AAAAAA] uppercase tracking-wider flex items-center gap-1.5">
-                  <Shield className="w-3.5 h-3.5 text-[#FFBF00]" />
+                <label className="text-xs font-semibold text-[#4B5563] dark:text-[#AAAAAA] uppercase tracking-wider flex items-center gap-1.5">
+                  <Shield className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
                   Rôles RBAC attribués
                 </label>
-                <span className="text-[11px] text-[#777777]">
+                <span className="text-[11px] text-[#6B7280] dark:text-[#777777]">
                   {selectedRoles.length} sélectionné(s)
                 </span>
               </div>
@@ -327,8 +327,8 @@ export function AdminEditUserModal({
                   const isSelected = selectedRoles.includes(role.name);
                   const meta = ROLE_INFO_MAP[role.name] || {
                     label: role.name,
-                    badgeBg: "bg-[#222222] border border-[#333333]",
-                    badgeText: "text-gray-300",
+                    badgeBg: "bg-[#F3F4F6] dark:bg-[#222222] border border-[#E5E7EB] dark:border-[#333333]",
+                    badgeText: "text-[#374151] dark:text-gray-300",
                     icon: Users,
                   };
                   const RoleIcon = meta.icon;
@@ -338,8 +338,8 @@ export function AdminEditUserModal({
                       key={role.id || role.name}
                       className={`flex items-center gap-2.5 p-2.5 rounded-xl border transition-colors cursor-pointer ${
                         isSelected
-                          ? "bg-[#1C1C1C] border-[#3E3E3E]"
-                          : "bg-[#111111] border-[#222222] hover:bg-[#161616]"
+                          ? "bg-[#FFF7DC] dark:bg-[#1C1C1C] border-[#FFBF00] dark:border-[#3E3E3E]"
+                          : "bg-[#F8F9FA] dark:bg-[#111111] border-[#E5E7EB] dark:border-[#222222] hover:bg-[#F3F4F6] dark:hover:bg-[#161616]"
                       }`}
                     >
                       <input
@@ -352,11 +352,11 @@ export function AdminEditUserModal({
                             setSelectedRoles(selectedRoles.filter((r) => r !== role.name));
                           }
                         }}
-                        className="w-4 h-4 rounded bg-[#222222] border-[#444444] text-[#FFBF00] focus:ring-[#FFBF00]"
+                        className="w-4 h-4 rounded accent-[#FFBF00] bg-white dark:bg-[#222222] border-[#D1D5DB] dark:border-[#444444] text-[#FFBF00] focus:ring-[#FFBF00]"
                       />
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <RoleIcon className="w-3.5 h-3.5 shrink-0 text-[#888888]" />
-                        <span className="text-xs font-semibold text-white truncate">
+                        <RoleIcon className="w-3.5 h-3.5 shrink-0 text-[#6B7280] dark:text-[#888888]" />
+                        <span className="text-xs font-semibold text-[#0B0B0B] dark:text-white truncate">
                           {meta.label}
                         </span>
                       </div>
@@ -368,12 +368,12 @@ export function AdminEditUserModal({
           )}
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#222222]">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E5E7EB] dark:border-[#222222]">
             <button
               type="button"
               onClick={onClose}
               disabled={isLoading}
-              className="px-4 py-2.5 rounded-xl bg-[#1C1C1C] hover:bg-[#282828] text-white text-xs font-semibold border border-[#333333] transition-colors"
+              className="px-4 py-2.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] dark:bg-[#1C1C1C] dark:hover:bg-[#282828] text-[#0B0B0B] dark:text-white text-xs font-semibold border border-[#E5E7EB] dark:border-[#333333] transition-colors"
             >
               Annuler
             </button>

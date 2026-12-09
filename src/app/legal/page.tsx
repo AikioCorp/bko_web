@@ -32,11 +32,11 @@ export default function LegalPage() {
       <div className="space-y-12 text-[#D0D0D0] leading-relaxed text-sm sm:text-base">
         {/* 1. Éditeur de la plateforme */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">1.</span>
             <h2>Éditeur du service</h2>
           </div>
-          <div className="bg-[#141414] border border-[#262626] rounded-xl p-6 space-y-3 text-xs sm:text-sm">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-6 space-y-3 text-xs sm:text-sm">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2 text-[#AAAAAA]">
                 <p>
@@ -91,7 +91,7 @@ export default function LegalPage() {
                     </Link>
                   </span>
                 </p>
-                <p className="flex items-start gap-2 pt-1 border-t border-[#222222]">
+                <p className="flex items-start gap-2 pt-1 border-t border-[#E5E7EB] dark:border-[#222222]">
                   <MapPin className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
                   <span>
                     <strong className="text-white">Studio Bamako Podcast (réservations & tournages) :</strong>
@@ -102,7 +102,7 @@ export default function LegalPage() {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[#222222]">
+            <div className="pt-3 border-t border-[#E5E7EB] dark:border-[#222222]">
               <p className="text-[#888888]">
                 <strong className="text-white">Directeur de la publication :</strong> Direction Générale d&apos;Aikio Corp. S.A.S
               </p>
@@ -112,12 +112,12 @@ export default function LegalPage() {
 
         {/* 2. Hébergement technique */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">2.</span>
             <h2>Hébergement et prestataires techniques</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2 text-xs sm:text-sm">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2 text-xs sm:text-sm">
               <div className="flex items-center gap-2 font-bold text-white">
                 <Server className="w-4 h-4 text-[#FFBF00]" />
                 Hébergement Frontend & CDN Web
@@ -139,7 +139,7 @@ export default function LegalPage() {
               </p>
             </div>
 
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2 text-xs sm:text-sm">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2 text-xs sm:text-sm">
               <div className="flex items-center gap-2 font-bold text-white">
                 <Server className="w-4 h-4 text-[#FFBF00]" />
                 Stockage Média Cloud & Bases de Données
@@ -157,11 +157,11 @@ export default function LegalPage() {
 
         {/* 3. Déclaration auprès de l'APDP */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">3.</span>
             <h2>Déclaration et protection des données personnelles</h2>
           </div>
-          <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-3 text-xs sm:text-sm text-[#AAAAAA]">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-3 text-xs sm:text-sm text-[#AAAAAA]">
             <p>
               Conformément à la <strong className="text-white">Loi n° 2013-015 du 21 mai 2013</strong> portant protection des données à caractère personnel en République du Mali, les fichiers et traitements de données automatisés de la plateforme font l'objet d'une déclaration et d'un engagement de conformité auprès de l'<strong className="text-white">Autorité de Protection des Données à Caractère Personnel (APDP)</strong>.
             </p>
@@ -180,7 +180,7 @@ export default function LegalPage() {
 
         {/* 4. Propriété intellectuelle */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">4.</span>
             <h2>Propriété intellectuelle et marques</h2>
           </div>

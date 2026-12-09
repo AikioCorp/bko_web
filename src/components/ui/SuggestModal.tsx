@@ -75,7 +75,7 @@ export default function SuggestModal({ isOpen, onClose }: SuggestModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={(open: boolean) => !open && handleReset()}>
-      <DialogContent className="sm:max-w-md bg-[#111111] border border-[#262626] text-white p-0 overflow-hidden rounded-2xl shadow-2xl">
+      <DialogContent className="sm:max-w-md bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#262626] text-white p-0 overflow-hidden rounded-2xl shadow-2xl">
         {isSuccess ? (
           <div className="flex flex-col items-center justify-center p-8 text-center space-y-4">
             <div className="w-14 h-14 bg-emerald-500/10 border border-emerald-500/20 rounded-full flex items-center justify-center text-emerald-400">
@@ -83,13 +83,13 @@ export default function SuggestModal({ isOpen, onClose }: SuggestModalProps) {
             </div>
             <div className="space-y-1">
               <h2 className="text-xl font-bold text-white">Merci pour votre suggestion !</h2>
-              <p className="text-xs text-[#8E8E8E] max-w-sm mx-auto leading-relaxed">
+              <p className="text-xs text-[#6B7280] dark:text-[#8E8E8E] max-w-sm mx-auto leading-relaxed">
                 Votre proposition concernant <span className="text-white font-medium">« {name} »</span> a été transmise à notre équipe éditoriale pour analyse et ajout au catalogue.
               </p>
             </div>
 
             {suggestionId && (
-              <div className="px-3 py-1.5 rounded-lg bg-[#181818] border border-[#262626] text-[11px] font-mono text-[#888]">
+              <div className="px-3 py-1.5 rounded-lg bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] text-[11px] font-mono text-[#888]">
                 ID : {suggestionId}
               </div>
             )}
@@ -127,7 +127,7 @@ export default function SuggestModal({ isOpen, onClose }: SuggestModalProps) {
                   </div>
                   <div>
                     <DialogTitle className="text-lg font-bold text-white">Proposer une émission</DialogTitle>
-                    <DialogDescription className="text-xs text-[#8E8E8E] text-left pt-0.5">
+                    <DialogDescription className="text-xs text-[#6B7280] dark:text-[#8E8E8E] text-left pt-0.5">
                       Une voix vous manque sur Bamako Podcast ? Faites-la nous découvrir.
                     </DialogDescription>
                   </div>
@@ -135,7 +135,7 @@ export default function SuggestModal({ isOpen, onClose }: SuggestModalProps) {
               </DialogHeader>
 
               {isAuthenticated && user && (
-                <div className="mt-3 px-3 py-2 rounded-xl bg-[#181818] border border-[#262626] flex items-center justify-between text-xs text-[#8E8E8E]">
+                <div className="mt-3 px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] flex items-center justify-between text-xs text-[#6B7280] dark:text-[#8E8E8E]">
                   <span>Connecté en tant que <strong className="text-white font-medium">{user.fullName || user.email}</strong></span>
                 </div>
               )}
@@ -157,7 +157,7 @@ export default function SuggestModal({ isOpen, onClose }: SuggestModalProps) {
                   id="suggest-name"
                   required
                   placeholder="Ex: Radio Kledu, Amadou Hampâté Bâ, Les Décodeurs..."
-                  className="bg-[#161616] border-[#2E2E2E] text-white text-xs h-10 focus-visible:ring-1 focus-visible:ring-[#FFBF00]"
+                  className="bg-white dark:bg-[#161616] border-[#E5E7EB] dark:border-[#2E2E2E] text-white text-xs h-10 focus-visible:ring-1 focus-visible:ring-[#FFBF00]"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
@@ -171,7 +171,7 @@ export default function SuggestModal({ isOpen, onClose }: SuggestModalProps) {
                   id="suggest-link"
                   type="url"
                   placeholder="Lien YouTube, Facebook, flux RSS, site web..."
-                  className="bg-[#161616] border-[#2E2E2E] text-white text-xs h-10 focus-visible:ring-1 focus-visible:ring-[#FFBF00]"
+                  className="bg-white dark:bg-[#161616] border-[#E5E7EB] dark:border-[#2E2E2E] text-white text-xs h-10 focus-visible:ring-1 focus-visible:ring-[#FFBF00]"
                   value={link}
                   onChange={(e) => setLink(e.target.value)}
                 />
@@ -185,7 +185,7 @@ export default function SuggestModal({ isOpen, onClose }: SuggestModalProps) {
                   id="suggest-details"
                   rows={3}
                   placeholder="Dites-nous ce qui vous plaît particulièrement dans ce contenu..."
-                  className="flex w-full rounded-xl border border-[#2E2E2E] bg-[#161616] px-3 py-2 text-xs text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FFBF00] resize-none"
+                  className="flex w-full rounded-xl border border-[#E5E7EB] dark:border-[#2E2E2E] bg-white dark:bg-[#161616] px-3 py-2 text-xs text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FFBF00] resize-none"
                   value={details}
                   onChange={(e) => setDetails(e.target.value)}
                 />

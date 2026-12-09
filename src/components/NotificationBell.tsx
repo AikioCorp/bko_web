@@ -353,7 +353,7 @@ export function NotificationBell({
           } top-full mt-2.5 w-[355px] sm:w-[395px] max-w-[92vw] bg-[#131313] border border-[#2A2A2A] rounded-2xl shadow-2xl z-[70] overflow-hidden`}
         >
           {/* En-tête */}
-          <div className="px-4 pt-3.5 pb-3 border-b border-[#222222] space-y-3 bg-[#151515]">
+          <div className="px-4 pt-3.5 pb-3 border-b border-[#E5E7EB] dark:border-[#222222] space-y-3 bg-white dark:bg-[#151515]">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <p className="text-sm font-black text-white tracking-tight">Notifications</p>
@@ -371,7 +371,7 @@ export function NotificationBell({
                   disabled={refreshing || loadingList}
                   title="Actualiser les notifications"
                   aria-label="Actualiser les notifications"
-                  className="p-1.5 rounded-lg text-[#9A9A9A] hover:text-white hover:bg-[#222222] transition-colors disabled:opacity-50 cursor-pointer"
+                  className="p-1.5 rounded-lg text-[#6B7280] dark:text-[#9A9A9A] hover:text-white hover:bg-[#222222] transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   <RefreshCw
                     className={`w-3.5 h-3.5 ${refreshing || loadingList ? "animate-spin text-[#FFBF00]" : ""}`}
@@ -392,7 +392,7 @@ export function NotificationBell({
             </div>
 
             {/* Filtres Toutes / Non lues */}
-            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0F0F0F] border border-[#222222]">
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F8F9FA] dark:bg-[#0F0F0F] border border-[#E5E7EB] dark:border-[#222222]">
               <button
                 type="button"
                 onClick={() => setFilter("ALL")}
@@ -452,19 +452,19 @@ export function NotificationBell({
                 {[1, 2, 3].map((idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-xl bg-[#181818] border border-[#222222] flex items-start gap-3 animate-pulse"
+                    className="p-3 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#222222] flex items-start gap-3 animate-pulse"
                   >
                     <div className="w-8 h-8 rounded-xl bg-[#242424] shrink-0" />
                     <div className="flex-1 space-y-2">
                       <div className="h-3 w-2/3 bg-[#242424] rounded" />
-                      <div className="h-2.5 w-full bg-[#1F1F1F] rounded" />
+                      <div className="h-2.5 w-full bg-[#F3F4F6] dark:bg-[#1F1F1F] rounded" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : filteredItems.length === 0 ? (
               <div className="px-6 py-10 text-center space-y-2.5">
-                <div className="w-11 h-11 rounded-2xl bg-[#1A1A1A] border border-[#2A2A2A] flex items-center justify-center mx-auto text-[#888888]">
+                <div className="w-11 h-11 rounded-2xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center mx-auto text-[#888888]">
                   {filter === "UNREAD" ? (
                     <CheckCheck className="w-5 h-5 text-emerald-400" />
                   ) : (
@@ -487,7 +487,7 @@ export function NotificationBell({
                   <button
                     type="button"
                     onClick={() => setFilter("ALL")}
-                    className="mt-1 inline-flex items-center px-3 py-1.5 rounded-lg bg-[#1F1F1F] hover:bg-[#2A2A2A] text-[11px] font-bold text-[#FFBF00] transition-colors cursor-pointer"
+                    className="mt-1 inline-flex items-center px-3 py-1.5 rounded-lg bg-[#F3F4F6] dark:bg-[#1F1F1F] hover:bg-[#2A2A2A] text-[11px] font-bold text-[#FFBF00] transition-colors cursor-pointer"
                   >
                     Voir toutes les notifications ({items.length})
                   </button>
@@ -550,7 +550,7 @@ export function NotificationBell({
                           </p>
 
                           {n.body && (
-                            <p className="text-[11px] text-[#A0A0A0] line-clamp-2 leading-relaxed">
+                            <p className="text-[11px] text-[#6B7280] dark:text-[#A0A0A0] line-clamp-2 leading-relaxed">
                               {n.body}
                             </p>
                           )}
@@ -575,7 +575,7 @@ export function NotificationBell({
                             }}
                             title="Marquer comme lue"
                             aria-label="Marquer comme lue"
-                            className="p-1.5 rounded-lg text-[#8E8E8E] hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-[#6B7280] dark:text-[#8E8E8E] hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors cursor-pointer"
                           >
                             <Check className="w-3.5 h-3.5" />
                           </button>
@@ -585,7 +585,7 @@ export function NotificationBell({
                           onClick={(e) => deleteOne(e, n.id)}
                           title="Supprimer la notification"
                           aria-label="Supprimer la notification"
-                          className="p-1.5 rounded-lg text-[#8E8E8E] hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg text-[#6B7280] dark:text-[#8E8E8E] hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -601,7 +601,7 @@ export function NotificationBell({
           <Link
             href={allHref}
             onClick={() => setOpen(false)}
-            className="flex items-center justify-center gap-1.5 text-center text-xs font-bold text-[#FFBF00] py-3 border-t border-[#222222] bg-[#151515] hover:bg-[#1C1C1C] transition-colors"
+            className="flex items-center justify-center gap-1.5 text-center text-xs font-bold text-[#FFBF00] py-3 border-t border-[#E5E7EB] dark:border-[#222222] bg-white dark:bg-[#151515] hover:bg-[#1C1C1C] transition-colors"
           >
             <span>Voir toutes les notifications</span>
             <ArrowUpRight className="w-3.5 h-3.5" />

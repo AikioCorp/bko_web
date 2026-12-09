@@ -126,7 +126,7 @@ export default function StudioDashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="flex h-[60vh] flex-col items-center justify-center gap-3 text-xs text-[#A1A1AA]">
+      <div className="flex h-[60vh] flex-col items-center justify-center gap-3 text-xs text-[#6B7280] dark:text-[#A1A1AA]">
         <Loader2 className="w-7 h-7 text-[#FFBF00] animate-spin" />
         <span>Chargement de votre Studio…</span>
       </div>
@@ -137,7 +137,7 @@ export default function StudioDashboardPage() {
     return (
       <div
         role="alert"
-        className="rounded-2xl bg-[#111113] border border-[#27272A] p-8 text-center space-y-3"
+        className="rounded-2xl bg-white dark:bg-[#111113] border border-[#27272A] p-8 text-center space-y-3"
       >
         <p className="text-sm font-semibold text-white">
           Impossible de charger votre Studio.
@@ -156,8 +156,8 @@ export default function StudioDashboardPage() {
   if (!hasAnyPodcast) {
     return (
       <div ref={pageRef} className="space-y-8 py-6">
-        <div className="rounded-3xl bg-[#111113] border border-[#1F1F23] p-8 sm:p-10 text-center space-y-5">
-          <div className="w-16 h-16 bg-[#18181B] border border-[#FFBF00]/30 rounded-2xl flex items-center justify-center mx-auto">
+        <div className="rounded-3xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-8 sm:p-10 text-center space-y-5">
+          <div className="w-16 h-16 bg-[#F3F4F6] dark:bg-[#18181B] border border-[#FFBF00]/30 rounded-2xl flex items-center justify-center mx-auto">
             <Mic className="w-8 h-8 text-[#FFBF00]" />
           </div>
           <div className="space-y-2 max-w-lg mx-auto">
@@ -167,7 +167,7 @@ export default function StudioDashboardPage() {
             <h1 className="text-2xl sm:text-3xl font-headline font-bold text-white tracking-tight">
               Bienvenue dans votre Studio
             </h1>
-            <p className="text-[#A1A1AA] text-sm leading-relaxed">
+            <p className="text-[#6B7280] dark:text-[#A1A1AA] text-sm leading-relaxed">
               Lancez votre première émission, importez votre flux RSS existant ou connectez votre chaîne YouTube en quelques minutes.
             </p>
           </div>
@@ -181,14 +181,14 @@ export default function StudioDashboardPage() {
             </Link>
             <Link
               href="/studio/import-rss"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold text-xs sm:text-sm transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold text-xs sm:text-sm transition-colors"
             >
               <Rss className="w-4 h-4 text-[#FFBF00]" />
               <span>Importer via RSS</span>
             </Link>
             <Link
               href="/studio/import-youtube"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold text-xs sm:text-sm transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-white font-semibold text-xs sm:text-sm transition-colors"
             >
               <Video className="w-4 h-4 text-red-400" />
               <span>Connecter YouTube</span>
@@ -197,7 +197,7 @@ export default function StudioDashboardPage() {
           <div className="pt-2">
             <Link
               href="/studio/claims"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A1A1AA] hover:text-[#FFBF00] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B7280] dark:text-[#A1A1AA] hover:text-[#FFBF00] transition-colors"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Votre émission existe déjà ? Revendiquer l&apos;accès</span>
@@ -219,7 +219,7 @@ export default function StudioDashboardPage() {
   return (
     <div ref={pageRef} className="space-y-6 pb-16 w-full">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#1F1F23] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-5">
         <div className="space-y-1">
           <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFBF00]">
             Tableau de bord
@@ -227,14 +227,14 @@ export default function StudioDashboardPage() {
           <h1 className="text-2xl sm:text-3xl font-headline font-bold tracking-tight text-white">
             Vue d&apos;ensemble Studio
           </h1>
-          <p className="text-[#A1A1AA] text-xs sm:text-sm">
+          <p className="text-[#6B7280] dark:text-[#A1A1AA] text-xs sm:text-sm">
             Suivi des écoutes, gestion de vos émissions et état de vos publications.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/studio/podcasts/new"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#141417] hover:bg-[#18181B] border border-[#27272A] text-white text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-[#141417] hover:bg-[#18181B] border border-[#27272A] text-white text-xs font-semibold transition-colors"
           >
             <Plus className="w-3.5 h-3.5 text-[#FFBF00]" />
             <span>Nouvelle émission</span>
@@ -260,7 +260,7 @@ export default function StudioDashboardPage() {
               <h2 className="text-sm font-bold text-white">
                 {data.rejected.length} épisode(s) nécessitent des ajustements
               </h2>
-              <p className="text-xs text-[#A1A1AA] mt-0.5">
+              <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA] mt-0.5">
                 Des remarques de modération ont été ajoutées. Corrigez les points signalés pour republier.
               </p>
             </div>
@@ -268,7 +268,7 @@ export default function StudioDashboardPage() {
               {data.rejected.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-2 text-xs bg-[#111113] px-3.5 py-2 rounded-xl border border-amber-500/20"
+                  className="flex flex-wrap items-center justify-between gap-2 text-xs bg-white dark:bg-[#111113] px-3.5 py-2 rounded-xl border border-amber-500/20"
                 >
                   <span className="font-semibold text-amber-200 truncate">
                     {item.title}
@@ -291,13 +291,13 @@ export default function StudioDashboardPage() {
         {/* KPI 1: Plays */}
         <Link
           href="/studio/analytics"
-          className="group rounded-2xl bg-[#111113] border border-[#1F1F23] hover:border-[#2E2E35] p-5 flex flex-col justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBF00]"
+          className="group rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] hover:border-[#2E2E35] p-5 flex flex-col justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBF00]"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-[#A1A1AA] uppercase tracking-wider">
+            <span className="text-[11px] font-semibold text-[#6B7280] dark:text-[#A1A1AA] uppercase tracking-wider">
               Écoutes (30 jours)
             </span>
-            <span className="w-8 h-8 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
+            <span className="w-8 h-8 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
               <Headphones className="w-4 h-4" />
             </span>
           </div>
@@ -315,12 +315,12 @@ export default function StudioDashboardPage() {
         </Link>
 
         {/* KPI 2: Followers */}
-        <div className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 flex flex-col justify-between">
+        <div className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-[#A1A1AA] uppercase tracking-wider">
+            <span className="text-[11px] font-semibold text-[#6B7280] dark:text-[#A1A1AA] uppercase tracking-wider">
               Abonnés cumulés
             </span>
-            <span className="w-8 h-8 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-sky-400">
+            <span className="w-8 h-8 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] flex items-center justify-center text-sky-400">
               <Users className="w-4 h-4" />
             </span>
           </div>
@@ -335,13 +335,13 @@ export default function StudioDashboardPage() {
         {/* KPI 3: Published Episodes */}
         <Link
           href="/studio/episodes"
-          className="group rounded-2xl bg-[#111113] border border-[#1F1F23] hover:border-[#2E2E35] p-5 flex flex-col justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBF00]"
+          className="group rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] hover:border-[#2E2E35] p-5 flex flex-col justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBF00]"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-[#A1A1AA] uppercase tracking-wider">
+            <span className="text-[11px] font-semibold text-[#6B7280] dark:text-[#A1A1AA] uppercase tracking-wider">
               Épisodes en ligne
             </span>
-            <span className="w-8 h-8 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-emerald-400">
+            <span className="w-8 h-8 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] flex items-center justify-center text-emerald-400">
               <Play className="w-4 h-4" />
             </span>
           </div>
@@ -357,13 +357,13 @@ export default function StudioDashboardPage() {
         {/* KPI 4: Active Shows */}
         <Link
           href="/studio/podcasts"
-          className="group rounded-2xl bg-[#111113] border border-[#1F1F23] hover:border-[#2E2E35] p-5 flex flex-col justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBF00]"
+          className="group rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] hover:border-[#2E2E35] p-5 flex flex-col justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBF00]"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-[#A1A1AA] uppercase tracking-wider">
+            <span className="text-[11px] font-semibold text-[#6B7280] dark:text-[#A1A1AA] uppercase tracking-wider">
               Émissions actives
             </span>
-            <span className="w-8 h-8 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
+            <span className="w-8 h-8 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
               <Radio className="w-4 h-4" />
             </span>
           </div>
@@ -381,8 +381,8 @@ export default function StudioDashboardPage() {
       {/* Main Content Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Recent Episodes */}
-        <section className="lg:col-span-8 rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#1C1C20]">
+        <section className="lg:col-span-8 rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E5E7EB] dark:border-[#1C1C20]">
             <div>
               <h2 className="text-base font-bold text-white">
                 Épisodes récents
@@ -393,7 +393,7 @@ export default function StudioDashboardPage() {
             </div>
             <Link
               href="/studio/episodes"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#A1A1AA] hover:text-[#FFBF00] transition-colors shrink-0"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#6B7280] dark:text-[#A1A1AA] hover:text-[#FFBF00] transition-colors shrink-0"
             >
               <span>Tout voir</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -421,7 +421,7 @@ export default function StudioDashboardPage() {
                   className="py-3.5 flex items-center justify-between gap-4 hover:bg-[#141417] -mx-2 px-2 rounded-xl transition-colors"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-11 h-11 rounded-xl bg-[#18181B] border border-[#27272A] overflow-hidden flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] overflow-hidden flex items-center justify-center shrink-0">
                       {ep.podcast?.cover ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -457,7 +457,7 @@ export default function StudioDashboardPage() {
                             ? "Programmé"
                             : "En revue"}
                         </span>
-                        <span className="text-[11px] text-[#A1A1AA] truncate">
+                        <span className="text-[11px] text-[#6B7280] dark:text-[#A1A1AA] truncate">
                           {ep.podcast?.name}
                         </span>
                         <span className="text-[11px] text-[#52525B]">
@@ -469,7 +469,7 @@ export default function StudioDashboardPage() {
                   </div>
                   <Link
                     href={`/studio/episodes/${ep.id}/edit`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-[#D4D4D8] hover:text-white transition-colors shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-[#374151] dark:text-[#D4D4D8] hover:text-white transition-colors shrink-0"
                   >
                     <FileEdit className="w-3.5 h-3.5" />
                     <span>Éditer</span>
@@ -482,7 +482,7 @@ export default function StudioDashboardPage() {
 
         {/* Quick Actions & Tips */}
         <aside className="lg:col-span-4 space-y-5">
-          <div className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 space-y-4">
+          <div className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-5 space-y-4">
             <div>
               <h2 className="text-sm font-bold text-white">Actions rapides</h2>
               <p className="text-xs text-[#71717A] mt-0.5">
@@ -493,7 +493,7 @@ export default function StudioDashboardPage() {
             <div className="space-y-2">
               <Link
                 href="/studio/episodes/new"
-                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
+                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
               >
                 <span className="flex items-center gap-2.5">
                   <Play className="w-4 h-4 text-emerald-400" />
@@ -504,7 +504,7 @@ export default function StudioDashboardPage() {
 
               <Link
                 href="/studio/podcasts/new"
-                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
+                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
               >
                 <span className="flex items-center gap-2.5">
                   <Radio className="w-4 h-4 text-[#FFBF00]" />
@@ -515,7 +515,7 @@ export default function StudioDashboardPage() {
 
               <Link
                 href="/studio/import-rss"
-                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
+                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
               >
                 <span className="flex items-center gap-2.5">
                   <Rss className="w-4 h-4 text-amber-400" />
@@ -526,7 +526,7 @@ export default function StudioDashboardPage() {
 
               <Link
                 href="/studio/import-youtube"
-                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
+                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
               >
                 <span className="flex items-center gap-2.5">
                   <Video className="w-4 h-4 text-red-400" />
@@ -548,15 +548,15 @@ export default function StudioDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 text-xs space-y-3">
+          <div className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-5 text-xs space-y-3">
             <div className="flex items-center gap-2 text-white font-semibold">
               <AlertCircle className="w-4 h-4 text-[#FFBF00]" />
               <span>Qualité audio recommandée</span>
             </div>
-            <p className="text-[#A1A1AA] leading-relaxed">
+            <p className="text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
               Privilégiez des fichiers MP3 ou AAC en 128 à 192 kbps pour allier clarté vocale et lecture fluide sur mobile.
             </p>
-            <div className="border-t border-[#1C1C20] pt-3 flex items-center justify-between text-[#71717A]">
+            <div className="border-t border-[#E5E7EB] dark:border-[#1C1C20] pt-3 flex items-center justify-between text-[#71717A]">
               <span>Format conseillé</span>
               <span className="font-mono text-[#E4E4E7]">44.1 kHz · 128 kbps</span>
             </div>

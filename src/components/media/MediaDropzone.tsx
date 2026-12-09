@@ -250,13 +250,13 @@ export const MediaDropzone: React.FC<MediaDropzoneProps> = ({ mediaType, episode
             ? `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} Mo)`
             : `Sélectionnez votre fichier ${mediaType === "AUDIO" ? "Audio (MP3, WAV, M4A)" : "Vidéo (MP4, MOV, WebM)"}`}
         </span>
-        <span className="text-[10px] text-gray-400">
+        <span className="text-[10px] text-[#6B7280] dark:text-gray-400">
           Max : {mediaType === "AUDIO" ? "250 Mo" : "2 Go"} • Étapes : Sélection → Validation → Transfert → Traitement → Prêt
         </span>
       </label>
 
       {status === "VALIDATING" && (
-        <div className="flex items-center justify-center space-x-2 text-xs text-gray-300 font-bold">
+        <div className="flex items-center justify-center space-x-2 text-xs text-[#374151] dark:text-gray-300 font-bold">
           <Loader2 className="w-4 h-4 animate-spin text-[#E5A93C]" />
           <span>1/4 Validation du format et de la taille...</span>
         </div>
@@ -264,7 +264,7 @@ export const MediaDropzone: React.FC<MediaDropzoneProps> = ({ mediaType, episode
 
       {status === "UPLOADING" && (
         <div className="space-y-2">
-          <div className="flex justify-between items-center text-xs text-gray-300">
+          <div className="flex justify-between items-center text-xs text-[#374151] dark:text-gray-300">
             <span>2/4 Transfert vers le stockage en cours...</span>
             <div className="flex items-center gap-3">
               <span className="font-bold text-[#E5A93C]">{progress}%</span>

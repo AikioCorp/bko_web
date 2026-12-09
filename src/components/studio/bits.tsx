@@ -72,7 +72,7 @@ export function Field({
     <div className="block space-y-1.5">
       <label
         htmlFor={htmlFor}
-        className="block text-xs font-semibold text-[#D4D4D8]"
+        className="block text-xs font-semibold text-[#374151] dark:text-[#D4D4D8]"
       >
         {label}
         {required && <span className="text-[#FFBF00] ml-1">*</span>}
@@ -97,7 +97,7 @@ export function Tabs({
 }) {
   return (
     <div
-      className="inline-flex flex-wrap gap-1.5 p-1 rounded-2xl bg-[#111113] border border-[#1F1F23] max-w-full overflow-x-auto no-scrollbar"
+      className="inline-flex flex-wrap gap-1.5 p-1 rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] max-w-full overflow-x-auto no-scrollbar"
       role="tablist"
     >
       {tabs.map((t) => {

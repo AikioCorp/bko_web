@@ -112,14 +112,14 @@ export default function StudioAnalyticsPage() {
   if (podcasts.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[58vh] text-center space-y-4 px-4">
-        <div className="w-14 h-14 bg-[#111113] rounded-2xl flex items-center justify-center border border-[#1F1F23]">
+        <div className="w-14 h-14 bg-white dark:bg-[#111113] rounded-2xl flex items-center justify-center border border-[#E5E7EB] dark:border-[#1F1F23]">
           <BarChart3 className="w-6 h-6 text-[#FFBF00]" />
         </div>
         <div className="space-y-1.5">
           <h2 className="text-xl font-headline font-bold text-white">
             Aucune émission à analyser
           </h2>
-          <p className="text-[#A1A1AA] text-sm max-w-sm">
+          <p className="text-[#6B7280] dark:text-[#A1A1AA] text-sm max-w-sm">
             Créez votre première émission pour commencer à générer des écoutes et suivre vos statistiques.
           </p>
         </div>
@@ -139,7 +139,7 @@ export default function StudioAnalyticsPage() {
   return (
     <div className="space-y-8 pb-14 w-full">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#1F1F23] pb-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-6">
         <div className="space-y-1.5">
           <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFBF00]">
             Audiences & Rétention
@@ -147,7 +147,7 @@ export default function StudioAnalyticsPage() {
           <h1 className="text-2xl sm:text-3xl font-headline font-bold tracking-tight text-white">
             Statistiques
           </h1>
-          <p className="text-sm text-[#A1A1AA]">
+          <p className="text-sm text-[#6B7280] dark:text-[#A1A1AA]">
             Performances détaillées et évolution quotidienne pour{" "}
             <span className="text-white font-medium">
               {activePodcast?.name || "votre émission"}
@@ -162,7 +162,7 @@ export default function StudioAnalyticsPage() {
               value={activePodcastId || ""}
               onChange={(e) => setSelectedPodcastId(e.target.value)}
               aria-label="Choisir une émission"
-              className="bg-[#111113] border border-[#27272A] rounded-xl px-3.5 py-2 text-xs font-medium text-white focus:outline-none focus:border-[#FFBF00] transition-colors"
+              className="bg-white dark:bg-[#111113] border border-[#27272A] rounded-xl px-3.5 py-2 text-xs font-medium text-white focus:outline-none focus:border-[#FFBF00] transition-colors"
             >
               {podcasts.map((p: any) => (
                 <option key={p.id} value={p.id}>
@@ -172,7 +172,7 @@ export default function StudioAnalyticsPage() {
             </select>
           )}
 
-          <div className="inline-flex bg-[#111113] border border-[#1F1F23] rounded-xl p-1 text-xs">
+          <div className="inline-flex bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] rounded-xl p-1 text-xs">
             {[7, 30, 90].map((d) => (
               <button
                 key={d}
@@ -194,7 +194,7 @@ export default function StudioAnalyticsPage() {
             onClick={() => mutate()}
             disabled={isValidating}
             aria-label="Actualiser les statistiques"
-            className="h-9 px-3 rounded-xl bg-[#111113] border border-[#27272A] text-[#A1A1AA] hover:text-white hover:bg-[#18181B] transition-colors inline-flex items-center justify-center cursor-pointer disabled:opacity-50"
+            className="h-9 px-3 rounded-xl bg-white dark:bg-[#111113] border border-[#27272A] text-[#6B7280] dark:text-[#A1A1AA] hover:text-white hover:bg-[#18181B] transition-colors inline-flex items-center justify-center cursor-pointer disabled:opacity-50"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${isValidating ? "animate-spin" : ""}`}
@@ -211,7 +211,7 @@ export default function StudioAnalyticsPage() {
         <>
           {/* KPIs */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-5">
+            <div className="bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] rounded-2xl p-5">
               <div className="flex items-center justify-between text-[11px] text-[#71717A] uppercase tracking-[0.12em] font-semibold">
                 <span>Écoutes totales</span>
                 <Headphones className="w-4 h-4 text-[#FFBF00]" />
@@ -224,7 +224,7 @@ export default function StudioAnalyticsPage() {
               </div>
             </div>
 
-            <div className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-5">
+            <div className="bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] rounded-2xl p-5">
               <div className="flex items-center justify-between text-[11px] text-[#71717A] uppercase tracking-[0.12em] font-semibold">
                 <span>Écoutes qualifiées</span>
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -239,7 +239,7 @@ export default function StudioAnalyticsPage() {
               </div>
             </div>
 
-            <div className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-5">
+            <div className="bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] rounded-2xl p-5">
               <div className="flex items-center justify-between text-[11px] text-[#71717A] uppercase tracking-[0.12em] font-semibold">
                 <span>Temps d&apos;écoute</span>
                 <Clock className="w-4 h-4 text-sky-400" />
@@ -254,7 +254,7 @@ export default function StudioAnalyticsPage() {
               </div>
             </div>
 
-            <div className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-5">
+            <div className="bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] rounded-2xl p-5">
               <div className="flex items-center justify-between text-[11px] text-[#71717A] uppercase tracking-[0.12em] font-semibold">
                 <span>Abonnés</span>
                 <Users className="w-4 h-4 text-[#FFBF00]" />
@@ -269,8 +269,8 @@ export default function StudioAnalyticsPage() {
           </div>
 
           {/* Courbe quotidienne */}
-          <div className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#1F1F23]">
+          <div className="bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] rounded-2xl p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5E7EB] dark:border-[#1F1F23]">
               <div>
                 <h2 className="text-base font-headline font-bold text-white">
                   Évolution quotidienne des lectures
@@ -279,7 +279,7 @@ export default function StudioAnalyticsPage() {
                   Suivi jour par jour pour « {activePodcast?.name || "Votre émission"} »
                 </p>
               </div>
-              <div className="flex items-center gap-2 text-xs text-[#A1A1AA]">
+              <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#A1A1AA]">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#FFBF00]" />
                 <span>Démarrages de lecture</span>
               </div>
@@ -370,7 +370,7 @@ export default function StudioAnalyticsPage() {
 
                     {hoveredIndex !== null && points[hoveredIndex] && (
                       <div
-                        className="absolute pointer-events-none bg-[#18181B] border border-[#2E2E34] px-3 py-2 rounded-xl text-xs transform -translate-x-1/2 -translate-y-full"
+                        className="absolute pointer-events-none bg-[#F3F4F6] dark:bg-[#18181B] border border-[#2E2E34] px-3 py-2 rounded-xl text-xs transform -translate-x-1/2 -translate-y-full"
                         style={{
                           left: `${(points[hoveredIndex].x / chartWidth) * 100}%`,
                           top: `${(points[hoveredIndex].y / chartHeight) * 100}%`,
@@ -380,7 +380,7 @@ export default function StudioAnalyticsPage() {
                         <div className="font-semibold text-white tabular-nums">
                           {points[hoveredIndex].plays} écoutes
                         </div>
-                        <div className="text-[11px] text-[#A1A1AA] tabular-nums">
+                        <div className="text-[11px] text-[#6B7280] dark:text-[#A1A1AA] tabular-nums">
                           {points[hoveredIndex].uniqueListeners} auditeurs uniques ·{" "}
                           {points[hoveredIndex].date}
                         </div>
@@ -393,8 +393,8 @@ export default function StudioAnalyticsPage() {
           </div>
 
           {/* Top Épisodes */}
-          <div className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-6">
-            <div className="flex items-center justify-between pb-4 border-b border-[#1F1F23]">
+          <div className="bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] rounded-2xl p-6">
+            <div className="flex items-center justify-between pb-4 border-b border-[#E5E7EB] dark:border-[#1F1F23]">
               <div>
                 <h3 className="text-base font-headline font-bold text-white">
                   Épisodes les plus écoutés
@@ -411,7 +411,7 @@ export default function StudioAnalyticsPage() {
             <div className="mt-2 overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#1F1F23] text-[#71717A]">
+                  <tr className="border-b border-[#E5E7EB] dark:border-[#1F1F23] text-[#71717A]">
                     <th className="py-3 px-3 font-semibold w-12">#</th>
                     <th className="py-3 px-3 font-semibold">Titre de l&apos;épisode</th>
                     <th className="py-3 px-3 font-semibold text-right">Lectures</th>
@@ -451,7 +451,7 @@ export default function StudioAnalyticsPage() {
                           <td className="py-3.5 px-3 text-right font-mono text-white font-semibold tabular-nums">
                             {ep.plays.toLocaleString("fr-FR")}
                           </td>
-                          <td className="py-3.5 px-3 text-right font-mono text-[#A1A1AA] tabular-nums">
+                          <td className="py-3.5 px-3 text-right font-mono text-[#6B7280] dark:text-[#A1A1AA] tabular-nums">
                             {ep.completedPlays.toLocaleString("fr-FR")}
                           </td>
                           <td className="py-3.5 px-3 text-right font-mono tabular-nums">

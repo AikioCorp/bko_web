@@ -91,7 +91,7 @@ export function PodcastRating({ podcastId }: Props) {
             );
           })}
         </div>
-        <div className="text-sm font-medium text-[#8A8A8A]">
+        <div className="text-sm font-medium text-[#6B7280] dark:text-[#8A8A8A]">
           {avg !== null && avg !== undefined ? (
             <span>
               <strong className="text-white">{avg.toFixed(1)}</strong> sur 5 ({count} avis)

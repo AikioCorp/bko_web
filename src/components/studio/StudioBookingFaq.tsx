@@ -143,7 +143,7 @@ export function StudioBookingFaq({ onOpenVisit }: StudioBookingFaqProps) {
   return (
     <section
       id="faq"
-      className="border-t border-[#1F1F23] bg-[#09090B] py-20 sm:py-24 px-4 sm:px-6 md:px-10"
+      className="border-t border-[#E5E7EB] dark:border-[#1F1F23] bg-[#F8F9FA] dark:bg-[#09090B] py-20 sm:py-24 px-4 sm:px-6 md:px-10"
     >
       <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
         {/* Colonne gauche : Repères studio sticky & carte pratique */}
@@ -155,13 +155,13 @@ export function StudioBookingFaq({ onOpenVisit }: StudioBookingFaqProps) {
             <h2 className="text-2xl sm:text-3xl font-headline font-bold text-white tracking-tight leading-tight">
               Tout savoir avant d&apos;entrer en cabine.
             </h2>
-            <p className="text-sm text-[#A1A1AA] leading-relaxed">
+            <p className="text-sm text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
               Horaires, règles de modification, accès à Faladié Sema et fonctionnement du panier sauvegardé.
             </p>
           </div>
 
           {/* Fiche studio sobre */}
-          <div className="rounded-2xl bg-[#111113] border border-[#1F1F23] divide-y divide-[#1F1F23] overflow-hidden">
+          <div className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] divide-y divide-[#1F1F23] overflow-hidden">
             <div className="p-4 flex items-start gap-3">
               <MapPin className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
               <div className="space-y-0.5">
@@ -185,7 +185,7 @@ export function StudioBookingFaq({ onOpenVisit }: StudioBookingFaqProps) {
                 <p className="text-xs font-medium text-white">
                   Lundi – Vendredi · 09h00 – 18h00
                 </p>
-                <p className="text-[11px] text-[#A1A1AA]">
+                <p className="text-[11px] text-[#6B7280] dark:text-[#A1A1AA]">
                   Fin max 18h · Min. 7h d&apos;avance · Pas de résa le jour même
                 </p>
               </div>
@@ -218,22 +218,22 @@ export function StudioBookingFaq({ onOpenVisit }: StudioBookingFaqProps) {
 
           {/* Mémo rapide des règles */}
           <div className="grid grid-cols-2 gap-2.5 text-[11px]">
-            <div className="rounded-xl bg-[#111113] border border-[#1F1F23] p-3 space-y-1">
+            <div className="rounded-xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-3 space-y-1">
               <CalendarClock className="w-3.5 h-3.5 text-[#FFBF00]" />
               <p className="font-semibold text-white">72h ouvrées</p>
               <p className="text-[#71717A] leading-snug">Modif gratuite (sam./dim. exclus)</p>
             </div>
-            <div className="rounded-xl bg-[#111113] border border-[#1F1F23] p-3 space-y-1">
+            <div className="rounded-xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-3 space-y-1">
               <Layers className="w-3.5 h-3.5 text-[#FFBF00]" />
               <p className="font-semibold text-white">Studio Principal</p>
               <p className="text-[#71717A] leading-snug">Pour tous les Packs Podcast</p>
             </div>
-            <div className="rounded-xl bg-[#111113] border border-[#1F1F23] p-3 space-y-1">
+            <div className="rounded-xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-3 space-y-1">
               <Compass className="w-3.5 h-3.5 text-[#FFBF00]" />
               <p className="font-semibold text-white">15–30 min max</p>
               <p className="text-[#71717A] leading-snug">Visite découverte gratuite</p>
             </div>
-            <div className="rounded-xl bg-[#111113] border border-[#1F1F23] p-3 space-y-1">
+            <div className="rounded-xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-3 space-y-1">
               <ShoppingBag className="w-3.5 h-3.5 text-[#FFBF00]" />
               <p className="font-semibold text-white">Panier sauvé</p>
               <p className="text-[#71717A] leading-snug">Reprise à tout moment</p>
@@ -244,20 +244,20 @@ export function StudioBookingFaq({ onOpenVisit }: StudioBookingFaqProps) {
             <button
               type="button"
               onClick={onOpenVisit}
-              className="w-full py-3 px-4 rounded-xl bg-[#141417] hover:bg-[#18181B] border border-[#27272A] hover:border-[#FFBF00]/45 text-white text-xs font-semibold transition-colors flex items-center justify-between cursor-pointer"
+              className="w-full py-3 px-4 rounded-xl bg-white dark:bg-[#141417] hover:bg-[#18181B] border border-[#27272A] hover:border-[#FFBF00]/45 text-white text-xs font-semibold transition-colors flex items-center justify-between cursor-pointer"
             >
               <span className="flex items-center gap-2">
                 <Compass className="w-4 h-4 text-[#FFBF00]" />
                 <span>Planifier une visite gratuite (15–30 min)</span>
               </span>
-              <ArrowUpRight className="w-4 h-4 text-[#A1A1AA]" />
+              <ArrowUpRight className="w-4 h-4 text-[#6B7280] dark:text-[#A1A1AA]" />
             </button>
           )}
         </div>
 
         {/* Colonne droite : Filtres + Accordéon éditorial numéroté */}
         <div className="lg:col-span-8 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1F1F23] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-4">
             <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Thèmes FAQ">
               {CATEGORIES.map((cat) => {
                 const isActive = activeCategory === cat.id;
@@ -291,7 +291,7 @@ export function StudioBookingFaq({ onOpenVisit }: StudioBookingFaqProps) {
             </span>
           </div>
 
-          <div className="divide-y divide-[#1F1F23] border-y border-[#1F1F23]">
+          <div className="divide-y divide-[#1F1F23] border-y border-[#E5E7EB] dark:border-[#1F1F23]">
             {visibleItems.map((item, idx) => {
               const isOpen = openId === item.id;
               const num = String(idx + 1).padStart(2, "0");
@@ -338,11 +338,11 @@ export function StudioBookingFaq({ onOpenVisit }: StudioBookingFaqProps) {
 
                   {isOpen && (
                     <div className="pb-6 pl-9 sm:pl-10 pr-2 sm:pr-10 space-y-3">
-                      <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
+                      <p className="text-xs sm:text-[13px] text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
                         {item.answer}
                       </p>
                       {item.highlight && (
-                        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#111113] border border-[#27272A] text-[11px] font-medium text-[#E4E4E7]">
+                        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-[#27272A] text-[11px] font-medium text-[#E4E4E7]">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#FFBF00] shrink-0" />
                           <span>{item.highlight}</span>
                         </div>

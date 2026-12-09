@@ -24,7 +24,7 @@ export const PrimaryButton: React.FC<ButtonProps> = ({
   return (
     <button
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 bg-[#E6B009] text-[#0B0F17] hover:bg-[#F2C029] active:bg-[#CD9C07] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${
+      className={`inline-flex items-center justify-center gap-2 bg-[#FFBF00] text-[#0B0B0B] hover:bg-[#E5AB00] active:bg-[#CC9900] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${
         sizeClasses[size]
       } ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
@@ -51,7 +51,7 @@ export const SecondaryButton: React.FC<ButtonProps> = ({
   return (
     <button
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 bg-[#161B22] text-[#F0F6FC] border border-[#30363D] hover:bg-[#262C36] hover:border-[#8B949E] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${
+      className={`inline-flex items-center justify-center gap-2 bg-white dark:bg-[#161B22] text-[#0B0B0B] dark:text-[#F0F6FC] border border-[#E5E7EB] dark:border-[#30363D] hover:bg-[#F3F4F6] dark:hover:bg-[#262C36] hover:border-[#D1D5DB] dark:hover:border-[#8B949E] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${
         sizeClasses[size]
       } ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
@@ -78,7 +78,7 @@ export const GhostButton: React.FC<ButtonProps> = ({
   return (
     <button
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 text-[#8B949E] hover:text-[#F0F6FC] hover:bg-[#161B22] transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${
+      className={`inline-flex items-center justify-center gap-2 text-[#4B5563] dark:text-[#8B949E] hover:text-[#0B0B0B] dark:hover:text-[#F0F6FC] hover:bg-[#F3F4F6] dark:hover:bg-[#161B22] transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${
         sizeClasses[size]
       } ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
@@ -97,7 +97,7 @@ export const IconButton: React.FC<ButtonProps> = ({ children, size = "md", class
 
   return (
     <button
-      className={`inline-flex items-center justify-center text-[#8B949E] hover:text-[#F0F6FC] hover:bg-[#1F242D] border border-transparent hover:border-[#30363D] transition-all duration-150 ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center text-[#4B5563] dark:text-[#8B949E] hover:text-[#0B0B0B] dark:hover:text-[#F0F6FC] hover:bg-[#F3F4F6] dark:hover:bg-[#1F242D] border border-transparent hover:border-[#E5E7EB] dark:hover:border-[#30363D] transition-all duration-150 ${sizeClasses[size]} ${className}`}
       {...props}
     >
       {children}

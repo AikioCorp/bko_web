@@ -203,7 +203,7 @@ export function StudioDatePicker({ value, onChange, minDate }: StudioDatePickerP
             {value ? formatDateFr(value) : "Choisir une date sur le calendrier"}
           </span>
         </span>
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#222222] text-[#FFBF00] shrink-0">
+        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#F3F4F6] dark:bg-[#222222] text-[#FFBF00] shrink-0">
           {isOpen ? "Fermer" : "Calendrier"}
         </span>
       </button>
@@ -242,7 +242,7 @@ export function StudioDatePicker({ value, onChange, minDate }: StudioDatePickerP
 
       {/* Inline Calendar Grid */}
       {isOpen && (
-        <div className="p-3.5 rounded-2xl bg-[#161616] border border-[#2C2C2C] space-y-3 shadow-xl">
+        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#2C2C2C] space-y-3 shadow-xl">
           <div className="flex items-center justify-between">
             <button
               type="button"
@@ -313,7 +313,7 @@ export function StudioDatePicker({ value, onChange, minDate }: StudioDatePickerP
             })}
           </div>
 
-          <p className="text-[10px] text-[#8E8E8E] text-center pt-1 border-t border-[#242424]">
+          <p className="text-[10px] text-[#6B7280] dark:text-[#8E8E8E] text-center pt-1 border-t border-[#E5E7EB] dark:border-[#242424]">
             Ouvert du lundi au vendredi • 09h00 à 18h00 (fin max 18h00) · Jamais le même jour (min. 7h d&apos;avance).
           </p>
         </div>

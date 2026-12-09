@@ -78,8 +78,8 @@ export function AdvertiserInquiryModal({ isOpen, onClose }: AdvertiserInquiryMod
         }}
         className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
       >
-      <div className="relative w-full max-w-lg bg-[#141414] border border-[#242424] rounded-2xl p-6 shadow-2xl text-white space-y-5 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between pb-3 border-b border-[#222222]">
+      <div className="relative w-full max-w-lg bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl p-6 shadow-2xl text-white space-y-5 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB] dark:border-[#222222]">
           <div className="flex items-center gap-2.5">
             <Building2 className="w-5 h-5 text-[#FFBF00]" />
             <div>
@@ -104,7 +104,7 @@ export function AdvertiserInquiryModal({ isOpen, onClose }: AdvertiserInquiryMod
             </div>
             <div className="space-y-1">
               <h4 className="text-base font-bold text-white">Demande enregistrée avec succès</h4>
-              <p className="text-xs text-[#A0A0A0] max-w-sm mx-auto">
+              <p className="text-xs text-[#6B7280] dark:text-[#A0A0A0] max-w-sm mx-auto">
                 Merci {contactName || "pour votre intérêt"}. Notre équipe commerciale étudie votre projet et reviendra vers vous très prochainement à l'adresse <span className="text-[#FFBF00]">{email}</span>.
               </p>
             </div>
@@ -126,45 +126,45 @@ export function AdvertiserInquiryModal({ isOpen, onClose }: AdvertiserInquiryMod
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1">
-                <label className="font-semibold text-[#A0A0A0]">Entreprise / Organisation *</label>
+                <label className="font-semibold text-[#6B7280] dark:text-[#A0A0A0]">Entreprise / Organisation *</label>
                 <input
                   type="text"
                   required
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
                   placeholder="Ex: Société X, Agence Y"
-                  className="w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#2E2E2E] text-white focus:border-[#FFBF00] outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] text-white focus:border-[#FFBF00] outline-none"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-[#A0A0A0]">Nom du contact *</label>
+                <label className="font-semibold text-[#6B7280] dark:text-[#A0A0A0]">Nom du contact *</label>
                 <input
                   type="text"
                   required
                   value={contactName}
                   onChange={(e) => setContactName(e.target.value)}
                   placeholder="Ex: Aïssata Koné"
-                  className="w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#2E2E2E] text-white focus:border-[#FFBF00] outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] text-white focus:border-[#FFBF00] outline-none"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1">
-                <label className="font-semibold text-[#A0A0A0]">E-mail professionnel *</label>
+                <label className="font-semibold text-[#6B7280] dark:text-[#A0A0A0]">E-mail professionnel *</label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="contact@entreprise.com"
-                  className="w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#2E2E2E] text-white focus:border-[#FFBF00] outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] text-white focus:border-[#FFBF00] outline-none"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-[#A0A0A0]">Téléphone (facultatif)</label>
+                <label className="font-semibold text-[#6B7280] dark:text-[#A0A0A0]">Téléphone (facultatif)</label>
                 <input
                   type="tel"
                   inputMode="tel"
@@ -183,52 +183,52 @@ export function AdvertiserInquiryModal({ isOpen, onClose }: AdvertiserInquiryMod
                     }
                   }}
                   placeholder="+223 66 00 00 00"
-                  className="w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#2E2E2E] text-white focus:border-[#FFBF00] outline-none font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] text-white focus:border-[#FFBF00] outline-none font-mono"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1">
-                <label className="font-semibold text-[#A0A0A0]">Période souhaitée</label>
+                <label className="font-semibold text-[#6B7280] dark:text-[#A0A0A0]">Période souhaitée</label>
                 <input
                   type="text"
                   value={targetPeriod}
                   onChange={(e) => setTargetPeriod(e.target.value)}
                   placeholder="Ex: Novembre 2026, 1 mois..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#2E2E2E] text-white focus:border-[#FFBF00] outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] text-white focus:border-[#FFBF00] outline-none"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-[#A0A0A0]">Budget indicatif</label>
+                <label className="font-semibold text-[#6B7280] dark:text-[#A0A0A0]">Budget indicatif</label>
                 <input
                   type="text"
                   value={budget}
                   onChange={(e) => setBudget(e.target.value)}
                   placeholder="Ex: 500 000 FCFA"
-                  className="w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#2E2E2E] text-white focus:border-[#FFBF00] outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] text-white focus:border-[#FFBF00] outline-none"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="font-semibold text-[#A0A0A0]">Message / Objectifs de la campagne *</label>
+              <label className="font-semibold text-[#6B7280] dark:text-[#A0A0A0]">Message / Objectifs de la campagne *</label>
               <textarea
                 required
                 rows={3}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Décrivez votre produit, vos objectifs ou votre émission à promouvoir..."
-                className="w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#2E2E2E] text-white focus:border-[#FFBF00] outline-none resize-none"
+                className="w-full px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] text-white focus:border-[#FFBF00] outline-none resize-none"
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#222222]">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E5E7EB] dark:border-[#222222]">
               <button
                 type="button"
                 onClick={handleResetAndClose}
-                className="px-4 py-2 rounded-xl bg-[#1E1E1E] text-[#A0A0A0] hover:text-white font-semibold transition-colors"
+                className="px-4 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1E1E1E] text-[#6B7280] dark:text-[#A0A0A0] hover:text-white font-semibold transition-colors"
               >
                 Annuler
               </button>

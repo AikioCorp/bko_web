@@ -520,7 +520,7 @@ export function CommentsSection({ episodeId, allowComments }: Props) {
                   <button
                     type="button"
                     onClick={() => setShowExtendedPicker((prev) => !prev)}
-                    className="p-1.5 text-neutral-400 hover:text-white hover:bg-[#2A2A32] rounded-full transition-colors"
+                    className="p-1.5 text-[#6B7280] dark:text-neutral-400 hover:text-white hover:bg-[#2A2A32] rounded-full transition-colors"
                     title="Plus de réactions"
                     aria-label="Plus d'émotions"
                   >
@@ -529,7 +529,7 @@ export function CommentsSection({ episodeId, allowComments }: Props) {
 
                   {/* Tiroir d'émotions supplémentaires WhatsApp */}
                   {showExtendedPicker && (
-                    <div className="absolute left-0 bottom-full mb-2 p-2 bg-[#18181C] border border-[#2E2E36] rounded-2xl shadow-2xl flex flex-wrap gap-1 w-48 z-50">
+                    <div className="absolute left-0 bottom-full mb-2 p-2 bg-[#F3F4F6] dark:bg-[#18181C] border border-[#2E2E36] rounded-2xl shadow-2xl flex flex-wrap gap-1 w-48 z-50">
                       {WHATSAPP_EXTENDED_EMOJIS.map((emoji) => (
                         <button
                           key={emoji}
@@ -551,7 +551,7 @@ export function CommentsSection({ episodeId, allowComments }: Props) {
             <button
               type="button"
               onClick={() => handleReplyTo(comment, rootId)}
-              className="flex items-center gap-1.5 text-xs font-medium text-neutral-400 hover:text-white hover:bg-[#1E1E24] px-2 py-1 rounded-lg transition-colors"
+              className="flex items-center gap-1.5 text-xs font-medium text-[#6B7280] dark:text-neutral-400 hover:text-white hover:bg-[#1E1E24] px-2 py-1 rounded-lg transition-colors"
             >
               <Reply className="w-3.5 h-3.5" />
               <span>Répondre</span>
@@ -563,7 +563,7 @@ export function CommentsSection({ episodeId, allowComments }: Props) {
   };
 
   return (
-    <div className="space-y-8 mt-12 border-t border-[#1F1F1F] pt-8">
+    <div className="space-y-8 mt-12 border-t border-[#E5E7EB] dark:border-[#1F1F1F] pt-8">
       <div>
         <div className="flex items-center gap-2 mb-2">
           <h2 className="text-xl font-extrabold text-white">Commentaires</h2>
@@ -610,13 +610,13 @@ export function CommentsSection({ episodeId, allowComments }: Props) {
                   Réponse à @{replyingTo.authorName}
                 </p>
                 {replyingTo.text && (
-                  <p className="text-neutral-400 truncate mt-0.5">{replyingTo.text}</p>
+                  <p className="text-[#6B7280] dark:text-neutral-400 truncate mt-0.5">{replyingTo.text}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => setReplyingTo(null)}
-                className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-[#28282E] transition-colors shrink-0"
+                className="p-1 rounded-lg text-[#6B7280] dark:text-neutral-400 hover:text-white hover:bg-[#28282E] transition-colors shrink-0"
                 aria-label="Annuler la réponse"
                 title="Annuler la réponse"
               >
@@ -638,7 +638,7 @@ export function CommentsSection({ episodeId, allowComments }: Props) {
                 ? `Répondre à @${replyingTo.authorName}...`
                 : "Ajouter un commentaire public..."
             }
-            className="w-full bg-[#141416] border border-[#2E2E34] rounded-xl p-4 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#FFBF00] resize-none min-h-[95px] transition-colors"
+            className="w-full bg-white dark:bg-[#141416] border border-[#2E2E34] rounded-xl p-4 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#FFBF00] resize-none min-h-[95px] transition-colors"
             maxLength={2000}
           />
 
@@ -647,7 +647,7 @@ export function CommentsSection({ episodeId, allowComments }: Props) {
               <button
                 type="button"
                 onClick={() => setReplyingTo(null)}
-                className="bg-[#222226] hover:bg-[#2A2A30] text-neutral-300 text-xs font-bold px-4 py-2 rounded-xl transition-colors"
+                className="bg-[#222226] hover:bg-[#2A2A30] text-[#374151] dark:text-neutral-300 text-xs font-bold px-4 py-2 rounded-xl transition-colors"
               >
                 Annuler
               </button>

@@ -472,7 +472,7 @@ export function AliChatBubble() {
           onKeyDown={event => {
             if (event.key === 'Enter' || event.key === ' ') hasMovedRef.current = false;
           }}
-          className="relative w-14 h-14 rounded-full bg-[#141416] border-2 border-[#FFBF00] flex items-center justify-center cursor-grab active:cursor-grabbing hover:scale-105 active:scale-95 transition-transform"
+          className="relative w-14 h-14 rounded-full bg-white dark:bg-[#141416] border-2 border-[#FFBF00] flex items-center justify-center cursor-grab active:cursor-grabbing hover:scale-105 active:scale-95 transition-transform"
           aria-label="Discuter avec Ali"
         >
           <Headphones className="w-6 h-6 text-[#FFBF00]" />
@@ -496,7 +496,7 @@ export function AliChatBubble() {
           style={{ animation: "fadeInUp 0.2s ease-out" }}
         >
           {/* Header */}
-          <div className="bg-[#18181B] px-4 py-3 border-b border-[#27272A] flex items-center justify-between shrink-0">
+          <div className="bg-[#F3F4F6] dark:bg-[#18181B] px-4 py-3 border-b border-[#27272A] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
               <div className="relative w-10 h-10 rounded-full bg-[#27272A] border border-[#FFBF00] flex items-center justify-center">
                 <Sparkles className="w-5 h-5 text-[#FFBF00]" />
@@ -506,13 +506,13 @@ export function AliChatBubble() {
                 <h3 className="font-bold text-sm text-white flex items-center gap-1.5">
                   Ali <span className="text-[10px] font-medium text-[#FFBF00] bg-[#27272A] px-1.5 py-0.5 rounded">Conseiller</span>
                 </h3>
-                <p className="text-[11px] text-[#A1A1AA]">Bamako Podcast • Toujours là</p>
+                <p className="text-[11px] text-[#6B7280] dark:text-[#A1A1AA]">Bamako Podcast • Toujours là</p>
               </div>
             </div>
 
             <button
               onClick={() => setIsOpen(false)}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-[#A1A1AA] hover:text-white hover:bg-[#27272A] transition-colors"
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6B7280] dark:text-[#A1A1AA] hover:text-white hover:bg-[#27272A] transition-colors"
               aria-label="Fermer"
             >
               <X className="w-4 h-4" />
@@ -543,7 +543,7 @@ export function AliChatBubble() {
 
             {isLoading && (
               <div className="flex items-start">
-                <div className="bg-[#1C1C20] border border-[#2E2E34] rounded-2xl rounded-bl-sm px-4 py-2 text-xs text-[#A1A1AA] flex items-center gap-2">
+                <div className="bg-[#1C1C20] border border-[#2E2E34] rounded-2xl rounded-bl-sm px-4 py-2 text-xs text-[#6B7280] dark:text-[#A1A1AA] flex items-center gap-2">
                   <span className="inline-block w-2 h-2 rounded-full bg-[#FFBF00] animate-pulse" />
                   Ali réfléchit...
                 </div>
@@ -556,7 +556,7 @@ export function AliChatBubble() {
           {/* Zone de saisie */}
           <form
             onSubmit={handleSendMessage}
-            className="p-3 bg-[#18181B] border-t border-[#27272A] flex items-center gap-2 shrink-0"
+            className="p-3 bg-[#F3F4F6] dark:bg-[#18181B] border-t border-[#27272A] flex items-center gap-2 shrink-0"
           >
             <input
               type="text"

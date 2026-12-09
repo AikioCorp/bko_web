@@ -84,10 +84,10 @@ export function ClaimPodcastModal({
       <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
 
       {/* Boîte Modale */}
-      <div className="relative w-full max-w-lg bg-[#141414] border border-[#262626] rounded-2xl shadow-2xl p-6 z-10 text-white animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-lg bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl shadow-2xl p-6 z-10 text-white animate-in fade-in zoom-in-95 duration-200">
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 w-8 h-8 rounded-lg bg-[#222222] text-[#888888] hover:text-white flex items-center justify-center transition-colors"
+          className="absolute top-5 right-5 w-8 h-8 rounded-lg bg-[#F3F4F6] dark:bg-[#222222] text-[#888888] hover:text-white flex items-center justify-center transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
@@ -99,7 +99,7 @@ export function ClaimPodcastModal({
             </div>
             <div>
               <h3 className="text-xl font-bold text-white mb-1">Demande transmise avec succès</h3>
-              <p className="text-xs text-[#A0A0A0] max-w-sm mx-auto leading-relaxed">
+              <p className="text-xs text-[#6B7280] dark:text-[#A0A0A0] max-w-sm mx-auto leading-relaxed">
                 Votre demande de revendication pour l&apos;émission <strong className="text-white">{podcastName}</strong> a été enregistrée. L&apos;équipe éditoriale va vérifier vos justificatifs sous 24 à 48h.
               </p>
             </div>
@@ -116,7 +116,7 @@ export function ClaimPodcastModal({
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Header */}
             <div className="flex items-center gap-3 pr-8">
-              <div className="w-12 h-12 rounded-xl bg-[#222222] border border-[#333333] flex items-center justify-center text-[#FFBF00] shrink-0">
+              <div className="w-12 h-12 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] border border-[#E5E7EB] dark:border-[#333333] flex items-center justify-center text-[#FFBF00] shrink-0">
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <div>
@@ -128,7 +128,7 @@ export function ClaimPodcastModal({
             </div>
 
             {/* Podcast Card */}
-            <div className="bg-[#1C1C1C] border border-[#2A2A2A] rounded-xl p-3 flex items-center gap-3">
+            <div className="bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 flex items-center gap-3">
               {podcastCover ? (
                 <img src={podcastCover} alt={podcastName} className="w-12 h-12 rounded-lg object-cover bg-[#222]" />
               ) : (
@@ -144,7 +144,7 @@ export function ClaimPodcastModal({
 
             {/* Méthode de vérification */}
             <div>
-              <label className="block text-xs font-semibold text-[#CCCCCC] uppercase tracking-wider mb-2">
+              <label className="block text-xs font-semibold text-[#374151] dark:text-[#CCCCCC] uppercase tracking-wider mb-2">
                 Méthode de vérification
               </label>
               <div className="grid grid-cols-2 gap-2 text-xs">
@@ -204,7 +204,7 @@ export function ClaimPodcastModal({
 
             {/* Champs du formulaire */}
             <div>
-              <label className="block text-xs font-semibold text-[#CCCCCC] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-[#374151] dark:text-[#CCCCCC] uppercase tracking-wider mb-1.5">
                 Preuves et justification *
               </label>
               <textarea
@@ -213,12 +213,12 @@ export function ClaimPodcastModal({
                 value={proofDescription}
                 onChange={(e) => setProofDescription(e.target.value)}
                 placeholder="Indiquez votre rôle, l'adresse de contact officielle, liens vers vos réseaux vérifiés ou contrat de production..."
-                className="w-full p-3 bg-[#0E0E0E] border border-[#2A2A2A] rounded-xl text-xs text-white placeholder-[#666] focus:outline-none focus:border-[#FFBF00] resize-none"
+                className="w-full p-3 bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl text-xs text-white placeholder-[#666] focus:outline-none focus:border-[#FFBF00] resize-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#CCCCCC] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-[#374151] dark:text-[#CCCCCC] uppercase tracking-wider mb-1.5">
                 Lien vers un document ou site justificatif (optionnel)
               </label>
               <input
@@ -226,7 +226,7 @@ export function ClaimPodcastModal({
                 value={proofDocumentUrl}
                 onChange={(e) => setProofDocumentUrl(e.target.value)}
                 placeholder="https://mon-podcast.com/mentions-legales ou lien cloud sécurisé"
-                className="w-full h-10 px-3 bg-[#0E0E0E] border border-[#2A2A2A] rounded-xl text-xs text-white placeholder-[#666] focus:outline-none focus:border-[#FFBF00]"
+                className="w-full h-10 px-3 bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl text-xs text-white placeholder-[#666] focus:outline-none focus:border-[#FFBF00]"
               />
             </div>
 
@@ -244,12 +244,12 @@ export function ClaimPodcastModal({
               </div>
             )}
 
-            <div className="pt-2 flex items-center justify-end gap-3 border-t border-[#222222]">
+            <div className="pt-2 flex items-center justify-end gap-3 border-t border-[#E5E7EB] dark:border-[#222222]">
               <Button
                 type="button"
                 variant="outline"
                 onClick={onClose}
-                className="border-[#2A2A2A] bg-[#1A1A1A] text-[#CCCCCC] hover:text-white"
+                className="border-[#E5E7EB] dark:border-[#2A2A2A] bg-[#F3F4F6] dark:bg-[#1A1A1A] text-[#374151] dark:text-[#CCCCCC] hover:text-white"
               >
                 Annuler
               </Button>

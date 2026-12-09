@@ -183,49 +183,49 @@ export default function EditPodcast() {
 
   if (isPodcastLoading) {
     return (
-      <div className="w-full flex flex-col items-center justify-center min-h-[50vh] text-[#FFBF00]">
+      <div className="w-full flex flex-col items-center justify-center min-h-[50vh] text-[#9E6500] dark:text-[#FFBF00]">
         <Loader2 className="w-8 h-8 animate-spin" />
-        <span className="mt-4 text-sm text-[#888888]">Chargement de l'émission...</span>
+        <span className="mt-4 text-sm text-[#6B7280] dark:text-[#888888]">Chargement de l'émission...</span>
       </div>
     );
   }
 
   return (
-    <div className="w-full flex flex-col pb-32 text-white animate-in fade-in duration-300">
+    <div className="w-full flex flex-col pb-32 text-[#0B0B0B] dark:text-white animate-in fade-in duration-300">
 
       {/* Fil d'Ariane & Titre */}
       <div className="space-y-4 mb-8">
         <AdminPageAccess href={`/admin/podcasts/${id}`}><Link
           href={`/admin/podcasts/${id}`}
-          className="inline-flex items-center text-xs font-semibold text-[#888888] hover:text-[#FFBF00] transition-colors"
+          className="inline-flex items-center text-xs font-semibold text-[#6B7280] dark:text-[#888888] hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors"
         >
           <ChevronLeft className="w-4 h-4 mr-1" /> Retour à l'émission
         </Link></AdminPageAccess>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold text-[#FFBF00] uppercase tracking-wider mb-1">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider mb-1">
               <span>Édition</span>
               <span>•</span>
               <span>Informations générales</span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-white">
+            <h1 className="text-2xl md:text-3xl font-extrabold text-[#0B0B0B] dark:text-white">
               Modifier l'émission
             </h1>
-            <p className="text-sm text-[#888888] mt-1">
+            <p className="text-sm text-[#6B7280] dark:text-[#888888] mt-1">
               Mettez à jour l'identité, les visuels et la classification de l'émission.
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#171717] border border-[#2A2A2A] text-xs font-semibold text-white">
-            <span className="text-[#888888]">Format :</span>
-            <span className="text-[#FFBF00]">{formatLabels[selectedFormat]}</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] text-xs font-semibold text-[#0B0B0B] dark:text-white">
+            <span className="text-[#6B7280] dark:text-[#888888]">Format :</span>
+            <span className="text-[#9E6500] dark:text-[#FFBF00]">{formatLabels[selectedFormat]}</span>
           </div>
         </div>
       </div>
 
       {error && (
-        <div className="mb-6 bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-xl flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-400" />
+        <div className="mb-6 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-700 dark:text-red-400 p-4 rounded-xl flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
           <p className="text-sm font-medium">{error}</p>
         </div>
       )}
@@ -237,16 +237,16 @@ export default function EditPodcast() {
         <div className="w-full lg:flex-1 space-y-8">
 
           {/* BLOC 1 : IDENTITÉ */}
-          <div className="bg-[#171717] border border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
-            <div className="border-b border-[#2A2A2A] pb-4">
-              <h2 className="text-base font-bold text-white">1. Identité de l'émission</h2>
-              <p className="text-xs text-[#888888] mt-0.5">Le nom et la description permettront aux auditeurs de découvrir votre série.</p>
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
+            <div className="border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
+              <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">1. Identité de l'émission</h2>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">Le nom et la description permettront aux auditeurs de découvrir votre série.</p>
             </div>
 
             <div className="space-y-5">
               <div>
-                <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
-                  Nom de l'émission <span className="text-[#FFBF00]">*</span>
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
+                  Nom de l'émission <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
                 </label>
                 <input
                   type="text"
@@ -254,12 +254,12 @@ export default function EditPodcast() {
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="Ex: Les Voix du Mandé, Économie Bamako..."
-                  className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-3.5 text-sm focus:border-[#FFBF00] outline-none text-white placeholder-[#555555]"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
                   Résumé court (Slogan / Accroche)
                 </label>
                 <input
@@ -268,13 +268,13 @@ export default function EditPodcast() {
                   value={formData.descriptionShort}
                   onChange={handleChange}
                   placeholder="Ex: Le rendez-vous hebdomadaire des récits et traditions orales."
-                  className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-3.5 text-sm focus:border-[#FFBF00] outline-none text-white placeholder-[#555555]"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
-                  Description complète <span className="text-[#FFBF00]">*</span>
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
+                  Description complète <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
                 </label>
                 <textarea
                   name="description"
@@ -282,17 +282,17 @@ export default function EditPodcast() {
                   value={formData.description}
                   onChange={handleChange}
                   placeholder="Présentez le concept de l'émission, les thèmes abordés, le ton et la fréquence de diffusion..."
-                  className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-3.5 text-sm focus:border-[#FFBF00] outline-none text-white placeholder-[#555555] resize-none"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555] resize-none"
                 />
               </div>
             </div>
           </div>
 
           {/* BLOC 2 : VISUELS */}
-          <div className="bg-[#171717] border border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
-            <div className="border-b border-[#2A2A2A] pb-4">
-              <h2 className="text-base font-bold text-white">2. Identité visuelle</h2>
-              <p className="text-xs text-[#888888] mt-0.5">Pochette carrée obligatoire et bannière d'en-tête facultative.</p>
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
+            <div className="border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
+              <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">2. Identité visuelle</h2>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">Pochette carrée obligatoire et bannière d'en-tête facultative.</p>
             </div>
 
             <div className="space-y-6">
@@ -307,7 +307,7 @@ export default function EditPodcast() {
               />
 
               {/* Bannière */}
-              <div className="pt-4 border-t border-[#2A2A2A]">
+              <div className="pt-4 border-t border-[#E5E7EB] dark:border-[#2A2A2A]">
                 <CoverImageUploader
                   label="Bannière de couverture (Optionnel, format paysage 16:9)"
                   value={formData.banner}
@@ -321,16 +321,16 @@ export default function EditPodcast() {
           </div>
 
           {/* BLOC 3 : CLASSIFICATION & LOCALISATION */}
-          <div className="bg-[#171717] border border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
-            <div className="border-b border-[#2A2A2A] pb-4">
-              <h2 className="text-base font-bold text-white">3. Classification & Langues</h2>
-              <p className="text-xs text-[#888888] mt-0.5">Catégorisez l'émission pour faciliter sa recommandation.</p>
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
+            <div className="border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
+              <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">3. Classification & Langues</h2>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">Catégorisez l'émission pour faciliter sa recommandation.</p>
             </div>
 
             <div className="space-y-5">
               <div>
-                <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
-                  Langues de l&apos;émission <span className="text-[#FFBF00]">*</span>
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
+                  Langues de l&apos;émission <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
                 </label>
                 <LanguageMultiSelect
                   value={formData.languages}
@@ -340,14 +340,14 @@ export default function EditPodcast() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
                   Pays d&apos;origine
                 </label>
                 <select
                   name="countryId"
                   value={formData.countryId}
                   onChange={handleChange}
-                  className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-white appearance-none"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white appearance-none"
                 >
                   {countries.length === 0 && <option value="ML">Mali</option>}
                   {countries.map((c: any) => (
@@ -358,7 +358,7 @@ export default function EditPodcast() {
 
               {/* Catégories */}
               <div>
-                <label className="block text-xs font-bold text-[#888888] uppercase mb-3">
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-3">
                   Catégories (Sélectionnez au moins une catégorie)
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -371,8 +371,8 @@ export default function EditPodcast() {
                         onClick={() => handleCategoryToggle(c.id)}
                         className={`flex items-center gap-2 p-3 rounded-xl border text-xs font-semibold transition-colors text-left ${
                           isSelected
-                            ? "bg-[#FFBF00]/15 border-[#FFBF00] text-[#FFBF00]"
-                            : "bg-[#0B0B0B] border-[#2A2A2A] text-white hover:border-[#555555]"
+                            ? "bg-[#FFF7DC] dark:bg-[#FFBF00]/15 border-[#FFBF00] text-[#9E6500] dark:text-[#FFBF00]"
+                            : "bg-[#F8F9FA] dark:bg-[#0B0B0B] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:border-[#D1D5DB] dark:hover:border-[#555555]"
                         }`}
                       >
                         <CategoryIcon icon={c.icon} name={c.name} />
@@ -385,7 +385,7 @@ export default function EditPodcast() {
 
               {/* Ville */}
               <div>
-                <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
                   Ville d'enregistrement (Optionnel)
                 </label>
                 <input
@@ -394,50 +394,50 @@ export default function EditPodcast() {
                   value={formData.city}
                   onChange={handleChange}
                   placeholder="Ex: Bamako, Ségou, Sikasso..."
-                  className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-white placeholder-[#555555]"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555]"
                 />
               </div>
             </div>
           </div>
 
           {/* BLOC 4 : GESTION & RESPONSABLE */}
-          <div className="bg-[#171717] border border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
-            <div className="border-b border-[#2A2A2A] pb-4">
-              <h2 className="text-base font-bold text-white">4. Responsable & Propriété</h2>
-              <p className="text-xs text-[#888888] mt-0.5">Attribution éditoriale et gestion des droits de l'émission.</p>
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
+            <div className="border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
+              <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">4. Responsable & Propriété</h2>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">Attribution éditoriale et gestion des droits de l'émission.</p>
             </div>
 
             <div className="space-y-5">
               <div>
-                <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
                   Organisation ou Créateur responsable
                 </label>
                 <select
                   name="organizationId"
                   value={formData.organizationId}
                   onChange={handleChange}
-                  className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-white appearance-none"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white appearance-none"
                 >
                   <option value="">Aucune organisation (Créateur indépendant / Plateforme)</option>
                   {organizations.map((org: any) => (
                     <option key={org.id} value={org.id}>{org.name}</option>
                   ))}
                 </select>
-                <p className="text-xs text-[#757575] mt-1.5">
+                <p className="text-xs text-[#6B7280] dark:text-[#757575] mt-1.5">
                   Permet de regrouper les émissions par maison de production ou radio partenaire.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
+                  <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
                     Statut de propriété
                   </label>
                   <select
                     name="ownershipStatus"
                     value={formData.ownershipStatus}
                     onChange={handleChange}
-                    className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-white appearance-none"
+                    className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white appearance-none"
                   >
                     <option value="UNCLAIMED">Propriétaire non revendiqué (Géré par la plateforme)</option>
                     <option value="CLAIMED">Revendiqué (Propriétaire officiel authentifié)</option>
@@ -445,7 +445,7 @@ export default function EditPodcast() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#888888] uppercase mb-2">
+                  <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
                     Site web officiel (Optionnel)
                   </label>
                   <input
@@ -454,7 +454,7 @@ export default function EditPodcast() {
                     value={formData.website}
                     onChange={handleChange}
                     placeholder="https://..."
-                    className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-white placeholder-[#555555]"
+                    className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555]"
                   />
                 </div>
               </div>
@@ -462,10 +462,10 @@ export default function EditPodcast() {
           </div>
 
           {/* BARRE D'ACTIONS DU FORMULAIRE */}
-          <div className="bg-[#171717] border border-[#2A2A2A] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-end gap-4">
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-end gap-4">
             <AdminPageAccess href={`/admin/podcasts/${id}`}><Link
               href={`/admin/podcasts/${id}`}
-              className="px-5 py-2.5 rounded-xl border border-[#2A2A2A] text-white text-xs font-semibold hover:bg-[#222222] transition-colors"
+              className="px-5 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white text-xs font-semibold hover:bg-[#F3F4F6] dark:hover:bg-[#222222] transition-colors"
             >
               Annuler
             </Link></AdminPageAccess>
@@ -488,78 +488,78 @@ export default function EditPodcast() {
         {/* Colonne Aperçu en Direct (1/3 sur desktop, sous le formulaire sur mobile) */}
         <div className="w-full lg:w-80 shrink-0 sticky top-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold text-[#888888] uppercase tracking-wider flex items-center gap-1.5">
-              <Eye className="w-3.5 h-3.5 text-[#FFBF00]" /> Aperçu de l'émission
+            <h3 className="text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider flex items-center gap-1.5">
+              <Eye className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" /> Aperçu de l'émission
             </h3>
-            <span className="text-[10px] text-[#FFBF00] bg-[#FFBF00]/10 px-2 py-0.5 rounded font-bold">
+            <span className="text-[10px] text-[#9E6500] dark:text-[#FFBF00] bg-[#FFF7DC] dark:bg-[#FFBF00]/10 px-2 py-0.5 rounded font-bold">
               En direct
             </span>
           </div>
 
-          <div className="bg-[#171717] border border-[#2A2A2A] rounded-2xl overflow-hidden shadow-xl">
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl overflow-hidden shadow-sm dark:shadow-xl">
             {/* Bannière ou placeholder */}
-            <div className="w-full h-24 bg-[#0B0B0B] relative overflow-hidden">
+            <div className="w-full h-24 bg-[#F3F4F6] dark:bg-[#0B0B0B] relative overflow-hidden">
               {formData.banner ? (
                 <img src={formData.banner} alt="Bannière" className="w-full h-full object-cover" />
               ) : (
-                <div className="w-full h-full bg-[#121212] flex items-center justify-center">
-                  <span className="text-[10px] text-[#444444]">Bannière d'en-tête (Optionnelle)</span>
+                <div className="w-full h-full bg-[#F3F4F6] dark:bg-[#121212] flex items-center justify-center">
+                  <span className="text-[10px] text-[#9CA3AF] dark:text-[#444444]">Bannière d'en-tête (Optionnelle)</span>
                 </div>
               )}
             </div>
 
             <div className="p-5 space-y-4 -mt-10 relative">
               {/* Pochette avec ombre */}
-              <div className="w-20 h-20 rounded-xl bg-[#0B0B0B] border-2 border-[#171717] overflow-hidden shadow-2xl relative">
+              <div className="w-20 h-20 rounded-xl bg-[#F8F9FA] dark:bg-[#0B0B0B] border-2 border-white dark:border-[#171717] overflow-hidden shadow-md dark:shadow-2xl relative">
                 {formData.cover ? (
                   <img src={formData.cover} alt="Pochette" className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-[#222222]">
-                    <Radio className="w-6 h-6 text-[#555555]" />
+                  <div className="w-full h-full flex items-center justify-center bg-[#F3F4F6] dark:bg-[#222222]">
+                    <Radio className="w-6 h-6 text-[#9CA3AF] dark:text-[#555555]" />
                   </div>
                 )}
               </div>
 
               {/* Titre & Slogan */}
               <div>
-                <span className="inline-block text-[10px] font-bold text-[#FFBF00] uppercase mb-1">
+                <span className="inline-block text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase mb-1">
                   {formatLabels[selectedFormat]}
                 </span>
-                <h4 className="text-base font-extrabold text-white leading-tight">
+                <h4 className="text-base font-extrabold text-[#0B0B0B] dark:text-white leading-tight">
                   {formData.name || "Titre de l'émission"}
                 </h4>
-                <p className="text-xs text-[#888888] mt-1 line-clamp-2">
+                <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-1 line-clamp-2">
                   {formData.descriptionShort || formData.description || "Description de l'émission qui s'affichera sur Bamako Podcast..."}
                 </p>
               </div>
 
               {/* Badges d'information */}
-              <div className="pt-3 border-t border-[#2A2A2A] space-y-2 text-xs">
-                <div className="flex items-center justify-between text-[#888888]">
+              <div className="pt-3 border-t border-[#E5E7EB] dark:border-[#2A2A2A] space-y-2 text-xs">
+                <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888]">
                   <span>Langues</span>
-                  <span className="text-white font-semibold">
+                  <span className="text-[#0B0B0B] dark:text-white font-semibold">
                     {formData.languages.map((c) => c.toUpperCase()).join(" · ")}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-[#888888]">
+                <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888]">
                   <span>Pays / Ville</span>
-                  <span className="text-white font-semibold">{formData.countryId} {formData.city ? `(${formData.city})` : ""}</span>
+                  <span className="text-[#0B0B0B] dark:text-white font-semibold">{formData.countryId} {formData.city ? `(${formData.city})` : ""}</span>
                 </div>
-                <div className="flex items-center justify-between text-[#888888]">
+                <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888]">
                   <span>Responsable</span>
-                  <span className="text-white font-semibold truncate max-w-[120px]">
+                  <span className="text-[#0B0B0B] dark:text-white font-semibold truncate max-w-[120px]">
                     {formData.ownershipStatus === "UNCLAIMED" ? "Non revendiqué" : "Revendiqué"}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-[#888888]">
+                <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888]">
                   <span>Statut initial</span>
-                  <span className="text-[#FFBF00] font-semibold">Brouillon</span>
+                  <span className="text-[#9E6500] dark:text-[#FFBF00] font-semibold">Brouillon</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="text-[11px] text-[#757575] text-center px-2">
+          <div className="text-[11px] text-[#6B7280] dark:text-[#757575] text-center px-2">
             La création d'une émission ne publie aucun contenu tant qu'aucun épisode n'est validé et publié.
           </div>
         </div>

@@ -49,7 +49,7 @@ export function PlayerModal({ isOpen, onClose }: PlayerModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-[200] flex flex-col bg-[#0B0B0B] animate-in slide-in-from-bottom-full duration-300">
+    <div className="fixed inset-0 z-[200] flex flex-col bg-[#F8F9FA] dark:bg-[#0B0B0B] animate-in slide-in-from-bottom-full duration-300">
       
       {/* Background blurred cover */}
       <div 
@@ -64,7 +64,7 @@ export function PlayerModal({ isOpen, onClose }: PlayerModalProps) {
 
       {/* Header */}
       <div className="relative z-10 flex items-center justify-between p-6">
-        <button onClick={onClose} className="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
+        <button onClick={onClose} className="w-10 h-10 flex items-center justify-center rounded-full bg-black/[0.04] dark:bg-white/10 hover:bg-white/20 text-white transition-colors">
           <X className="w-6 h-6" />
         </button>
         <div className="flex items-center gap-3">

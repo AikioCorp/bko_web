@@ -72,11 +72,11 @@ function ResetInner() {
 
   return (
     <div className="w-full min-h-[calc(100vh-140px)] py-8 px-4 flex items-center justify-center animate-fade-in text-white select-none">
-      <div className="w-full max-w-md bg-[#121212] border border-[#262626] rounded-2xl sm:rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl mx-auto">
+      <div className="w-full max-w-md bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl sm:rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl mx-auto">
         <div className="flex items-center justify-between">
           <Link
             href="/login"
-            className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs text-[#6B7280] dark:text-gray-400 hover:text-white transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Retour à la connexion</span>
@@ -90,7 +90,7 @@ function ResetInner() {
           <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
             Nouveau mot de passe
           </h1>
-          <p className="text-xs sm:text-sm text-gray-400 mt-1">
+          <p className="text-xs sm:text-sm text-[#6B7280] dark:text-gray-400 mt-1">
             {state === "done"
               ? "Votre compte a été sécurisé."
               : "Choisissez un mot de passe robuste d'au moins 8 caractères."}
@@ -121,7 +121,7 @@ function ResetInner() {
             <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 mx-auto flex items-center justify-center">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <p className="text-xs text-gray-300 leading-relaxed">
+            <p className="text-xs text-[#374151] dark:text-gray-300 leading-relaxed">
               Votre mot de passe a été modifié avec succès. Toutes les anciennes sessions ont été invalidées par sécurité.
             </p>
             <Link
@@ -135,9 +135,9 @@ function ResetInner() {
           <form onSubmit={submit} className="space-y-4">
             {/* Si OTP */}
             {email && otpCode && (
-              <div className="bg-[#0E0E0E] border border-[#262626] p-3 rounded-xl text-xs space-y-1">
-                <div className="text-gray-400 text-[11px]">Compte : <span className="text-white font-medium">{email}</span></div>
-                <div className="text-gray-400 text-[11px] flex items-center gap-1.5">
+              <div className="bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] p-3 rounded-xl text-xs space-y-1">
+                <div className="text-[#6B7280] dark:text-gray-400 text-[11px]">Compte : <span className="text-white font-medium">{email}</span></div>
+                <div className="text-[#6B7280] dark:text-gray-400 text-[11px] flex items-center gap-1.5">
                   <span>Code OTP :</span>
                   <span className="font-mono text-[#FFBF00] font-bold tracking-widest">{otpCode}</span>
                   <span className="text-emerald-400 text-[10px] bg-emerald-500/10 px-1.5 py-0.5 rounded">✓ Validé</span>
@@ -146,7 +146,7 @@ function ResetInner() {
             )}
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-gray-300">
+              <label className="block text-xs font-bold text-[#374151] dark:text-gray-300">
                 Nouveau mot de passe
               </label>
               <div className="relative flex items-center">
@@ -160,7 +160,7 @@ function ResetInner() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full bg-[#0E0E0E] border border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-10 outline-none transition-colors"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-10 outline-none transition-colors"
                 />
                 <button
                   type="button"
@@ -173,7 +173,7 @@ function ResetInner() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-gray-300">
+              <label className="block text-xs font-bold text-[#374151] dark:text-gray-300">
                 Confirmer le mot de passe
               </label>
               <div className="relative flex items-center">
@@ -187,7 +187,7 @@ function ResetInner() {
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full bg-[#0E0E0E] border border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-10 outline-none transition-colors"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-10 outline-none transition-colors"
                 />
               </div>
             </div>

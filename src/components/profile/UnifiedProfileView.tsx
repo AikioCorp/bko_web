@@ -173,8 +173,8 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
   if (!isAuthenticated || !user) {
     return (
       <div className="min-h-[500px] flex items-center justify-center p-6">
-        <div className="bg-[#121212] border border-[#262626] rounded-2xl p-8 max-w-md w-full text-center space-y-4 shadow-xl">
-          <div className="w-14 h-14 bg-[#1A1A1A] border border-[#333333] rounded-2xl flex items-center justify-center mx-auto text-[#888888]">
+        <div className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-8 max-w-md w-full text-center space-y-4 shadow-xl">
+          <div className="w-14 h-14 bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#333333] rounded-2xl flex items-center justify-center mx-auto text-[#888888]">
             <Shield className="w-7 h-7" />
           </div>
           <h2 className="text-xl font-black text-white">Connexion requise</h2>
@@ -457,7 +457,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
 
       {/* Portal Context Banner */}
       {portalContext === "admin" && (
-        <div className="flex items-center justify-between px-4 py-2.5 bg-[#141414] border border-[#262626] rounded-xl text-xs">
+        <div className="flex items-center justify-between px-4 py-2.5 bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl text-xs">
           <div className="flex items-center gap-2 text-[#888888]">
             <Shield className="w-4 h-4 text-[#FFBF00]" />
             <span>Console d'Administration &bull; <strong className="text-white">Profil Privilégié</strong></span>
@@ -472,7 +472,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
       )}
 
       {portalContext === "studio" && (
-        <div className="flex items-center justify-between px-4 py-2.5 bg-[#141414] border border-[#262626] rounded-xl text-xs">
+        <div className="flex items-center justify-between px-4 py-2.5 bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl text-xs">
           <div className="flex items-center gap-2 text-[#888888]">
             <Mic2 className="w-4 h-4 text-[#FFBF00]" />
             <span>Espace Créateur &bull; <strong className="text-white">Studio Bamako Podcast</strong></span>
@@ -487,12 +487,12 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
       )}
 
       {/* Main Identity Hero Card */}
-      <div className="bg-[#121212] border border-[#262626] rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
           
           {/* Avatar Area with interactive picker */}
           <div className="relative group shrink-0">
-            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#1A1A1A] border-2 border-[#333333] flex items-center justify-center overflow-hidden relative shadow-lg">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border-2 border-[#E5E7EB] dark:border-[#333333] flex items-center justify-center overflow-hidden relative shadow-lg">
               {user.avatar ? (
                 <img
                   src={user.avatar}
@@ -509,7 +509,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
               {isUploadingAvatar && (
                 <div className="absolute inset-0 bg-[#0B0B0B]/80 flex flex-col items-center justify-center gap-1 text-white">
                   <Loader2 className="w-6 h-6 text-[#FFBF00] animate-spin" />
-                  <span className="text-[10px] font-bold text-gray-300">Envoi...</span>
+                  <span className="text-[10px] font-bold text-[#374151] dark:text-gray-300">Envoi...</span>
                 </div>
               )}
             </div>
@@ -553,7 +553,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
               </div>
 
               {(isOnline || lastLoginAt || totalPlatformSeconds > 0) && (
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1.5 text-[11px] text-[#9A9A9A] mt-2">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1.5 text-[11px] text-[#6B7280] dark:text-[#9A9A9A] mt-2">
                   {isOnline && (
                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#238636]/15 border border-[#238636]/30 text-[#3fb950] font-bold">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#3fb950]" />
@@ -614,7 +614,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                 return (
                   <span
                     key={r}
-                    className="inline-flex items-center gap-1.5 bg-white/5 text-[#A3A3A3] border border-white/10 text-[11px] font-bold px-3 py-1 rounded-lg uppercase tracking-wide"
+                    className="inline-flex items-center gap-1.5 bg-black/[0.04] dark:bg-white/5 text-[#A3A3A3] border border-[#E5E7EB] dark:border-white/10 text-[11px] font-bold px-3 py-1 rounded-lg uppercase tracking-wide"
                   >
                     <Headphones className="w-3 h-3 text-[#A3A3A3]" />
                     Auditeur Membre
@@ -629,7 +629,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isUploadingAvatar}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#1A1A1A] hover:bg-[#222222] border border-[#333333] text-white rounded-xl text-xs font-bold transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F3F4F6] dark:bg-[#1A1A1A] hover:bg-[#222222] border border-[#E5E7EB] dark:border-[#333333] text-white rounded-xl text-xs font-bold transition-colors disabled:opacity-50"
               >
                 <Camera className="w-3.5 h-3.5 text-[#FFBF00]" />
                 {isUploadingAvatar ? "Téléversement..." : "Changer la photo"}
@@ -639,7 +639,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                   type="button"
                   onClick={() => setShowDeleteAvatarModal(true)}
                   disabled={isUploadingAvatar}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#1A1A1A] hover:bg-[#261717] border border-[#333333] text-[#f85149] rounded-xl text-xs font-bold transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F3F4F6] dark:bg-[#1A1A1A] hover:bg-[#261717] border border-[#E5E7EB] dark:border-[#333333] text-[#f85149] rounded-xl text-xs font-bold transition-colors disabled:opacity-50"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   Supprimer la photo
@@ -668,7 +668,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
         </div>
 
         {/* Tab Navigation (Matching mobile features) */}
-        <div className="border-t border-[#262626] pt-6 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className="border-t border-[#E5E7EB] dark:border-[#262626] pt-6 flex items-center gap-2 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveTab("dashboard")}
@@ -776,9 +776,9 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
             {/* Raccourci 1: Enregistrés */}
             <Link
               href="/library?tab=saved"
-              className="bg-[#121212] hover:bg-[#161616] border border-[#222222] hover:border-[#333333] p-4 rounded-2xl flex flex-col justify-between transition-all group"
+              className="bg-white dark:bg-[#121212] hover:bg-[#161616] border border-[#E5E7EB] dark:border-[#222222] hover:border-[#333333] p-4 rounded-2xl flex flex-col justify-between transition-all group"
             >
-              <div className="w-10 h-10 rounded-xl bg-[#1C1C1C] border border-[#2A2A2A] flex items-center justify-center text-[#FFBF00] group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center text-[#FFBF00] group-hover:scale-105 transition-transform">
                 <Bookmark className="w-5 h-5" />
               </div>
               <div className="mt-4">
@@ -795,9 +795,9 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
             {/* Raccourci 2: Suivis */}
             <Link
               href="/library?tab=following"
-              className="bg-[#121212] hover:bg-[#161616] border border-[#222222] hover:border-[#333333] p-4 rounded-2xl flex flex-col justify-between transition-all group"
+              className="bg-white dark:bg-[#121212] hover:bg-[#161616] border border-[#E5E7EB] dark:border-[#222222] hover:border-[#333333] p-4 rounded-2xl flex flex-col justify-between transition-all group"
             >
-              <div className="w-10 h-10 rounded-xl bg-[#1C1C1C] border border-[#2A2A2A] flex items-center justify-center text-[#38BDF8] group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center text-[#38BDF8] group-hover:scale-105 transition-transform">
                 <Radio className="w-5 h-5" />
               </div>
               <div className="mt-4">
@@ -814,9 +814,9 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
             {/* Raccourci 3: Playlists */}
             <Link
               href="/library?tab=playlists"
-              className="bg-[#121212] hover:bg-[#161616] border border-[#222222] hover:border-[#333333] p-4 rounded-2xl flex flex-col justify-between transition-all group"
+              className="bg-white dark:bg-[#121212] hover:bg-[#161616] border border-[#E5E7EB] dark:border-[#222222] hover:border-[#333333] p-4 rounded-2xl flex flex-col justify-between transition-all group"
             >
-              <div className="w-10 h-10 rounded-xl bg-[#1C1C1C] border border-[#2A2A2A] flex items-center justify-center text-[#34D399] group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center text-[#34D399] group-hover:scale-105 transition-transform">
                 <ListMusic className="w-5 h-5" />
               </div>
               <div className="mt-4">
@@ -833,9 +833,9 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
             {/* Raccourci 4: Temps d'écoute cumulé */}
             <Link
               href="/library?tab=history"
-              className="bg-[#121212] hover:bg-[#161616] border border-[#222222] hover:border-[#333333] p-4 rounded-2xl flex flex-col justify-between transition-all group"
+              className="bg-white dark:bg-[#121212] hover:bg-[#161616] border border-[#E5E7EB] dark:border-[#222222] hover:border-[#333333] p-4 rounded-2xl flex flex-col justify-between transition-all group"
             >
-              <div className="w-10 h-10 rounded-xl bg-[#1C1C1C] border border-[#2A2A2A] flex items-center justify-center text-[#F472B6] group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center text-[#F472B6] group-hover:scale-105 transition-transform">
                 <Clock className="w-5 h-5" />
               </div>
               <div className="mt-4">
@@ -853,9 +853,9 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
             <button
               type="button"
               onClick={() => setActiveTab("devices")}
-              className="bg-[#121212] hover:bg-[#161616] border border-[#222222] hover:border-[#333333] p-4 rounded-2xl flex flex-col justify-between transition-all group text-left"
+              className="bg-white dark:bg-[#121212] hover:bg-[#161616] border border-[#E5E7EB] dark:border-[#222222] hover:border-[#333333] p-4 rounded-2xl flex flex-col justify-between transition-all group text-left"
             >
-              <div className="w-10 h-10 rounded-xl bg-[#1C1C1C] border border-[#2A2A2A] flex items-center justify-center text-[#FFBF00] group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center text-[#FFBF00] group-hover:scale-105 transition-transform">
                 <Radio className="w-5 h-5" />
               </div>
               <div className="mt-4 w-full">
@@ -872,7 +872,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
 
           {/* Section: Reprendre l'écoute (In-progress episodes) */}
           {continueList.length > 0 && (
-            <div className="bg-[#121212] border border-[#222222] rounded-2xl p-6 space-y-4">
+            <div className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-[#202020] pb-3">
                 <div className="flex items-center gap-2">
                   <Play className="w-4 h-4 text-[#FFBF00]" />
@@ -895,9 +895,9 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                   return (
                     <div
                       key={item.id || ep.id}
-                      className="p-3.5 bg-[#171717] hover:bg-[#1C1C1C] border border-[#262626] rounded-xl flex items-center gap-3.5 transition-colors group"
+                      className="p-3.5 bg-[#F3F4F6] dark:bg-[#171717] hover:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#262626] rounded-xl flex items-center gap-3.5 transition-colors group"
                     >
-                      <div className="relative w-14 h-14 rounded-lg bg-[#222222] overflow-hidden shrink-0">
+                      <div className="relative w-14 h-14 rounded-lg bg-[#F3F4F6] dark:bg-[#222222] overflow-hidden shrink-0">
                         {ep.coverImageUrl || ep.podcast?.coverImageUrl ? (
                           <img
                             src={ep.coverImageUrl || ep.podcast?.coverImageUrl}
@@ -957,7 +957,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
 
           {/* Section: Votre Activité & Bilan d'écoute */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="md:col-span-2 bg-[#121212] border border-[#222222] rounded-2xl p-6 space-y-4">
+            <div className="md:col-span-2 bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-[#202020] pb-3">
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-[#FFBF00]" />
@@ -971,7 +971,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
               </div>
 
               <div className="grid grid-cols-3 gap-3 text-center py-2">
-                <div className="bg-[#171717] border border-[#242424] p-4 rounded-xl">
+                <div className="bg-[#F3F4F6] dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#242424] p-4 rounded-xl">
                   <span className="text-2xl font-black text-white block">
                     {historyList.length}
                   </span>
@@ -979,7 +979,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                     Épisodes découverts
                   </span>
                 </div>
-                <div className="bg-[#171717] border border-[#242424] p-4 rounded-xl">
+                <div className="bg-[#F3F4F6] dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#242424] p-4 rounded-xl">
                   <span className="text-2xl font-black text-[#34D399] block">
                     {completedEpisodesCount}
                   </span>
@@ -987,7 +987,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                     Épisodes terminés
                   </span>
                 </div>
-                <div className="bg-[#171717] border border-[#242424] p-4 rounded-xl">
+                <div className="bg-[#F3F4F6] dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#242424] p-4 rounded-xl">
                   <span className="text-2xl font-black text-[#FFBF00] block truncate">
                     {formatListeningTime(totalListeningSeconds)}
                   </span>
@@ -1008,7 +1008,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                       return (
                         <div
                           key={item.id || ep.id}
-                          className="flex items-center justify-between p-2.5 rounded-lg bg-[#161616] border border-[#222222] text-xs"
+                          className="flex items-center justify-between p-2.5 rounded-lg bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#222222] text-xs"
                         >
                           <div className="min-w-0 flex-1 pr-3">
                             <span className="font-bold text-white truncate block">
@@ -1040,7 +1040,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
 
             {/* Quick Shortcuts & Creator Access */}
             <div className="space-y-4">
-              <div className="bg-[#121212] border border-[#222222] rounded-2xl p-6 space-y-3">
+              <div className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-6 space-y-3">
                 <h3 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-[#FFBF00]" />
                   Pass & Studio
@@ -1049,7 +1049,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                 <div className="space-y-2.5 pt-1">
                   <Link
                     href="/premium"
-                    className="flex items-center justify-between p-3 rounded-xl bg-[#171717] hover:bg-[#202020] border border-[#262626] text-xs font-bold text-white transition-colors"
+                    className="flex items-center justify-between p-3 rounded-xl bg-[#F3F4F6] dark:bg-[#171717] hover:bg-[#202020] border border-[#E5E7EB] dark:border-[#262626] text-xs font-bold text-white transition-colors"
                   >
                     <span className="flex items-center gap-2">
                       <Crown className="w-4 h-4 text-[#FFBF00]" />
@@ -1061,7 +1061,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                   {isCreator ? (
                     <Link
                       href="/studio"
-                      className="flex items-center justify-between p-3 rounded-xl bg-[#171717] hover:bg-[#202020] border border-[#262626] text-xs font-bold text-white transition-colors"
+                      className="flex items-center justify-between p-3 rounded-xl bg-[#F3F4F6] dark:bg-[#171717] hover:bg-[#202020] border border-[#E5E7EB] dark:border-[#262626] text-xs font-bold text-white transition-colors"
                     >
                       <span className="flex items-center gap-2">
                         <Mic2 className="w-4 h-4 text-[#34D399]" />
@@ -1072,7 +1072,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                   ) : (
                     <Link
                       href="/become-creator"
-                      className="flex items-center justify-between p-3 rounded-xl bg-[#171717] hover:bg-[#202020] border border-[#262626] text-xs font-bold text-white transition-colors"
+                      className="flex items-center justify-between p-3 rounded-xl bg-[#F3F4F6] dark:bg-[#171717] hover:bg-[#202020] border border-[#E5E7EB] dark:border-[#262626] text-xs font-bold text-white transition-colors"
                     >
                       <span className="flex items-center gap-2">
                         <Mic2 className="w-4 h-4 text-[#FFBF00]" />
@@ -1085,7 +1085,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                   <button
                     type="button"
                     onClick={() => setActiveTab("bookings")}
-                    className="w-full flex items-center justify-between p-3 rounded-xl bg-[#171717] hover:bg-[#202020] border border-[#262626] text-xs font-bold text-white transition-colors text-left"
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-[#F3F4F6] dark:bg-[#171717] hover:bg-[#202020] border border-[#E5E7EB] dark:border-[#262626] text-xs font-bold text-white transition-colors text-left"
                   >
                     <span className="flex items-center gap-2">
                       <Calendar className="w-4 h-4 text-[#FFBF00]" />
@@ -1111,7 +1111,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
 
                   <Link
                     href="/onboarding"
-                    className="flex items-center justify-between p-3 rounded-xl bg-[#171717] hover:bg-[#202020] border border-[#262626] text-xs font-bold text-white transition-colors"
+                    className="flex items-center justify-between p-3 rounded-xl bg-[#F3F4F6] dark:bg-[#171717] hover:bg-[#202020] border border-[#E5E7EB] dark:border-[#262626] text-xs font-bold text-white transition-colors"
                   >
                     <span className="flex items-center gap-2">
                       <Headphones className="w-4 h-4 text-[#FFBF00]" />
@@ -1123,10 +1123,10 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                   <button
                     type="button"
                     onClick={() => setActiveTab("general")}
-                    className="w-full flex items-center justify-between p-3 rounded-xl bg-[#171717] hover:bg-[#202020] border border-[#262626] text-xs font-bold text-white transition-colors text-left"
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-[#F3F4F6] dark:bg-[#171717] hover:bg-[#202020] border border-[#E5E7EB] dark:border-[#262626] text-xs font-bold text-white transition-colors text-left"
                   >
                     <span className="flex items-center gap-2">
-                      <Settings2 className="w-4 h-4 text-[#A0A0A0]" />
+                      <Settings2 className="w-4 h-4 text-[#6B7280] dark:text-[#A0A0A0]" />
                       Modifier mes infos
                     </span>
                     <ChevronRight className="w-3.5 h-3.5 text-[#666666]" />
@@ -1136,7 +1136,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
 
               {/* Subscribed shows preview */}
               {followingList.length > 0 && (
-                <div className="bg-[#121212] border border-[#222222] rounded-2xl p-6 space-y-3">
+                <div className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-6 space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
                       <Radio className="w-4 h-4 text-[#38BDF8]" />
@@ -1151,7 +1151,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                       <Link
                         key={pod.id}
                         href={`/podcasts/${pod.slug}`}
-                        className="text-xs font-medium text-[#CCCCCC] bg-[#181818] hover:bg-[#222222] px-2.5 py-1 rounded-lg border border-[#262626] transition-colors truncate max-w-[150px]"
+                        className="text-xs font-medium text-[#374151] dark:text-[#CCCCCC] bg-[#F3F4F6] dark:bg-[#181818] hover:bg-[#222222] px-2.5 py-1 rounded-lg border border-[#E5E7EB] dark:border-[#262626] transition-colors truncate max-w-[150px]"
                       >
                         {pod.name}
                       </Link>
@@ -1168,7 +1168,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
       {/* TAB 1.5: MES RÉSERVATIONS STUDIO (GET /api/studio/bookings/me)        */}
       {/* ===================================================================== */}
       {activeTab === "bookings" && (
-        <div className="bg-[#121212] border border-[#262626] rounded-2xl p-5 sm:p-7">
+        <div className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-5 sm:p-7">
           <MyStudioBookingsPanel
             bookingsOverride={studioBookingsList}
             onMutateOverride={mutateStudioBookings}
@@ -1192,8 +1192,8 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
       {activeTab === "general" && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Main Edit Form */}
-          <div className="md:col-span-2 bg-[#121212] border border-[#262626] rounded-2xl p-6 sm:p-8 space-y-6">
-            <div className="border-b border-[#262626] pb-4">
+          <div className="md:col-span-2 bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 sm:p-8 space-y-6">
+            <div className="border-b border-[#E5E7EB] dark:border-[#262626] pb-4">
               <h2 className="text-base font-bold text-white flex items-center gap-2">
                 <User className="w-4 h-4 text-[#FFBF00]" />
                 Informations du compte
@@ -1205,7 +1205,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
 
             <form onSubmit={handleSaveProfile} className="space-y-5">
               <div>
-                <label className="block text-xs font-bold text-[#CCCCCC] mb-1.5">
+                <label className="block text-xs font-bold text-[#374151] dark:text-[#CCCCCC] mb-1.5">
                   Nom complet
                 </label>
                 <div className="relative">
@@ -1215,13 +1215,13 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Votre nom et prénom"
-                    className="w-full bg-[#181818] border border-[#262626] rounded-xl py-3 pl-10 pr-4 text-xs font-medium text-white outline-none focus:border-[#FFBF00] transition-colors"
+                    className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] rounded-xl py-3 pl-10 pr-4 text-xs font-medium text-white outline-none focus:border-[#FFBF00] transition-colors"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#CCCCCC] mb-1.5 flex items-center justify-between">
+                <label className="block text-xs font-bold text-[#374151] dark:text-[#CCCCCC] mb-1.5 flex items-center justify-between">
                   <span>Adresse e-mail</span>
                   <span className="text-[10px] text-[#238636] font-bold flex items-center gap-1">
                     <BadgeCheck className="w-3 h-3" /> Vérifiée
@@ -1233,7 +1233,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                     type="email"
                     value={user.email}
                     disabled
-                    className="w-full bg-[#141414] border border-[#262626] rounded-xl py-3 pl-10 pr-4 text-xs text-[#777777] cursor-not-allowed outline-none select-none"
+                    className="w-full bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl py-3 pl-10 pr-4 text-xs text-[#777777] cursor-not-allowed outline-none select-none"
                   />
                 </div>
                 <p className="text-[11px] text-[#666666] mt-1">
@@ -1242,7 +1242,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#CCCCCC] mb-1.5">
+                <label className="block text-xs font-bold text-[#374151] dark:text-[#CCCCCC] mb-1.5">
                   Numéro de téléphone <span className="text-[#666666] font-normal">(facultatif)</span>
                 </label>
                 <div className="relative">
@@ -1265,7 +1265,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                       }
                     }}
                     placeholder="+223 66 00 00 00"
-                    className="w-full bg-[#181818] border border-[#262626] rounded-xl py-3 pl-10 pr-4 text-xs font-medium text-white outline-none focus:border-[#FFBF00] transition-colors font-mono"
+                    className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] rounded-xl py-3 pl-10 pr-4 text-xs font-medium text-white outline-none focus:border-[#FFBF00] transition-colors font-mono"
                   />
                 </div>
                 <p className="text-[11px] text-[#666666] mt-1">
@@ -1302,23 +1302,23 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
 
           {/* Side Info Cards */}
           <div className="space-y-6">
-            <div className="bg-[#121212] border border-[#262626] rounded-2xl p-6 space-y-4">
+            <div className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 space-y-4">
               <h3 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#FFBF00]" />
                 État du compte
               </h3>
               <div className="space-y-3 text-xs">
-                <div className="flex items-center justify-between pb-2 border-b border-[#262626]">
+                <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB] dark:border-[#262626]">
                   <span className="text-[#888888]">Identifiant</span>
                   <span className="font-mono text-white text-[11px] truncate max-w-[120px]">{user.id}</span>
                 </div>
-                <div className="flex items-center justify-between pb-2 border-b border-[#262626]">
+                <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB] dark:border-[#262626]">
                   <span className="text-[#888888]">Rôle principal</span>
                   <span className="font-bold text-[#FFBF00]">
                     {isSuperAdmin ? "Super Admin" : isAdmin ? "Admin" : isCreator ? "Créateur" : "Auditeur"}
                   </span>
                 </div>
-                <div className="flex items-center justify-between pb-2 border-b border-[#262626]">
+                <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB] dark:border-[#262626]">
                   <span className="text-[#888888]">Sessions actives</span>
                   <span className="font-bold text-white">{devices.length || 1} appareil(s)</span>
                 </div>
@@ -1362,8 +1362,8 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
       {activeTab === "devices" && (
         <div className="space-y-6">
           {/* CARTE: MOT DE PASSE & SÉCURITÉ DE CONNEXION */}
-          <div className="bg-[#121212] border border-[#262626] rounded-2xl p-6 sm:p-8 space-y-6">
-            <div className="border-b border-[#262626] pb-4">
+          <div className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 sm:p-8 space-y-6">
+            <div className="border-b border-[#E5E7EB] dark:border-[#262626] pb-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h2 className="text-base font-bold text-white flex items-center gap-2">
@@ -1416,7 +1416,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
                       placeholder="••••••••••••"
-                      className="w-full bg-[#181818] border border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 px-3.5 pr-10 outline-none transition-colors"
+                      className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 px-3.5 pr-10 outline-none transition-colors"
                     />
                     <button
                       type="button"
@@ -1442,7 +1442,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="Min. 8 caractères"
-                      className="w-full bg-[#181818] border border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 px-3.5 pr-10 outline-none transition-colors"
+                      className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 px-3.5 pr-10 outline-none transition-colors"
                     />
                     <button
                       type="button"
@@ -1463,7 +1463,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Répétez le mot de passe"
-                    className="w-full bg-[#181818] border border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 px-3.5 outline-none transition-colors"
+                    className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 px-3.5 outline-none transition-colors"
                   />
                 </div>
               </div>
@@ -1485,8 +1485,8 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
             </form>
           </div>
 
-          <div className="bg-[#121212] border border-[#262626] rounded-2xl p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#262626] pb-4">
+          <div className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 sm:p-8 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#262626] pb-4">
               <div>
                 <h2 className="text-base font-bold text-white flex items-center gap-2">
                   <Laptop className="w-4 h-4 text-[#FFBF00]" />
@@ -1516,7 +1516,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                 <p className="text-xs text-[#888888]">Chargement de vos appareils...</p>
               </div>
             ) : devices.length === 0 ? (
-              <div className="py-8 text-center space-y-2 bg-[#181818] border border-[#262626] rounded-xl p-6">
+              <div className="py-8 text-center space-y-2 bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-6">
                 <Laptop className="w-6 h-6 text-[#666666] mx-auto" />
                 <p className="text-xs text-white font-bold">Aucune autre session active détectée</p>
                 <p className="text-[11px] text-[#888888]">Votre compte est actuellement utilisé uniquement sur cette fenêtre.</p>
@@ -1532,10 +1532,10 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                   return (
                     <div
                       key={device.id || index}
-                      className="bg-[#181818] border border-[#262626] rounded-xl p-4 flex items-center justify-between gap-4 transition-colors hover:border-[#333333]"
+                      className="bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-4 flex items-center justify-between gap-4 transition-colors hover:border-[#333333]"
                     >
                       <div className="flex items-center gap-3.5">
-                        <div className="w-10 h-10 rounded-xl bg-[#202020] border border-[#333333] flex items-center justify-center text-[#FFBF00] shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-[#202020] border border-[#E5E7EB] dark:border-[#333333] flex items-center justify-center text-[#FFBF00] shrink-0">
                           {isMobile ? (
                             <Smartphone className="w-5 h-5" />
                           ) : (
@@ -1590,8 +1590,8 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
             )}
           </div>
 
-          <div className="bg-[#121212] border border-[#262626] rounded-2xl p-6 sm:p-8 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#262626] pb-4">
+          <div className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 sm:p-8 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E5E7EB] dark:border-[#262626] pb-4">
               <div>
                 <h2 className="text-base font-bold text-white flex items-center gap-2">
                   <Clock className="w-4 h-4 text-[#FFBF00]" />
@@ -1603,14 +1603,14 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                 </p>
               </div>
               {lastLoginAt && (
-                <span className="text-[11px] text-[#AAAAAA] bg-[#181818] border border-[#262626] px-3 py-1 rounded-lg shrink-0">
+                <span className="text-[11px] text-[#AAAAAA] bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] px-3 py-1 rounded-lg shrink-0">
                   Dernière connexion : {new Date(lastLoginAt).toLocaleString("fr-FR")}
                 </span>
               )}
             </div>
 
             {loginHistory.length === 0 ? (
-              <div className="py-6 text-center text-xs text-[#777777] bg-[#181818] border border-[#262626] rounded-xl">
+              <div className="py-6 text-center text-xs text-[#777777] bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] rounded-xl">
                 Aucune connexion enregistrée dans l&apos;historique pour le moment.
               </div>
             ) : (
@@ -1629,10 +1629,10 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                   return (
                     <div
                       key={entry.id}
-                      className="bg-[#181818] border border-[#262626] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                      className="bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#222222] border border-[#303030] text-[10px] font-bold text-[#FFBF00] shrink-0">
+                        <span className="px-2.5 py-1 rounded-lg bg-[#F3F4F6] dark:bg-[#222222] border border-[#303030] text-[10px] font-bold text-[#FFBF00] shrink-0">
                           {methodLabel}
                         </span>
                         {(() => {
@@ -1724,8 +1724,8 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
       {/* ===================================================================== */}
       {activeTab === "roles" && (
         <div className="space-y-6">
-          <div className="bg-[#121212] border border-[#262626] rounded-2xl p-6 sm:p-8 space-y-6">
-            <div className="border-b border-[#262626] pb-4">
+          <div className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 sm:p-8 space-y-6">
+            <div className="border-b border-[#E5E7EB] dark:border-[#262626] pb-4">
               <h2 className="text-base font-bold text-white flex items-center gap-2">
                 <Shield className="w-4 h-4 text-[#FFBF00]" />
                 Rôles attribués à votre compte
@@ -1750,7 +1750,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                         </span>
                         <span className="text-[10px] text-[#FFBF00] font-mono font-bold">ACCÈS TOTAL</span>
                       </div>
-                      <p className="text-xs text-[#CCCCCC] leading-relaxed">
+                      <p className="text-xs text-[#374151] dark:text-[#CCCCCC] leading-relaxed">
                         Contrôle intégral et gouvernance de la plateforme. Gestion des administrateurs, accès aux journaux d'audit, gestion des clés et déploiements système.
                       </p>
                       <div className="pt-2 flex gap-2">
@@ -1783,7 +1783,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                         </span>
                         <span className="text-[10px] text-[#818CF8] font-mono font-bold">MODÉRATION</span>
                       </div>
-                      <p className="text-xs text-[#CCCCCC] leading-relaxed">
+                      <p className="text-xs text-[#374151] dark:text-[#CCCCCC] leading-relaxed">
                         Gestion des catalogues éditoriaux, validation des podcasts, supervision de la régie publicitaire et modération des signalements communautaires.
                       </p>
                       <div className="pt-2 flex gap-2">
@@ -1816,7 +1816,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                         </span>
                         <span className="text-[10px] text-[#34D399] font-mono font-bold">STUDIO</span>
                       </div>
-                      <p className="text-xs text-[#CCCCCC] leading-relaxed">
+                      <p className="text-xs text-[#374151] dark:text-[#CCCCCC] leading-relaxed">
                         Publication et hébergement de vos émissions, diffusion d'épisodes audio et vidéo, import RSS automatisé et consultation des métriques d'écoute 30 jours.
                       </p>
                       <div className="pt-2 flex gap-2">
@@ -1840,10 +1840,10 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                 return (
                   <div
                     key={r}
-                    className="p-5 bg-[#141414] border border-[#262626] rounded-2xl space-y-3"
+                    className="p-5 bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl space-y-3"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 text-[#A3A3A3] font-black text-xs uppercase">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/[0.04] dark:bg-white/5 text-[#A3A3A3] font-black text-xs uppercase">
                         <Headphones className="w-3.5 h-3.5" /> Auditeur Membre
                       </span>
                       <span className="text-[10px] text-[#888888] font-mono font-bold">UTILISATEUR</span>
@@ -1854,7 +1854,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                     <div className="pt-2">
                       <Link
                         href="/library"
-                        className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-[11px] font-bold border border-white/10 transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-black/[0.04] dark:bg-white/5 hover:bg-white/10 text-white text-[11px] font-bold border border-[#E5E7EB] dark:border-white/10 transition-colors"
                       >
                         Accéder à ma bibliothèque
                       </Link>
@@ -1877,7 +1877,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
           }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
         >
-          <div className="bg-[#141414] border border-[#2A2A2A] rounded-2xl max-w-sm w-full p-6 space-y-5 shadow-2xl relative">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl max-w-sm w-full p-6 space-y-5 shadow-2xl relative">
             <div className="w-12 h-12 rounded-2xl bg-red-500/15 border border-red-500/20 text-red-400 flex items-center justify-center mx-auto">
               <Trash2 className="w-6 h-6" />
             </div>
@@ -1895,7 +1895,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
               <button
                 type="button"
                 onClick={() => setShowDeleteAvatarModal(false)}
-                className="w-full py-2.5 rounded-xl bg-[#222222] hover:bg-[#2A2A2A] text-white text-xs font-bold transition-colors"
+                className="w-full py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] hover:bg-[#2A2A2A] text-white text-xs font-bold transition-colors"
               >
                 Annuler
               </button>
@@ -1921,7 +1921,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
           }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
         >
-          <div className="bg-[#141414] border border-[#2A2A2A] rounded-2xl max-w-sm w-full p-6 space-y-5 shadow-2xl relative">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl max-w-sm w-full p-6 space-y-5 shadow-2xl relative">
             <div className="w-12 h-12 rounded-2xl bg-red-500/15 border border-red-500/20 text-red-400 flex items-center justify-center mx-auto">
               <LogOut className="w-6 h-6" />
             </div>
@@ -1939,7 +1939,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
               <button
                 type="button"
                 onClick={() => setShowLogoutModal(false)}
-                className="w-full py-2.5 rounded-xl bg-[#222222] hover:bg-[#2A2A2A] text-white text-xs font-bold transition-colors"
+                className="w-full py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] hover:bg-[#2A2A2A] text-white text-xs font-bold transition-colors"
               >
                 Annuler
               </button>
@@ -1969,7 +1969,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
           }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
         >
-          <div className="bg-[#141414] border border-[#2A2A2A] rounded-2xl max-w-sm w-full p-6 space-y-5 shadow-2xl relative">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl max-w-sm w-full p-6 space-y-5 shadow-2xl relative">
             <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto">
               <ShieldAlert className="w-6 h-6" />
             </div>
@@ -1987,7 +1987,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
               <button
                 type="button"
                 onClick={() => setShowLogoutAllModal(false)}
-                className="w-full py-2.5 rounded-xl bg-[#222222] hover:bg-[#2A2A2A] text-white text-xs font-bold transition-colors"
+                className="w-full py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] hover:bg-[#2A2A2A] text-white text-xs font-bold transition-colors"
               >
                 Annuler
               </button>
@@ -2013,7 +2013,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
           }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
         >
-          <div className="bg-[#141414] border border-red-900/50 rounded-2xl max-w-md w-full p-6 sm:p-7 space-y-5 shadow-2xl relative">
+          <div className="bg-white dark:bg-[#141414] border border-red-900/50 rounded-2xl max-w-md w-full p-6 sm:p-7 space-y-5 shadow-2xl relative">
             
             <button
               onClick={() => setShowDeleteAccountModal(false)}
@@ -2061,7 +2061,7 @@ export function UnifiedProfileView({ portalContext = "public" }: UnifiedProfileV
                 type="button"
                 onClick={() => setShowDeleteAccountModal(false)}
                 disabled={isDeletingAccount}
-                className="w-full py-2.5 rounded-xl bg-[#222222] hover:bg-[#2A2A2A] text-white text-xs font-bold transition-colors disabled:opacity-50"
+                className="w-full py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] hover:bg-[#2A2A2A] text-white text-xs font-bold transition-colors disabled:opacity-50"
               >
                 Annuler
               </button>

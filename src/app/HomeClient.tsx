@@ -48,27 +48,27 @@ import { useLikesStore } from "@/store/likesStore";
 
 function HomeSkeleton() {
   return (
-    <div className="animate-pulse space-y-10 pb-28 bg-[#0B0B0B] min-h-screen px-4 md:px-10 pt-5">
-      <div className="h-[260px] lg:h-[288px] bg-[#141414] rounded-2xl border border-[#1E1E1E] w-full" />
+    <div className="animate-pulse space-y-10 pb-28 bg-[#F8F9FA] dark:bg-[#0B0B0B] min-h-screen px-4 md:px-10 pt-5">
+      <div className="h-[260px] lg:h-[288px] bg-white dark:bg-[#141414] rounded-2xl border border-[#1E1E1E] w-full" />
       <div className="flex gap-2.5 overflow-hidden">
         {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} className="h-9 w-28 shrink-0 rounded-full bg-[#161616]" />
+          <div key={i} className="h-9 w-28 shrink-0 rounded-full bg-white dark:bg-[#161616]" />
         ))}
       </div>
       <div className="space-y-4">
-        <div className="h-6 bg-[#1C1C1C] rounded w-44" />
+        <div className="h-6 bg-[#F3F4F6] dark:bg-[#1C1C1C] rounded w-44" />
         <div className="flex gap-4 overflow-hidden">
           {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="w-[180px] shrink-0 space-y-2.5">
-              <div className="aspect-square rounded-2xl bg-[#161616]" />
-              <div className="h-3.5 bg-[#1C1C1C] rounded w-3/4" />
+              <div className="aspect-square rounded-2xl bg-white dark:bg-[#161616]" />
+              <div className="h-3.5 bg-[#F3F4F6] dark:bg-[#1C1C1C] rounded w-3/4" />
             </div>
           ))}
         </div>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-[116px] bg-[#141414] rounded-2xl border border-[#1E1E1E]" />
+          <div key={i} className="h-[116px] bg-white dark:bg-[#141414] rounded-2xl border border-[#1E1E1E]" />
         ))}
       </div>
     </div>
@@ -106,7 +106,7 @@ function ContinueListeningShelf({
 
   return (
     <section aria-labelledby="continue-listening-heading" className="space-y-4">
-      <div className="flex items-end justify-between gap-4 border-b border-[#222222] pb-3">
+      <div className="flex items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
         <div>
           <Link
             href="/library?tab=history"
@@ -122,7 +122,7 @@ function ContinueListeningShelf({
             <ChevronRight className="w-4 h-4 text-[#757575] group-hover:text-[#FFBF00] group-hover:translate-x-0.5 transition-all" />
           </Link>
           {subtitle && (
-            <p className="text-xs sm:text-sm text-[#8E8E8E] mt-0.5">{subtitle}</p>
+            <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E] mt-0.5">{subtitle}</p>
           )}
         </div>
 
@@ -132,7 +132,7 @@ function ContinueListeningShelf({
               type="button"
               onClick={() => scroll("left")}
               aria-label="Faire défiler vers la gauche"
-              className="w-9 h-9 rounded-full border border-[#242424] bg-[#141414] hover:border-[#FFBF00]/50 hover:text-white flex items-center justify-center text-[#9A9A9A] transition-colors"
+              className="w-9 h-9 rounded-full border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#141414] hover:border-[#FFBF00]/50 hover:text-white flex items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -140,7 +140,7 @@ function ContinueListeningShelf({
               type="button"
               onClick={() => scroll("right")}
               aria-label="Faire défiler vers la droite"
-              className="w-9 h-9 rounded-full border border-[#242424] bg-[#141414] hover:border-[#FFBF00]/50 hover:text-white flex items-center justify-center text-[#9A9A9A] transition-colors"
+              className="w-9 h-9 rounded-full border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#141414] hover:border-[#FFBF00]/50 hover:text-white flex items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] transition-colors"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -189,14 +189,14 @@ function ContinueListeningShelf({
           return (
             <article
               key={ep.id}
-              className="snap-start shrink-0 w-[290px] sm:w-[328px] bg-[#121212] hover:bg-[#171717] rounded-2xl p-3.5 border border-[#222222] hover:border-[#323232] transition-colors group"
+              className="snap-start shrink-0 w-[290px] sm:w-[328px] bg-white dark:bg-[#121212] hover:bg-[#171717] rounded-2xl p-3.5 border border-[#E5E7EB] dark:border-[#222222] hover:border-[#323232] transition-colors group"
             >
               <div className="flex items-center gap-3 mb-3">
                 <button
                   type="button"
                   onClick={() => handlePlay(ep, item.attribution, pos)}
                   aria-label={`${isCurrentPlaying ? "Mettre en pause" : "Reprendre"} ${decodeHtmlEntities(ep.title)}`}
-                  className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-[#1A1A1A] border border-[#262626] relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                  className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#262626] relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -241,7 +241,7 @@ function ContinueListeningShelf({
                       {decodeHtmlEntities(ep.title)}
                     </Link>
                   </h3>
-                  <p className="text-xs text-[#8E8E8E] mt-0.5 tabular-nums">
+                  <p className="text-xs text-[#6B7280] dark:text-[#8E8E8E] mt-0.5 tabular-nums">
                     {restLabel}
                   </p>
                 </div>
@@ -281,7 +281,7 @@ function PodcastShelfRow({ sec }: { sec: any }) {
 
   return (
     <section className="space-y-4">
-      <div className="flex items-end justify-between gap-4 border-b border-[#222222] pb-3">
+      <div className="flex items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
         <div>
           <Link
             href={destinationUrl}
@@ -293,7 +293,7 @@ function PodcastShelfRow({ sec }: { sec: any }) {
             <ChevronRight className="w-5 h-5 text-[#757575] group-hover:text-[#FFBF00] group-hover:translate-x-0.5 transition-all" />
           </Link>
           {sec.subtitle && (
-            <p className="text-xs sm:text-sm text-[#8E8E8E] mt-0.5 max-w-2xl">{sec.subtitle}</p>
+            <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E] mt-0.5 max-w-2xl">{sec.subtitle}</p>
           )}
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -302,7 +302,7 @@ function PodcastShelfRow({ sec }: { sec: any }) {
               type="button"
               onClick={() => scroll("left")}
               aria-label="Faire défiler vers la gauche"
-              className="w-9 h-9 rounded-full border border-[#242424] bg-[#141414] hover:border-[#FFBF00]/50 hover:text-white flex items-center justify-center text-[#9A9A9A] transition-colors"
+              className="w-9 h-9 rounded-full border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#141414] hover:border-[#FFBF00]/50 hover:text-white flex items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -310,7 +310,7 @@ function PodcastShelfRow({ sec }: { sec: any }) {
               type="button"
               onClick={() => scroll("right")}
               aria-label="Faire défiler vers la droite"
-              className="w-9 h-9 rounded-full border border-[#242424] bg-[#141414] hover:border-[#FFBF00]/50 hover:text-white flex items-center justify-center text-[#9A9A9A] transition-colors"
+              className="w-9 h-9 rounded-full border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#141414] hover:border-[#FFBF00]/50 hover:text-white flex items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] transition-colors"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -349,7 +349,7 @@ function PodcastShelfRow({ sec }: { sec: any }) {
               targetId={pod.id}
               position={item.position ?? 0}
               reason={item.reason}
-              className="snap-start shrink-0 w-[168px] sm:w-[196px] bg-[#121212] hover:bg-[#171717] rounded-2xl p-3 border border-[#222222] hover:border-[#323232] transition-colors group"
+              className="snap-start shrink-0 w-[168px] sm:w-[196px] bg-white dark:bg-[#121212] hover:bg-[#171717] rounded-2xl p-3 border border-[#E5E7EB] dark:border-[#222222] hover:border-[#323232] transition-colors group"
             >
               <Link
                 href={targetUrl}
@@ -358,7 +358,7 @@ function PodcastShelfRow({ sec }: { sec: any }) {
                   if (!isCollection) useVisitorPreferencesStore.getState().remember(pod, "PODCAST");
                 }}
               >
-                <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#1A1A1A] border border-[#262626] relative mb-3">
+                <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#262626] relative mb-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={
@@ -375,7 +375,7 @@ function PodcastShelfRow({ sec }: { sec: any }) {
                   {pod.title || pod.name}
                 </h3>
                 {formatPodcastSubtitle(pod) && (
-                  <p className="text-xs text-[#8E8E8E] truncate mt-0.5">
+                  <p className="text-xs text-[#6B7280] dark:text-[#8E8E8E] truncate mt-0.5">
                     {formatPodcastSubtitle(pod)}
                   </p>
                 )}
@@ -809,7 +809,7 @@ function HomeContent() {
   };
 
   return (
-    <div className="pb-28 bg-[#0B0B0B] min-h-screen text-[#B8B8B8] font-sans overflow-x-hidden">
+    <div className="pb-28 bg-[#F8F9FA] dark:bg-[#0B0B0B] min-h-screen text-[#6B7280] dark:text-[#B8B8B8] font-sans overflow-x-hidden">
       {/* 1. Bandeau éditorial compact */}
       <HeroBanner
         slides={heroSlides}
@@ -827,7 +827,7 @@ function HomeContent() {
               <span>
                 Langue sélectionnée : <strong className="text-[#FFBF00]">{activeLangLabel}</strong>
                 {!isLangCatalogLoading && (
-                  <span className="text-[#A0A0A0] ml-2">
+                  <span className="text-[#6B7280] dark:text-[#A0A0A0] ml-2">
                     ({topShowsList.length} émission{topShowsList.length > 1 ? "s" : ""} · {latestEpisodes.length} épisode{latestEpisodes.length > 1 ? "s" : ""})
                   </span>
                 )}
@@ -844,12 +844,12 @@ function HomeContent() {
         )}
 
         {langFilter !== "ALL" && !isLangCatalogLoading && !hasAnyLangResults && (
-          <div className="py-12 px-6 rounded-2xl bg-[#121212] border border-[#222222] text-center space-y-3">
+          <div className="py-12 px-6 rounded-2xl bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#222222] text-center space-y-3">
             <Globe className="w-8 h-8 text-[#666666] mx-auto" />
             <h3 className="text-base font-bold text-white">
               Aucun contenu trouvé en {activeLangLabel}
             </h3>
-            <p className="text-sm text-[#8E8E8E] max-w-md mx-auto">
+            <p className="text-sm text-[#6B7280] dark:text-[#8E8E8E] max-w-md mx-auto">
               Aucune émission ou épisode publié ne correspond encore à cette langue.
             </p>
             <button
@@ -880,7 +880,7 @@ function HomeContent() {
         {/* 3. Rangée unique et épurée de thèmes */}
         <section aria-label="Thématiques" className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[#8E8E8E]">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#8E8E8E]">
               Thèmes
             </h2>
             {selectedCategory !== "all" && (
@@ -1004,7 +1004,7 @@ function HomeContent() {
 
                 return (
                   <section key={sec.id} className="space-y-4">
-                    <div className="flex items-end justify-between gap-4 border-b border-[#222222] pb-3">
+                    <div className="flex items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
                       <div>
                         <Link
                           href={destinationUrl}
@@ -1016,7 +1016,7 @@ function HomeContent() {
                           <ChevronRight className="w-5 h-5 text-[#757575] group-hover:text-[#FFBF00] group-hover:translate-x-0.5 transition-all" />
                         </Link>
                         {sec.subtitle && (
-                          <p className="text-xs sm:text-sm text-[#8E8E8E] mt-0.5 max-w-2xl">
+                          <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E] mt-0.5 max-w-2xl">
                             {sec.subtitle}
                           </p>
                         )}
@@ -1081,12 +1081,12 @@ function HomeContent() {
         ) : (
           latestEpisodes.length > 0 && (
             <section className="space-y-4">
-              <div className="flex items-end justify-between gap-4 border-b border-[#222222] pb-3">
+              <div className="flex items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
                 <div>
                   <h2 className="text-xl md:text-2xl font-black text-white tracking-tight">
                     Fraîchement publiés
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#8E8E8E] mt-0.5">
+                  <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E] mt-0.5">
                     Les derniers épisodes ajoutés au catalogue
                   </p>
                 </div>
@@ -1121,13 +1121,13 @@ function HomeContent() {
         )}
 
         {/* 8. Flux Continu d'Épisodes */}
-        <section className="space-y-4 pt-6 border-t border-[#1F1F1F]">
-          <div className="flex items-end justify-between gap-4 border-b border-[#222222] pb-3">
+        <section className="space-y-4 pt-6 border-t border-[#E5E7EB] dark:border-[#1F1F1F]">
+          <div className="flex items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <div>
               <h2 className="text-xl md:text-2xl font-black text-white tracking-tight">
                 {selectedCategory === "all" ? "Plus d'épisodes" : `Épisodes · ${selectedCategory}`}
               </h2>
-              <p className="text-xs sm:text-sm text-[#8E8E8E] mt-0.5">
+              <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E] mt-0.5">
                 Parcourez le reste du catalogue sans interruption
               </p>
             </div>
@@ -1145,12 +1145,12 @@ function HomeContent() {
           </div>
 
           {!isLoading && feedItems.length === 0 && selectedCategory !== "all" && (
-            <div className="py-12 flex flex-col items-center justify-center text-center p-6 bg-[#121212] rounded-2xl border border-[#222222]">
+            <div className="py-12 flex flex-col items-center justify-center text-center p-6 bg-white dark:bg-[#121212] rounded-2xl border border-[#E5E7EB] dark:border-[#222222]">
               <Sparkles className="w-8 h-8 text-[#666666] mb-3" />
               <h3 className="text-base font-bold text-white mb-1">
                 Aucun épisode dans cette thématique
               </h3>
-              <p className="text-sm text-[#8E8E8E] max-w-md mb-5">
+              <p className="text-sm text-[#6B7280] dark:text-[#8E8E8E] max-w-md mb-5">
                 Aucun épisode n&apos;est encore disponible pour « {selectedCategory} ».
               </p>
               <button
@@ -1215,7 +1215,7 @@ function HomeContent() {
                 <button
                   type="button"
                   onClick={loadMoreFeed}
-                  className="px-4 py-2 bg-[#1A1A1A] hover:bg-[#242424] text-white rounded-full text-xs font-bold transition-colors border border-[#2E2E2E]"
+                  className="px-4 py-2 bg-[#F3F4F6] dark:bg-[#1A1A1A] hover:bg-[#242424] text-white rounded-full text-xs font-bold transition-colors border border-[#E5E7EB] dark:border-[#2E2E2E]"
                 >
                   Réessayer
                 </button>
@@ -1233,7 +1233,7 @@ function HomeContent() {
         <div className="space-y-6 pt-2">
           <SuggestBanner />
 
-          <div className="bg-[#121212] border border-[#222222] rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="flex items-start sm:items-center gap-4">
               <div className="w-12 h-12 shrink-0 rounded-xl bg-[#1B170A] border border-[#FFBF00]/40 text-[#FFBF00] flex items-center justify-center">
                 <Mic className="w-6 h-6" />
@@ -1242,7 +1242,7 @@ function HomeContent() {
                 <h2 className="text-lg md:text-xl font-black text-white tracking-tight">
                   Vous animez un podcast ?
                 </h2>
-                <p className="text-[#9A9A9A] text-sm mt-1 max-w-xl">
+                <p className="text-[#6B7280] dark:text-[#9A9A9A] text-sm mt-1 max-w-xl">
                   Importez votre flux RSS ou votre chaîne YouTube sans frais et diffusez votre émission sur le web et l&apos;application.
                 </p>
               </div>
@@ -1269,7 +1269,7 @@ function HomeContent() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-28 lg:bottom-24 right-4 sm:right-6 z-[90] px-4 py-2.5 rounded-xl bg-[#1A1A1A] border border-[#2E2E2E] text-white text-xs font-semibold animate-fade-in flex items-center gap-2"
+          className="fixed bottom-28 lg:bottom-24 right-4 sm:right-6 z-[90] px-4 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] text-white text-xs font-semibold animate-fade-in flex items-center gap-2"
         >
           <Check className="w-4 h-4 text-[#FFBF00] shrink-0" />
           <span>{toastMessage}</span>

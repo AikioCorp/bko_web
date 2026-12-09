@@ -245,10 +245,10 @@ export default function NewEpisodePage() {
 
   return (
     <div className="w-full max-w-4xl mx-auto space-y-6 pb-16">
-      <div className="space-y-1.5 border-b border-[#1F1F23] pb-5">
+      <div className="space-y-1.5 border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-5">
         <Link
           href={`/studio/podcasts/${podcastId}`}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] dark:text-[#A1A1AA] hover:text-white transition-colors"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
           <span>Retour à l&apos;émission</span>
@@ -278,7 +278,7 @@ export default function NewEpisodePage() {
       {error && <ErrorBanner message={error} />}
 
       {step === 0 && (
-        <Card className="bg-[#111113] border-[#1F1F23] p-6 space-y-5">
+        <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] p-6 space-y-5">
           <h2 className="font-bold text-base text-white">
             D&apos;où vient votre épisode ?
           </h2>
@@ -315,7 +315,7 @@ export default function NewEpisodePage() {
                     }`}
                   />
                   <p className="font-bold text-sm text-white">{t}</p>
-                  <p className="text-xs text-[#A1A1AA] mt-1 leading-relaxed">
+                  <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA] mt-1 leading-relaxed">
                     {d}
                   </p>
                 </button>
@@ -348,7 +348,7 @@ export default function NewEpisodePage() {
                 </div>
               </Field>
               {preview && (
-                <div className="flex gap-3 bg-[#09090B] border border-[#222227] rounded-2xl p-3.5">
+                <div className="flex gap-3 bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#222227] rounded-2xl p-3.5">
                   {preview.meta.thumbnail && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -377,7 +377,7 @@ export default function NewEpisodePage() {
                       {preview.meta.title ?? "Titre non disponible"}
                     </p>
                     {preview.meta.author && (
-                      <p className="text-xs text-[#A1A1AA]">
+                      <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA]">
                         {preview.meta.author}
                       </p>
                     )}
@@ -430,7 +430,7 @@ export default function NewEpisodePage() {
       )}
 
       {step === 1 && (
-        <Card className="bg-[#111113] border-[#1F1F23] p-6 space-y-4">
+        <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] p-6 space-y-4">
           <Field label="Titre" required>
             <input
               className={inputCls}
@@ -498,7 +498,7 @@ export default function NewEpisodePage() {
                 onChange={(e) => setForm({ ...form, cover: e.target.value })}
                 placeholder="https://"
               />
-              <label className="px-4 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white cursor-pointer shrink-0 flex items-center justify-center">
+              <label className="px-4 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white cursor-pointer shrink-0 flex items-center justify-center">
                 {uploadingCover ? "Envoi…" : "Choisir une image"}
                 <input
                   type="file"
@@ -531,7 +531,7 @@ export default function NewEpisodePage() {
       )}
 
       {step === 2 && episodeId && (
-        <Card className="bg-[#111113] border-[#1F1F23] p-6 space-y-5">
+        <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] p-6 space-y-5">
           {mode === "FILE" && (
             <div className="space-y-3">
               <h2 className="font-bold text-base text-white">
@@ -569,7 +569,7 @@ export default function NewEpisodePage() {
                   <button
                     type="button"
                     onClick={() => setUploaded(false)}
-                    className="text-xs text-[#A1A1AA] hover:text-white underline"
+                    className="text-xs text-[#6B7280] dark:text-[#A1A1AA] hover:text-white underline"
                   >
                     Remplacer le fichier
                   </button>
@@ -621,7 +621,7 @@ export default function NewEpisodePage() {
                   <span className="block text-sm font-bold text-white">
                     {t}
                   </span>
-                  <span className="block text-xs text-[#A1A1AA]">{d}</span>
+                  <span className="block text-xs text-[#6B7280] dark:text-[#A1A1AA]">{d}</span>
                 </span>
               </label>
             ))}

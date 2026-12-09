@@ -109,7 +109,7 @@ export function OpenInAppBanner({ deepLinkPath }: OpenInAppBannerProps) {
     <div
       role="region"
       aria-label="Ouvrir dans l'app Bamako Podcast"
-      className="md:hidden flex items-center gap-3 rounded-2xl border border-[#262626] bg-[#141414]/95 px-3 py-2.5 shadow-lg shadow-black/30"
+      className="md:hidden flex items-center gap-3 rounded-2xl border border-[#E5E7EB] dark:border-[#262626] bg-[#141414]/95 px-3 py-2.5 shadow-lg shadow-black/30"
     >
       <button
         type="button"
@@ -120,7 +120,7 @@ export function OpenInAppBanner({ deepLinkPath }: OpenInAppBannerProps) {
         <X className="w-4 h-4" />
       </button>
 
-      <div className="shrink-0 w-9 h-9 rounded-xl overflow-hidden border border-[#FFBF00]/25 bg-[#0B0B0B] p-0.5">
+      <div className="shrink-0 w-9 h-9 rounded-xl overflow-hidden border border-[#FFBF00]/25 bg-[#F8F9FA] dark:bg-[#0B0B0B] p-0.5">
         <Image
           src="/brand/app-icon.png"
           alt="Bamako Podcast"
@@ -134,7 +134,7 @@ export function OpenInAppBanner({ deepLinkPath }: OpenInAppBannerProps) {
         <p className="text-xs font-bold text-white leading-tight truncate">
           Ouvrir dans l&apos;app Bamako Podcast
         </p>
-        <p className="text-[11px] text-[#9A9A9A] leading-tight truncate mt-0.5">
+        <p className="text-[11px] text-[#6B7280] dark:text-[#9A9A9A] leading-tight truncate mt-0.5">
           Écoute fluide et hors-ligne
         </p>
       </div>

@@ -33,7 +33,7 @@ export default function CommunityGuidelinesPage() {
     >
       <div className="space-y-12 text-[#D0D0D0] leading-relaxed text-sm sm:text-base">
         {/* Notre vision */}
-        <section className="bg-[#141414] border border-[#262626] rounded-2xl p-6 sm:p-8 space-y-4">
+        <section className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 sm:p-8 space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#FFBF00] text-[#0B0B0B] flex items-center justify-center shrink-0 font-bold">
               <Heart className="w-5 h-5" />
@@ -54,12 +54,12 @@ export default function CommunityGuidelinesPage() {
 
         {/* 1. Ce qui est encouragé */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">1.</span>
             <h2>Ce que nous encourageons</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2">
               <div className="flex items-center gap-2 text-white font-bold text-sm">
                 <Mic className="w-4 h-4 text-[#FFBF00]" />
                 Audace & Récits Authentiques
@@ -69,7 +69,7 @@ export default function CommunityGuidelinesPage() {
               </p>
             </div>
 
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2">
               <div className="flex items-center gap-2 text-white font-bold text-sm">
                 <Heart className="w-4 h-4 text-[#FFBF00]" />
                 Commentaires Constructifs
@@ -79,7 +79,7 @@ export default function CommunityGuidelinesPage() {
               </p>
             </div>
 
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2">
               <div className="flex items-center gap-2 text-white font-bold text-sm">
                 <Copyright className="w-4 h-4 text-[#FFBF00]" />
                 Crédit aux Créateurs
@@ -93,11 +93,11 @@ export default function CommunityGuidelinesPage() {
 
         {/* 2. Ce qui est strictement interdit */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">2.</span>
             <h2>Contenus strictement prohibés (Tolérance Zéro)</h2>
           </div>
-          <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-3 text-xs sm:text-sm text-[#AAAAAA]">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-3 text-xs sm:text-sm text-[#AAAAAA]">
             <p className="text-white font-semibold">
               Tout contenu ou commentaire relevant des catégories suivantes sera immédiatement supprimé et pourra faire l'objet de poursuites judiciaires :
             </p>
@@ -122,7 +122,7 @@ export default function CommunityGuidelinesPage() {
         </section>
 
         {/* 3. Procédure Droits d'auteur & Signalement Copyright */}
-        <section className="space-y-4 border border-[#FFBF00]/30 bg-[#121212] rounded-xl p-6 sm:p-8">
+        <section className="space-y-4 border border-[#FFBF00]/30 bg-white dark:bg-[#121212] rounded-xl p-6 sm:p-8">
           <div className="flex items-center gap-2.5 text-white font-bold text-base sm:text-lg">
             <Copyright className="w-5 h-5 text-[#FFBF00]" />
             <h3>3. Respect des Droits d'Auteur & Procédure de Signalement (Takedown)</h3>
@@ -131,7 +131,7 @@ export default function CommunityGuidelinesPage() {
             Bamako Podcast respecte scrupuleusement la propriété intellectuelle. Si vous êtes titulaire de droits d'auteur (ou son représentant légal) et estimez qu'un épisode ou un fichier diffusé sur notre plateforme enfreint vos droits, vous pouvez déclencher notre procédure de retrait rapide.
           </p>
 
-          <div className="bg-[#1A1A1A] p-5 rounded-xl border border-[#2A2A2A] space-y-3 text-xs sm:text-sm">
+          <div className="bg-[#F3F4F6] dark:bg-[#1A1A1A] p-5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] space-y-3 text-xs sm:text-sm">
             <p className="font-bold text-white flex items-center gap-2">
               <Mail className="w-4 h-4 text-[#FFBF00]" />
               Comment déposer un avis d'infraction ?
@@ -161,24 +161,24 @@ export default function CommunityGuidelinesPage() {
 
         {/* 4. Sanctions progressives */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">4.</span>
             <h2>Application des sanctions</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-4 space-y-1">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-4 space-y-1">
               <p className="font-bold text-white text-sm">Niveau 1 : Avertissement</p>
               <p className="text-xs text-[#888888]">
                 Suppression du contenu non conforme et notification pédagogique par email au contrevenant.
               </p>
             </div>
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-4 space-y-1">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-4 space-y-1">
               <p className="font-bold text-white text-sm">Niveau 2 : Suspension temporaire</p>
               <p className="text-xs text-[#888888]">
                 Blocage des droits de publication et de commentaire pour une durée de 14 à 30 jours en cas de récidive.
               </p>
             </div>
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-4 space-y-1">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-4 space-y-1">
               <p className="font-bold text-white text-sm">Niveau 3 : Bannissement définitif</p>
               <p className="text-xs text-[#888888]">
                 Clôture irrévocable du compte et transmission aux autorités compétentes en cas d'infraction pénale.

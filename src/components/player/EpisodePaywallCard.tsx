@@ -67,7 +67,7 @@ export const EpisodePaywallCard: React.FC<EpisodePaywallCardProps> = ({
           Débloquez cet épisode dès maintenant
         </h3>
 
-        <p className="text-xs sm:text-sm text-gray-300 max-w-xl mb-6 leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#374151] dark:text-gray-300 max-w-xl mb-6 leading-relaxed">
           Cet épisode de <span className="text-white font-semibold">{episode.podcast?.name || "l'émission"}</span> est réservé aux membres de la communauté Bamako Podcast. Choisissez votre mode d'accès préféré :
         </p>
 
@@ -82,8 +82,8 @@ export const EpisodePaywallCard: React.FC<EpisodePaywallCardProps> = ({
                   POPULAIRE
                 </span>
               </div>
-              <div className="text-lg font-black text-white mb-2">2 000 FCFA <span className="text-xs font-normal text-gray-400">/ mois</span></div>
-              <p className="text-[11px] text-gray-300 leading-normal mb-4">
+              <div className="text-lg font-black text-white mb-2">2 000 FCFA <span className="text-xs font-normal text-[#6B7280] dark:text-gray-400">/ mois</span></div>
+              <p className="text-[11px] text-[#374151] dark:text-gray-300 leading-normal mb-4">
                 Accès illimité à tous les épisodes payants, qualité HD studio et zéro publicité.
               </p>
             </div>
@@ -97,11 +97,11 @@ export const EpisodePaywallCard: React.FC<EpisodePaywallCardProps> = ({
           </div>
 
           {/* Option 2 : Achat à la pièce */}
-          <div className="p-4 rounded-xl bg-[#141414] border border-[#2E2E2E] flex flex-col justify-between">
+          <div className="p-4 rounded-xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2E2E2E] flex flex-col justify-between">
             <div>
-              <div className="text-xs font-bold text-gray-400 uppercase mb-1">À l'Unité</div>
+              <div className="text-xs font-bold text-[#6B7280] dark:text-gray-400 uppercase mb-1">À l'Unité</div>
               <div className="text-lg font-black text-white mb-2">
-                {priceSingle.toLocaleString("fr-FR")} FCFA <span className="text-xs font-normal text-gray-400">une seule fois</span>
+                {priceSingle.toLocaleString("fr-FR")} FCFA <span className="text-xs font-normal text-[#6B7280] dark:text-gray-400">une seule fois</span>
               </div>
               <p className="text-[11px] text-[#888888] leading-normal mb-4">
                 Débloque cet épisode uniquement, sans abonnement ni prélèvement mensuel.
@@ -118,7 +118,7 @@ export const EpisodePaywallCard: React.FC<EpisodePaywallCardProps> = ({
 
         {/* Moyens de paiement */}
         <div className="flex flex-wrap items-center gap-4 text-xs text-[#888888] pt-2 border-t border-[#292208]">
-          <div className="flex items-center gap-1.5 text-gray-300">
+          <div className="flex items-center gap-1.5 text-[#374151] dark:text-gray-300">
             <ShieldCheck className="w-4 h-4 text-[#1DB954]" />
             <span>Paiement Mobile Money instantané :</span>
           </div>
@@ -128,7 +128,7 @@ export const EpisodePaywallCard: React.FC<EpisodePaywallCardProps> = ({
           <span>•</span>
           <span className="font-semibold text-blue-400">Moov Money</span>
           <span>•</span>
-          <span className="font-semibold text-gray-300">Carte Visa</span>
+          <span className="font-semibold text-[#374151] dark:text-gray-300">Carte Visa</span>
         </div>
       </div>
 

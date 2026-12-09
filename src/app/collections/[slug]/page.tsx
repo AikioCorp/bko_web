@@ -56,7 +56,7 @@ export default async function CollectionDetailPage({ params }: { params: { slug:
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
         <h1 className="text-2xl font-black text-white">Collection Introuvable</h1>
-        <p className="text-xs text-gray-400">Cette sélection éditoriale n'existe pas ou a été retirée.</p>
+        <p className="text-xs text-[#6B7280] dark:text-gray-400">Cette sélection éditoriale n'existe pas ou a été retirée.</p>
         <Link href="/" className="inline-block bg-[#E5A93C] text-black px-6 py-2 rounded-xl text-xs font-bold">
           Retour à l'accueil
         </Link>
@@ -81,7 +81,7 @@ export default async function CollectionDetailPage({ params }: { params: { slug:
             COLLECTION ÉDITORIALE
           </span>
           <h1 className="text-3xl md:text-5xl font-black text-white">{collection.title}</h1>
-          <p className="text-sm text-gray-300 max-w-2xl leading-relaxed">{collection.description}</p>
+          <p className="text-sm text-[#374151] dark:text-gray-300 max-w-2xl leading-relaxed">{collection.description}</p>
           <div className="text-xs text-gray-500 pt-2 font-mono">
             {collection.items?.length || 0} contenus sélectionnés par l'équipe éditoriale
           </div>
@@ -109,7 +109,7 @@ export default async function CollectionDetailPage({ params }: { params: { slug:
                     <div className="space-y-0.5 min-w-0">
                       <span className="text-[10px] text-[#E5A93C] font-bold uppercase">{podcast.country?.flagEmoji} {podcast.countryId}</span>
                       <h3 className="font-extrabold text-white text-sm truncate group-hover:text-[#E5A93C] transition">{podcast.name}</h3>
-                      <p className="text-[11px] text-gray-400 line-clamp-1">{podcast.shortDescription || podcast.description}</p>
+                      <p className="text-[11px] text-[#6B7280] dark:text-gray-400 line-clamp-1">{podcast.shortDescription || podcast.description}</p>
                     </div>
                   </div>
                 </Link>
@@ -121,7 +121,7 @@ export default async function CollectionDetailPage({ params }: { params: { slug:
                 <div key={item.id} className="bg-[#121722] border border-[#1E2638] rounded-2xl p-5 space-y-3">
                   <span className="text-[10px] text-blue-400 font-bold uppercase">Épisode Sélectionné</span>
                   <h3 className="font-extrabold text-white text-sm">{episode.title}</h3>
-                  <p className="text-xs text-gray-400 line-clamp-2">{episode.description}</p>
+                  <p className="text-xs text-[#6B7280] dark:text-gray-400 line-clamp-2">{episode.description}</p>
                 </div>
               );
             }
@@ -131,7 +131,7 @@ export default async function CollectionDetailPage({ params }: { params: { slug:
                 <div key={item.id} className="bg-[#121722] border border-[#1E2638] rounded-2xl p-5 space-y-3">
                   <span className="text-[10px] text-green-400 font-bold uppercase">Personnalité</span>
                   <h3 className="font-extrabold text-white text-sm">{person.name}</h3>
-                  <p className="text-xs text-gray-400 line-clamp-2">{person.bio}</p>
+                  <p className="text-xs text-[#6B7280] dark:text-gray-400 line-clamp-2">{person.bio}</p>
                 </div>
               );
             }

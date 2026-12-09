@@ -61,7 +61,7 @@ export function LegalPageLayout({
   };
 
   return (
-    <div className="bko-legal-print min-h-screen bg-[#0B0B0B] text-white flex flex-col justify-between print:block print:min-h-0 print:bg-white print:text-black">
+    <div className="bko-legal-print min-h-screen bg-[#F8F9FA] dark:bg-[#0B0B0B] text-white flex flex-col justify-between print:block print:min-h-0 print:bg-white print:text-black">
       <div>
         {/* En-tête officiel papier (visible uniquement à l'impression) */}
         <div className="hidden print:flex items-start justify-between gap-4 border-b-2 border-[#09090B] pb-4 mb-6">
@@ -80,7 +80,7 @@ export function LegalPageLayout({
         </div>
 
         {/* En-tête officiel */}
-        <section className="bg-[#121212] border-b border-[#222222] pt-8 pb-10 px-4 sm:px-6 print:bg-white print:border-zinc-300 print:pt-0 print:pb-5 print:px-0">
+        <section className="bg-white dark:bg-[#121212] border-b border-[#E5E7EB] dark:border-[#222222] pt-8 pb-10 px-4 sm:px-6 print:bg-white print:border-zinc-300 print:pt-0 print:pb-5 print:px-0">
           <div className="max-w-6xl mx-auto">
             {/* Breadcrumb */}
             <div className="flex items-center gap-2 text-xs text-[#888888] mb-4 print:hidden">
@@ -88,7 +88,7 @@ export function LegalPageLayout({
                 Accueil
               </Link>
               <ChevronRight className="w-3.5 h-3.5 text-[#555555]" />
-              <span className="text-[#B8B8B8]">Espace Légal & Conformité</span>
+              <span className="text-[#6B7280] dark:text-[#B8B8B8]">Espace Légal & Conformité</span>
               <ChevronRight className="w-3.5 h-3.5 text-[#555555]" />
               <span className="text-[#FFBF00] font-medium">{title}</span>
             </div>
@@ -100,7 +100,7 @@ export function LegalPageLayout({
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     {badgeText}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-[#1F1F1F] text-[#CCCCCC] border border-[#2D2D2D]">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-[#F3F4F6] dark:bg-[#1F1F1F] text-[#374151] dark:text-[#CCCCCC] border border-[#2D2D2D]">
                     <Calendar className="w-3.5 h-3.5 text-[#888888]" />
                     Dernière mise à jour : {lastUpdated}
                   </span>
@@ -109,7 +109,7 @@ export function LegalPageLayout({
                 <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight print:text-2xl print:text-black">
                   {title}
                 </h1>
-                <p className="text-sm sm:text-base text-[#A0A0A0] leading-relaxed print:text-xs print:text-zinc-700">
+                <p className="text-sm sm:text-base text-[#6B7280] dark:text-[#A0A0A0] leading-relaxed print:text-xs print:text-zinc-700">
                   {subtitle}
                 </p>
               </div>
@@ -119,10 +119,10 @@ export function LegalPageLayout({
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#1F1F1F] hover:bg-[#2A2A2A] text-white border border-[#333333] transition-colors"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#F3F4F6] dark:bg-[#1F1F1F] hover:bg-[#2A2A2A] text-white border border-[#E5E7EB] dark:border-[#333333] transition-colors"
                   title="Imprimer ou enregistrer en PDF"
                 >
-                  <Printer className="w-3.5 h-3.5 text-[#CCCCCC]" />
+                  <Printer className="w-3.5 h-3.5 text-[#374151] dark:text-[#CCCCCC]" />
                   <span>Imprimer</span>
                 </button>
                 <Link
@@ -138,7 +138,7 @@ export function LegalPageLayout({
         </section>
 
         {/* Barre de navigation transversale */}
-        <nav className="bg-[#141414] border-b border-[#222222] sticky top-0 z-30 overflow-x-auto scrollbar-none print:hidden">
+        <nav className="bg-white dark:bg-[#141414] border-b border-[#E5E7EB] dark:border-[#222222] sticky top-0 z-30 overflow-x-auto scrollbar-none print:hidden">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="flex items-center gap-1 sm:gap-2 py-2 min-w-max">
               {LEGAL_TABS.map((tab) => {

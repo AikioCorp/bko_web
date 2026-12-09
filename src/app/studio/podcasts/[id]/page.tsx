@@ -160,14 +160,14 @@ export default function StudioPodcastPage() {
     <div className="w-full space-y-6 pb-16">
       <Link
         href="/studio/podcasts"
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white transition-colors"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] dark:text-[#A1A1AA] hover:text-white transition-colors"
       >
         <ChevronLeft className="w-3.5 h-3.5" />
         <span>Retour à mes émissions</span>
       </Link>
 
       {/* Hero Header Card */}
-      <div className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="flex items-start gap-4 min-w-0">
           <input
             ref={headerCoverRef}
@@ -186,7 +186,7 @@ export default function StudioPodcastPage() {
               onClick={() => headerCoverRef.current?.click()}
               disabled={uploadingCover}
               title="Cliquer pour changer le logo de l'émission"
-              className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-[#18181B] border border-[#27272A] hover:border-[#FFBF00] flex items-center justify-center shrink-0 group transition-colors cursor-pointer"
+              className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] hover:border-[#FFBF00] flex items-center justify-center shrink-0 group transition-colors cursor-pointer"
             >
               {podcast.cover ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -214,10 +214,10 @@ export default function StudioPodcastPage() {
             <img
               src={podcast.cover}
               alt={podcast.name}
-              className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover bg-[#18181B] border border-[#27272A] shrink-0"
+              className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] shrink-0"
             />
           ) : (
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#18181B] border border-[#27272A] flex items-center justify-center shrink-0">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] flex items-center justify-center shrink-0">
               <ImageIcon className="w-7 h-7 text-[#52525B]" />
             </div>
           )}
@@ -246,7 +246,7 @@ export default function StudioPodcastPage() {
                 href={`/podcasts/${podcast.slug}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#A1A1AA] hover:text-[#FFBF00] transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#6B7280] dark:text-[#A1A1AA] hover:text-[#FFBF00] transition-colors"
               >
                 <span>Voir la page publique</span>
                 <ExternalLink className="w-3 h-3" />
@@ -259,14 +259,14 @@ export default function StudioPodcastPage() {
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Link
               href={`/studio/podcasts/${podcast.id}/rss`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
             >
               <Rss className="w-3.5 h-3.5 text-[#FFBF00]" />
               <span>Flux RSS</span>
             </Link>
             <Link
               href={`/studio/podcasts/${podcast.id}/youtube`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
             >
               <Video className="w-3.5 h-3.5 text-red-400" />
               <span>YouTube</span>
@@ -378,7 +378,7 @@ function EpisodesTab({
       {error && <ErrorBanner message={error} />}
       {!episodes && !error && <Loading />}
       {episodes && (
-        <Card className="bg-[#111113] border-[#1F1F23] divide-y divide-[#1C1C20] overflow-hidden">
+        <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] divide-y divide-[#1C1C20] overflow-hidden">
           {episodes.length === 0 ? (
             <Empty>
               Aucun épisode ici.{" "}
@@ -506,7 +506,7 @@ function SeasonsTab({
       )}
       {!seasons && !error && <Loading />}
       {seasons && (
-        <Card className="bg-[#111113] border-[#1F1F23] divide-y divide-[#1C1C20]">
+        <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] divide-y divide-[#1C1C20]">
           {seasons.length === 0 ? (
             <Empty>
               Aucune saison. Les épisodes peuvent aussi exister sans saison.
@@ -763,7 +763,7 @@ function TeamTab({
       )}
 
       {isOwner && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#111113] border border-[#1F1F23] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-4">
           <div>
             <p className="text-sm font-bold text-white">Propriété de l&apos;émission</p>
             <p className="text-xs text-[#71717A] mt-0.5">
@@ -773,7 +773,7 @@ function TeamTab({
           <button
             type="button"
             onClick={openTransferModal}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#FFBF00]/35 text-xs font-bold text-[#FFBF00] transition-colors shrink-0"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#FFBF00]/35 text-xs font-bold text-[#FFBF00] transition-colors shrink-0"
           >
             <ArrowRightLeft className="w-3.5 h-3.5" />
             Transférer la propriété
@@ -781,7 +781,7 @@ function TeamTab({
         </div>
       )}
 
-      <Card className="bg-[#111113] border-[#1F1F23] divide-y divide-[#1C1C20]">
+      <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] divide-y divide-[#1C1C20]">
         {!members ? (
           <Loading />
         ) : (
@@ -828,7 +828,7 @@ function TeamTab({
                           )
                         );
                       }}
-                      className="bg-[#09090B] border border-[#27272A] rounded-xl px-2.5 py-1.5 text-xs text-white"
+                      className="bg-[#F8F9FA] dark:bg-[#09090B] border border-[#27272A] rounded-xl px-2.5 py-1.5 text-xs text-white"
                       aria-label={`Rôle de ${m.user.fullName}`}
                     >
                       {roleOptions
@@ -878,7 +878,7 @@ function TeamTab({
 
       {canManage && (
         <div className="space-y-4">
-          <div className="inline-flex flex-wrap gap-1.5 p-1 rounded-2xl bg-[#111113] border border-[#1F1F23]">
+          <div className="inline-flex flex-wrap gap-1.5 p-1 rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23]">
             <button
               type="button"
               onClick={() => setAddMode("DIRECT")}
@@ -904,7 +904,7 @@ function TeamTab({
           </div>
 
           {addMode === "DIRECT" && (
-            <Card className="bg-[#111113] border-[#1F1F23] p-5 space-y-4">
+            <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] p-5 space-y-4">
               <div>
                 <h3 className="font-bold text-white text-sm">
                   Ajouter un utilisateur existant
@@ -927,7 +927,7 @@ function TeamTab({
                 )}
 
                 {searchResults.length > 0 && !selectedUser && (
-                  <div className="bg-[#09090B] border border-[#27272A] rounded-xl max-h-44 overflow-y-auto divide-y divide-[#1C1C20]">
+                  <div className="bg-[#F8F9FA] dark:bg-[#09090B] border border-[#27272A] rounded-xl max-h-44 overflow-y-auto divide-y divide-[#1C1C20]">
                     {searchResults.map((u: any) => {
                       const existing = (members || []).find((m) => m.userId === u.id);
                       return (
@@ -946,7 +946,7 @@ function TeamTab({
                                 {u.fullName || "Utilisateur"}
                               </p>
                               {existing && (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#18181B] text-[#A1A1AA] border border-[#27272A]">
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#F3F4F6] dark:bg-[#18181B] text-[#6B7280] dark:text-[#A1A1AA] border border-[#27272A]">
                                   Déjà {ROLE_LABELS[existing.role] || existing.role}
                                 </span>
                               )}
@@ -965,12 +965,12 @@ function TeamTab({
                 )}
 
                 {selectedUser && (
-                  <div className="p-3 bg-[#18181B] border border-[#FFBF00]/35 rounded-xl flex items-center justify-between gap-3 text-xs">
+                  <div className="p-3 bg-[#F3F4F6] dark:bg-[#18181B] border border-[#FFBF00]/35 rounded-xl flex items-center justify-between gap-3 text-xs">
                     <div>
                       <p className="font-semibold text-white">
                         {selectedUser.fullName || "Utilisateur sélectionné"}
                       </p>
-                      <p className="text-[#A1A1AA] text-[11px]">
+                      <p className="text-[#6B7280] dark:text-[#A1A1AA] text-[11px]">
                         {selectedUser.email}
                       </p>
                     </div>
@@ -989,7 +989,7 @@ function TeamTab({
                 <select
                   value={directRole}
                   onChange={(e) => setDirectRole(e.target.value)}
-                  className="bg-[#09090B] border border-[#27272A] rounded-xl px-3 py-2 text-xs text-white"
+                  className="bg-[#F8F9FA] dark:bg-[#09090B] border border-[#27272A] rounded-xl px-3 py-2 text-xs text-white"
                   aria-label="Rôle"
                 >
                   {roleOptions.map((r) => (
@@ -1014,7 +1014,7 @@ function TeamTab({
           )}
 
           {addMode === "INVITE" && (
-            <Card className="bg-[#111113] border-[#1F1F23] p-5 space-y-3">
+            <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] p-5 space-y-3">
               <h3 className="font-bold text-white text-sm">
                 Inviter une personne sans compte
               </h3>
@@ -1032,7 +1032,7 @@ function TeamTab({
                 <select
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value)}
-                  className="bg-[#09090B] border border-[#27272A] rounded-xl px-3 text-xs text-white"
+                  className="bg-[#F8F9FA] dark:bg-[#09090B] border border-[#27272A] rounded-xl px-3 text-xs text-white"
                   aria-label="Rôle"
                 >
                   {roleOptions.map((r) => (
@@ -1061,8 +1061,8 @@ function TeamTab({
                 </p>
               )}
               {link && (
-                <div className="bg-[#09090B] border border-[#27272A] rounded-xl p-3 text-xs break-all flex items-center justify-between gap-3">
-                  <span className="text-[#D4D4D8]">{link}</span>
+                <div className="bg-[#F8F9FA] dark:bg-[#09090B] border border-[#27272A] rounded-xl p-3 text-xs break-all flex items-center justify-between gap-3">
+                  <span className="text-[#374151] dark:text-[#D4D4D8]">{link}</span>
                   <Btn onClick={() => navigator.clipboard?.writeText(link)}>
                     Copier
                   </Btn>
@@ -1072,8 +1072,8 @@ function TeamTab({
           )}
 
           {invites.length > 0 && (
-            <Card className="bg-[#111113] border-[#1F1F23] divide-y divide-[#1C1C20]">
-              <p className="p-4 text-[11px] font-semibold uppercase tracking-wider text-[#A1A1AA]">
+            <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] divide-y divide-[#1C1C20]">
+              <p className="p-4 text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] dark:text-[#A1A1AA]">
                 Invitations en attente
               </p>
               {invites.map((i) => (
@@ -1114,10 +1114,10 @@ function TeamTab({
           onClick={() => !transferLoading && setShowTransferModal(false)}
         >
           <div
-            className="bg-[#111113] border border-[#27272A] rounded-2xl max-w-lg w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto"
+            className="bg-white dark:bg-[#111113] border border-[#27272A] rounded-2xl max-w-lg w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#1F1F23] pb-3">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-3">
               <div className="flex items-center gap-2">
                 <ArrowRightLeft className="w-4 h-4 text-[#FFBF00]" />
                 <h3 className="text-base font-bold text-white">
@@ -1134,17 +1134,17 @@ function TeamTab({
               </button>
             </div>
 
-            <p className="text-xs text-[#A1A1AA] leading-relaxed">
+            <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
               Transférez la propriété de <strong className="text-white">{podcastName}</strong> à un membre de l&apos;équipe ou à un autre utilisateur Bamako Podcast.
             </p>
 
             {(members || []).filter((m) => m.role !== "OWNER").length > 0 &&
               !transferTarget && (
                 <div className="space-y-2">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#A1A1AA]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#A1A1AA]">
                     Choisir un membre actuel
                   </p>
-                  <div className="bg-[#09090B] border border-[#27272A] rounded-xl divide-y divide-[#1C1C20] max-h-40 overflow-y-auto">
+                  <div className="bg-[#F8F9FA] dark:bg-[#09090B] border border-[#27272A] rounded-xl divide-y divide-[#1C1C20] max-h-40 overflow-y-auto">
                     {(members || [])
                       .filter((m) => m.role !== "OWNER")
                       .map((m) => (
@@ -1176,7 +1176,7 @@ function TeamTab({
               )}
 
             <div className="space-y-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#A1A1AA]">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#A1A1AA]">
                 {(members || []).filter((m) => m.role !== "OWNER").length > 0
                   ? "Ou rechercher un autre compte"
                   : "Rechercher le nouveau propriétaire"}
@@ -1194,7 +1194,7 @@ function TeamTab({
                     <p className="text-xs text-[#FFBF00]">Recherche en cours…</p>
                   )}
                   {transferResults.length > 0 && (
-                    <div className="bg-[#09090B] border border-[#27272A] rounded-xl max-h-44 overflow-y-auto divide-y divide-[#1C1C20]">
+                    <div className="bg-[#F8F9FA] dark:bg-[#09090B] border border-[#27272A] rounded-xl max-h-44 overflow-y-auto divide-y divide-[#1C1C20]">
                       {transferResults.map((u: any) => (
                         <button
                           key={u.id}
@@ -1220,12 +1220,12 @@ function TeamTab({
                   )}
                 </>
               ) : (
-                <div className="p-3 bg-[#18181B] border border-[#FFBF00]/35 rounded-xl flex items-center justify-between gap-3 text-xs">
+                <div className="p-3 bg-[#F3F4F6] dark:bg-[#18181B] border border-[#FFBF00]/35 rounded-xl flex items-center justify-between gap-3 text-xs">
                   <div>
                     <p className="font-semibold text-white">
                       {transferTarget.fullName || "Utilisateur sélectionné"}
                     </p>
-                    <p className="text-[#A1A1AA] text-[11px]">{transferTarget.email}</p>
+                    <p className="text-[#6B7280] dark:text-[#A1A1AA] text-[11px]">{transferTarget.email}</p>
                   </div>
                   <button
                     type="button"
@@ -1239,13 +1239,13 @@ function TeamTab({
             </div>
 
             <div className="space-y-2">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-[#A1A1AA] block">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#A1A1AA] block">
                 Votre rôle après le transfert
               </label>
               <select
                 value={previousOwnerRole}
                 onChange={(e) => setPreviousOwnerRole(e.target.value as any)}
-                className="w-full bg-[#09090B] border border-[#27272A] rounded-xl px-3 py-2.5 text-xs text-white"
+                className="w-full bg-[#F8F9FA] dark:bg-[#09090B] border border-[#27272A] rounded-xl px-3 py-2.5 text-xs text-white"
               >
                 <option value="ADMIN">Administrateur (recommandé)</option>
                 <option value="EDITOR">Éditeur</option>
@@ -1266,7 +1266,7 @@ function TeamTab({
 
             {transferError && <ErrorBanner message={transferError} />}
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#1F1F23]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E7EB] dark:border-[#1F1F23]">
               <Btn
                 disabled={transferLoading}
                 onClick={() => setShowTransferModal(false)}
@@ -1310,7 +1310,7 @@ function StatsTab({ podcastId }: { podcastId: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="inline-flex gap-1 p-1 rounded-xl bg-[#111113] border border-[#1F1F23]">
+      <div className="inline-flex gap-1 p-1 rounded-xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23]">
         {[7, 30, 90].map((d) => (
           <button
             key={d}
@@ -1346,7 +1346,7 @@ function StatsTab({ podcastId }: { podcastId: string }) {
           hint={`+${data.totals.newFollowers} sur la période`}
         />
       </section>
-      <Card className="bg-[#111113] border-[#1F1F23] p-5 space-y-3">
+      <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] p-5 space-y-3">
         <h3 className="font-bold text-sm text-white">Écoutes par jour</h3>
         {data.series.length === 0 ? (
           <p className="text-xs text-[#71717A]">
@@ -1369,8 +1369,8 @@ function StatsTab({ podcastId }: { podcastId: string }) {
           </div>
         )}
       </Card>
-      <Card className="bg-[#111113] border-[#1F1F23] divide-y divide-[#1C1C20]">
-        <p className="p-4 text-[11px] font-semibold uppercase tracking-wider text-[#A1A1AA]">
+      <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] divide-y divide-[#1C1C20]">
+        <p className="p-4 text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] dark:text-[#A1A1AA]">
           Épisodes les plus écoutés
         </p>
         {data.topEpisodes.length === 0 ? (
@@ -1484,7 +1484,7 @@ function SettingsTab({
           {msg}
         </div>
       )}
-      <Card className="bg-[#111113] border-[#1F1F23] p-5 sm:p-6 space-y-4">
+      <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] p-5 sm:p-6 space-y-4">
         <Field label="Nom du podcast">
           <input
             className={inputCls}
@@ -1554,9 +1554,9 @@ function SettingsTab({
       </Card>
 
       {canWrite && podcast.status !== "SUSPENDED" && (
-        <Card className="bg-[#111113] border-[#1F1F23] p-5 space-y-3">
+        <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] p-5 space-y-3">
           <h3 className="font-bold text-sm text-white">Visibilité</h3>
-          <p className="text-xs text-[#A1A1AA]">
+          <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA]">
             {podcast.status === "PUBLISHED" &&
               "Votre podcast est visible dans le catalogue."}
             {podcast.status === "UNLISTED" &&
@@ -1603,7 +1603,7 @@ function SettingsTab({
       )}
 
       {podcast.userRole === "OWNER" && podcast.status !== "ARCHIVED" && (
-        <Card className="bg-[#111113] p-5 space-y-3 border-red-500/25">
+        <Card className="bg-white dark:bg-[#111113] p-5 space-y-3 border-red-500/25">
           <h3 className="font-bold text-sm text-red-400">Zone sensible</h3>
           <Btn
             variant="danger"

@@ -105,7 +105,7 @@ export const SearchBar = ({ initialQuery = "" }: { initialQuery?: string }) => {
           placeholder="Rechercher un podcast, un épisode, Modibo Keita, Bamanankan..."
           className="w-full bg-[#121722] text-white border border-[#1E2638] focus:border-[#E5A93C] rounded-full py-3 pl-11 pr-10 text-sm outline-none transition shadow-inner placeholder-gray-500"
         />
-        <Search className="w-5 h-5 text-gray-400 absolute left-3.5 top-3.5" />
+        <Search className="w-5 h-5 text-[#6B7280] dark:text-gray-400 absolute left-3.5 top-3.5" />
         {query && (
           <button
             type="button"
@@ -113,7 +113,7 @@ export const SearchBar = ({ initialQuery = "" }: { initialQuery?: string }) => {
               setQuery("");
               setSuggestions([]);
             }}
-            className="absolute right-3.5 top-3.5 text-gray-400 hover:text-white"
+            className="absolute right-3.5 top-3.5 text-[#6B7280] dark:text-gray-400 hover:text-white"
           >
             <X className="w-4 h-4" />
           </button>
@@ -126,7 +126,7 @@ export const SearchBar = ({ initialQuery = "" }: { initialQuery?: string }) => {
           {/* Autocomplétion en direct */}
           {suggestions.length > 0 && (
             <div className="p-2 space-y-1">
-              <p className="px-3 py-1 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+              <p className="px-3 py-1 text-[11px] font-bold text-[#6B7280] dark:text-gray-400 uppercase tracking-wider">
                 Suggestions
               </p>
               {suggestions.map((item) => (
@@ -159,12 +159,12 @@ export const SearchBar = ({ initialQuery = "" }: { initialQuery?: string }) => {
           {recentSearches.length > 0 && (
             <div className="p-3 space-y-2">
               <div className="flex justify-between items-center px-1">
-                <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center space-x-1">
+                <span className="text-[11px] font-bold text-[#6B7280] dark:text-gray-400 uppercase tracking-wider flex items-center space-x-1">
                   <Clock className="w-3 h-3 mr-1" /> Recherches récentes
                 </span>
                 <button
                   onClick={clearAllRecent}
-                  className="text-[10px] text-gray-400 hover:text-red-400 transition"
+                  className="text-[10px] text-[#6B7280] dark:text-gray-400 hover:text-red-400 transition"
                 >
                   Effacer
                 </button>
@@ -180,7 +180,7 @@ export const SearchBar = ({ initialQuery = "" }: { initialQuery?: string }) => {
                       setIsOpen(false);
                       router.push(`/search?q=${encodeURIComponent(term)}`);
                     }}
-                    className="inline-flex items-center space-x-1.5 bg-[#0A0D14] text-xs text-gray-300 px-3 py-1.5 rounded-full border border-[#1E2638] hover:border-[#E5A93C] cursor-pointer transition"
+                    className="inline-flex items-center space-x-1.5 bg-[#0A0D14] text-xs text-[#374151] dark:text-gray-300 px-3 py-1.5 rounded-full border border-[#1E2638] hover:border-[#E5A93C] cursor-pointer transition"
                   >
                     <span>{term}</span>
                     <X

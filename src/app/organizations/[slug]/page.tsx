@@ -54,7 +54,7 @@ export default async function OrganizationDetailPage({ params }: { params: { slu
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
         <h1 className="text-2xl font-black text-white">Organisation Introuvable</h1>
-        <p className="text-xs text-gray-400">Cette organisation n'existe pas ou a été retirée.</p>
+        <p className="text-xs text-[#6B7280] dark:text-gray-400">Cette organisation n'existe pas ou a été retirée.</p>
         <Link href="/" className="inline-block bg-[#E5A93C] text-black px-6 py-2 rounded-xl text-xs font-bold">
           Retour à l'accueil
         </Link>
@@ -79,7 +79,7 @@ export default async function OrganizationDetailPage({ params }: { params: { slu
             ORGANISATION & PRODUCTION
           </span>
           <h1 className="text-3xl md:text-5xl font-black text-white">{org.name}</h1>
-          <p className="text-sm text-gray-300 max-w-2xl leading-relaxed">{org.description}</p>
+          <p className="text-sm text-[#374151] dark:text-gray-300 max-w-2xl leading-relaxed">{org.description}</p>
           {org.website && (
             <a
               href={org.website}
@@ -109,7 +109,7 @@ export default async function OrganizationDetailPage({ params }: { params: { slu
                 <div className="space-y-0.5 min-w-0">
                   <span className="text-[10px] text-[#E5A93C] font-bold uppercase">{podcast.country?.flagEmoji} {podcast.countryId}</span>
                   <h3 className="font-extrabold text-white text-sm truncate group-hover:text-[#E5A93C] transition">{podcast.name}</h3>
-                  <p className="text-[11px] text-gray-400 line-clamp-1">{podcast.shortDescription || podcast.description}</p>
+                  <p className="text-[11px] text-[#6B7280] dark:text-gray-400 line-clamp-1">{podcast.shortDescription || podcast.description}</p>
                 </div>
               </div>
             </Link>

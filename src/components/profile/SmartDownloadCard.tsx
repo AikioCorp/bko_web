@@ -143,9 +143,9 @@ export function SmartDownloadCard() {
   return (
     <section
       aria-label="Téléchargement intelligent"
-      className="bg-[#121212] border border-[#262626] rounded-2xl p-6 space-y-5"
+      className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 space-y-5"
     >
-      <div className="flex items-start justify-between gap-4 border-b border-[#222222] pb-4">
+      <div className="flex items-start justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-4">
         <div className="space-y-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <Sparkles className="w-4 h-4 text-[#FFBF00] shrink-0" />
@@ -193,14 +193,14 @@ export function SmartDownloadCard() {
 
       {loading ? (
         <div className="space-y-3 animate-pulse">
-          <div className="h-12 rounded-xl bg-[#1A1A1A]" />
-          <div className="h-12 rounded-xl bg-[#1A1A1A]" />
-          <div className="h-12 rounded-xl bg-[#1A1A1A]" />
+          <div className="h-12 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A]" />
+          <div className="h-12 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A]" />
+          <div className="h-12 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A]" />
         </div>
       ) : (
         <div className={`space-y-4 transition-opacity ${settings.enabled ? "opacity-100" : "opacity-55"}`}>
           {/* Wi-Fi uniquement */}
-          <div className="flex items-center justify-between gap-4 rounded-xl bg-[#161616] border border-[#222222] px-4 py-3">
+          <div className="flex items-center justify-between gap-4 rounded-xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#222222] px-4 py-3">
             <div className="flex items-start gap-3 min-w-0">
               <Wifi className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
               <div className="min-w-0">
@@ -219,7 +219,7 @@ export function SmartDownloadCard() {
           </div>
 
           {/* Suppression automatique après écoute */}
-          <div className="flex items-center justify-between gap-4 rounded-xl bg-[#161616] border border-[#222222] px-4 py-3">
+          <div className="flex items-center justify-between gap-4 rounded-xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#222222] px-4 py-3">
             <div className="flex items-start gap-3 min-w-0">
               <Trash2 className="w-4 h-4 text-[#FFBF00] shrink-0 mt-0.5" />
               <div className="min-w-0">
@@ -238,7 +238,7 @@ export function SmartDownloadCard() {
           </div>
 
           {/* Nombre max d'épisodes par émission */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-[#161616] border border-[#222222] px-4 py-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#222222] px-4 py-3">
             <div className="min-w-0">
               <p className="text-xs font-bold text-white">Épisodes max par émission</p>
               <p className="text-[11px] text-[#888888] mt-0.5">

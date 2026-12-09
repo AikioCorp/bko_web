@@ -61,12 +61,12 @@ export function AdBannerSlot({ ad, onOpenInquiry }: AdBannerSlotProps) {
   return (
     <div
       ref={containerRef}
-      className="w-full my-6 p-4 md:p-6 rounded-2xl bg-[#141414] border border-[#222222] shadow-sm relative overflow-hidden"
+      className="w-full my-6 p-4 md:p-6 rounded-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] shadow-sm relative overflow-hidden"
     >
       {/* Sponsor / Ad label & advertiser info */}
       <div className="flex items-center justify-between gap-2 mb-3 text-[10px] uppercase tracking-wider text-[#888888]">
         <div className="flex items-center gap-2">
-          <span className="px-2 py-0.5 rounded-full bg-[#222222] text-[#A0A0A0] font-black">
+          <span className="px-2 py-0.5 rounded-full bg-[#F3F4F6] dark:bg-[#222222] text-[#6B7280] dark:text-[#A0A0A0] font-black">
             {ad.isSponsored ? "Sponsorisé" : "Partenaire"}
           </span>
           <span className="font-bold text-[#FFBF00]">{ad.advertiserName}</span>
@@ -87,11 +87,11 @@ export function AdBannerSlot({ ad, onOpenInquiry }: AdBannerSlotProps) {
         target={ad.targetUrl.startsWith("http") ? "_blank" : "_self"}
         rel={ad.targetUrl.startsWith("http") ? "noopener noreferrer" : undefined}
         onClick={handleClick}
-        className="group block relative rounded-xl overflow-hidden bg-[#1A1A1A] border border-[#262626] hover:border-[#383838] transition-all"
+        className="group block relative rounded-xl overflow-hidden bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#262626] hover:border-[#383838] transition-all"
       >
         <div className="flex flex-col md:flex-row items-center">
           {/* Visual section */}
-          <div className="relative w-full md:w-2/5 h-44 sm:h-52 md:h-48 shrink-0 bg-[#0B0B0B]">
+          <div className="relative w-full md:w-2/5 h-44 sm:h-52 md:h-48 shrink-0 bg-[#F8F9FA] dark:bg-[#0B0B0B]">
             {/* Desktop visual */}
             <div className="hidden md:block absolute inset-0">
               <Image
@@ -121,7 +121,7 @@ export function AdBannerSlot({ ad, onOpenInquiry }: AdBannerSlotProps) {
                 {ad.title}
               </h4>
               {ad.description && (
-                <p className="text-xs text-[#A0A0A0] line-clamp-2 leading-relaxed">
+                <p className="text-xs text-[#6B7280] dark:text-[#A0A0A0] line-clamp-2 leading-relaxed">
                   {ad.description}
                 </p>
               )}

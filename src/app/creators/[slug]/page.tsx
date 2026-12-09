@@ -22,8 +22,8 @@ export default function PublicCreatorProfilePage() {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) return <div className="p-12 text-center text-gray-400">Chargement du profil créateur...</div>;
-  if (!creator) return <div className="p-12 text-center text-gray-400">Créateur non trouvé.</div>;
+  if (loading) return <div className="p-12 text-center text-[#6B7280] dark:text-gray-400">Chargement du profil créateur...</div>;
+  if (!creator) return <div className="p-12 text-center text-[#6B7280] dark:text-gray-400">Créateur non trouvé.</div>;
 
   return (
     <div className="w-full px-4 py-8 space-y-8">
@@ -37,8 +37,8 @@ export default function PublicCreatorProfilePage() {
               <h1 className="text-3xl font-black text-white">{creator.displayName}</h1>
               {creator.isVerified && <CheckCircle className="w-6 h-6 text-[#E5A93C] fill-current" />}
             </div>
-            <p className="text-xs text-gray-400 mt-1">{creator.country?.name} • Créateur Officiel</p>
-            <p className="text-xs text-gray-300 mt-3 max-w-xl">{creator.bio}</p>
+            <p className="text-xs text-[#6B7280] dark:text-gray-400 mt-1">{creator.country?.name} • Créateur Officiel</p>
+            <p className="text-xs text-[#374151] dark:text-gray-300 mt-3 max-w-xl">{creator.bio}</p>
           </div>
         </div>
       </div>

@@ -73,7 +73,7 @@ export default function StudioEpisodesPage() {
   return (
     <div className="space-y-6 w-full pb-16">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#1F1F23] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-5">
         <div className="space-y-1">
           <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFBF00]">
             Publications
@@ -81,12 +81,12 @@ export default function StudioEpisodesPage() {
           <h1 className="text-2xl sm:text-3xl font-headline font-bold tracking-tight text-white flex items-center gap-2.5">
             <span>Mes Épisodes</span>
             {episodes.length > 0 && (
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#18181B] border border-[#27272A] text-[#A1A1AA]">
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] text-[#6B7280] dark:text-[#A1A1AA]">
                 {episodes.length}
               </span>
             )}
           </h1>
-          <p className="text-xs sm:text-sm text-[#A1A1AA]">
+          <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A1A1AA]">
             Pilotez vos épisodes publiés, vos brouillons en cours et vos programmations.
           </p>
         </div>
@@ -101,7 +101,7 @@ export default function StudioEpisodesPage() {
       </div>
 
       {/* Filters Toolbar */}
-      <div className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+      <div className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
         <div className="flex flex-1 flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -110,7 +110,7 @@ export default function StudioEpisodesPage() {
               placeholder="Rechercher par titre ou mot-clé…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#09090B] border border-[#27272A] rounded-xl pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-[#52525B] focus:border-[#FFBF00] outline-none transition-colors"
+              className="w-full bg-[#F8F9FA] dark:bg-[#09090B] border border-[#27272A] rounded-xl pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-[#52525B] focus:border-[#FFBF00] outline-none transition-colors"
             />
           </div>
 
@@ -118,7 +118,7 @@ export default function StudioEpisodesPage() {
             <select
               value={selectedPodcastId}
               onChange={(e) => setSelectedPodcastId(e.target.value)}
-              className="w-full bg-[#09090B] border border-[#27272A] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:border-[#FFBF00] outline-none transition-colors"
+              className="w-full bg-[#F8F9FA] dark:bg-[#09090B] border border-[#27272A] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:border-[#FFBF00] outline-none transition-colors"
             >
               <option value="ALL">Toutes les émissions</option>
               {podcasts.map((p: any) => (
@@ -162,13 +162,13 @@ export default function StudioEpisodesPage() {
       {isLoadingEpisodes ? (
         <div className="p-16 flex flex-col items-center justify-center gap-3">
           <Loader2 className="w-7 h-7 text-[#FFBF00] animate-spin" />
-          <p className="text-xs text-[#A1A1AA]">
+          <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA]">
             Chargement de vos épisodes…
           </p>
         </div>
       ) : episodes.length === 0 ? (
-        <div className="border border-dashed border-[#27272A] rounded-2xl p-12 text-center flex flex-col items-center bg-[#111113]">
-          <div className="w-14 h-14 bg-[#18181B] border border-[#27272A] rounded-2xl flex items-center justify-center mb-4">
+        <div className="border border-dashed border-[#27272A] rounded-2xl p-12 text-center flex flex-col items-center bg-white dark:bg-[#111113]">
+          <div className="w-14 h-14 bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] rounded-2xl flex items-center justify-center mb-4">
             <Radio className="w-7 h-7 text-[#71717A]" />
           </div>
           <h2 className="text-lg font-bold text-white mb-1.5">
@@ -178,7 +178,7 @@ export default function StudioEpisodesPage() {
               ? "Aucun épisode ne correspond à vos filtres"
               : "Aucun épisode pour le moment"}
           </h2>
-          <p className="text-[#A1A1AA] max-w-md mb-6 text-xs sm:text-sm">
+          <p className="text-[#6B7280] dark:text-[#A1A1AA] max-w-md mb-6 text-xs sm:text-sm">
             {searchQuery ||
             selectedStatus !== "ALL" ||
             selectedPodcastId !== "ALL"
@@ -217,10 +217,10 @@ export default function StudioEpisodesPage() {
             return (
               <div
                 key={ep.id}
-                className="rounded-2xl bg-[#111113] border border-[#1F1F23] hover:border-[#2E2E35] transition-colors p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] hover:border-[#2E2E35] transition-colors p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-4 min-w-0">
-                  <div className="w-16 h-16 rounded-xl bg-[#18181B] border border-[#27272A] overflow-hidden shrink-0 relative">
+                  <div className="w-16 h-16 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] overflow-hidden shrink-0 relative">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={coverImage}
@@ -289,7 +289,7 @@ export default function StudioEpisodesPage() {
                 <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
                   <Link
                     href={`/studio/episodes/${ep.id}/edit`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
                   >
                     <FileEdit className="w-3.5 h-3.5 text-[#FFBF00]" />
                     <span>
@@ -303,7 +303,7 @@ export default function StudioEpisodesPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       title="Voir la page publique"
-                      className="p-2 rounded-xl bg-[#141417] hover:bg-[#18181B] border border-[#27272A] text-[#A1A1AA] hover:text-white transition-colors"
+                      className="p-2 rounded-xl bg-white dark:bg-[#141417] hover:bg-[#18181B] border border-[#27272A] text-[#6B7280] dark:text-[#A1A1AA] hover:text-white transition-colors"
                     >
                       <ExternalLink className="w-4 h-4" />
                     </Link>

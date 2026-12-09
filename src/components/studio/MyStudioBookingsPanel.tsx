@@ -392,12 +392,12 @@ export function MyStudioBookingsPanel({
               <Calendar className="w-5 h-5 text-[#FFBF00]" />
               <span>Mes réservations studio</span>
               {allBookings.length > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-[#1F1F1F] border border-[#303030] text-xs font-bold text-[#FFBF00]">
+                <span className="px-2 py-0.5 rounded-full bg-[#F3F4F6] dark:bg-[#1F1F1F] border border-[#303030] text-xs font-bold text-[#FFBF00]">
                   {allBookings.length}
                 </span>
               )}
             </h2>
-            <p className="text-xs text-[#8E8E8E] mt-0.5">
+            <p className="text-xs text-[#6B7280] dark:text-[#8E8E8E] mt-0.5">
               Suivez vos demandes de session et visites, l&apos;interlocuteur assigné et les réponses de notre équipe.
             </p>
           </div>
@@ -408,7 +408,7 @@ export function MyStudioBookingsPanel({
                 <button
                   type="button"
                   onClick={() => onBookNew("STUDIO_VISIT")}
-                  className="px-3.5 py-2 rounded-xl bg-[#1A1A1A] hover:bg-[#242424] border border-[#303030] hover:border-[#FFBF00]/50 text-white text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] hover:bg-[#242424] border border-[#303030] hover:border-[#FFBF00]/50 text-white text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <Compass className="w-3.5 h-3.5 text-[#FFBF00]" />
                   <span>Visite gratuite</span>
@@ -450,12 +450,12 @@ export function MyStudioBookingsPanel({
       )}
 
       {!bookingsOverride && isLoading ? (
-        <div className="flex items-center justify-center py-12 bg-[#121212] border border-[#222222] rounded-2xl">
+        <div className="flex items-center justify-center py-12 bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl">
           <Loader2 className="w-6 h-6 text-[#FFBF00] animate-spin" />
         </div>
       ) : visibleBookings.length === 0 ? (
-        <div className="bg-[#121212] border border-[#242424] border-dashed rounded-2xl p-8 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#1A1A1A] border border-[#2A2A2A] flex items-center justify-center mx-auto text-[#FFBF00]">
+        <div className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#242424] border-dashed rounded-2xl p-8 text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center mx-auto text-[#FFBF00]">
             <Calendar className="w-6 h-6" />
           </div>
           <div className="space-y-1">
@@ -470,7 +470,7 @@ export function MyStudioBookingsPanel({
                 <button
                   type="button"
                   onClick={() => onBookNew("STUDIO_VISIT")}
-                  className="px-4 py-2 rounded-xl bg-[#1C1C1C] hover:bg-[#252525] border border-[#303030] text-white text-xs font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1C] hover:bg-[#252525] border border-[#303030] text-white text-xs font-bold cursor-pointer"
                 >
                   Réserver une visite gratuite
                 </button>
@@ -522,7 +522,7 @@ export function MyStudioBookingsPanel({
             return (
               <div
                 key={b.id}
-                className="p-4 sm:p-5 rounded-2xl bg-[#141414] border border-[#262626] hover:border-[#343434] transition-colors flex flex-col justify-between gap-4"
+                className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] hover:border-[#343434] transition-colors flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">
                   {/* Top row: reference + status badge */}
@@ -578,8 +578,8 @@ export function MyStudioBookingsPanel({
 
                     {/* Planning multi-dates (Packs Podcast) */}
                     {sessionsList.length > 0 && (
-                      <div className="mt-2 p-2.5 rounded-xl bg-[#181818] border border-[#262626] space-y-1.5">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#9A9A9A] flex items-center gap-1.5">
+                      <div className="mt-2 p-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] space-y-1.5">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#9A9A9A] flex items-center gap-1.5">
                           <Layers className="w-3 h-3 text-[#FFBF00]" />
                           <span>Séances planifiées ({sessionsList.length})</span>
                         </p>
@@ -594,7 +594,7 @@ export function MyStudioBookingsPanel({
                                 key={`${sess.date}-${sess.timeSlot}-${idx}`}
                                 className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]"
                               >
-                                <span className="text-[#D4D4D4] capitalize">
+                                <span className="text-[#374151] dark:text-[#D4D4D4] capitalize">
                                   <strong className="text-[#FFBF00]">
                                     {sess.label || `Séance ${sess.index ?? idx + 1}`} :
                                   </strong>{" "}
@@ -625,7 +625,7 @@ export function MyStudioBookingsPanel({
 
                   {/* Assigned team member */}
                   {assigneeName && (
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1A1A1A] border border-[#2B2B2B] text-xs">
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2B2B2B] text-xs">
                       <UserCheck className="w-3.5 h-3.5 text-[#FFBF00] shrink-0" />
                       <span className="text-[#999]">Interlocuteur assigné :</span>
                       <span className="text-white font-bold">{assigneeName}</span>
@@ -641,7 +641,7 @@ export function MyStudioBookingsPanel({
                           Réponse de l&apos;équipe Studio
                         </span>
                         {b.clientRepliedAt && (
-                          <span className="text-[#8E8E8E] text-[10px]">
+                          <span className="text-[#6B7280] dark:text-[#8E8E8E] text-[10px]">
                             {new Date(b.clientRepliedAt).toLocaleDateString("fr-FR", {
                               day: "2-digit",
                               month: "short",
@@ -657,7 +657,7 @@ export function MyStudioBookingsPanel({
                     </div>
                   ) : (
                     b.status === "PENDING" && (
-                      <div className="px-3 py-2 rounded-xl bg-[#181818] border border-[#242424] text-[11px] text-[#8E8E8E]">
+                      <div className="px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#242424] text-[11px] text-[#6B7280] dark:text-[#8E8E8E]">
                         En attente de confirmation par notre équipe. Vous recevrez un email et la réponse s&apos;affichera ici.
                       </div>
                     )
@@ -745,7 +745,7 @@ export function MyStudioBookingsPanel({
                         type="button"
                         disabled={busyId === b.id}
                         onClick={() => setInvoiceBooking(b)}
-                        className="px-2.5 py-1 rounded-lg bg-[#1F1F1F] hover:bg-[#2A2A2A] border border-[#333] text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                        className="px-2.5 py-1 rounded-lg bg-[#F3F4F6] dark:bg-[#1F1F1F] hover:bg-[#2A2A2A] border border-[#333] text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
                       >
                         <FileText className="w-3 h-3 text-[#FFBF00]" />
                         <span>Facture</span>
@@ -791,10 +791,10 @@ export function MyStudioBookingsPanel({
             >
               <form
                 onSubmit={handleConfirmReschedule}
-                className="relative w-full max-w-lg bg-[#121212] border border-[#282828] rounded-3xl p-5 sm:p-6 text-white shadow-2xl my-auto space-y-4"
+                className="relative w-full max-w-lg bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#282828] rounded-3xl p-5 sm:p-6 text-white shadow-2xl my-auto space-y-4"
               >
                 {/* Header */}
-                <div className="flex items-start justify-between gap-3 border-b border-[#222222] pb-3.5">
+                <div className="flex items-start justify-between gap-3 border-b border-[#E5E7EB] dark:border-[#222222] pb-3.5">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="p-2 rounded-xl bg-[#1F1A0F] border border-[#FFBF00]/35 text-[#FFBF00] shrink-0">
                       <CalendarClock className="w-4 h-4" />
@@ -803,7 +803,7 @@ export function MyStudioBookingsPanel({
                       <h3 className="text-base font-bold text-white leading-tight">
                         Modifier mon créneau
                       </h3>
-                      <p className="text-[11px] text-[#9A9A9A] truncate">
+                      <p className="text-[11px] text-[#6B7280] dark:text-[#9A9A9A] truncate">
                         {rescheduleTarget.reference}
                         {rescheduleTarget.offer?.name
                           ? ` • ${rescheduleTarget.offer.name}`
@@ -889,7 +889,7 @@ export function MyStudioBookingsPanel({
 
                 {/* Créneaux disponibles */}
                 {rescheduleDate && (
-                  <div className="space-y-2.5 p-3.5 rounded-2xl bg-[#161616] border border-[#262626]">
+                  <div className="space-y-2.5 p-3.5 rounded-2xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626]">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-white flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5 text-[#FFBF00]" />
@@ -932,7 +932,7 @@ export function MyStudioBookingsPanel({
                                 key={slot.start}
                                 type="button"
                                 disabled
-                                className="px-2 py-2 rounded-xl border border-[#222] bg-[#131313] text-[#555] cursor-not-allowed flex flex-col items-center text-center"
+                                className="px-2 py-2 rounded-xl border border-[#222] bg-white dark:bg-[#131313] text-[#555] cursor-not-allowed flex flex-col items-center text-center"
                               >
                                 <span className="text-xs font-mono font-bold line-through">
                                   {formatClockLabel(slot.start)}
@@ -1006,7 +1006,7 @@ export function MyStudioBookingsPanel({
                     placeholder="Ex: Empêchement de mon invité, décalage souhaité à la semaine suivante..."
                     value={rescheduleReason}
                     onChange={(e) => setRescheduleReason(e.target.value)}
-                    className="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] resize-none"
+                    className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white placeholder-[#606060] outline-none focus:border-[#FFBF00] resize-none"
                   />
                 </div>
 
@@ -1024,7 +1024,7 @@ export function MyStudioBookingsPanel({
                     type="button"
                     disabled={isSubmittingReschedule}
                     onClick={closeRescheduleModal}
-                    className="px-4 py-2 rounded-xl bg-[#1E1E1E] hover:bg-[#2A2A2A] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                    className="px-4 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1E1E1E] hover:bg-[#2A2A2A] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
                   >
                     Annuler
                   </button>

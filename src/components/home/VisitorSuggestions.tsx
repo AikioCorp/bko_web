@@ -115,7 +115,7 @@ export function VisitorSuggestions({
 
   return (
     <section aria-labelledby="visitor-suggestions-title" className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#222222] pb-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
         <div>
           <h2
             id="visitor-suggestions-title"
@@ -123,7 +123,7 @@ export function VisitorSuggestions({
           >
             Pour toi
           </h2>
-          <p className="mt-0.5 text-xs sm:text-sm text-[#8E8E8E]">
+          <p className="mt-0.5 text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E]">
             {selectedCount > 0
               ? `Affiné selon ${selectedCount} thème${selectedCount > 1 ? "s" : ""} choisi${selectedCount > 1 ? "s" : ""}`
               : !userId && localListenCount > 0
@@ -160,14 +160,14 @@ export function VisitorSuggestions({
 
       {/* Panneau de personnalisation facultatif (fermé par défaut pour alléger le premier écran) */}
       {topicsOpen && categories.length > 0 && (
-        <div className="relative rounded-2xl border border-[#262626] bg-[#121212] p-4 space-y-3">
+        <div className="relative rounded-2xl border border-[#E5E7EB] dark:border-[#262626] bg-white dark:bg-[#121212] p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-bold text-white">Choisis tes thèmes favoris</p>
             <button
               type="button"
               onClick={() => setTopicsOpen(false)}
               aria-label="Fermer les thèmes favoris"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[#9A9A9A] hover:bg-[#1E1E1E] hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[#6B7280] dark:text-[#9A9A9A] hover:bg-[#1E1E1E] hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -231,7 +231,7 @@ export function VisitorSuggestions({
           ))}
         </div>
       ) : (
-        <p className="text-sm text-[#8E8E8E]">
+        <p className="text-sm text-[#6B7280] dark:text-[#8E8E8E]">
           Aucune suggestion pour ces thèmes pour le moment. Choisis d&apos;autres thèmes ou réinitialise ta sélection.
         </p>
       )}

@@ -285,7 +285,7 @@ export default function NewEpisodePage() {
           <h1 className="text-2xl font-headline font-bold text-white">
             Brouillon et média enregistrés !
           </h1>
-          <p className="text-xs sm:text-sm text-[#A1A1AA]">
+          <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A1A1AA]">
             Votre fichier est en cours de traitement. Redirection vers la fiche de l&apos;épisode…
           </p>
         </div>
@@ -304,10 +304,10 @@ export default function NewEpisodePage() {
   return (
     <div className="space-y-6 pb-16 w-full">
       {/* Header */}
-      <div className="space-y-1.5 border-b border-[#1F1F23] pb-5">
+      <div className="space-y-1.5 border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-5">
         <Link
           href="/studio/episodes"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] dark:text-[#A1A1AA] hover:text-white transition-colors"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
           <span>Retour à mes épisodes</span>
@@ -315,7 +315,7 @@ export default function NewEpisodePage() {
         <h1 className="text-2xl sm:text-3xl font-headline font-bold tracking-tight text-white">
           Ajouter un épisode
         </h1>
-        <p className="text-xs sm:text-sm text-[#A1A1AA]">
+        <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A1A1AA]">
           Renseignez les détails et importez votre fichier audio ou vidéo. Il sera sauvegardé en brouillon avant publication.
         </p>
       </div>
@@ -340,9 +340,9 @@ export default function NewEpisodePage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <form onSubmit={handleSubmit} className="lg:col-span-8 space-y-5">
           {/* Card 1: General Info */}
-          <section className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 sm:p-6 space-y-5">
-            <div className="flex items-center gap-2.5 border-b border-[#1C1C20] pb-4">
-              <div className="w-8 h-8 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
+          <section className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-5 sm:p-6 space-y-5">
+            <div className="flex items-center gap-2.5 border-b border-[#E5E7EB] dark:border-[#1C1C20] pb-4">
+              <div className="w-8 h-8 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
                 <Radio className="w-4 h-4" />
               </div>
               <div>
@@ -357,7 +357,7 @@ export default function NewEpisodePage() {
 
             <Field label="Émission de destination" required htmlFor="ep-podcast">
               {isLoadingPodcasts ? (
-                <div className="h-10 bg-[#18181B] rounded-xl animate-pulse border border-[#27272A]" />
+                <div className="h-10 bg-[#F3F4F6] dark:bg-[#18181B] rounded-xl animate-pulse border border-[#27272A]" />
               ) : (
                 <select
                   id="ep-podcast"
@@ -442,9 +442,9 @@ export default function NewEpisodePage() {
           </section>
 
           {/* Card 2: Media Upload */}
-          <section className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 sm:p-6 space-y-5">
-            <div className="flex items-center gap-2.5 border-b border-[#1C1C20] pb-4">
-              <div className="w-8 h-8 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
+          <section className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-5 sm:p-6 space-y-5">
+            <div className="flex items-center gap-2.5 border-b border-[#E5E7EB] dark:border-[#1C1C20] pb-4">
+              <div className="w-8 h-8 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
                 {mediaType === "VIDEO" ? (
                   <Video className="w-4 h-4" />
                 ) : (
@@ -486,7 +486,7 @@ export default function NewEpisodePage() {
                       <p className="text-sm font-bold text-white break-all">
                         {file.name}
                       </p>
-                      <p className="text-xs text-[#A1A1AA] mt-0.5">
+                      <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA] mt-0.5">
                         {mediaType === "VIDEO" ? "Vidéo" : "Audio"} •{" "}
                         {(file.size / (1024 * 1024)).toFixed(2)} Mo
                       </p>
@@ -497,13 +497,13 @@ export default function NewEpisodePage() {
 
                     {isSubmitting && (
                       <div className="w-full max-w-md mt-3 space-y-2 z-20 relative">
-                        <div className="flex justify-between text-xs text-[#D4D4D8]">
+                        <div className="flex justify-between text-xs text-[#374151] dark:text-[#D4D4D8]">
                           <span>{uploadStatusText}</span>
                           <span className="font-mono font-bold text-[#FFBF00]">
                             {uploadProgress}%
                           </span>
                         </div>
-                        <div className="h-2 w-full bg-[#18181B] rounded-full overflow-hidden">
+                        <div className="h-2 w-full bg-[#F3F4F6] dark:bg-[#18181B] rounded-full overflow-hidden">
                           <div
                             className="h-full bg-[#FFBF00] transition-all duration-200"
                             style={{ width: `${uploadProgress}%` }}
@@ -514,8 +514,8 @@ export default function NewEpisodePage() {
                   </div>
                 ) : (
                   <div className="flex flex-col items-center gap-3">
-                    <div className="w-14 h-14 bg-[#18181B] border border-[#27272A] rounded-2xl flex items-center justify-center group-hover:border-[#FFBF00]/40 transition-colors">
-                      <UploadCloud className="w-7 h-7 text-[#A1A1AA] group-hover:text-[#FFBF00] transition-colors" />
+                    <div className="w-14 h-14 bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] rounded-2xl flex items-center justify-center group-hover:border-[#FFBF00]/40 transition-colors">
+                      <UploadCloud className="w-7 h-7 text-[#6B7280] dark:text-[#A1A1AA] group-hover:text-[#FFBF00] transition-colors" />
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-white">
@@ -545,7 +545,7 @@ export default function NewEpisodePage() {
               <button
                 type="button"
                 onClick={() => router.back()}
-                className="px-4 py-2.5 rounded-xl bg-[#141417] hover:bg-[#18181B] border border-[#27272A] text-[#A1A1AA] hover:text-white text-xs font-semibold transition-colors"
+                className="px-4 py-2.5 rounded-xl bg-white dark:bg-[#141417] hover:bg-[#18181B] border border-[#27272A] text-[#6B7280] dark:text-[#A1A1AA] hover:text-white text-xs font-semibold transition-colors"
               >
                 Annuler
               </button>
@@ -582,20 +582,20 @@ export default function NewEpisodePage() {
 
         {/* Sticky Live Preview */}
         <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
-          <div className="rounded-2xl bg-[#111113] border border-[#1F1F23] p-5 space-y-4">
+          <div className="rounded-2xl bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-[#A1A1AA] uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-[11px] font-semibold text-[#6B7280] dark:text-[#A1A1AA] uppercase tracking-wider flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-[#FFBF00]" />
                 Aperçu de l&apos;épisode
               </span>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#18181B] text-[#A1A1AA] border border-[#27272A]">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F3F4F6] dark:bg-[#18181B] text-[#6B7280] dark:text-[#A1A1AA] border border-[#27272A]">
                 Brouillon
               </span>
             </div>
 
-            <div className="rounded-2xl bg-[#09090B] border border-[#222227] p-4 space-y-3">
+            <div className="rounded-2xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#222227] p-4 space-y-3">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-[#18181B] border border-[#27272A] overflow-hidden shrink-0 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] overflow-hidden shrink-0 flex items-center justify-center">
                   {selectedPodcast?.cover ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -628,7 +628,7 @@ export default function NewEpisodePage() {
               </p>
 
               {file && (
-                <div className="pt-2 border-t border-[#1C1C20] flex items-center justify-between text-[11px] text-[#A1A1AA]">
+                <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#1C1C20] flex items-center justify-between text-[11px] text-[#6B7280] dark:text-[#A1A1AA]">
                   <span className="truncate max-w-[180px]">{file.name}</span>
                   <span className="font-mono text-[#FFBF00]">
                     {(file.size / (1024 * 1024)).toFixed(1)} Mo
@@ -637,8 +637,8 @@ export default function NewEpisodePage() {
               )}
             </div>
 
-            <div className="pt-2 border-t border-[#1C1C20] space-y-2">
-              <p className="text-[11px] font-semibold text-[#A1A1AA]">
+            <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#1C1C20] space-y-2">
+              <p className="text-[11px] font-semibold text-[#6B7280] dark:text-[#A1A1AA]">
                 Vérification avant envoi
               </p>
               <ul className="space-y-1.5">

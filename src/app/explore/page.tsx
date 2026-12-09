@@ -479,7 +479,7 @@ function ExploreMain() {
     <div className="p-4 sm:p-6 md:p-8 w-full space-y-7 animate-fade-in text-white select-none pb-36">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-24 right-6 z-[90] px-4 py-2.5 rounded-xl bg-[#1E1E1E] border border-[#333333] text-white text-xs font-semibold shadow-2xl animate-fade-in flex items-center gap-2">
+        <div className="fixed bottom-24 right-6 z-[90] px-4 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#1E1E1E] border border-[#E5E7EB] dark:border-[#333333] text-white text-xs font-semibold shadow-2xl animate-fade-in flex items-center gap-2">
           <Check className="w-4 h-4 text-[#FFBF00]" />
           <span>{toastMessage}</span>
         </div>
@@ -492,7 +492,7 @@ function ExploreMain() {
             <h1 className="text-3xl sm:text-4xl font-headline font-black text-white tracking-tight">
               Explorer
             </h1>
-            <p className="text-xs sm:text-sm text-[#A0A0A0] mt-1 font-medium">
+            <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A0A0A0] mt-1 font-medium">
               Trouvez votre prochaine écoute.
             </p>
           </div>
@@ -500,7 +500,7 @@ function ExploreMain() {
           {/* Annoncer sur Bamako Podcast - Discrete Header Link */}
           <button
             onClick={() => setIsInquiryModalOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141414] border border-[#262626] hover:border-[#FFBF00]/60 text-[#A0A0A0] hover:text-white text-xs font-semibold transition-colors self-start md:self-auto"
+            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] hover:border-[#FFBF00]/60 text-[#6B7280] dark:text-[#A0A0A0] hover:text-white text-xs font-semibold transition-colors self-start md:self-auto"
           >
             <Building2 className="w-3.5 h-3.5 text-[#FFBF00]" />
             <span>Annoncer sur Bamako Podcast</span>
@@ -599,7 +599,7 @@ function ExploreMain() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Format Toggle (Tout / Audio / Vidéo) */}
           {activeView === "episodes" && (
-            <div className="flex items-center p-1 rounded-xl bg-[#141414] border border-[#222222]">
+            <div className="flex items-center p-1 rounded-xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222]">
               <button
                 onClick={() => setFormatFilter("ALL")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
@@ -642,7 +642,7 @@ function ExploreMain() {
               <select
                 value={sortOrder}
                 onChange={(e) => setSortOrder(e.target.value as any)}
-                className="appearance-none bg-[#141414] border border-[#242424] hover:border-[#383838] text-white text-xs font-bold rounded-xl pl-3 pr-8 py-2 outline-none cursor-pointer"
+                className="appearance-none bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#242424] hover:border-[#383838] text-white text-xs font-bold rounded-xl pl-3 pr-8 py-2 outline-none cursor-pointer"
               >
                 <option value="recent">Plus récents</option>
                 <option value="oldest">Plus anciens</option>
@@ -682,7 +682,7 @@ function ExploreMain() {
 
             {/* Pastille Catégorie */}
             {selectedCat && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#181818] border border-[#2A2A2A] text-white text-[11px] font-medium">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-white text-[11px] font-medium">
                 <span>Catégorie: {categoriesList.find((c: any) => c.slug === selectedCat)?.name || selectedCat}</span>
                 <button onClick={() => setSelectedCat("")} className="text-[#757575] hover:text-white">✕</button>
               </span>
@@ -690,7 +690,7 @@ function ExploreMain() {
 
             {/* Pastille Langue */}
             {selectedLang && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#181818] border border-[#2A2A2A] text-white text-[11px] font-medium">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-white text-[11px] font-medium">
                 <span>Langue: {languagesList.find((l: any) => l.code === selectedLang)?.name || selectedLang}</span>
                 <button onClick={() => setSelectedLang("")} className="text-[#757575] hover:text-white">✕</button>
               </span>
@@ -698,7 +698,7 @@ function ExploreMain() {
 
             {/* Pastille Pays */}
             {selectedCountry && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#181818] border border-[#2A2A2A] text-white text-[11px] font-medium">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-white text-[11px] font-medium">
                 <span>Pays: {countriesList.find((c: any) => c.code === selectedCountry)?.name || selectedCountry}</span>
                 <button onClick={() => setSelectedCountry("")} className="text-[#757575] hover:text-white">✕</button>
               </span>
@@ -706,7 +706,7 @@ function ExploreMain() {
 
             {/* Pastille Durée */}
             {selectedDuration !== "ALL" && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#181818] border border-[#2A2A2A] text-white text-[11px] font-medium">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-white text-[11px] font-medium">
                 <span>
                   Durée: {selectedDuration === "SHORT" ? "< 15 min" : selectedDuration === "MEDIUM" ? "15-45 min" : "> 45 min"}
                 </span>
@@ -716,7 +716,7 @@ function ExploreMain() {
 
             {/* Pastille Format */}
             {formatFilter !== "ALL" && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#181818] border border-[#2A2A2A] text-white text-[11px] font-medium">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-white text-[11px] font-medium">
                 <span>Format: {formatFilter === "AUDIO" ? "Audio uniquement" : "Vidéo"}</span>
                 <button onClick={() => setFormatFilter("ALL")} className="text-[#757575] hover:text-white">✕</button>
               </span>
@@ -724,7 +724,7 @@ function ExploreMain() {
 
             {/* Pastille Tri */}
             {sortOrder !== "recent" && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#181818] border border-[#2A2A2A] text-white text-[11px] font-medium">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-white text-[11px] font-medium">
                 <span>Tri: {sortOrder === "popular" ? "Populaires" : "Plus anciens d'abord"}</span>
                 <button onClick={() => setSortOrder("recent")} className="text-[#757575] hover:text-white">✕</button>
               </span>
@@ -767,18 +767,18 @@ function ExploreMain() {
           {isEpisodesInitialLoading && episodeOffset === 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="p-4 rounded-2xl bg-[#141414] border border-[#202020] animate-pulse flex gap-4 h-28">
-                  <div className="w-24 h-24 rounded-xl bg-[#222222] shrink-0" />
+                <div key={i} className="p-4 rounded-2xl bg-white dark:bg-[#141414] border border-[#202020] animate-pulse flex gap-4 h-28">
+                  <div className="w-24 h-24 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] shrink-0" />
                   <div className="flex-1 space-y-2.5 py-1">
-                    <div className="h-4 bg-[#222222] rounded w-3/4" />
-                    <div className="h-3 bg-[#222222] rounded w-1/2" />
-                    <div className="h-3 bg-[#222222] rounded w-1/4 mt-3" />
+                    <div className="h-4 bg-[#F3F4F6] dark:bg-[#222222] rounded w-3/4" />
+                    <div className="h-3 bg-[#F3F4F6] dark:bg-[#222222] rounded w-1/2" />
+                    <div className="h-3 bg-[#F3F4F6] dark:bg-[#222222] rounded w-1/4 mt-3" />
                   </div>
                 </div>
               ))}
             </div>
           ) : episodesError ? (
-            <div className="p-12 text-center rounded-2xl bg-[#141414] border border-[#222222] space-y-3">
+            <div className="p-12 text-center rounded-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] space-y-3">
               <p className="text-sm font-semibold text-white">Impossible de charger les épisodes</p>
               <button
                 onClick={() => mutateEpisodes()}
@@ -788,7 +788,7 @@ function ExploreMain() {
               </button>
             </div>
           ) : displayEpisodes.length === 0 ? (
-            <div className="p-16 text-center rounded-2xl bg-[#141414] border border-[#222222] space-y-3">
+            <div className="p-16 text-center rounded-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] space-y-3">
               <Radio className="w-12 h-12 text-[#444444] mx-auto" />
               <p className="text-base font-bold text-white">Aucun épisode trouvé</p>
               <p className="text-xs text-[#757575] max-w-sm mx-auto">
@@ -810,7 +810,7 @@ function ExploreMain() {
               <div>
                 <button
                   onClick={resetAllFilters}
-                  className="px-4 py-2 rounded-xl bg-[#222222] text-[#FFBF00] font-bold text-xs border border-[#333333] hover:border-[#FFBF00] transition-colors"
+                  className="px-4 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] text-[#FFBF00] font-bold text-xs border border-[#E5E7EB] dark:border-[#333333] hover:border-[#FFBF00] transition-colors"
                 >
                   Réinitialiser les filtres
                 </button>
@@ -819,7 +819,7 @@ function ExploreMain() {
           ) : (
             <div className="space-y-6">
               {isUsingFuzzyEpisodes && (
-                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#161616] border border-[#FFBF00]/30 text-xs text-[#D0D0D0]">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#161616] border border-[#FFBF00]/30 text-xs text-[#D0D0D0]">
                   <span>
                     Résultats proches pour « <strong className="text-white">{debouncedQ}</strong> » (tolérance accents & orthographe)
                   </span>
@@ -855,10 +855,10 @@ function ExploreMain() {
                         return (
                           <div
                             key={ep.id}
-                            className="group relative p-3.5 sm:p-4 rounded-2xl bg-[#141414] border border-[#202020] hover:border-[#303030] transition-all flex items-start gap-4"
+                            className="group relative p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#141414] border border-[#202020] hover:border-[#303030] transition-all flex items-start gap-4"
                           >
                             {/* Pochette avec bouton Play Overlay */}
-                            <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden shrink-0 bg-[#1A1A1A] border border-[#262626]">
+                            <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden shrink-0 bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#262626]">
                               <Image
                                 unoptimized
                                 src={ep.cover || ep.podcast?.cover || "/images/default-cover.jpg"}
@@ -882,15 +882,15 @@ function ExploreMain() {
                               {/* Badges Format & Podcast */}
                               <div className="flex items-center gap-2 flex-wrap">
                                 {ep.videoAvailable && ep.audioAvailable ? (
-                                  <span className="px-2 py-0.5 rounded-full bg-[#202020] text-[#A0A0A0] text-[10px] font-bold flex items-center gap-1">
+                                  <span className="px-2 py-0.5 rounded-full bg-[#202020] text-[#6B7280] dark:text-[#A0A0A0] text-[10px] font-bold flex items-center gap-1">
                                     <Video className="w-3 h-3 text-[#FFBF00]" /> Audio + Vidéo
                                   </span>
                                 ) : ep.videoAvailable ? (
-                                  <span className="px-2 py-0.5 rounded-full bg-[#202020] text-[#A0A0A0] text-[10px] font-bold flex items-center gap-1">
+                                  <span className="px-2 py-0.5 rounded-full bg-[#202020] text-[#6B7280] dark:text-[#A0A0A0] text-[10px] font-bold flex items-center gap-1">
                                     <Video className="w-3 h-3 text-[#FFBF00]" /> Vidéo
                                   </span>
                                 ) : (
-                                  <span className="px-2 py-0.5 rounded-full bg-[#202020] text-[#A0A0A0] text-[10px] font-bold flex items-center gap-1">
+                                  <span className="px-2 py-0.5 rounded-full bg-[#202020] text-[#6B7280] dark:text-[#A0A0A0] text-[10px] font-bold flex items-center gap-1">
                                     <Headphones className="w-3 h-3 text-[#FFBF00]" /> Audio
                                   </span>
                                 )}
@@ -965,7 +965,7 @@ function ExploreMain() {
                                   </button>
 
                                   {isMenuOpen && (
-                                    <div className="absolute right-0 bottom-full mb-1.5 w-52 bg-[#1A1A1A] border border-[#2E2E2E] rounded-xl shadow-2xl p-1.5 z-40 space-y-1 animate-fade-in text-xs">
+                                    <div className="absolute right-0 bottom-full mb-1.5 w-52 bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] rounded-xl shadow-2xl p-1.5 z-40 space-y-1 animate-fade-in text-xs">
                                       <button
                                         onClick={() => handleToggleLike(ep.id)}
                                         className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-[#D0D0D0] hover:bg-[#262626] hover:text-white transition-colors"
@@ -1061,7 +1061,7 @@ function ExploreMain() {
                   <button
                     onClick={handleLoadMore}
                     disabled={isLoadingMore}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#1E1E1E] hover:bg-[#282828] text-white border border-[#303030] font-bold text-xs transition-colors disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#F3F4F6] dark:bg-[#1E1E1E] hover:bg-[#282828] text-white border border-[#303030] font-bold text-xs transition-colors disabled:opacity-50"
                   >
                     {isLoadingMore ? (
                       <>
@@ -1091,19 +1091,19 @@ function ExploreMain() {
           {isPodcastsInitialLoading && podcastOffset === 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
               {[...Array(10)].map((_, i) => (
-                <div key={i} className="p-3 rounded-2xl bg-[#141414] border border-[#202020] animate-pulse space-y-3">
-                  <div className="aspect-square rounded-xl bg-[#222222]" />
-                  <div className="h-4 bg-[#222222] rounded w-3/4" />
-                  <div className="h-3 bg-[#222222] rounded w-1/2" />
+                <div key={i} className="p-3 rounded-2xl bg-white dark:bg-[#141414] border border-[#202020] animate-pulse space-y-3">
+                  <div className="aspect-square rounded-xl bg-[#F3F4F6] dark:bg-[#222222]" />
+                  <div className="h-4 bg-[#F3F4F6] dark:bg-[#222222] rounded w-3/4" />
+                  <div className="h-3 bg-[#F3F4F6] dark:bg-[#222222] rounded w-1/2" />
                 </div>
               ))}
             </div>
           ) : podcastsError ? (
-            <div className="p-12 text-center rounded-2xl bg-[#141414] border border-[#222222] space-y-3">
+            <div className="p-12 text-center rounded-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] space-y-3">
               <p className="text-sm font-semibold text-white">Impossible de charger les émissions</p>
             </div>
           ) : displayPodcasts.length === 0 ? (
-            <div className="p-16 text-center rounded-2xl bg-[#141414] border border-[#222222] space-y-3">
+            <div className="p-16 text-center rounded-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] space-y-3">
               <Radio className="w-12 h-12 text-[#444444] mx-auto" />
               <p className="text-base font-bold text-white">Aucune émission trouvée</p>
               {fuzzyFallback.suggestedCorrection && (
@@ -1122,7 +1122,7 @@ function ExploreMain() {
               <div>
                 <button
                   onClick={resetAllFilters}
-                  className="px-4 py-2 rounded-xl bg-[#222222] text-[#FFBF00] font-bold text-xs border border-[#333333] hover:border-[#FFBF00] transition-colors"
+                  className="px-4 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] text-[#FFBF00] font-bold text-xs border border-[#E5E7EB] dark:border-[#333333] hover:border-[#FFBF00] transition-colors"
                 >
                   Réinitialiser les filtres
                 </button>
@@ -1131,7 +1131,7 @@ function ExploreMain() {
           ) : (
             <div className="space-y-6">
               {isUsingFuzzyPodcasts && (
-                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#161616] border border-[#FFBF00]/30 text-xs text-[#D0D0D0]">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#161616] border border-[#FFBF00]/30 text-xs text-[#D0D0D0]">
                   <span>
                     Émissions proches pour « <strong className="text-white">{debouncedQ}</strong> » (tolérance accents & orthographe)
                   </span>
@@ -1145,10 +1145,10 @@ function ExploreMain() {
                   return (
                     <div
                       key={podcast.id}
-                      className="group p-3 rounded-2xl bg-[#141414] border border-[#202020] hover:border-[#383838] transition-all flex flex-col justify-between"
+                      className="group p-3 rounded-2xl bg-white dark:bg-[#141414] border border-[#202020] hover:border-[#383838] transition-all flex flex-col justify-between"
                     >
                       <Link href={`/podcasts/${podcast.slug}`} className="block space-y-3">
-                        <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#1A1A1A] border border-[#262626]">
+                        <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#262626]">
                           <Image
                             unoptimized
                             src={podcast.cover || "/images/default-cover.jpg"}
@@ -1173,7 +1173,7 @@ function ExploreMain() {
                       <div className="pt-3 border-t border-[#1C1C1C] mt-2">
                         <Link
                           href={`/podcasts/${podcast.slug}`}
-                          className="w-full py-1.5 rounded-lg bg-[#1C1C1C] hover:bg-[#FFBF00] text-white hover:text-[#0B0B0B] text-[11px] font-bold transition-colors flex items-center justify-center gap-1"
+                          className="w-full py-1.5 rounded-lg bg-[#F3F4F6] dark:bg-[#1C1C1C] hover:bg-[#FFBF00] text-white hover:text-[#0B0B0B] text-[11px] font-bold transition-colors flex items-center justify-center gap-1"
                         >
                           <span>Découvrir</span>
                           <ArrowRight className="w-3 h-3" />
@@ -1189,7 +1189,7 @@ function ExploreMain() {
                   <button
                     onClick={handleLoadMore}
                     disabled={isLoadingMore}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#1E1E1E] hover:bg-[#282828] text-white border border-[#303030] font-bold text-xs transition-colors disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#F3F4F6] dark:bg-[#1E1E1E] hover:bg-[#282828] text-white border border-[#303030] font-bold text-xs transition-colors disabled:opacity-50"
                   >
                     {isLoadingMore ? "Chargement..." : "Charger davantage d'émissions"}
                   </button>
@@ -1203,9 +1203,9 @@ function ExploreMain() {
       {/* FILTER DRAWER / SHEET */}
       {isFilterDrawerOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-md bg-[#141414] border-l border-[#242424] h-full p-6 flex flex-col justify-between shadow-2xl overflow-y-auto">
+          <div className="w-full max-w-md bg-white dark:bg-[#141414] border-l border-[#E5E7EB] dark:border-[#242424] h-full p-6 flex flex-col justify-between shadow-2xl overflow-y-auto">
             <div className="space-y-6">
-              <div className="flex items-center justify-between pb-3 border-b border-[#222222]">
+              <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB] dark:border-[#222222]">
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="w-5 h-5 text-[#FFBF00]" />
                   <h3 className="text-base font-bold text-white">Filtres du catalogue</h3>
@@ -1220,13 +1220,13 @@ function ExploreMain() {
 
               {/* Catégorie */}
               <div className="space-y-2">
-                <label className="text-xs font-bold text-[#A0A0A0] uppercase tracking-wider block">
+                <label className="text-xs font-bold text-[#6B7280] dark:text-[#A0A0A0] uppercase tracking-wider block">
                   Catégorie
                 </label>
                 <select
                   value={selectedCat}
                   onChange={(e) => setSelectedCat(e.target.value)}
-                  className="w-full bg-[#1A1A1A] border border-[#2E2E2E] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white outline-none focus:border-[#FFBF00]"
+                  className="w-full bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white outline-none focus:border-[#FFBF00]"
                 >
                   <option value="">Toutes les catégories</option>
                   {categoriesList.map((c: any) => (
@@ -1239,13 +1239,13 @@ function ExploreMain() {
 
               {/* Langue */}
               <div className="space-y-2">
-                <label className="text-xs font-bold text-[#A0A0A0] uppercase tracking-wider block">
+                <label className="text-xs font-bold text-[#6B7280] dark:text-[#A0A0A0] uppercase tracking-wider block">
                   Langue
                 </label>
                 <select
                   value={selectedLang}
                   onChange={(e) => setSelectedLang(e.target.value)}
-                  className="w-full bg-[#1A1A1A] border border-[#2E2E2E] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white outline-none focus:border-[#FFBF00]"
+                  className="w-full bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white outline-none focus:border-[#FFBF00]"
                 >
                   <option value="">Toutes les langues</option>
                   {languagesList.map((l: any) => (
@@ -1258,13 +1258,13 @@ function ExploreMain() {
 
               {/* Pays d'origine */}
               <div className="space-y-2">
-                <label className="text-xs font-bold text-[#A0A0A0] uppercase tracking-wider block">
+                <label className="text-xs font-bold text-[#6B7280] dark:text-[#A0A0A0] uppercase tracking-wider block">
                   Pays
                 </label>
                 <select
                   value={selectedCountry}
                   onChange={(e) => setSelectedCountry(e.target.value)}
-                  className="w-full bg-[#1A1A1A] border border-[#2E2E2E] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white outline-none focus:border-[#FFBF00]"
+                  className="w-full bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white outline-none focus:border-[#FFBF00]"
                 >
                   <option value="">Tous les pays</option>
                   {countriesList.map((cty: any) => (
@@ -1278,7 +1278,7 @@ function ExploreMain() {
               {/* Durée (pour épisodes) */}
               {activeView === "episodes" && (
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-[#A0A0A0] uppercase tracking-wider block">
+                  <label className="text-xs font-bold text-[#6B7280] dark:text-[#A0A0A0] uppercase tracking-wider block">
                     Durée de l'épisode
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -1305,10 +1305,10 @@ function ExploreMain() {
               )}
             </div>
 
-            <div className="pt-6 border-t border-[#222222] flex items-center gap-3">
+            <div className="pt-6 border-t border-[#E5E7EB] dark:border-[#222222] flex items-center gap-3">
               <button
                 onClick={resetAllFilters}
-                className="w-1/2 py-2.5 rounded-xl bg-[#1E1E1E] text-[#A0A0A0] hover:text-white text-xs font-bold transition-colors"
+                className="w-1/2 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#1E1E1E] text-[#6B7280] dark:text-[#A0A0A0] hover:text-white text-xs font-bold transition-colors"
               >
                 Réinitialiser
               </button>

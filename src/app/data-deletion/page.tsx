@@ -34,7 +34,7 @@ export default function DataDeletionPage() {
     >
       <div className="space-y-12 text-[#D0D0D0] leading-relaxed text-sm sm:text-base">
         {/* Avertissement important */}
-        <section className="bg-[#141414] border border-[#FFBF00]/30 rounded-2xl p-6 sm:p-8 space-y-4">
+        <section className="bg-white dark:bg-[#141414] border border-[#FFBF00]/30 rounded-2xl p-6 sm:p-8 space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#FFBF00] text-[#0B0B0B] flex items-center justify-center shrink-0 font-bold">
               <UserX className="w-5 h-5" />
@@ -55,14 +55,14 @@ export default function DataDeletionPage() {
 
         {/* Deux méthodes de suppression */}
         <section className="space-y-6">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">1.</span>
             <h2>Comment supprimer votre compte ? (2 méthodes simples)</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Méthode A : Depuis l'application ou le site */}
-            <div className="bg-[#141414] border border-[#262626] rounded-2xl p-6 space-y-4 flex flex-col justify-between">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 space-y-4 flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="flex items-center gap-2 text-white font-bold text-base">
                   <Smartphone className="w-5 h-5 text-[#FFBF00]" />
@@ -90,7 +90,7 @@ export default function DataDeletionPage() {
               <div className="pt-2">
                 <Link
                   href="/settings"
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#1F1F1F] hover:bg-[#2A2A2A] text-white border border-[#333333] transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#F3F4F6] dark:bg-[#1F1F1F] hover:bg-[#2A2A2A] text-white border border-[#E5E7EB] dark:border-[#333333] transition-colors"
                 >
                   <span>Accéder à mes paramètres</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -99,7 +99,7 @@ export default function DataDeletionPage() {
             </div>
 
             {/* Méthode B : Par email sans connexion */}
-            <div className="bg-[#141414] border border-[#262626] rounded-2xl p-6 space-y-4 flex flex-col justify-between">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 space-y-4 flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="flex items-center gap-2 text-white font-bold text-base">
                   <Globe className="w-5 h-5 text-[#FFBF00]" />
@@ -108,7 +108,7 @@ export default function DataDeletionPage() {
                 <p className="text-xs text-[#888888]">
                   Si vous n'avez plus l'application installée ou si vous avez oublié votre mot de passe :
                 </p>
-                <div className="bg-[#1A1A1A] p-4 rounded-xl border border-[#2D2D2D] space-y-2 text-xs">
+                <div className="bg-[#F3F4F6] dark:bg-[#1A1A1A] p-4 rounded-xl border border-[#2D2D2D] space-y-2 text-xs">
                   <p className="text-white font-semibold">Envoyez simplement un e-mail à :</p>
                   <p className="text-[#FFBF00] font-mono font-bold text-sm">
                     privacy@bamakopodcast.studio
@@ -137,13 +137,13 @@ export default function DataDeletionPage() {
 
         {/* Détail des données supprimées vs conservées */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">2.</span>
             <h2>Quelles sont les données immédiatement supprimées ?</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2">
               <h3 className="font-bold text-white text-sm flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                 Supprimé immédiatement et irréversiblement :
@@ -159,7 +159,7 @@ export default function DataDeletionPage() {
               </ul>
             </div>
 
-            <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-2">
               <h3 className="font-bold text-white text-sm flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-[#FFBF00]" />
                 Cas particuliers & Obligations légales :
@@ -178,11 +178,11 @@ export default function DataDeletionPage() {
 
         {/* Délais et confirmation */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#222222] pb-3">
+          <div className="flex items-center gap-2.5 text-white font-bold text-lg sm:text-xl border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <span className="text-[#FFBF00]">3.</span>
             <h2>Délais d'exécution et notification</h2>
           </div>
-          <div className="bg-[#141414] border border-[#262626] rounded-xl p-5 space-y-3 text-xs sm:text-sm text-[#AAAAAA]">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-5 space-y-3 text-xs sm:text-sm text-[#AAAAAA]">
             <p>
               • <strong className="text-white">Via l'application :</strong> La suppression est immédiate au clic et votre session est déconnectée instantanément.
             </p>

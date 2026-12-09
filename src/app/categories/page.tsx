@@ -35,11 +35,11 @@ export default async function CategoriesIndexPage() {
           EXPLORER PAR THÈME
         </span>
         <h1 className="text-3xl font-black text-white">Catégories</h1>
-        <p className="text-xs text-gray-400">Parcourez les podcasts maliens et africains par catégorie.</p>
+        <p className="text-xs text-[#6B7280] dark:text-gray-400">Parcourez les podcasts maliens et africains par catégorie.</p>
       </div>
 
       {categories.length === 0 ? (
-        <div className="bg-[#121722] border border-[#1E2638] rounded-2xl p-12 text-center text-xs text-gray-400">
+        <div className="bg-[#121722] border border-[#1E2638] rounded-2xl p-12 text-center text-xs text-[#6B7280] dark:text-gray-400">
           Aucune catégorie disponible pour le moment.
         </div>
       ) : (
@@ -55,7 +55,7 @@ export default async function CategoriesIndexPage() {
               </div>
               <div className="space-y-1">
                 <h3 className="font-extrabold text-white text-sm group-hover:text-[#E5A93C] transition">{cat.name}</h3>
-                {cat.description && <p className="text-[11px] text-gray-400 line-clamp-2">{cat.description}</p>}
+                {cat.description && <p className="text-[11px] text-[#6B7280] dark:text-gray-400 line-clamp-2">{cat.description}</p>}
               </div>
               <div className="text-[11px] text-gray-500 font-mono">{cat._count?.podcasts ?? 0} podcasts</div>
             </Link>

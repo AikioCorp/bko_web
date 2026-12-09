@@ -228,7 +228,7 @@ export default function SectionDiscoveryPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#0B0B0B] text-white pb-36">
+    <div className="min-h-screen bg-[#F8F9FA] dark:bg-[#0B0B0B] text-white pb-36">
       {/* 1. HEADER ÉTENDU AVEC NAVIGATION & CONTEXTE */}
       <div className="sticky top-0 z-30 bg-[#0B0B0B]/95 backdrop-blur-md border-b border-[#1E1E1E]">
         <div className="w-full px-4 sm:px-6 lg:px-8 py-4">
@@ -241,7 +241,7 @@ export default function SectionDiscoveryPage() {
                   router.push("/");
                 }
               }}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#141414] hover:bg-[#1E1E1E] border border-[#242424] hover:border-[#FFBF00]/50 text-xs font-semibold text-[#D4D4D4] hover:text-white transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-[#141414] hover:bg-[#1E1E1E] border border-[#E5E7EB] dark:border-[#242424] hover:border-[#FFBF00]/50 text-xs font-semibold text-[#374151] dark:text-[#D4D4D4] hover:text-white transition-colors cursor-pointer shrink-0"
               aria-label="Retour à la page précédente"
             >
               <ChevronLeft className="w-4 h-4 text-[#FFBF00]" />
@@ -251,7 +251,7 @@ export default function SectionDiscoveryPage() {
             {/* Pastille de comptage réel */}
             <div className="flex items-center gap-2 text-xs text-[#888888] font-medium">
               {!isLoading && (
-                <span className="px-3 py-1 rounded-full bg-[#141414] border border-[#242424]">
+                <span className="px-3 py-1 rounded-full bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#242424]">
                   {total > 0
                     ? `${total} ${isPodcastSection ? "émissions" : "épisodes"} au catalogue`
                     : `${items.length} contenus`}
@@ -311,7 +311,7 @@ export default function SectionDiscoveryPage() {
       {/* 2. CORPS PRINCIPAL DE LA PAGE */}
       <main className="w-full px-4 sm:px-6 lg:px-8 pt-8">
         {!isPodcastSection && <div className="flex items-center justify-between gap-4 mb-5">
-          <p className="text-sm text-[#B8B8B8]">Choisissez votre prochaine écoute</p>
+          <p className="text-sm text-[#6B7280] dark:text-[#B8B8B8]">Choisissez votre prochaine écoute</p>
           <div role="group" aria-label="Affichage des épisodes" className="flex items-center gap-1">
             {(['list', 'grid'] as const).map(view => <button key={view}
               type="button" aria-label={view === 'list' ? 'Vue liste' : 'Vue grille'}
@@ -329,11 +329,11 @@ export default function SectionDiscoveryPage() {
               {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
                 <div
                   key={i}
-                  className="bg-[#141414] border border-[#242424] rounded-2xl p-4 space-y-3 animate-pulse"
+                  className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl p-4 space-y-3 animate-pulse"
                 >
-                  <div className="aspect-square bg-[#1E1E1E] rounded-xl w-full" />
+                  <div className="aspect-square bg-[#F3F4F6] dark:bg-[#1E1E1E] rounded-xl w-full" />
                   <div className="h-4 bg-[#262626] rounded w-3/4" />
-                  <div className="h-3 bg-[#1F1F1F] rounded w-1/2" />
+                  <div className="h-3 bg-[#F3F4F6] dark:bg-[#1F1F1F] rounded w-1/2" />
                 </div>
               ))}
             </div>
@@ -342,7 +342,7 @@ export default function SectionDiscoveryPage() {
 
         {/* État d'erreur */}
         {error && !isLoading && (
-          <div className="bg-[#141414] border border-red-900/40 rounded-2xl p-8 text-center max-w-lg mx-auto my-12">
+          <div className="bg-white dark:bg-[#141414] border border-red-900/40 rounded-2xl p-8 text-center max-w-lg mx-auto my-12">
             <p className="text-red-400 font-semibold mb-2">{error}</p>
             <p className="text-xs text-[#888888] mb-6">
               Vérifiez votre connexion internet ou réessayez dans quelques instants.
@@ -359,7 +359,7 @@ export default function SectionDiscoveryPage() {
 
         {/* État vide */}
         {!isLoading && !error && items.length === 0 && (
-          <div className="bg-[#141414] border border-[#242424] rounded-2xl p-12 text-center max-w-lg mx-auto my-12">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl p-12 text-center max-w-lg mx-auto my-12">
             <Layers className="w-10 h-10 text-[#FFBF00] mx-auto mb-3 opacity-80" />
             <h3 className="text-lg font-bold text-white mb-1">
               Aucun contenu dans cette sélection
@@ -369,7 +369,7 @@ export default function SectionDiscoveryPage() {
             </p>
             <Link
               href="/explore"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#1E1E1E] hover:bg-[#2A2A2A] text-white border border-[#333333] text-xs font-bold transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#F3F4F6] dark:bg-[#1E1E1E] hover:bg-[#2A2A2A] text-white border border-[#E5E7EB] dark:border-[#333333] text-xs font-bold transition-colors"
             >
               Parcourir Tout Explorer
             </Link>
@@ -395,10 +395,10 @@ export default function SectionDiscoveryPage() {
                   targetId={pod.id}
                   position={item.position ?? idx}
                   reason={item.reason}
-                  className="bg-[#141414] hover:bg-[#1A1A1A] border border-[#242424] hover:border-[#383838] rounded-2xl p-3 transition-colors group cursor-pointer flex flex-col justify-between"
+                  className="bg-white dark:bg-[#141414] hover:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#242424] hover:border-[#383838] rounded-2xl p-3 transition-colors group cursor-pointer flex flex-col justify-between"
                 >
                   <Link href={`/podcasts/${pod.slug || pod.id}`} className="block">
-                    <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#0B0B0B] relative mb-3">
+                    <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#F8F9FA] dark:bg-[#0B0B0B] relative mb-3">
                       <img
                         src={
                           pod.cover ||
@@ -420,7 +420,7 @@ export default function SectionDiscoveryPage() {
                     )}
                   </Link>
 
-                  <div className="flex items-center justify-between text-[11px] text-[#707070] mt-3 pt-2 border-t border-[#1F1F1F]">
+                  <div className="flex items-center justify-between text-[11px] text-[#707070] mt-3 pt-2 border-t border-[#E5E7EB] dark:border-[#1F1F1F]">
                     <span>{epCount} épisodes</span>
                     {pod.primaryLanguage?.name || pod.language ? (
                       <span className="uppercase text-[10px] font-semibold text-[#888888]">
@@ -520,7 +520,7 @@ export default function SectionDiscoveryPage() {
                       )}
 
                       {hasVideo && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#1F1F1F] text-[#D4D4D4] text-[10px] font-semibold border border-[#333333]">
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#F3F4F6] dark:bg-[#1F1F1F] text-[#374151] dark:text-[#D4D4D4] text-[10px] font-semibold border border-[#E5E7EB] dark:border-[#333333]">
                           <Video className="w-3 h-3 text-[#FFBF00]" />
                           Vidéo
                         </span>
@@ -533,7 +533,7 @@ export default function SectionDiscoveryPage() {
                     </h3>
 
                     {ep.description && (
-                      <p className="text-sm text-[#A0A0A0] leading-relaxed mt-2"
+                      <p className="text-sm text-[#6B7280] dark:text-[#A0A0A0] leading-relaxed mt-2"
                         style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', overflowWrap: 'anywhere' }}>
                         {decodeHtmlEntities(ep.description).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 220)}
                         {decodeHtmlEntities(ep.description).length > 220 ? '…' : ''}
@@ -564,7 +564,7 @@ export default function SectionDiscoveryPage() {
                   >
                     <button
                       onClick={() => addToQueue(ep)}
-                      className="p-2 sm:p-2.5 text-[#808080] hover:text-white bg-[#1F1F1F] hover:bg-[#2A2A2A] rounded-full transition-colors cursor-pointer"
+                      className="p-2 sm:p-2.5 text-[#808080] hover:text-white bg-[#F3F4F6] dark:bg-[#1F1F1F] hover:bg-[#2A2A2A] rounded-full transition-colors cursor-pointer"
                       title="Ajouter à la file d'attente"
                     >
                       <ListPlus className="w-4 h-4" />
@@ -572,13 +572,13 @@ export default function SectionDiscoveryPage() {
 
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <button aria-label={`Actions pour ${decodeHtmlEntities(ep.title)}`} className="p-2 sm:p-2.5 text-[#808080] hover:text-white bg-[#1F1F1F] hover:bg-[#2A2A2A] rounded-full transition-colors cursor-pointer">
+                        <button aria-label={`Actions pour ${decodeHtmlEntities(ep.title)}`} className="p-2 sm:p-2.5 text-[#808080] hover:text-white bg-[#F3F4F6] dark:bg-[#1F1F1F] hover:bg-[#2A2A2A] rounded-full transition-colors cursor-pointer">
                           <MoreVertical className="w-4 h-4" />
                         </button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent
                         align="end"
-                        className="bg-[#141414] border-[#2A2A2A] text-white"
+                        className="bg-white dark:bg-[#141414] border-[#E5E7EB] dark:border-[#2A2A2A] text-white"
                       >
                         <DropdownMenuItem
                           onClick={(e) =>
@@ -624,7 +624,7 @@ export default function SectionDiscoveryPage() {
               <button
                 onClick={loadMore}
                 disabled={isLoadingMore}
-                className="px-6 py-3 rounded-full bg-[#141414] hover:bg-[#1E1E1E] border border-[#242424] hover:border-[#FFBF00]/50 text-xs font-extrabold text-white transition-all shadow-md active:scale-95 flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                className="px-6 py-3 rounded-full bg-white dark:bg-[#141414] hover:bg-[#1E1E1E] border border-[#E5E7EB] dark:border-[#242424] hover:border-[#FFBF00]/50 text-xs font-extrabold text-white transition-all shadow-md active:scale-95 flex items-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {isLoadingMore ? (
                   <>

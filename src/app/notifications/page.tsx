@@ -264,10 +264,10 @@ export default function NotificationsPage() {
   if (!isAuthenticated) {
     return (
       <div className="max-w-md mx-auto px-4 py-20 text-center space-y-4">
-        <div className="w-12 h-12 rounded-2xl bg-[#161616] border border-[#262626] flex items-center justify-center mx-auto text-[#FFBF00]">
+        <div className="w-12 h-12 rounded-2xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626] flex items-center justify-center mx-auto text-[#FFBF00]">
           <Bell className="w-6 h-6" />
         </div>
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-[#6B7280] dark:text-gray-400">
           Connectez-vous pour consulter votre centre de notifications.
         </p>
         <Link
@@ -299,7 +299,7 @@ export default function NotificationsPage() {
                 </span>
               )}
             </div>
-            <p className="text-xs text-[#8E8E8E]">
+            <p className="text-xs text-[#6B7280] dark:text-[#8E8E8E]">
               Réservations studio, nouveaux épisodes, équipe et alertes importantes.
             </p>
           </div>
@@ -310,7 +310,7 @@ export default function NotificationsPage() {
             type="button"
             onClick={() => load()}
             disabled={loading}
-            className="text-xs bg-[#181818] hover:bg-[#222222] text-[#D4D4D4] hover:text-white border border-[#2B2B2B] font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="text-xs bg-[#F3F4F6] dark:bg-[#181818] hover:bg-[#222222] text-[#374151] dark:text-[#D4D4D4] hover:text-white border border-[#E5E7EB] dark:border-[#2B2B2B] font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#FFBF00]" : ""}`} />
             <span>Actualiser</span>
@@ -339,8 +339,8 @@ export default function NotificationsPage() {
       </div>
 
       {/* Barre de filtres : Toutes / Non lues + Catégories */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#131313] border border-[#242424] rounded-2xl p-3">
-        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0D0D0D] border border-[#222222] shrink-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#131313] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl p-3">
+        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F8F9FA] dark:bg-[#0D0D0D] border border-[#E5E7EB] dark:border-[#222222] shrink-0">
           <button
             type="button"
             onClick={() => setReadFilter("ALL")}
@@ -387,7 +387,7 @@ export default function NotificationsPage() {
       </div>
 
       {actionNotice && (
-        <div className="p-3 bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl text-xs text-white">
+        <div className="p-3 bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl text-xs text-white">
           {actionNotice}
         </div>
       )}
@@ -410,15 +410,15 @@ export default function NotificationsPage() {
           {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="h-20 bg-[#141414] border border-[#242424] rounded-2xl animate-pulse"
+              className="h-20 bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl animate-pulse"
             />
           ))}
         </div>
       )}
 
       {items && filteredItems.length === 0 && !error && (
-        <div className="bg-[#141414] border border-[#262626] rounded-2xl p-10 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#1C1C1C] border border-[#2B2B2B] flex items-center justify-center mx-auto">
+        <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-10 text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2B2B2B] flex items-center justify-center mx-auto">
             {readFilter === "UNREAD" ? (
               <CheckCheck className="w-6 h-6 text-emerald-400" />
             ) : (
@@ -433,7 +433,7 @@ export default function NotificationsPage() {
                 ? "Aucune notification dans cette catégorie"
                 : "Aucune notification pour le moment"}
             </p>
-            <p className="text-xs text-[#8E8E8E] max-w-md mx-auto">
+            <p className="text-xs text-[#6B7280] dark:text-[#8E8E8E] max-w-md mx-auto">
               {readFilter === "UNREAD"
                 ? "Toutes vos notifications ont déjà été consultées."
                 : "Vous recevrez ici les confirmations de réservations studio, les nouveaux épisodes et les actualités importantes."}
@@ -446,7 +446,7 @@ export default function NotificationsPage() {
                 setReadFilter("ALL");
                 setCategoryFilter("ALL");
               }}
-              className="inline-flex items-center px-4 py-2 rounded-xl bg-[#222222] hover:bg-[#2C2C2C] text-xs font-bold text-[#FFBF00] transition-colors cursor-pointer"
+              className="inline-flex items-center px-4 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] hover:bg-[#2C2C2C] text-xs font-bold text-[#FFBF00] transition-colors cursor-pointer"
             >
               Réinitialiser les filtres
             </button>
@@ -455,7 +455,7 @@ export default function NotificationsPage() {
       )}
 
       {items && filteredItems.length > 0 && (
-        <ul className="border border-[#262626] rounded-2xl overflow-hidden divide-y divide-[#1D1D1D] bg-[#121212]">
+        <ul className="border border-[#E5E7EB] dark:border-[#262626] rounded-2xl overflow-hidden divide-y divide-[#1D1D1D] bg-white dark:bg-[#121212]">
           {filteredItems.map((n) => {
             const read = isNotificationRead(n);
             const category = resolveNotificationCategory(n);

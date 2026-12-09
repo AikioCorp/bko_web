@@ -115,8 +115,8 @@ export function CreatorTipModal({
         role="dialog"
         aria-modal="true"
       >
-        <div className="relative w-full max-w-md bg-[#141414] border border-[#262626] rounded-2xl p-6 shadow-2xl text-white space-y-5 max-h-[90vh] overflow-y-auto">
-          <div className="flex items-center justify-between pb-3 border-b border-[#222222]">
+        <div className="relative w-full max-w-md bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 shadow-2xl text-white space-y-5 max-h-[90vh] overflow-y-auto">
+          <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB] dark:border-[#222222]">
             <div className="flex items-center gap-2.5">
               <span className="p-2 rounded-xl bg-[#1F1810] border border-[#FFBF00]/30 text-[#FFBF00]">
                 <Heart className="w-4 h-4" />
@@ -216,7 +216,7 @@ export function CreatorTipModal({
                     step={100}
                     value={amount}
                     onChange={(e) => setAmount(Math.max(0, Number(e.target.value)))}
-                    className="px-2.5 py-2 rounded-xl bg-[#1A1A1A] border border-[#2A2A2A] text-xs text-white text-center font-mono outline-none focus:border-[#FFBF00]"
+                    className="px-2.5 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2A2A2A] text-xs text-white text-center font-mono outline-none focus:border-[#FFBF00]"
                     placeholder="Autre"
                   />
                 </div>
@@ -256,7 +256,7 @@ export function CreatorTipModal({
                         setCountryCode(next);
                         setPhoneNumber((prev) => formatPhoneForCountry(prev, next));
                       }}
-                      className="w-36 bg-[#181818] border border-[#2A2A2A] rounded-xl px-2 py-2 text-xs text-white outline-none"
+                      className="w-36 bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-2 py-2 text-xs text-white outline-none"
                     >
                       {PHONE_COUNTRIES.slice(0, 8).map((c) => (
                         <option key={c.code} value={c.dial}>
@@ -270,7 +270,7 @@ export function CreatorTipModal({
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(formatPhoneForCountry(e.target.value, countryCode))}
                       placeholder={getCountryRule(countryCode).placeholder}
-                      className="flex-1 bg-[#181818] border border-[#2A2A2A] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-[#FFBF00]"
+                      className="flex-1 bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-[#FFBF00]"
                     />
                   </div>
                 </div>
@@ -285,7 +285,7 @@ export function CreatorTipModal({
                     value={supporterName}
                     onChange={(e) => setSupporterName(e.target.value)}
                     placeholder="Ex: Aminata"
-                    className="w-full bg-[#181818] border border-[#2A2A2A] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00]"
+                    className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00]"
                   />
                 </div>
                 <div className="space-y-1">
@@ -295,7 +295,7 @@ export function CreatorTipModal({
                     value={supporterEmail}
                     onChange={(e) => setSupporterEmail(e.target.value)}
                     placeholder="optionnel"
-                    className="w-full bg-[#181818] border border-[#2A2A2A] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00]"
+                    className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00]"
                   />
                 </div>
               </div>
@@ -308,7 +308,7 @@ export function CreatorTipModal({
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Bravo pour la qualité de vos émissions !"
-                  className="w-full bg-[#181818] border border-[#2A2A2A] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00] resize-none"
+                  className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#FFBF00] resize-none"
                 />
               </div>
 

@@ -31,9 +31,9 @@ export function StudioGuard({ children }: { children: React.ReactNode }) {
     return (
       <div
         role="alert"
-        className="min-h-screen bg-[#09090B] flex items-center justify-center p-6"
+        className="min-h-screen bg-[#F8F9FA] dark:bg-[#09090B] flex items-center justify-center p-6"
       >
-        <div className="max-w-md w-full rounded-2xl bg-[#111113] border border-[#27272A] p-6 text-center space-y-4">
+        <div className="max-w-md w-full rounded-2xl bg-white dark:bg-[#111113] border border-[#27272A] p-6 text-center space-y-4">
           <div className="w-11 h-11 rounded-xl bg-red-500/10 border border-red-500/25 flex items-center justify-center mx-auto">
             <AlertCircle className="w-5 h-5 text-red-400" />
           </div>
@@ -41,7 +41,7 @@ export function StudioGuard({ children }: { children: React.ReactNode }) {
             <p className="text-sm font-bold text-white">
               Impossible de vérifier votre accès au Studio
             </p>
-            <p className="text-xs text-[#A1A1AA]">
+            <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA]">
               Vérifiez votre connexion puis réessayez.
             </p>
           </div>
@@ -59,7 +59,7 @@ export function StudioGuard({ children }: { children: React.ReactNode }) {
 
   if (isLoading || !isAuthenticated || (!onboarding && !data?.canAccess)) {
     return (
-      <div className="min-h-screen bg-[#09090B] flex flex-col items-center justify-center gap-3 text-xs text-[#A1A1AA]">
+      <div className="min-h-screen bg-[#F8F9FA] dark:bg-[#09090B] flex flex-col items-center justify-center gap-3 text-xs text-[#6B7280] dark:text-[#A1A1AA]">
         <Loader2 className="w-6 h-6 text-[#FFBF00] animate-spin" />
         <span>Vérification des accès Studio…</span>
       </div>

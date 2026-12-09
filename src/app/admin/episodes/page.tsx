@@ -14,12 +14,12 @@ import { adminApi } from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
 
 const STATUS: Record<string, { label: string; cls: string }> = {
-  PUBLISHED: { label: "Publié", cls: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" },
-  DRAFT: { label: "Brouillon", cls: "bg-[#262626] text-[#A3A3A3] border-[#333333]" },
-  SCHEDULED: { label: "Programmé", cls: "bg-amber-500/10 text-amber-400 border-amber-500/20" },
-  PENDING_REVIEW: { label: "À valider", cls: "bg-blue-500/10 text-blue-400 border-blue-500/20" },
-  REJECTED: { label: "Refusé", cls: "bg-red-500/10 text-red-400 border-red-500/20" },
-  ARCHIVED: { label: "Archivé", cls: "bg-red-500/10 text-red-400 border-red-500/20" },
+  PUBLISHED: { label: "Publié", cls: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20" },
+  DRAFT: { label: "Brouillon", cls: "bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB] dark:bg-[#262626] dark:text-[#A3A3A3] dark:border-[#333333]" },
+  SCHEDULED: { label: "Programmé", cls: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20" },
+  PENDING_REVIEW: { label: "À valider", cls: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20" },
+  REJECTED: { label: "Refusé", cls: "bg-red-50 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20" },
+  ARCHIVED: { label: "Archivé", cls: "bg-red-50 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20" },
 };
 
 const TABS = [
@@ -124,19 +124,19 @@ export default function AdminEpisodesPage() {
 
   return (
     <div className="space-y-6 w-full pb-12">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#222222] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-5">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <Headphones className="w-6 h-6 text-[#FFBF00]" />
+          <h1 className="text-2xl font-bold text-[#0B0B0B] dark:text-white flex items-center gap-3">
+            <Headphones className="w-6 h-6 text-[#9E6500] dark:text-[#FFBF00]" />
             Épisodes
           </h1>
-          <p className="text-sm text-[#888888] mt-1">
+          <p className="text-sm text-[#6B7280] dark:text-[#888888] mt-1">
             {total.toLocaleString("fr-FR")} épisode{total > 1 ? "s" : ""} sur l&apos;ensemble du catalogue.
           </p>
         </div>
         <AdminPageAccess href="/admin/podcasts"><Link
           href="/admin/podcasts"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FFBF00] hover:bg-[#E5A800] text-black text-xs font-bold self-start sm:self-auto transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FFBF00] hover:bg-[#E5A800] text-[#0B0B0B] text-xs font-bold self-start sm:self-auto transition-colors"
         >
           <Plus className="w-4 h-4" />
           Ajouter via une émission
@@ -147,8 +147,8 @@ export default function AdminEpisodesPage() {
         <div
           className={`p-3.5 rounded-xl text-xs font-bold border ${
             feedback.type === "success"
-              ? "bg-[#238636]/15 text-[#3fb950] border-[#238636]/30"
-              : "bg-red-500/15 text-red-400 border-red-500/30"
+              ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-[#238636]/15 dark:text-[#3fb950] dark:border-[#238636]/30"
+              : "bg-red-50 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-400 dark:border-red-500/30"
           }`}
         >
           {feedback.text}
@@ -165,15 +165,17 @@ export default function AdminEpisodesPage() {
               onClick={() => setStatus(t.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 border transition-colors flex items-center gap-1.5 ${
                 status === t.id
-                  ? "bg-white text-black border-white"
-                  : "bg-[#141414] text-[#888888] hover:text-white border-[#262626]"
+                  ? "bg-[#0B0B0B] text-white border-[#0B0B0B] dark:bg-white dark:text-black dark:border-white"
+                  : "bg-white dark:bg-[#141414] text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white border-[#E5E7EB] dark:border-[#262626]"
               }`}
             >
               <span>{t.label}</span>
               {typeof tabCount === "number" && (
                 <span
                   className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold ${
-                    status === t.id ? "bg-black/10 text-black" : "bg-[#202020] text-[#AAAAAA]"
+                    status === t.id
+                      ? "bg-white/20 text-white dark:bg-black/10 dark:text-black"
+                      : "bg-[#F3F4F6] text-[#4B5563] dark:bg-[#202020] dark:text-[#AAAAAA]"
                   }`}
                 >
                   {tabCount.toLocaleString("fr-FR")}
@@ -188,12 +190,12 @@ export default function AdminEpisodesPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Recherche */}
         <div className="relative sm:col-span-2 lg:col-span-2">
-          <Search className="w-4 h-4 text-[#666666] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#6B7280] dark:text-[#666666] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Rechercher un épisode ou une émission…"
-            className="w-full bg-[#141414] border border-[#262626] rounded-xl py-2.5 pl-10 pr-3 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
+            className="w-full bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl py-2.5 pl-10 pr-3 text-xs text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] transition-colors"
           />
         </div>
 
@@ -202,7 +204,7 @@ export default function AdminEpisodesPage() {
           <select
             value={podcastId}
             onChange={(e) => setPodcastId(e.target.value)}
-            className="w-full bg-[#141414] border border-[#262626] rounded-xl py-2.5 px-3 text-xs text-white outline-none focus:border-[#FFBF00] appearance-none cursor-pointer"
+            className="w-full bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl py-2.5 px-3 text-xs text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] appearance-none cursor-pointer"
           >
             <option value="">Toutes les émissions</option>
             {podcasts.map((p) => (
@@ -211,7 +213,7 @@ export default function AdminEpisodesPage() {
               </option>
             ))}
           </select>
-          <Filter className="w-3.5 h-3.5 text-[#666666] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Filter className="w-3.5 h-3.5 text-[#6B7280] dark:text-[#666666] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
 
         {/* Trier par */}
@@ -219,7 +221,7 @@ export default function AdminEpisodesPage() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="w-full bg-[#141414] border border-[#262626] rounded-xl py-2.5 px-3 text-xs text-white outline-none focus:border-[#FFBF00] appearance-none cursor-pointer"
+            className="w-full bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl py-2.5 px-3 text-xs text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] appearance-none cursor-pointer"
           >
             {SORT_OPTIONS.map((opt) => (
               <option key={opt.id} value={opt.id}>
@@ -227,31 +229,31 @@ export default function AdminEpisodesPage() {
               </option>
             ))}
           </select>
-          <ArrowUpDown className="w-3.5 h-3.5 text-[#666666] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <ArrowUpDown className="w-3.5 h-3.5 text-[#6B7280] dark:text-[#666666] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
       </div>
 
       {/* Tableau des épisodes */}
-      <div className="bg-[#111111] border border-[#222222] rounded-2xl overflow-hidden">
+      <div className="bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl overflow-hidden">
         {isLoading ? (
           <div className="h-64 flex items-center justify-center">
-            <Loader2 className="w-7 h-7 text-[#FFBF00] animate-spin" />
+            <Loader2 className="w-7 h-7 text-[#9E6500] dark:text-[#FFBF00] animate-spin" />
           </div>
         ) : error ? (
-          <div className="h-48 flex items-center justify-center text-sm text-red-400">
+          <div className="h-48 flex items-center justify-center text-sm text-red-600 dark:text-red-400">
             Erreur de chargement des épisodes.
           </div>
         ) : items.length === 0 ? (
           <div className="h-48 flex flex-col items-center justify-center text-center gap-2">
-            <Headphones className="w-7 h-7 text-[#555555]" />
-            <p className="text-sm text-white font-bold">Aucun épisode trouvé</p>
-            <p className="text-xs text-[#888888]">Modifiez votre recherche ou vos filtres.</p>
+            <Headphones className="w-7 h-7 text-[#9CA3AF] dark:text-[#555555]" />
+            <p className="text-sm text-[#0B0B0B] dark:text-white font-bold">Aucun épisode trouvé</p>
+            <p className="text-xs text-[#6B7280] dark:text-[#888888]">Modifiez votre recherche ou vos filtres.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#222222] text-[#777777] uppercase tracking-wider text-[10px]">
+                <tr className="border-b border-[#E5E7EB] dark:border-[#222222] bg-[#F8F9FA] dark:bg-transparent text-[#6B7280] dark:text-[#777777] uppercase tracking-wider text-[10px]">
                   <th className="px-5 py-3 font-semibold">Épisode</th>
                   <th className="px-3 py-3 font-semibold hidden md:table-cell">Émission</th>
                   <th className="px-3 py-3 font-semibold">Statut</th>
@@ -262,41 +264,41 @@ export default function AdminEpisodesPage() {
                   <th className="px-5 py-3 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1A1A1A]">
+              <tbody className="divide-y divide-[#E5E7EB] dark:divide-[#1A1A1A]">
                 {items.map((ep) => {
                   const st = STATUS[ep.status] || {
                     label: ep.status,
-                    cls: "bg-[#262626] text-[#A3A3A3] border-[#333333]",
+                    cls: "bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB] dark:bg-[#262626] dark:text-[#A3A3A3] dark:border-[#333333]",
                   };
                   const cover = ep.coverImageUrl || ep.cover || ep.podcast?.cover;
                   const listens = ep.plays ?? ep._count?.plays ?? ep._count?.histories ?? 0;
                   const downloads = ep._count?.savedBy ?? 0;
 
                   return (
-                    <tr key={ep.id} className="hover:bg-[#151515] transition-colors">
+                    <tr key={ep.id} className="hover:bg-[#F3F4F6] dark:hover:bg-[#151515] transition-colors">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-10 h-10 rounded-lg bg-[#1C1C1C] border border-[#2A2A2A] overflow-hidden shrink-0 flex items-center justify-center">
+                          <div className="w-10 h-10 rounded-lg bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2A2A2A] overflow-hidden shrink-0 flex items-center justify-center">
                             {cover ? (
                               <img src={cover} alt="" className="w-full h-full object-cover" />
                             ) : (
-                              <ImageIcon className="w-4 h-4 text-[#555555]" />
+                              <ImageIcon className="w-4 h-4 text-[#9CA3AF] dark:text-[#555555]" />
                             )}
                           </div>
                           <div className="min-w-0">
                             <AdminPageAccess href={`/admin/episodes/${ep.id}`}><Link
                               href={`/admin/episodes/${ep.id}`}
-                              className="font-bold text-white hover:text-[#FFBF00] truncate block max-w-[260px]"
+                              className="font-bold text-[#0B0B0B] dark:text-white hover:text-[#9E6500] dark:hover:text-[#FFBF00] truncate block max-w-[260px]"
                             >
                               {ep.title}
                             </Link></AdminPageAccess>
                             {ep.isPremium && (
-                              <span className="text-[10px] font-bold text-[#FFBF00]">PREMIUM</span>
+                              <span className="text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00]">PREMIUM</span>
                             )}
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-3 text-[#AAAAAA] hidden md:table-cell truncate max-w-[180px]">
+                      <td className="px-3 py-3 text-[#4B5563] dark:text-[#AAAAAA] hidden md:table-cell truncate max-w-[180px]">
                         {ep.podcast?.name || "—"}
                       </td>
                       <td className="px-3 py-3">
@@ -306,16 +308,16 @@ export default function AdminEpisodesPage() {
                           {st.label}
                         </span>
                       </td>
-                      <td className="px-3 py-3 text-[#AAAAAA] hidden lg:table-cell">
+                      <td className="px-3 py-3 text-[#4B5563] dark:text-[#AAAAAA] hidden lg:table-cell">
                         {fmtDuration(ep.durationSeconds)}
                       </td>
-                      <td className="px-3 py-3 text-white font-medium hidden lg:table-cell">
+                      <td className="px-3 py-3 text-[#0B0B0B] dark:text-white font-medium hidden lg:table-cell">
                         {listens.toLocaleString("fr-FR")}
                       </td>
-                      <td className="px-3 py-3 text-[#AAAAAA] hidden xl:table-cell">
+                      <td className="px-3 py-3 text-[#4B5563] dark:text-[#AAAAAA] hidden xl:table-cell">
                         {downloads.toLocaleString("fr-FR")}
                       </td>
-                      <td className="px-3 py-3 text-[#777777] hidden xl:table-cell">
+                      <td className="px-3 py-3 text-[#6B7280] dark:text-[#777777] hidden xl:table-cell">
                         {ep.createdAt ? new Date(ep.createdAt).toLocaleDateString("fr-FR") : "—"}
                       </td>
                       <td className="px-5 py-3">
@@ -325,7 +327,7 @@ export default function AdminEpisodesPage() {
                               onClick={() => publish(ep)}
                               disabled={busyId === ep.id}
                               title="Publier"
-                              className="p-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 disabled:opacity-50 transition-colors"
+                              className="p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 dark:text-emerald-400 disabled:opacity-50 transition-colors"
                             >
                               {busyId === ep.id ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -339,7 +341,7 @@ export default function AdminEpisodesPage() {
                               href={`/podcasts/${ep.podcast.slug}/episodes/${ep.slug}`}
                               target="_blank"
                               title="Voir sur le site"
-                              className="p-2 rounded-lg bg-[#1C1C1C] hover:bg-[#262626] text-[#AAAAAA] transition-colors"
+                              className="p-2 rounded-lg bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#4B5563] dark:bg-[#1C1C1C] dark:hover:bg-[#262626] dark:text-[#AAAAAA] transition-colors"
                             >
                               <Eye className="w-3.5 h-3.5" />
                             </Link>
@@ -347,14 +349,14 @@ export default function AdminEpisodesPage() {
                           <AdminPageAccess href={`/admin/episodes/${ep.id}`}><Link
                             href={`/admin/episodes/${ep.id}`}
                             title="Modifier"
-                            className="p-2 rounded-lg bg-[#1C1C1C] hover:bg-[#262626] text-[#FFBF00] transition-colors"
+                            className="p-2 rounded-lg bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#9E6500] dark:bg-[#1C1C1C] dark:hover:bg-[#262626] dark:text-[#FFBF00] transition-colors"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </Link></AdminPageAccess>
                           <AdminAction permission="catalog.delete"><button
                             onClick={() => setToDelete(ep)}
                             title="Supprimer"
-                            className="p-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors"
+                            className="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-500/10 dark:hover:bg-red-500/20 dark:text-red-400 transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button></AdminAction>
@@ -369,7 +371,7 @@ export default function AdminEpisodesPage() {
         )}
 
         {total > LIMIT && (
-          <div className="flex items-center justify-between px-5 py-3 border-t border-[#222222] text-xs text-[#888888]">
+          <div className="flex items-center justify-between px-5 py-3 border-t border-[#E5E7EB] dark:border-[#222222] text-xs text-[#6B7280] dark:text-[#888888]">
             <span>
               Page {page} / {totalPages}
             </span>
@@ -377,14 +379,14 @@ export default function AdminEpisodesPage() {
               <button
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="p-2 rounded-lg bg-[#1C1C1C] disabled:opacity-40 hover:bg-[#262626] text-white transition-colors"
+                className="p-2 rounded-lg bg-[#F3F4F6] dark:bg-[#1C1C1C] disabled:opacity-40 hover:bg-[#E5E7EB] dark:hover:bg-[#262626] text-[#0B0B0B] dark:text-white transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="p-2 rounded-lg bg-[#1C1C1C] disabled:opacity-40 hover:bg-[#262626] text-white transition-colors"
+                className="p-2 rounded-lg bg-[#F3F4F6] dark:bg-[#1C1C1C] disabled:opacity-40 hover:bg-[#E5E7EB] dark:hover:bg-[#262626] text-[#0B0B0B] dark:text-white transition-colors"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -399,20 +401,20 @@ export default function AdminEpisodesPage() {
           onPointerDown={(e) => {
             if (e.target === e.currentTarget) setToDelete(null);
           }}
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/60 dark:bg-black/80 flex items-center justify-center p-4"
         >
-          <div className="bg-[#141414] border border-[#262626] rounded-2xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center gap-3 text-red-400">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center gap-3 text-red-600 dark:text-red-400">
               <AlertTriangle className="w-5 h-5" />
-              <h3 className="font-bold text-white text-base">Supprimer cet épisode ?</h3>
+              <h3 className="font-bold text-[#0B0B0B] dark:text-white text-base">Supprimer cet épisode ?</h3>
             </div>
-            <p className="text-xs text-[#888888] leading-relaxed">
-              Vous êtes sur le point de supprimer définitivement « <span className="text-white font-semibold">{toDelete.title}</span> ». Cette action est irréversible.
+            <p className="text-xs text-[#6B7280] dark:text-[#888888] leading-relaxed">
+              Vous êtes sur le point de supprimer définitivement « <span className="text-[#0B0B0B] dark:text-white font-semibold">{toDelete.title}</span> ». Cette action est irréversible.
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 onClick={() => setToDelete(null)}
-                className="px-4 py-2 rounded-xl bg-[#1C1C1C] hover:bg-[#262626] text-xs font-semibold text-white transition-colors"
+                className="px-4 py-2 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] dark:bg-[#1C1C1C] dark:hover:bg-[#262626] text-xs font-semibold text-[#0B0B0B] dark:text-white transition-colors"
               >
                 Annuler
               </button>

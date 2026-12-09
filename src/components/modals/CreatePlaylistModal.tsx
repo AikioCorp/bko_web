@@ -38,13 +38,13 @@ export function CreatePlaylistModal({ isOpen, onClose, onSubmit }: CreatePlaylis
         }}
         className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
       >
-      <div className="bg-[#1A1A1A] w-full max-w-md rounded-2xl border border-white/10 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-[#F3F4F6] dark:bg-[#1A1A1A] w-full max-w-md rounded-2xl border border-[#E5E7EB] dark:border-white/10 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="p-6">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-bold text-white">Nouvelle Playlist</h2>
             <button 
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+              className="w-8 h-8 rounded-full bg-black/[0.04] dark:bg-white/5 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -61,7 +61,7 @@ export function CreatePlaylistModal({ isOpen, onClose, onSubmit }: CreatePlaylis
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ma super playlist..."
-                className="w-full bg-[#0B0B0B] border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/20 focus:outline-none focus:border-[#FFBF00] focus:ring-1 focus:ring-[#FFBF00] transition-colors"
+                className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/20 focus:outline-none focus:border-[#FFBF00] focus:ring-1 focus:ring-[#FFBF00] transition-colors"
                 autoFocus
                 required
               />

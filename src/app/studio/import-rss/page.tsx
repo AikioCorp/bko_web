@@ -187,7 +187,7 @@ export default function StudioImportRss() {
   return (
     <div className="space-y-6 w-full max-w-5xl mx-auto pb-16">
       {/* En-tête avec navigation d'étapes */}
-      <div className="border-b border-[#1F1F23] pb-6">
+      <div className="border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-6">
         <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFBF00]">
           Import & Synchronisation
         </span>
@@ -195,12 +195,12 @@ export default function StudioImportRss() {
           <Rss className="w-6 h-6 text-[#FFBF00]" />
           Importer un flux RSS
         </h1>
-        <p className="text-sm text-[#A1A1AA] mt-1">
+        <p className="text-sm text-[#6B7280] dark:text-[#A1A1AA] mt-1">
           Analysez un flux RSS externe, visualisez ses épisodes et créez une nouvelle émission ou associez-le à une émission existante.
         </p>
 
         {/* Indicateur d'étapes */}
-        <div className="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-[#1F1F23]">
+        <div className="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-[#E5E7EB] dark:border-[#1F1F23]">
           <div
             className={`flex items-center gap-2 text-xs font-semibold ${
               step >= 1 ? "text-[#FFBF00]" : "text-[#52525B]"
@@ -263,9 +263,9 @@ export default function StudioImportRss() {
 
       {/* Étape 1 : Saisie de l'URL et analyse */}
       {step === 1 && (
-        <div className="bg-[#111113] border border-[#1F1F23] rounded-2xl p-6 space-y-6">
+        <div className="bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] rounded-2xl p-6 space-y-6">
           <div className="space-y-2">
-            <label className="text-xs font-semibold text-[#D4D4D8]">
+            <label className="text-xs font-semibold text-[#374151] dark:text-[#D4D4D8]">
               Adresse URL du flux RSS du podcast
             </label>
             <div className="flex gap-3">
@@ -275,7 +275,7 @@ export default function StudioImportRss() {
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleAnalyze()}
-                className="flex-1 bg-[#09090B] border border-[#27272A] rounded-xl px-4 py-3 text-sm text-white placeholder-[#52525B] focus:outline-none focus:border-[#FFBF00] transition-colors"
+                className="flex-1 bg-[#F8F9FA] dark:bg-[#09090B] border border-[#27272A] rounded-xl px-4 py-3 text-sm text-white placeholder-[#52525B] focus:outline-none focus:border-[#FFBF00] transition-colors"
               />
               <Button
                 onClick={() => handleAnalyze()}
@@ -300,7 +300,7 @@ export default function StudioImportRss() {
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#181818] border border-[#262626] text-xs text-[#AAAAAA] space-y-2">
+          <div className="p-4 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] text-xs text-[#AAAAAA] space-y-2">
             <div className="flex items-center gap-2 text-white font-bold">
               <Info className="w-4 h-4 text-[#FFBF00]" />
               Protection contre les doublons et reprise
@@ -316,8 +316,8 @@ export default function StudioImportRss() {
       {step >= 2 && previewData && (
         <div className="space-y-6">
           {/* Carte Résumé du flux détecté */}
-          <div className="bg-[#111111] border border-[#222222] rounded-2xl p-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#222222] pb-5">
+          <div className="bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-5">
               <div className="flex items-center gap-4">
                 {cover || previewData.image ? (
                   <img
@@ -350,7 +350,7 @@ export default function StudioImportRss() {
                 <Button
                   variant="outline"
                   onClick={() => setStep(1)}
-                  className="bg-[#181818] border-[#333] text-white hover:bg-[#222] text-xs"
+                  className="bg-[#F3F4F6] dark:bg-[#181818] border-[#333] text-white hover:bg-[#222] text-xs"
                 >
                   Modifier le lien
                 </Button>
@@ -421,7 +421,7 @@ export default function StudioImportRss() {
 
                 {/* Formulaire selon l'option choisie */}
                 {targetMode === "new" ? (
-                  <div className="mt-4 p-5 rounded-xl bg-[#141414] border border-[#222222] space-y-4">
+                  <div className="mt-4 p-5 rounded-xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] space-y-4">
                     <h4 className="text-xs font-bold text-[#AAAAAA] uppercase tracking-wider">
                       Métadonnées de l'émission à créer
                     </h4>
@@ -432,7 +432,7 @@ export default function StudioImportRss() {
                           type="text"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
-                          className="w-full bg-[#181818] border border-[#333] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
+                          className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#333] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
                         />
                       </div>
                       <div>
@@ -440,7 +440,7 @@ export default function StudioImportRss() {
                         <select
                           value={countryId}
                           onChange={(e) => setCountryId(e.target.value)}
-                          className="w-full bg-[#181818] border border-[#333] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
+                          className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#333] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
                         >
                           {countries.map((c: any) => (
                             <option key={c.id || c.code} value={c.id || c.code}>
@@ -464,7 +464,7 @@ export default function StudioImportRss() {
                         rows={2}
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
-                        className="w-full bg-[#181818] border border-[#333] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
+                        className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#333] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
                       />
                     </div>
                     <CoverImageUploader
@@ -476,14 +476,14 @@ export default function StudioImportRss() {
                     />
                   </div>
                 ) : (
-                  <div className="mt-4 p-5 rounded-xl bg-[#141414] border border-[#222222] space-y-3">
+                  <div className="mt-4 p-5 rounded-xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] space-y-3">
                     <h4 className="text-xs font-bold text-[#AAAAAA] uppercase tracking-wider">
                       Sélectionnez l'émission de destination
                     </h4>
                     <select
                       value={existingPodcastId}
                       onChange={(e) => setExistingPodcastId(e.target.value)}
-                      className="w-full bg-[#181818] border border-[#333] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
+                      className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#333] rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
                     >
                       {existingPodcasts.map((p: any) => (
                         <option key={p.id} value={p.id}>
@@ -510,8 +510,8 @@ export default function StudioImportRss() {
 
           {/* Étape 3 : Réglages détaillés et confirmation */}
           {step === 3 && (
-            <div className="bg-[#111111] border border-[#222222] rounded-2xl p-6 space-y-6">
-              <div className="flex items-center justify-between border-b border-[#222222] pb-4">
+            <div className="bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-6 space-y-6">
+              <div className="flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#222222] pb-4">
                 <div>
                   <h3 className="text-base font-bold text-white flex items-center gap-2">
                     <Sliders className="w-4 h-4 text-[#FFBF00]" />
@@ -524,7 +524,7 @@ export default function StudioImportRss() {
                 <Button
                   variant="outline"
                   onClick={() => setStep(2)}
-                  className="bg-[#181818] border-[#333] text-white hover:bg-[#222] text-xs"
+                  className="bg-[#F3F4F6] dark:bg-[#181818] border-[#333] text-white hover:bg-[#222] text-xs"
                 >
                   <ChevronLeft className="w-3.5 h-3.5 mr-1" />
                   Retour
@@ -533,7 +533,7 @@ export default function StudioImportRss() {
 
               {/* Toggles de réglages */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <label className="flex items-start gap-3 p-4 rounded-xl bg-[#161616] border border-[#262626] cursor-pointer">
+                <label className="flex items-start gap-3 p-4 rounded-xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={autoSync}
@@ -548,7 +548,7 @@ export default function StudioImportRss() {
                   </div>
                 </label>
 
-                <label className="flex items-start gap-3 p-4 rounded-xl bg-[#161616] border border-[#262626] cursor-pointer">
+                <label className="flex items-start gap-3 p-4 rounded-xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={keepManualEdits}
@@ -565,7 +565,7 @@ export default function StudioImportRss() {
               </div>
 
               {/* Aperçu des premiers épisodes */}
-              <div className="space-y-3 pt-4 border-t border-[#222222]">
+              <div className="space-y-3 pt-4 border-t border-[#E5E7EB] dark:border-[#222222]">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-bold text-white">Aperçu des épisodes du flux ({sampleEpisodes.length})</span>
                   <span className="text-xs text-[#888]">
@@ -577,7 +577,7 @@ export default function StudioImportRss() {
                   {sampleEpisodes.map((ep: any, idx: number) => (
                     <div
                       key={idx}
-                      className="flex items-center gap-3 p-3 rounded-xl bg-[#141414] border border-[#222]"
+                      className="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-[#141414] border border-[#222]"
                     >
                       <div className="w-8 h-8 rounded-lg bg-[#222] flex items-center justify-center shrink-0 text-xs font-bold text-[#FFBF00]">
                         {idx + 1}
@@ -595,7 +595,7 @@ export default function StudioImportRss() {
               </div>
 
               {/* Bouton de confirmation final */}
-              <div className="pt-4 border-t border-[#222222] flex items-center justify-between">
+              <div className="pt-4 border-t border-[#E5E7EB] dark:border-[#222222] flex items-center justify-between">
                 <span className="text-xs text-[#888]">
                   Destination :{" "}
                   <strong className="text-white">

@@ -263,7 +263,7 @@ export function HeroBanner({
               type="button"
               onClick={() => onPlay(ep)}
               aria-label={active ? "Mettre en pause" : `Écouter ${title}`}
-              className="group/art relative h-[220px] w-[220px] overflow-hidden rounded-2xl border border-[#2A2A2A] bg-[#161616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+              className="group/art relative h-[220px] w-[220px] overflow-hidden rounded-2xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white dark:bg-[#161616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

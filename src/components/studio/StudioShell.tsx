@@ -165,7 +165,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="flex h-screen w-full bg-[#09090B] text-[#F4F4F5] font-sans overflow-hidden selection:bg-[#FFBF00] selection:text-[#09090B]">
+    <div className="flex h-screen w-full bg-[#F8F9FA] dark:bg-[#09090B] text-[#F4F4F5] font-sans overflow-hidden selection:bg-[#FFBF00] selection:text-[#09090B]">
       {/* Mobile Drawer Backdrop */}
       {isMobileMenuOpen && (
         <div
@@ -182,7 +182,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
         } ${isSidebarOpen ? "md:w-[264px]" : "md:w-[76px]"}`}
       >
         {/* Brand Header */}
-        <div className="flex items-center h-16 px-4 shrink-0 justify-between border-b border-[#1C1C20]">
+        <div className="flex items-center h-16 px-4 shrink-0 justify-between border-b border-[#E5E7EB] dark:border-[#1C1C20]">
           <Link
             href="/studio"
             className="flex items-center gap-3 overflow-hidden whitespace-nowrap group"
@@ -204,7 +204,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 
           <button
             onClick={() => setMobileMenuOpen(false)}
-            className="md:hidden p-1.5 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-[#18181B]"
+            className="md:hidden p-1.5 rounded-lg text-[#6B7280] dark:text-[#A1A1AA] hover:text-white hover:bg-[#18181B]"
             aria-label="Fermer le menu"
           >
             <X className="w-5 h-5" />
@@ -214,8 +214,8 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
         {/* Creator Identity Card */}
         {expanded && (
           <div className="px-3 pt-3.5 pb-1 shrink-0">
-            <div className="p-2.5 rounded-2xl bg-[#141417] border border-[#222227] flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#18181B] border border-[#27272A] shrink-0 overflow-hidden flex items-center justify-center text-xs font-bold text-[#FFBF00]">
+            <div className="p-2.5 rounded-2xl bg-white dark:bg-[#141417] border border-[#E5E7EB] dark:border-[#222227] flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] shrink-0 overflow-hidden flex items-center justify-center text-xs font-bold text-[#FFBF00]">
                 {creatorProfile?.avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -340,7 +340,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="md:hidden p-2 rounded-xl text-[#A1A1AA] hover:text-white hover:bg-[#18181B]"
+              className="md:hidden p-2 rounded-xl text-[#6B7280] dark:text-[#A1A1AA] hover:text-white hover:bg-[#18181B]"
               aria-label="Ouvrir le menu"
             >
               <Menu className="w-5 h-5" />
@@ -368,7 +368,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
               <Link
                 href={`/creators/${creatorProfile.slug}`}
                 target="_blank"
-                className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#27272A] bg-[#141417] hover:bg-[#18181B] text-[#A1A1AA] hover:text-white text-xs font-medium transition-colors"
+                className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#27272A] bg-white dark:bg-[#141417] hover:bg-[#18181B] text-[#6B7280] dark:text-[#A1A1AA] hover:text-white text-xs font-medium transition-colors"
               >
                 <span>Profil public</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -377,7 +377,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 
             <Link
               href="/studio/podcasts/new"
-              className="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#27272A] bg-[#141417] hover:bg-[#18181B] text-white text-xs font-semibold transition-colors"
+              className="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#27272A] bg-white dark:bg-[#141417] hover:bg-[#18181B] text-white text-xs font-semibold transition-colors"
             >
               <Mic2 className="w-3.5 h-3.5 text-[#FFBF00]" />
               <span>Nouvelle émission</span>

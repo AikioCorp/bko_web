@@ -313,8 +313,8 @@ function OnboardingContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0B0B] text-white flex flex-col items-center justify-center px-4 py-12 select-none">
-      <div className="w-full max-w-2xl bg-[#141414] border border-[#262626] rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden space-y-8">
+    <div className="min-h-screen bg-[#F8F9FA] dark:bg-[#0B0B0B] text-white flex flex-col items-center justify-center px-4 py-12 select-none">
+      <div className="w-full max-w-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden space-y-8">
         
         {/* Barre de progression par étapes (3 étapes nettes, zéro gradient) */}
         <div className="space-y-3">
@@ -329,7 +329,7 @@ function OnboardingContent() {
             </span>
             <button
               onClick={() => handleSavePreferences(true)}
-              className="text-[#A1A1AA] hover:text-[#FFBF00] transition-colors font-medium py-1 px-2"
+              className="text-[#6B7280] dark:text-[#A1A1AA] hover:text-[#FFBF00] transition-colors font-medium py-1 px-2"
             >
               Passer pour le moment
             </button>
@@ -369,7 +369,7 @@ function OnboardingContent() {
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                 Dans quelles langues écoutez-vous ?
               </h1>
-              <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
                 Choisissez une ou plusieurs langues pour que nous vous proposions des émissions adaptées à vos habitudes. Vos choix d'écoute ne modifieront pas la langue de votre interface.
               </p>
             </div>
@@ -427,7 +427,7 @@ function OnboardingContent() {
               </div>
             )}
 
-            <div className="pt-4 flex items-center justify-between gap-3 border-t border-[#242424]">
+            <div className="pt-4 flex items-center justify-between gap-3 border-t border-[#E5E7EB] dark:border-[#242424]">
               <div className="text-xs text-[#71717A]">
                 {selectedLanguages.length === 0
                   ? "Sélectionnez au moins une langue"
@@ -457,7 +457,7 @@ function OnboardingContent() {
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                 Quels sujets vous passionnent ?
               </h1>
-              <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
                 Sélectionnez vos centres d'intérêt afin que nous puissions affiner vos découvertes et vos recommandations.
               </p>
             </div>
@@ -470,7 +470,7 @@ function OnboardingContent() {
                 placeholder="Rechercher un sujet (ex: Histoire, Économie, Musique...)"
                 value={topicSearch}
                 onChange={(e) => setTopicSearch(e.target.value)}
-                className="w-full bg-[#0E0E0E] border border-[#242424] focus:border-[#FFBF00] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[#52525B] outline-none transition-colors"
+                className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#242424] focus:border-[#FFBF00] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[#52525B] outline-none transition-colors"
               />
             </div>
 
@@ -480,7 +480,7 @@ function OnboardingContent() {
                 <span>Chargement des thématiques...</span>
               </div>
             ) : filteredTopics.length === 0 ? (
-              <div className="py-8 text-center text-[#71717A] text-xs bg-[#0E0E0E] rounded-2xl border border-[#242424] p-6">
+              <div className="py-8 text-center text-[#71717A] text-xs bg-[#F8F9FA] dark:bg-[#0E0E0E] rounded-2xl border border-[#E5E7EB] dark:border-[#242424] p-6">
                 Aucun sujet ne correspond à votre recherche.
               </div>
             ) : (
@@ -510,7 +510,7 @@ function OnboardingContent() {
               </div>
             )}
 
-            <div className="pt-4 flex items-center justify-between gap-3 border-t border-[#242424]">
+            <div className="pt-4 flex items-center justify-between gap-3 border-t border-[#E5E7EB] dark:border-[#242424]">
               <button
                 type="button"
                 onClick={() => setStep(1)}
@@ -542,7 +542,7 @@ function OnboardingContent() {
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                 Découvrez des émissions populaires
               </h1>
-              <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
                 Suivez dès maintenant vos premiers podcasts pour retrouver automatiquement leurs nouveaux épisodes dans votre bibliothèque.
               </p>
             </div>
@@ -553,7 +553,7 @@ function OnboardingContent() {
                 <span>Chargement des émissions...</span>
               </div>
             ) : coherentPodcasts.length === 0 ? (
-              <div className="py-8 text-center text-[#71717A] text-xs bg-[#0E0E0E] rounded-2xl border border-[#242424] p-6">
+              <div className="py-8 text-center text-[#71717A] text-xs bg-[#F8F9FA] dark:bg-[#0E0E0E] rounded-2xl border border-[#E5E7EB] dark:border-[#242424] p-6">
                 Aucune émission disponible pour le moment. Vous pourrez en découvrir sur la page d'accueil !
               </div>
             ) : (
@@ -573,10 +573,10 @@ function OnboardingContent() {
                   return (
                     <div
                       key={podcast.id}
-                      className="p-3 bg-[#0E0E0E] border border-[#242424] rounded-2xl flex items-center justify-between gap-3 hover:border-[#383838] transition-colors"
+                      className="p-3 bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl flex items-center justify-between gap-3 hover:border-[#383838] transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-12 h-12 rounded-xl bg-[#1C1C1E] overflow-hidden shrink-0 relative flex items-center justify-center border border-[#262626]">
+                        <div className="w-12 h-12 rounded-xl bg-[#1C1C1E] overflow-hidden shrink-0 relative flex items-center justify-center border border-[#E5E7EB] dark:border-[#262626]">
                           {cover ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
@@ -590,7 +590,7 @@ function OnboardingContent() {
                               }}
                             />
                           ) : (
-                            <div className="w-full h-full bg-[#1A1A1A] flex items-center justify-center text-[#FFBF00]">
+                            <div className="w-full h-full bg-[#F3F4F6] dark:bg-[#1A1A1A] flex items-center justify-center text-[#FFBF00]">
                               <Radio className="w-5 h-5" />
                             </div>
                           )}
@@ -618,7 +618,7 @@ function OnboardingContent() {
               </div>
             )}
 
-            <div className="pt-4 flex items-center justify-between gap-3 border-t border-[#242424]">
+            <div className="pt-4 flex items-center justify-between gap-3 border-t border-[#E5E7EB] dark:border-[#242424]">
               <button
                 type="button"
                 onClick={() => setStep(2)}
@@ -659,7 +659,7 @@ export default function OnboardingPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#0B0B0B] flex items-center justify-center text-white text-xs">
+        <div className="min-h-screen bg-[#F8F9FA] dark:bg-[#0B0B0B] flex items-center justify-center text-white text-xs">
           Chargement de l'espace de personnalisation...
         </div>
       }

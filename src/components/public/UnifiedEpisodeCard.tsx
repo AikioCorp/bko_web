@@ -293,14 +293,14 @@ export function UnifiedEpisodeCard({
               <button
                 type="button"
                 aria-label={`Plus d'options pour ${title}`}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#9A9A9A] hover:bg-[#222222] hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#6B7280] dark:text-[#9A9A9A] hover:bg-[#222222] hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
               >
                 <MoreHorizontal className="h-4 w-4" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="w-60 rounded-xl border border-[#2A2A2A] bg-[#141414] p-1 text-white"
+              className="w-60 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white dark:bg-[#141414] p-1 text-white"
             >
               {episode.id && (
                 <RemoteDownloadButton
@@ -328,7 +328,7 @@ export function UnifiedEpisodeCard({
                   onClick={onSave}
                   className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium hover:bg-[#1F1F1F] focus:bg-[#1F1F1F]"
                 >
-                  <Bookmark className="h-4 w-4 text-[#9A9A9A]" />
+                  <Bookmark className="h-4 w-4 text-[#6B7280] dark:text-[#9A9A9A]" />
                   <span>Sauvegarder dans une playlist</span>
                 </DropdownMenuItem>
               )}
@@ -338,7 +338,7 @@ export function UnifiedEpisodeCard({
                   onClick={onAddToQueue}
                   className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium hover:bg-[#1F1F1F] focus:bg-[#1F1F1F]"
                 >
-                  <ListPlus className="h-4 w-4 text-[#9A9A9A]" />
+                  <ListPlus className="h-4 w-4 text-[#6B7280] dark:text-[#9A9A9A]" />
                   <span>Ajouter à la file d&apos;attente</span>
                 </DropdownMenuItem>
               )}
@@ -350,7 +350,7 @@ export function UnifiedEpisodeCard({
                 {copied ? (
                   <Check className="h-4 w-4 text-[#FFBF00]" />
                 ) : (
-                  <Share2 className="h-4 w-4 text-[#9A9A9A]" />
+                  <Share2 className="h-4 w-4 text-[#6B7280] dark:text-[#9A9A9A]" />
                 )}
                 <span>{copied ? "Lien copié" : "Partager"}</span>
               </DropdownMenuItem>
@@ -365,7 +365,7 @@ export function UnifiedEpisodeCard({
                     href={episodeHref}
                     className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium hover:bg-[#1F1F1F] focus:bg-[#1F1F1F]"
                   >
-                    <ExternalLink className="h-4 w-4 text-[#9A9A9A]" />
+                    <ExternalLink className="h-4 w-4 text-[#6B7280] dark:text-[#9A9A9A]" />
                     <span>Voir la fiche de l&apos;épisode</span>
                   </Link>
                 </DropdownMenuItem>
@@ -390,7 +390,7 @@ export function UnifiedEpisodeCard({
               {onNotInterested && (
                 <DropdownMenuItem
                   onClick={onNotInterested}
-                  className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[#B8B8B8] hover:bg-[#1F1F1F] focus:bg-[#1F1F1F]"
+                  className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[#6B7280] dark:text-[#B8B8B8] hover:bg-[#1F1F1F] focus:bg-[#1F1F1F]"
                 >
                   <ThumbsDown className="h-4 w-4 text-[#888888]" />
                   <span>Moins de contenus comme ça</span>
@@ -400,7 +400,7 @@ export function UnifiedEpisodeCard({
               {onHidePodcast && (
                 <DropdownMenuItem
                   onClick={onHidePodcast}
-                  className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[#B8B8B8] hover:bg-[#1F1F1F] focus:bg-[#1F1F1F]"
+                  className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[#6B7280] dark:text-[#B8B8B8] hover:bg-[#1F1F1F] focus:bg-[#1F1F1F]"
                 >
                   <EyeOff className="h-4 w-4 text-[#888888]" />
                   <span>Masquer cette émission</span>

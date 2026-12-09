@@ -192,7 +192,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
         onPointerDown={backdropPointerDown(onClose, step !== "PROCESSING")}
         className="fixed inset-0 z-[100] bg-black/85 flex items-center justify-center p-4 overflow-y-auto"
       >
-      <div className="bg-[#111111] border border-[#242424] rounded-2xl w-full max-w-lg p-6 shadow-2xl relative">
+      <div className="bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl w-full max-w-lg p-6 shadow-2xl relative">
         {/* Bouton Fermer */}
         {step !== "PROCESSING" && (
           <button
@@ -207,7 +207,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
         {step === "FORM" && (
           <div>
             {/* Header Récapitulatif */}
-            <div className="mb-5 pb-5 border-b border-[#222222]">
+            <div className="mb-5 pb-5 border-b border-[#E5E7EB] dark:border-[#222222]">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#FFBF00] mb-1">
                 <Crown className="w-4 h-4" />
                 <span>Règlement Sécurisé</span>
@@ -289,7 +289,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                         setCountryCode(next);
                         setPhoneNumber((prev) => formatPhoneForCountry(prev, next));
                       }}
-                      className="bg-[#181818] border border-[#2A2A2A] rounded-xl px-2.5 py-2.5 text-xs text-white outline-none shrink-0"
+                      className="bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-2.5 py-2.5 text-xs text-white outline-none shrink-0"
                     >
                       {PHONE_COUNTRIES.slice(0, 8).map((c) => (
                         <option key={c.code} value={c.dial}>
@@ -307,7 +307,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                           setPhoneNumber(formatPhoneForCountry(e.target.value, countryCode))
                         }
                         placeholder={getCountryRule(countryCode).placeholder}
-                        className="w-full bg-[#181818] border border-[#2A2A2A] rounded-xl pl-9 pr-3 py-2.5 text-sm text-white outline-none focus:border-[#FFBF00] font-mono transition-colors"
+                        className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl pl-9 pr-3 py-2.5 text-sm text-white outline-none focus:border-[#FFBF00] font-mono transition-colors"
                         required
                       />
                     </div>
@@ -320,7 +320,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
 
               {/* Si Carte Bancaire */}
               {paymentMethod === "CARD" && (
-                <div className="p-3.5 rounded-xl bg-[#181818] border border-[#282828] text-xs text-[#888888] space-y-2">
+                <div className="p-3.5 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#282828] text-xs text-[#888888] space-y-2">
                   <div className="flex items-center gap-2 text-white font-semibold">
                     <Lock className="w-3.5 h-3.5 text-[#1DB954]" />
                     <span>Paiement sécurisé par carte</span>
@@ -333,7 +333,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
 
               {/* Renouvellement automatique pour les abonnements */}
               {!isEpisodePurchase && (
-                <label className="flex items-center gap-2.5 pt-1 text-xs text-gray-300 cursor-pointer">
+                <label className="flex items-center gap-2.5 pt-1 text-xs text-[#374151] dark:text-gray-300 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={autoRenew}
@@ -359,7 +359,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                         setPromoError("");
                       }}
                       placeholder="EX: BAMAKO20"
-                      className="flex-1 bg-[#181818] border border-[#2A2A2A] rounded-xl px-3 py-2 text-xs text-white font-mono uppercase outline-none focus:border-[#FFBF00]"
+                      className="flex-1 bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl px-3 py-2 text-xs text-white font-mono uppercase outline-none focus:border-[#FFBF00]"
                     />
                     <button
                       type="button"
@@ -381,7 +381,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                           setCheckingPromo(false);
                         }
                       }}
-                      className="px-3.5 py-2 rounded-xl bg-[#222222] hover:bg-[#2C2C2C] text-xs font-bold text-[#FFBF00] border border-[#333] disabled:opacity-50"
+                      className="px-3.5 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] hover:bg-[#2C2C2C] text-xs font-bold text-[#FFBF00] border border-[#333] disabled:opacity-50"
                     >
                       {checkingPromo ? "..." : "Appliquer"}
                     </button>
@@ -433,7 +433,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                 Veuillez valider la demande de paiement de <span className="text-white font-bold">{amount.toLocaleString("fr-FR")} {currency}</span> reçue sur votre téléphone {paymentMethod.replace("_", " ")}.
               </p>
             </div>
-            <div className="p-3 bg-[#161616] border border-[#262626] rounded-xl text-[11px] text-[#777777] max-w-xs mx-auto">
+            <div className="p-3 bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626] rounded-xl text-[11px] text-[#777777] max-w-xs mx-auto">
               Ne fermez pas cette fenêtre, confirmation automatique dès validation.
             </div>
           </div>
@@ -457,7 +457,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
             </div>
 
             {/* Récapitulatif reçu */}
-            <div className="bg-[#161616] border border-[#262626] rounded-xl p-4 text-left text-xs space-y-2">
+            <div className="bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#262626] rounded-xl p-4 text-left text-xs space-y-2">
               <div className="flex items-center justify-between text-[#888888]">
                 <span>Référence reçu</span>
                 <span className="font-mono text-white font-semibold">{completedTxRef}</span>

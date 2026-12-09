@@ -22,8 +22,8 @@ export default function CountryDetailPage() {
       .finally(() => setLoading(false));
   }, [code]);
 
-  if (loading) return <div className="p-8 text-center text-gray-400">Chargement des podcasts du pays...</div>;
-  if (!country) return <div className="p-8 text-center text-gray-400">Pays non trouvé.</div>;
+  if (loading) return <div className="p-8 text-center text-[#6B7280] dark:text-gray-400">Chargement des podcasts du pays...</div>;
+  if (!country) return <div className="p-8 text-center text-[#6B7280] dark:text-gray-400">Pays non trouvé.</div>;
 
   return (
     <div className="w-full px-4 py-8 space-y-8">
@@ -36,7 +36,7 @@ export default function CountryDetailPage() {
           <span>{country.flagEmoji}</span>
           <span>Podcasts du {country.name}</span>
         </h1>
-        <p className="text-gray-400 text-sm">
+        <p className="text-[#6B7280] dark:text-gray-400 text-sm">
           Toutes les émissions hébergées et référencées au {country.name}.
         </p>
       </div>
@@ -50,10 +50,10 @@ export default function CountryDetailPage() {
                 <a href={`/podcasts/${p.slug}`} className="font-bold text-white hover:text-[#E5A93C] transition block">
                   {p.name}
                 </a>
-                <p className="text-xs text-gray-400">{country.name} • {p.primaryLanguage?.name}</p>
+                <p className="text-xs text-[#6B7280] dark:text-gray-400">{country.name} • {p.primaryLanguage?.name}</p>
               </div>
             </div>
-            <p className="text-xs text-gray-300 mt-3 line-clamp-2">{p.description}</p>
+            <p className="text-xs text-[#374151] dark:text-gray-300 mt-3 line-clamp-2">{p.description}</p>
           </div>
         ))}
       </div>

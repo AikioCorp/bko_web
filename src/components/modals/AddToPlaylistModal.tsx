@@ -96,8 +96,8 @@ export function AddToPlaylistModal({ episodeId, isOpen, onClose }: AddToPlaylist
         }}
         className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
       >
-        <div className="relative w-full max-w-sm bg-[#141414] border border-[#242424] rounded-2xl p-5 shadow-2xl text-white space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-[#222222]">
+        <div className="relative w-full max-w-sm bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl p-5 shadow-2xl text-white space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB] dark:border-[#222222]">
             <div className="flex items-center gap-2">
               <ListMusic className="w-5 h-5 text-[#FFBF00]" />
               <h3 className="text-sm font-bold text-white">Ajouter à une playlist</h3>
@@ -112,7 +112,7 @@ export function AddToPlaylistModal({ episodeId, isOpen, onClose }: AddToPlaylist
 
           {!isAuthenticated ? (
             <div className="py-6 text-center space-y-3">
-              <p className="text-xs text-[#A0A0A0]">
+              <p className="text-xs text-[#6B7280] dark:text-[#A0A0A0]">
                 Connectez-vous pour ajouter cet épisode à vos playlists personnelles.
               </p>
               <a
@@ -142,7 +142,7 @@ export function AddToPlaylistModal({ episodeId, isOpen, onClose }: AddToPlaylist
                         key={pl.id}
                         onClick={() => handleAddToPlaylist(pl.id)}
                         disabled={isProcessing || isAdded}
-                        className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#1A1A1A] hover:bg-[#222222] border border-[#262626] transition-colors text-left"
+                        className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] hover:bg-[#222222] border border-[#E5E7EB] dark:border-[#262626] transition-colors text-left"
                       >
                         <span className="text-xs font-semibold text-white truncate max-w-[200px]">
                           {pl.name}
@@ -163,13 +163,13 @@ export function AddToPlaylistModal({ episodeId, isOpen, onClose }: AddToPlaylist
               </div>
 
               {/* Quick Create Playlist form */}
-              <form onSubmit={handleCreatePlaylist} className="pt-2 border-t border-[#222222] flex gap-2">
+              <form onSubmit={handleCreatePlaylist} className="pt-2 border-t border-[#E5E7EB] dark:border-[#222222] flex gap-2">
                 <input
                   type="text"
                   value={newPlaylistName}
                   onChange={(e) => setNewPlaylistName(e.target.value)}
                   placeholder="Nouvelle playlist..."
-                  className="flex-1 px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#282828] text-xs text-white placeholder-[#666666] focus:border-[#FFBF00] outline-none"
+                  className="flex-1 px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#282828] text-xs text-white placeholder-[#666666] focus:border-[#FFBF00] outline-none"
                 />
                 <button
                   type="submit"

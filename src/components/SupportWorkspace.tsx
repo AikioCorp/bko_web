@@ -288,8 +288,8 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
       {/* BANNIÈRE COMPTE BLOQUÉ : PROFIL RÉEL DU DEMANDEUR */}
       {/* ========================================================================= */}
       {isSuspendedMode && !admin && (
-        <div className="mb-8 bg-[#141416] border border-[#262626] rounded-2xl p-5 sm:p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#222222] pb-4">
+        <div className="mb-8 bg-white dark:bg-[#141416] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-4">
             {/* Profil utilisateur réel */}
             <div className="flex items-center gap-3.5">
               <div className="relative w-13 h-13 rounded-full bg-[#1E1A11] border border-[#FFBF00]/40 flex items-center justify-center text-white font-bold text-base overflow-hidden shrink-0">
@@ -326,7 +326,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[#888888] mt-0.5">
-                  <span className="flex items-center gap-1 font-mono text-[#CCCCCC]">
+                  <span className="flex items-center gap-1 font-mono text-[#374151] dark:text-[#CCCCCC]">
                     <Mail className="w-3 h-3 text-[#666666]" />
                     {suspendedProfile?.email}
                   </span>
@@ -344,7 +344,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
               <button
                 type="button"
                 onClick={handleLogoutSuspended}
-                className="px-3 py-1.5 rounded-xl bg-[#1A1A1A] hover:bg-[#222222] border border-[#333333] text-xs font-semibold text-[#AAAAAA] hover:text-white transition-colors flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] hover:bg-[#222222] border border-[#E5E7EB] dark:border-[#333333] text-xs font-semibold text-[#AAAAAA] hover:text-white transition-colors flex items-center gap-1.5"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Changer de compte
@@ -354,7 +354,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
 
           {/* Motif officiel et explication du recours */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl p-3.5 space-y-1.5">
+            <div className="bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 space-y-1.5">
               <div className="flex items-center gap-1.5 text-xs font-bold text-[#FFBF00]">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>Motif notifié par la modération</span>
@@ -374,7 +374,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
               )}
             </div>
 
-            <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl p-3.5 space-y-1.5">
+            <div className="bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 space-y-1.5">
               <div className="flex items-center gap-1.5 text-xs font-bold text-[#38BDF8]">
                 <HelpCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>Procédure de révision et recours</span>
@@ -390,7 +390,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
       {/* ========================================================================= */}
       {/* EN-TÊTE PRINCIPAL */}
       {/* ========================================================================= */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#222222]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E5E7EB] dark:border-[#222222]">
         <div>
           <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
             {isSuspendedMode ? (
@@ -425,7 +425,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
               void loadList();
               if (ticket) void open(ticket.id);
             }}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#141416] hover:bg-[#1C1C1E] border border-[#262626] text-xs font-semibold text-[#CCCCCC] hover:text-white transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-[#141416] hover:bg-[#1C1C1E] border border-[#E5E7EB] dark:border-[#262626] text-xs font-semibold text-[#374151] dark:text-[#CCCCCC] hover:text-white transition-colors disabled:opacity-50"
             title="Rafraîchir"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${busy ? "animate-spin text-[#FFBF00]" : "text-[#888888]"}`} />
@@ -435,7 +435,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
           {!admin && isSuspendedMode && (
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#141416] hover:bg-[#1C1C1E] border border-[#262626] text-xs font-semibold text-[#888888] hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#141416] hover:bg-[#1C1C1E] border border-[#E5E7EB] dark:border-[#262626] text-xs font-semibold text-[#888888] hover:text-white transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Accueil public
@@ -470,7 +470,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
       {/* ========================================================================= */}
       <div className="mt-8 grid gap-8 md:grid-cols-[310px_1fr] items-start">
         {/* COLONNE GAUCHE : LISTE DES DEMANDES & RECOURS */}
-        <aside className="bg-[#121214] border border-[#262626] rounded-2xl p-4 sm:p-5 space-y-4">
+        <aside className="bg-[#121214] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#888888] flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-[#FFBF00]" />
@@ -499,7 +499,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                 Filtrer par statut
               </label>
               <select
-                className="w-full bg-[#181818] border border-[#2A2A2A] rounded-xl py-2 px-3 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
+                className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl py-2 px-3 text-xs text-white outline-none focus:border-[#FFBF00] transition-colors"
                 value={filter}
                 onChange={(e) => {
                   setFilter(e.target.value);
@@ -563,7 +563,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
 
             {items.length === 0 && (
               <div className="py-8 text-center space-y-2">
-                <div className="w-10 h-10 rounded-full bg-[#181818] border border-[#262626] mx-auto flex items-center justify-center text-[#666666]">
+                <div className="w-10 h-10 rounded-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] mx-auto flex items-center justify-center text-[#666666]">
                   <Inbox className="w-5 h-5" />
                 </div>
                 <p className="text-xs text-[#777777]">
@@ -582,12 +582,12 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
 
           {/* Pagination Admin */}
           {admin && (
-            <div className="flex items-center justify-between pt-2 border-t border-[#222222] text-xs">
+            <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB] dark:border-[#222222] text-xs">
               <button
                 type="button"
                 disabled={page === 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="px-2.5 py-1 rounded bg-[#181818] border border-[#262626] disabled:opacity-30"
+                className="px-2.5 py-1 rounded bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] disabled:opacity-30"
               >
                 Précédent
               </button>
@@ -596,7 +596,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                 type="button"
                 disabled={page * 25 >= total}
                 onClick={() => setPage((p) => p + 1)}
-                className="px-2.5 py-1 rounded bg-[#181818] border border-[#262626] disabled:opacity-30"
+                className="px-2.5 py-1 rounded bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#262626] disabled:opacity-30"
               >
                 Suivant
               </button>
@@ -605,14 +605,14 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
         </aside>
 
         {/* COLONNE DROITE : AFFICHAGE D'UN TICKET OU DU FORMULAIRE */}
-        <section className="bg-[#121214] border border-[#262626] rounded-2xl p-5 sm:p-7">
+        <section className="bg-[#121214] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-5 sm:p-7">
           {ticket ? (
             /* ================================================================= */
             /* VUE DU TICKET EN COURS (DISCUSSION ET STATUT) */
             /* ================================================================= */
             <div className="space-y-6">
               {/* En-tête du ticket */}
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[#222222] pb-5">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-5">
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
@@ -625,7 +625,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                       {ticket.status === "CLOSED" ? "Dossier Fermé" : "Dossier en cours"}
                     </span>
                     {ticket.category && (
-                      <span className="text-[10px] bg-[#1E1E22] text-[#A0A0A0] border border-[#2C2C30] px-2.5 py-0.5 rounded-md font-semibold">
+                      <span className="text-[10px] bg-[#1E1E22] text-[#6B7280] dark:text-[#A0A0A0] border border-[#2C2C30] px-2.5 py-0.5 rounded-md font-semibold">
                         {ticket.category}
                       </span>
                     )}
@@ -651,7 +651,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                       type="button"
                       disabled={busy}
                       onClick={() => void update(ticket.status === "CLOSED" ? "OPEN" : "CLOSED")}
-                      className="px-3.5 py-2 rounded-xl border border-[#333333] hover:bg-[#1A1A1A] text-xs font-bold text-white transition-colors"
+                      className="px-3.5 py-2 rounded-xl border border-[#E5E7EB] dark:border-[#333333] hover:bg-[#1A1A1A] text-xs font-bold text-white transition-colors"
                     >
                       {ticket.status === "CLOSED" ? "Rouvrir le dossier" : "Clôturer le dossier"}
                     </button>
@@ -663,7 +663,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                         setTicket(null);
                         setError("");
                       }}
-                      className="px-3.5 py-2 rounded-xl bg-[#1A1A1A] hover:bg-[#222222] border border-[#333333] text-xs font-semibold text-[#CCCCCC] transition-colors"
+                      className="px-3.5 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] hover:bg-[#222222] border border-[#E5E7EB] dark:border-[#333333] text-xs font-semibold text-[#374151] dark:text-[#CCCCCC] transition-colors"
                     >
                       Nouvelle demande
                     </button>
@@ -681,7 +681,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                     return (
                       <div
                         key={m.id}
-                        className="p-3 bg-[#161616] border border-[#222222] rounded-xl text-center text-xs text-[#888888]"
+                        className="p-3 bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#222222] rounded-xl text-center text-xs text-[#888888]"
                       >
                         <span className="font-bold text-[#AAAAAA]">Mise à jour :</span> {m.body} •{" "}
                         {new Date(m.createdAt).toLocaleTimeString("fr-FR", {
@@ -701,7 +701,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                           : "bg-[#18181A] border-[#2A2A2E] ml-4 sm:ml-10"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2 border-b border-white/5 pb-2 mb-2.5 text-xs">
+                      <div className="flex items-center justify-between gap-2 border-b border-[#E5E7EB] dark:border-white/5 pb-2 mb-2.5 text-xs">
                         <div className="flex items-center gap-1.5 font-bold">
                           {isStaff ? (
                             <>
@@ -739,9 +739,9 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                     e.preventDefault();
                     void update();
                   }}
-                  className="space-y-3 pt-3 border-t border-[#222222]"
+                  className="space-y-3 pt-3 border-t border-[#E5E7EB] dark:border-[#222222]"
                 >
-                  <label htmlFor="reply" className="block text-xs font-bold text-[#CCCCCC]">
+                  <label htmlFor="reply" className="block text-xs font-bold text-[#374151] dark:text-[#CCCCCC]">
                     Ajouter une réponse ou un complément d&apos;information
                   </label>
                   <div className="relative">
@@ -757,7 +757,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                           ? "Apportez une précision ou répondez aux remarques de l'équipe de modération..."
                           : "Écrivez votre message à l'attention de l'assistance..."
                       }
-                      className="w-full bg-[#181818] border border-[#2A2A2A] rounded-xl p-3.5 text-xs sm:text-sm text-white placeholder-[#666666] outline-none focus:border-[#FFBF00] transition-colors"
+                      className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 text-xs sm:text-sm text-white placeholder-[#666666] outline-none focus:border-[#FFBF00] transition-colors"
                     />
                   </div>
 
@@ -776,7 +776,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                   </div>
                 </form>
               ) : (
-                <div className="p-4 rounded-xl bg-[#181818] border border-[#242426] text-center text-xs text-[#888888]">
+                <div className="p-4 rounded-xl bg-[#F3F4F6] dark:bg-[#181818] border border-[#242426] text-center text-xs text-[#888888]">
                   Ce dossier est actuellement fermé. Vous pouvez ouvrir un nouveau recours si nécessaire.
                 </div>
               )}
@@ -786,7 +786,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
             /* FORMULAIRE DE CRÉATION DE TICKET / RECOURS */
             /* ================================================================= */
             <form onSubmit={create} className="space-y-5">
-              <div className="border-b border-[#222222] pb-4">
+              <div className="border-b border-[#E5E7EB] dark:border-[#222222] pb-4">
                 <h2 className="text-lg font-bold text-white flex items-center gap-2">
                   {isSuspendedMode ? (
                     <>
@@ -809,7 +809,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
 
               {/* Champ 1 : Email de contact */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#CCCCCC] flex items-center justify-between">
+                <label className="block text-xs font-bold text-[#374151] dark:text-[#CCCCCC] flex items-center justify-between">
                   <span>Email de contact</span>
                   {isSuspendedMode && (
                     <span className="text-[10px] text-[#34D399] font-bold flex items-center gap-1">
@@ -844,7 +844,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
 
               {/* Champ 2 : Catégorie avec Sélecteur Custom Dark (Zéro boîte blanche !) */}
               <div className="space-y-1.5" ref={dropdownRef}>
-                <label className="block text-xs font-bold text-[#CCCCCC]">
+                <label className="block text-xs font-bold text-[#374151] dark:text-[#CCCCCC]">
                   Catégorie de la demande
                 </label>
                 <div className="relative">
@@ -875,7 +875,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
 
                   {/* Menu déroulant custom sombre sans boîte native */}
                   {isCategoryOpen && !isSuspendedMode && (
-                    <div className="absolute top-full left-0 right-0 mt-1.5 bg-[#18181A] border border-[#333333] rounded-xl overflow-hidden z-50 shadow-2xl py-1 animate-fadeIn">
+                    <div className="absolute top-full left-0 right-0 mt-1.5 bg-[#18181A] border border-[#E5E7EB] dark:border-[#333333] rounded-xl overflow-hidden z-50 shadow-2xl py-1 animate-fadeIn">
                       {CATEGORIES.map((cat) => {
                         const isCatSelected = cat.value === category;
                         return (
@@ -905,7 +905,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
 
               {/* Champ 3 : Sujet */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#CCCCCC]">
+                <label className="block text-xs font-bold text-[#374151] dark:text-[#CCCCCC]">
                   Sujet de la demande
                 </label>
                 <div className="relative">
@@ -922,14 +922,14 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                         ? "Demande de révision de la suspension de mon compte"
                         : "Ex : Problème de lecture d'épisode, question sur le studio..."
                     }
-                    className="w-full bg-[#181818] border border-[#2A2A2A] rounded-xl py-3 pl-10 pr-4 text-xs sm:text-sm text-white outline-none focus:border-[#FFBF00] transition-colors"
+                    className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl py-3 pl-10 pr-4 text-xs sm:text-sm text-white outline-none focus:border-[#FFBF00] transition-colors"
                   />
                 </div>
               </div>
 
               {/* Champ 4 : Explications & Justificatifs */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#CCCCCC] flex items-center justify-between">
+                <label className="block text-xs font-bold text-[#374151] dark:text-[#CCCCCC] flex items-center justify-between">
                   <span>
                     {isSuspendedMode
                       ? "Vos explications et justificatifs pour la révision"
@@ -953,7 +953,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                         ? "Expliquez les circonstances, apportez les clarifications nécessaires ou tout élément permettant à notre équipe d'examiner et de lever la suspension de votre compte..."
                         : "Décrivez précisément votre problème ou votre question..."
                     }
-                    className="w-full bg-[#181818] border border-[#2A2A2A] rounded-xl p-3.5 text-xs sm:text-sm text-white placeholder-[#666666] outline-none focus:border-[#FFBF00] transition-colors"
+                    className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 text-xs sm:text-sm text-white placeholder-[#666666] outline-none focus:border-[#FFBF00] transition-colors"
                   />
                 </div>
                 <div className="flex justify-between text-[11px] text-[#666666]">
@@ -984,7 +984,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
             </form>
           ) : (
             <div className="py-16 text-center space-y-3">
-              <div className="w-12 h-12 rounded-full bg-[#1A1A1A] border border-[#2E2E2E] mx-auto flex items-center justify-center text-[#888888]">
+              <div className="w-12 h-12 rounded-full bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] mx-auto flex items-center justify-center text-[#888888]">
                 <MessageSquare className="w-6 h-6" />
               </div>
               <h3 className="text-sm font-bold text-white">Sélectionnez un ticket</h3>

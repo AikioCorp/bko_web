@@ -155,12 +155,12 @@ function ForgotPasswordContent() {
 
   return (
     <div className="w-full min-h-[calc(100vh-140px)] py-8 px-4 flex items-center justify-center animate-fade-in text-white select-none">
-      <div className="w-full max-w-md bg-[#121212] border border-[#242424] rounded-2xl sm:rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl mx-auto">
+      <div className="w-full max-w-md bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl sm:rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl mx-auto">
         {/* Header Icon */}
         <div className="flex items-center justify-between">
           <Link
             href="/login"
-            className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs text-[#6B7280] dark:text-gray-400 hover:text-white transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Retour à la connexion</span>
@@ -179,7 +179,7 @@ function ForgotPasswordContent() {
               ? "Nouveau mot de passe"
               : "Mot de passe oublié"}
           </h1>
-          <p className="text-xs sm:text-sm text-gray-400 mt-1">
+          <p className="text-xs sm:text-sm text-[#6B7280] dark:text-gray-400 mt-1">
             {step === "done"
               ? "Votre compte a été sécurisé. Vous pouvez désormais vous connecter."
               : step === "reset"
@@ -222,7 +222,7 @@ function ForgotPasswordContent() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="exemple@bamakopodcast.ml"
-                  className="w-full bg-[#0E0E0E] border border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-3 pl-10 pr-4 outline-none transition-colors"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-3 pl-10 pr-4 outline-none transition-colors"
                 />
               </div>
             </div>
@@ -243,8 +243,8 @@ function ForgotPasswordContent() {
         {step === "reset" && (
           <form onSubmit={handleResetPassword} className="space-y-4">
             {/* Email récapitulatif & Changement */}
-            <div className="flex items-center justify-between bg-[#0E0E0E] border border-[#262626] px-3.5 py-2.5 rounded-xl text-xs">
-              <div className="flex items-center gap-2 text-gray-300 truncate">
+            <div className="flex items-center justify-between bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] px-3.5 py-2.5 rounded-xl text-xs">
+              <div className="flex items-center gap-2 text-[#374151] dark:text-gray-300 truncate">
                 <Mail className="w-3.5 h-3.5 text-[#FFBF00] shrink-0" />
                 <span className="truncate">{email}</span>
               </div>
@@ -283,7 +283,7 @@ function ForgotPasswordContent() {
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
                 placeholder="000000"
-                className="w-full bg-[#0E0E0E] border border-[#262626] focus:border-[#FFBF00] text-center text-white tracking-[0.4em] font-mono text-xl sm:text-2xl rounded-xl py-3 outline-none transition-colors"
+                className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-center text-white tracking-[0.4em] font-mono text-xl sm:text-2xl rounded-xl py-3 outline-none transition-colors"
               />
             </div>
 
@@ -300,7 +300,7 @@ function ForgotPasswordContent() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Au moins 8 caractères"
-                  className="w-full bg-[#0E0E0E] border border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-10 outline-none transition-colors"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-10 outline-none transition-colors"
                 />
                 <button
                   type="button"
@@ -325,7 +325,7 @@ function ForgotPasswordContent() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Confirmez le mot de passe"
-                  className="w-full bg-[#0E0E0E] border border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-10 outline-none transition-colors"
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#262626] focus:border-[#FFBF00] text-white placeholder-[#555555] text-xs sm:text-sm rounded-xl py-2.5 sm:py-3 pl-10 pr-10 outline-none transition-colors"
                 />
               </div>
             </div>
@@ -348,7 +348,7 @@ function ForgotPasswordContent() {
             <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 mx-auto flex items-center justify-center">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <p className="text-xs text-gray-300 leading-relaxed">
+            <p className="text-xs text-[#374151] dark:text-gray-300 leading-relaxed">
               Votre mot de passe a été modifié avec succès. Toutes les anciennes sessions ont été invalidées par sécurité.
             </p>
             <Link

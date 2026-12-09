@@ -148,9 +148,9 @@ export function GridSkeleton({ count = 6 }: { count?: number }) {
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-5" aria-hidden>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="space-y-2.5 animate-pulse">
-          <div className="aspect-square rounded-2xl bg-[#1C1C1C]" />
-          <div className="h-3 bg-[#1C1C1C] rounded w-3/4" />
-          <div className="h-2.5 bg-[#1C1C1C] rounded w-1/2" />
+          <div className="aspect-square rounded-2xl bg-[#F3F4F6] dark:bg-[#1C1C1C]" />
+          <div className="h-3 bg-[#F3F4F6] dark:bg-[#1C1C1C] rounded w-3/4" />
+          <div className="h-2.5 bg-[#F3F4F6] dark:bg-[#1C1C1C] rounded w-1/2" />
         </div>
       ))}
     </div>
@@ -168,7 +168,7 @@ export function PodcastGrid({ podcasts }: { podcasts: PodcastLite[] }) {
 }
 
 export function EmptyBox({ children }: { children: React.ReactNode }) {
-  return <div className="text-sm text-[#8A8A8A] bg-[#121212] border border-[#1F1F1F] rounded-2xl p-8 text-center">{children}</div>;
+  return <div className="text-sm text-[#6B7280] dark:text-[#8A8A8A] bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#1F1F1F] rounded-2xl p-8 text-center">{children}</div>;
 }
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry: () => void }) {

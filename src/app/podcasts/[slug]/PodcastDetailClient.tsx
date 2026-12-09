@@ -222,12 +222,12 @@ export default function PodcastPage() {
     return (
       <div className="w-full px-4 py-16 space-y-8 animate-pulse">
         <div className="flex flex-col md:flex-row gap-8 items-start">
-          <div className="w-48 h-48 md:w-56 md:h-56 rounded-2xl bg-[#181818] shrink-0" />
+          <div className="w-48 h-48 md:w-56 md:h-56 rounded-2xl bg-[#F3F4F6] dark:bg-[#181818] shrink-0" />
           <div className="flex-1 space-y-4 w-full">
-            <div className="h-4 bg-[#222222] rounded w-24" />
-            <div className="h-8 bg-[#222222] rounded w-3/4" />
-            <div className="h-4 bg-[#222222] rounded w-1/2" />
-            <div className="h-16 bg-[#181818] rounded-xl w-full" />
+            <div className="h-4 bg-[#F3F4F6] dark:bg-[#222222] rounded w-24" />
+            <div className="h-8 bg-[#F3F4F6] dark:bg-[#222222] rounded w-3/4" />
+            <div className="h-4 bg-[#F3F4F6] dark:bg-[#222222] rounded w-1/2" />
+            <div className="h-16 bg-[#F3F4F6] dark:bg-[#181818] rounded-xl w-full" />
           </div>
         </div>
       </div>
@@ -256,7 +256,7 @@ export default function PodcastPage() {
         <p className="text-sm font-semibold text-red-400">Impossible de charger cette émission.</p>
         <button
           onClick={load}
-          className="px-5 py-2.5 rounded-xl bg-[#222222] hover:bg-[#2A2A2A] text-white text-xs font-bold transition-colors"
+          className="px-5 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] hover:bg-[#2A2A2A] text-white text-xs font-bold transition-colors"
         >
           Réessayer
         </button>
@@ -270,14 +270,14 @@ export default function PodcastPage() {
 
       {/* Toast Notification */}
       {notice && (
-        <div className="fixed bottom-24 right-6 z-[90] px-4 py-2.5 rounded-xl bg-[#1E1E1E] border border-[#333333] text-white text-xs font-semibold shadow-2xl animate-fade-in flex items-center gap-2">
+        <div className="fixed bottom-24 right-6 z-[90] px-4 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#1E1E1E] border border-[#E5E7EB] dark:border-[#333333] text-white text-xs font-semibold shadow-2xl animate-fade-in flex items-center gap-2">
           <Check className="w-4 h-4 text-[#FFBF00]" />
           <span>{notice}</span>
         </div>
       )}
 
       {/* HERO / HEADER ÉDITORIAL (Inspiré Apple Podcasts & Spotify) */}
-      <header className="relative rounded-3xl border border-[#242424] bg-[#101010] p-6 sm:p-8 md:p-10 overflow-hidden">
+      <header className="relative rounded-3xl border border-[#E5E7EB] dark:border-[#242424] bg-[#101010] p-6 sm:p-8 md:p-10 overflow-hidden">
         {/* Subtle blur ambiance */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-25">
           <img
@@ -291,7 +291,7 @@ export default function PodcastPage() {
 
         <div className="relative z-10 flex flex-col md:flex-row gap-8 items-start md:items-center">
           {/* Pochette principale */}
-          <div className="relative w-44 h-44 sm:w-52 sm:h-52 md:w-56 md:h-56 rounded-2xl overflow-hidden bg-[#181818] border border-[#2E2E2E] shrink-0 mx-auto md:mx-0 shadow-2xl group">
+          <div className="relative w-44 h-44 sm:w-52 sm:h-52 md:w-56 md:h-56 rounded-2xl overflow-hidden bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2E2E2E] shrink-0 mx-auto md:mx-0 shadow-2xl group">
             <Image
               unoptimized
               src={podcast.cover || "/images/default-cover.jpg"}
@@ -309,12 +309,12 @@ export default function PodcastPage() {
                 Émission Officielle
               </span>
               {podcast.country?.name && (
-                <span className="px-2.5 py-1 rounded-full bg-[#181818] border border-[#2A2A2A] text-[#B8B8B8] text-[11px] font-medium">
+                <span className="px-2.5 py-1 rounded-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-[#6B7280] dark:text-[#B8B8B8] text-[11px] font-medium">
                   {podcast.country.name}
                 </span>
               )}
               {podcast.primaryLanguage?.name && (
-                <span className="px-2.5 py-1 rounded-full bg-[#181818] border border-[#2A2A2A] text-[#B8B8B8] text-[11px] font-medium">
+                <span className="px-2.5 py-1 rounded-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-[#6B7280] dark:text-[#B8B8B8] text-[11px] font-medium">
                   {podcast.primaryLanguage.name}
                 </span>
               )}
@@ -322,7 +322,7 @@ export default function PodcastPage() {
                 <Link
                   key={c.category.slug}
                   href={`/explore?category=${c.category.slug}`}
-                  className="px-2.5 py-1 rounded-full bg-[#181818] border border-[#2A2A2A] text-[#B8B8B8] hover:text-[#FFBF00] hover:border-[#FFBF00]/40 text-[11px] font-medium transition-colors"
+                  className="px-2.5 py-1 rounded-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-[#6B7280] dark:text-[#B8B8B8] hover:text-[#FFBF00] hover:border-[#FFBF00]/40 text-[11px] font-medium transition-colors"
                 >
                   {c.category.name}
                 </Link>
@@ -335,7 +335,7 @@ export default function PodcastPage() {
             </h1>
 
             {/* Auteur & Organisation */}
-            <p className="text-xs sm:text-sm text-[#8E8E8E] font-medium">
+            <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E] font-medium">
               {podcast.organization ? (
                 <Link
                   href={`/organizations/${podcast.organization.slug}`}
@@ -356,7 +356,7 @@ export default function PodcastPage() {
             </div>
 
             {/* Description avec déploiement doux */}
-            <div className="text-xs sm:text-sm text-[#B8B8B8] leading-relaxed max-w-2xl">
+            <div className="text-xs sm:text-sm text-[#6B7280] dark:text-[#B8B8B8] leading-relaxed max-w-2xl">
               <p className={expanded ? "" : "line-clamp-3"}>{podcast.description}</p>
               {podcast.description.length > 220 && (
                 <button
@@ -421,7 +421,7 @@ export default function PodcastPage() {
                   const r = await shareOrCopy(podcast.name, `/podcasts/${podcast.slug}`);
                   if (r === "copied") flash("Lien de l'émission copié !");
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#181818] hover:bg-[#222222] border border-[#2A2A2A] text-xs font-bold text-[#B8B8B8] hover:text-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#F3F4F6] dark:bg-[#181818] hover:bg-[#222222] border border-[#E5E7EB] dark:border-[#2A2A2A] text-xs font-bold text-[#6B7280] dark:text-[#B8B8B8] hover:text-white transition-colors cursor-pointer"
                 title="Partager cette émission"
               >
                 <Share2 className="w-3.5 h-3.5" />
@@ -441,7 +441,7 @@ export default function PodcastPage() {
                   href={podcast.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#181818] hover:bg-[#222222] border border-[#2A2A2A] text-xs font-bold text-[#B8B8B8] hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#F3F4F6] dark:bg-[#181818] hover:bg-[#222222] border border-[#E5E7EB] dark:border-[#2A2A2A] text-xs font-bold text-[#6B7280] dark:text-[#B8B8B8] hover:text-white transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Site web</span>
@@ -451,7 +451,7 @@ export default function PodcastPage() {
               {(!podcast.ownershipStatus || podcast.ownershipStatus === "UNCLAIMED") && (
                 <button
                   onClick={() => setIsClaimModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#181818] hover:bg-[#222222] border border-[#2A2A2A] hover:border-[#FFBF00]/40 text-xs font-bold text-[#B8B8B8] hover:text-[#FFBF00] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#F3F4F6] dark:bg-[#181818] hover:bg-[#222222] border border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#FFBF00]/40 text-xs font-bold text-[#6B7280] dark:text-[#B8B8B8] hover:text-[#FFBF00] transition-colors cursor-pointer"
                   title="Vous êtes l'auteur de ce podcast ? Revendiquer la propriété"
                 >
                   <ShieldCheck className="w-3.5 h-3.5 text-[#FFBF00]" />
@@ -483,7 +483,7 @@ export default function PodcastPage() {
             <select
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value as any)}
-              className="bg-[#141414] border border-[#262626] rounded-xl px-3 py-1.5 text-xs text-white outline-none cursor-pointer hover:border-[#FFBF00]/50 transition-colors"
+              className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl px-3 py-1.5 text-xs text-white outline-none cursor-pointer hover:border-[#FFBF00]/50 transition-colors"
             >
               <option value="recent">Plus récents</option>
               <option value="oldest">Plus anciens</option>
@@ -492,7 +492,7 @@ export default function PodcastPage() {
         </div>
 
         {sortedEpisodes.length === 0 ? (
-          <div className="p-16 text-center rounded-2xl bg-[#141414] border border-[#222222] space-y-2">
+          <div className="p-16 text-center rounded-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] space-y-2">
             <Radio className="w-10 h-10 text-[#444444] mx-auto" />
             <p className="text-sm font-bold text-white">Aucun épisode disponible</p>
             <p className="text-xs text-[#757575]">Cette émission n&apos;a pas encore publié d&apos;épisodes.</p>
@@ -519,7 +519,7 @@ export default function PodcastPage() {
                   }`}
                 >
                   {/* Thumbnail avec overlay Play */}
-                  <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 bg-[#1C1C1C] border border-[#262626]">
+                  <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#262626]">
                     <Image
                       unoptimized
                       src={resolveEpisodeCover(ep, podcast) || ep.cover || podcast.cover || "/images/default-cover.jpg"}
@@ -554,11 +554,11 @@ export default function PodcastPage() {
                       )}
 
                       {hasVideo ? (
-                        <span className="px-2 py-0.5 rounded-full bg-[#202020] text-[#A0A0A0] text-[10px] font-bold flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded-full bg-[#202020] text-[#6B7280] dark:text-[#A0A0A0] text-[10px] font-bold flex items-center gap-1">
                           <Video className="w-3 h-3 text-[#FFBF00]" /> Vidéo
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-full bg-[#202020] text-[#A0A0A0] text-[10px] font-bold flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded-full bg-[#202020] text-[#6B7280] dark:text-[#A0A0A0] text-[10px] font-bold flex items-center gap-1">
                           <Headphones className="w-3 h-3 text-[#FFBF00]" /> Audio
                         </span>
                       )}
@@ -640,7 +640,7 @@ export default function PodcastPage() {
                     <button
                       onClick={() => play(ep)}
                       disabled={!playable}
-                      className="p-2.5 rounded-xl bg-[#1C1C1C] hover:bg-[#FFBF00] text-white hover:text-[#0B0B0B] transition-colors cursor-pointer"
+                      className="p-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1C] hover:bg-[#FFBF00] text-white hover:text-[#0B0B0B] transition-colors cursor-pointer"
                       title={isCurrent && isPlaying ? "Mettre en pause" : "Écouter"}
                     >
                       {isCurrent && isPlaying ? (
@@ -721,9 +721,9 @@ export default function PodcastPage() {
               <Link
                 key={sim.id}
                 href={`/podcasts/${sim.slug}`}
-                className="group bg-[#141414] hover:bg-[#181818] border border-[#222222] hover:border-[#FFBF00]/40 rounded-2xl p-3.5 transition-all flex flex-col space-y-3"
+                className="group bg-white dark:bg-[#141414] hover:bg-[#181818] border border-[#E5E7EB] dark:border-[#222222] hover:border-[#FFBF00]/40 rounded-2xl p-3.5 transition-all flex flex-col space-y-3"
               >
-                <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#1E1E1E] border border-[#262626]">
+                <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#F3F4F6] dark:bg-[#1E1E1E] border border-[#E5E7EB] dark:border-[#262626]">
                   <Image
                     unoptimized
                     src={sim.cover || "/images/default-cover.jpg"}
@@ -732,7 +732,7 @@ export default function PodcastPage() {
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   {sim.categories && sim.categories[0] && (
-                    <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-[#0B0B0B]/85 border border-[#2E2E2E] text-[10px] font-bold text-[#FFBF00]">
+                    <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-[#0B0B0B]/85 border border-[#E5E7EB] dark:border-[#2E2E2E] text-[10px] font-bold text-[#FFBF00]">
                       {sim.categories[0].category.name}
                     </span>
                   )}

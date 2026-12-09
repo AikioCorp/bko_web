@@ -35,11 +35,11 @@ export default async function CollectionsIndexPage() {
           SÉLECTIONS ÉDITORIALES
         </span>
         <h1 className="text-3xl font-black text-white">Collections</h1>
-        <p className="text-xs text-gray-400">Des sélections thématiques préparées par l'équipe Bamako Podcast.</p>
+        <p className="text-xs text-[#6B7280] dark:text-gray-400">Des sélections thématiques préparées par l'équipe Bamako Podcast.</p>
       </div>
 
       {collections.length === 0 ? (
-        <div className="bg-[#121722] border border-[#1E2638] rounded-2xl p-12 text-center text-xs text-gray-400">
+        <div className="bg-[#121722] border border-[#1E2638] rounded-2xl p-12 text-center text-xs text-[#6B7280] dark:text-gray-400">
           Aucune collection disponible pour le moment.
         </div>
       ) : (
@@ -59,7 +59,7 @@ export default async function CollectionsIndexPage() {
               )}
               <div className="p-5 space-y-2">
                 <h3 className="font-extrabold text-white text-sm group-hover:text-[#E5A93C] transition">{col.title}</h3>
-                {col.description && <p className="text-[11px] text-gray-400 line-clamp-2">{col.description}</p>}
+                {col.description && <p className="text-[11px] text-[#6B7280] dark:text-gray-400 line-clamp-2">{col.description}</p>}
                 <div className="text-[11px] text-gray-500 font-mono">{col._count?.items ?? 0} contenus</div>
               </div>
             </Link>

@@ -16,7 +16,7 @@ export function CreatorCalloutSlot() {
   const targetHref = isCreator ? "/studio" : "/become-creator";
 
   return (
-    <div className="w-full my-6 p-5 sm:p-6 rounded-2xl bg-[#141414] border border-[#222222] shadow-sm">
+    <div className="w-full my-6 p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] shadow-sm">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1.5 max-w-xl">
           <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-[#FFBF00]">
@@ -26,7 +26,7 @@ export function CreatorCalloutSlot() {
           <h3 className="text-base sm:text-lg font-bold text-white">
             Vous avez des histoires et des idées à partager ?
           </h3>
-          <p className="text-xs text-[#A0A0A0] leading-relaxed">
+          <p className="text-xs text-[#6B7280] dark:text-[#A0A0A0] leading-relaxed">
             Rejoignez Bamako Podcast et faites résonner votre voix auprès d'une communauté engagée au Mali et à travers le monde.
           </p>
         </div>
@@ -46,7 +46,7 @@ export function CreatorCalloutSlot() {
 
 export function PromoteCalloutSlot({ onOpenInquiry }: { onOpenInquiry: () => void }) {
   return (
-    <div className="w-full my-6 p-5 sm:p-6 rounded-2xl bg-[#141414] border border-[#222222] shadow-sm">
+    <div className="w-full my-6 p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] shadow-sm">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1.5 max-w-xl">
           <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-[#FFBF00]">
@@ -56,14 +56,14 @@ export function PromoteCalloutSlot({ onOpenInquiry }: { onOpenInquiry: () => voi
           <h3 className="text-base sm:text-lg font-bold text-white">
             Faites découvrir votre émission ou marque sur Bamako Podcast
           </h3>
-          <p className="text-xs text-[#A0A0A0] leading-relaxed">
+          <p className="text-xs text-[#6B7280] dark:text-[#A0A0A0] leading-relaxed">
             Bénéficiez d'emplacements privilégiés au cœur de notre catalogue et touchez des auditeurs attentifs et fidèles.
           </p>
         </div>
 
         <button
           onClick={onOpenInquiry}
-          className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#222222] text-[#FFBF00] border border-[#333333] hover:border-[#FFBF00] font-bold text-xs transition-colors"
+          className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] text-[#FFBF00] border border-[#E5E7EB] dark:border-[#333333] hover:border-[#FFBF00] font-bold text-xs transition-colors"
         >
           <span>Promouvoir une émission</span>
           <ArrowRight className="w-3.5 h-3.5" />

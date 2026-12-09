@@ -108,7 +108,7 @@ export default function UserSubscriptionSettingsPage() {
     <div className="w-full px-4 sm:px-6 py-6 pb-32 text-white">
       {/* Toast Feedback */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#161616] border border-[#2E2E2E] text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+        <div className="fixed bottom-6 right-6 z-50 bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#2E2E2E] text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3">
           <CheckCircle2 className="w-5 h-5 text-[#1DB954]" />
           <span className="text-sm font-medium">{toastMessage}</span>
         </div>
@@ -134,10 +134,10 @@ export default function UserSubscriptionSettingsPage() {
       </div>
 
       {/* CARTE ÉTAT DE L'ABONNEMENT */}
-      <div className="mb-8 p-6 sm:p-7 rounded-2xl bg-[#121212] border border-[#262626] shadow-xl">
+      <div className="mb-8 p-6 sm:p-7 rounded-2xl bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#262626] shadow-xl">
         {activeSub ? (
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#222222]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E5E7EB] dark:border-[#222222]">
               <div>
                 <div className="flex items-center gap-2 mb-1.5">
                   <span className="px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-[#102A1A] text-[#1DB954] border border-emerald-900/50">
@@ -170,7 +170,7 @@ export default function UserSubscriptionSettingsPage() {
 
             {/* Détails du contrat */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 text-xs">
-              <div className="p-3.5 rounded-xl bg-[#161616] border border-[#242424]">
+              <div className="p-3.5 rounded-xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#242424]">
                 <div className="text-[#888888] mb-1">Date d'expiration / Renouvellement</div>
                 <div className="font-bold text-white text-sm">
                   {new Date(activeSub.currentPeriodEnd).toLocaleDateString("fr-FR")}
@@ -180,7 +180,7 @@ export default function UserSubscriptionSettingsPage() {
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#161616] border border-[#242424]">
+              <div className="p-3.5 rounded-xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#242424]">
                 <div className="text-[#888888] mb-1">Moyen de règlement</div>
                 <div className="font-bold text-white text-sm">
                   {PAYMENT_METHOD_NAMES[activeSub.paymentMethod] || activeSub.paymentMethod}
@@ -188,7 +188,7 @@ export default function UserSubscriptionSettingsPage() {
                 <div className="text-[11px] text-[#1DB954] mt-0.5">Compte vérifié</div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#161616] border border-[#242424]">
+              <div className="p-3.5 rounded-xl bg-white dark:bg-[#161616] border border-[#E5E7EB] dark:border-[#242424]">
                 <div className="text-[#888888] mb-1">Privilèges actifs</div>
                 <div className="font-bold text-[#FFBF00] text-sm">Pass Illimité Débloqué</div>
                 <div className="text-[11px] text-[#777777] mt-0.5">Zéro pub & Son Studio HD</div>
@@ -197,7 +197,7 @@ export default function UserSubscriptionSettingsPage() {
           </div>
         ) : (
           <div className="text-center py-8">
-            <div className="w-14 h-14 rounded-full bg-[#181818] border border-[#2E2E2E] flex items-center justify-center mx-auto mb-4 text-[#888888]">
+            <div className="w-14 h-14 rounded-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2E2E2E] flex items-center justify-center mx-auto mb-4 text-[#888888]">
               <Crown className="w-7 h-7" />
             </div>
             <h3 className="text-lg font-bold text-white mb-2">Vous n'avez pas d'abonnement actif</h3>
@@ -214,8 +214,8 @@ export default function UserSubscriptionSettingsPage() {
       </div>
 
       {/* HISTORIQUE DES FACTURES & TRANSACTIONS */}
-      <div className="rounded-2xl bg-[#121212] border border-[#262626] overflow-hidden">
-        <div className="px-6 py-4 border-b border-[#222222] flex items-center justify-between">
+      <div className="rounded-2xl bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#262626] overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#E5E7EB] dark:border-[#222222] flex items-center justify-between">
           <div>
             <h3 className="text-sm font-bold text-white">Historique de Facturation & Reçus</h3>
             <p className="text-xs text-[#777777]">Vos paiements Mobile Money et achats unitaires</p>
@@ -230,7 +230,7 @@ export default function UserSubscriptionSettingsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#222222] bg-[#0A0A0A] text-[#777777]">
+              <tr className="border-b border-[#E5E7EB] dark:border-[#222222] bg-[#0A0A0A] text-[#777777]">
                 <th className="px-6 py-3 font-semibold uppercase">Date</th>
                 <th className="px-6 py-3 font-semibold uppercase">Désignation</th>
                 <th className="px-6 py-3 font-semibold uppercase">Moyen</th>
@@ -250,7 +250,7 @@ export default function UserSubscriptionSettingsPage() {
               ) : (
                 transactions.map((tx: any) => (
                   <tr key={tx.id} className="hover:bg-[#161616] transition-colors">
-                    <td className="px-6 py-3 text-gray-300 whitespace-nowrap">
+                    <td className="px-6 py-3 text-[#374151] dark:text-gray-300 whitespace-nowrap">
                       {new Date(tx.createdAt).toLocaleDateString("fr-FR")}
                     </td>
                     <td className="px-6 py-3 text-white font-medium">
@@ -260,7 +260,7 @@ export default function UserSubscriptionSettingsPage() {
                         ? `Épisode : ${tx.episode.title}`
                         : tx.note || "Achat Bamako Podcast"}
                     </td>
-                    <td className="px-6 py-3 text-gray-300">
+                    <td className="px-6 py-3 text-[#374151] dark:text-gray-300">
                       {PAYMENT_METHOD_NAMES[tx.paymentMethod] || tx.paymentMethod}
                     </td>
                     <td className="px-6 py-3 font-mono text-[#888888]">{tx.transactionRef || tx.id}</td>
@@ -287,7 +287,7 @@ export default function UserSubscriptionSettingsPage() {
                             )
                           )
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1A1A1A] hover:bg-[#242424] border border-[#2C2C2C] text-white text-[11px] font-semibold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F3F4F6] dark:bg-[#1A1A1A] hover:bg-[#242424] border border-[#E5E7EB] dark:border-[#2C2C2C] text-white text-[11px] font-semibold transition-colors cursor-pointer"
                       >
                         <FileText className="w-3 h-3 text-[#FFBF00]" />
                         <span>Reçu</span>
@@ -304,7 +304,7 @@ export default function UserSubscriptionSettingsPage() {
       {/* MODALE DE CONFIRMATION DE RÉSILIATION */}
       {isCancelModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <div className="bg-[#141414] border border-[#282828] rounded-2xl w-full max-w-md p-6 shadow-2xl">
+          <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#282828] rounded-2xl w-full max-w-md p-6 shadow-2xl">
             <h3 className="text-lg font-bold text-white mb-2">Confirmer la résiliation</h3>
             <p className="text-xs text-[#888888] mb-4">
               Êtes-vous sûr de vouloir résilier votre formule « {activeSub?.plan?.name} » ? Vous conserverez vos avantages jusqu'au {activeSub ? new Date(activeSub.currentPeriodEnd).toLocaleDateString("fr-FR") : ""}. Aucun renouvellement ne sera effectué par la suite.

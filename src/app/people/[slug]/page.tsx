@@ -24,8 +24,8 @@ export default function PublicPersonPage() {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) return <div className="p-12 text-center text-gray-400">Chargement de la fiche personne...</div>;
-  if (!person) return <div className="p-12 text-center text-gray-400">Personne non trouvée.</div>;
+  if (loading) return <div className="p-12 text-center text-[#6B7280] dark:text-gray-400">Chargement de la fiche personne...</div>;
+  if (!person) return <div className="p-12 text-center text-[#6B7280] dark:text-gray-400">Personne non trouvée.</div>;
 
   return (
     <div className="w-full px-4 py-8 space-y-8">
@@ -36,8 +36,8 @@ export default function PublicPersonPage() {
           </div>
           <div>
             <h1 className="text-3xl font-black text-white">{person.name}</h1>
-            <p className="text-xs text-gray-400 mt-1">Intervenant / Animateur / Invité</p>
-            <p className="text-xs text-gray-300 mt-2">{person.bio || "Personnalité publique et intervenant média."}</p>
+            <p className="text-xs text-[#6B7280] dark:text-gray-400 mt-1">Intervenant / Animateur / Invité</p>
+            <p className="text-xs text-[#374151] dark:text-gray-300 mt-2">{person.bio || "Personnalité publique et intervenant média."}</p>
           </div>
         </div>
       </div>

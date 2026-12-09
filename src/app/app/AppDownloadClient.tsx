@@ -103,11 +103,11 @@ export function AppDownloadClient({
       />
 
       <div className="relative z-10 w-full max-w-2xl mx-auto">
-        <div className="rounded-3xl border border-[#262626] bg-[#121212]/95 backdrop-blur-xl p-6 sm:p-10 shadow-2xl shadow-black/40">
+        <div className="rounded-3xl border border-[#E5E7EB] dark:border-[#262626] bg-[#121212]/95 backdrop-blur-xl p-6 sm:p-10 shadow-2xl shadow-black/40">
           {/* En-tête identité Bamako Podcast */}
           <div className="flex flex-col items-center text-center">
             <div className="relative mb-6">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] overflow-hidden border border-[#FFBF00]/30 bg-[#0B0B0B] p-1.5 shadow-lg shadow-[#FFBF00]/10">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] overflow-hidden border border-[#FFBF00]/30 bg-[#F8F9FA] dark:bg-[#0B0B0B] p-1.5 shadow-lg shadow-[#FFBF00]/10">
                 <Image
                   src="/brand/app-icon.png"
                   alt="Application Bamako Podcast"
@@ -117,7 +117,7 @@ export function AppDownloadClient({
                   className="w-full h-full object-contain rounded-2xl"
                 />
               </div>
-              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-[#1A1A1A] border border-[#2E2E2E] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#FFBF00] whitespace-nowrap">
+              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#FFBF00] whitespace-nowrap">
                 <Smartphone className="w-3 h-3" />
                 Mobile
               </span>
@@ -128,7 +128,7 @@ export function AppDownloadClient({
               <span className="text-[#FFBF00]">dans votre poche</span>
             </h1>
 
-            <p className="mt-3 max-w-lg text-sm sm:text-base text-[#B8B8B8] leading-relaxed">
+            <p className="mt-3 max-w-lg text-sm sm:text-base text-[#6B7280] dark:text-[#B8B8B8] leading-relaxed">
               Retrouvez les meilleurs podcasts du Mali et d&apos;Afrique sur
               iPhone et Android, ou commencez à écouter tout de suite sur le
               Web.
@@ -173,11 +173,11 @@ export function AppDownloadClient({
                 }`}
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-11 h-11 rounded-xl bg-white/10 text-white flex items-center justify-center shrink-0 group-hover:bg-[#FFBF00] group-hover:text-[#0B0B0B] transition-colors">
+                  <div className="w-11 h-11 rounded-xl bg-black/[0.04] dark:bg-white/10 text-white flex items-center justify-center shrink-0 group-hover:bg-[#FFBF00] group-hover:text-[#0B0B0B] transition-colors">
                     <AppleIcon className="w-6 h-6" />
                   </div>
                   <div className="text-left min-w-0">
-                    <span className="block text-[11px] text-[#A1A1AA] leading-tight">
+                    <span className="block text-[11px] text-[#6B7280] dark:text-[#A1A1AA] leading-tight">
                       Télécharger sur
                     </span>
                     <span className="block font-headline text-base font-bold text-white leading-tight mt-0.5">
@@ -225,11 +225,11 @@ export function AppDownloadClient({
                 }`}
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-11 h-11 rounded-xl bg-white/10 text-white flex items-center justify-center shrink-0 group-hover:bg-[#FFBF00] group-hover:text-[#0B0B0B] transition-colors">
+                  <div className="w-11 h-11 rounded-xl bg-black/[0.04] dark:bg-white/10 text-white flex items-center justify-center shrink-0 group-hover:bg-[#FFBF00] group-hover:text-[#0B0B0B] transition-colors">
                     <PlayStoreIcon className="w-5 h-5" />
                   </div>
                   <div className="text-left min-w-0">
-                    <span className="block text-[11px] text-[#A1A1AA] leading-tight">
+                    <span className="block text-[11px] text-[#6B7280] dark:text-[#A1A1AA] leading-tight">
                       Disponible sur
                     </span>
                     <span className="block font-headline text-base font-bold text-white leading-tight mt-0.5">
@@ -278,7 +278,7 @@ export function AppDownloadClient({
           </div>
 
           {/* 3 points forts simples */}
-          <div className="mt-8 pt-6 border-t border-[#1F1F23] grid grid-cols-1 sm:grid-cols-3 gap-3 text-center sm:text-left">
+          <div className="mt-8 pt-6 border-t border-[#E5E7EB] dark:border-[#1F1F23] grid grid-cols-1 sm:grid-cols-3 gap-3 text-center sm:text-left">
             <div className="rounded-2xl bg-[#161618] border border-[#222226] p-3.5 flex sm:flex-col items-center sm:items-start gap-3 sm:gap-1.5">
               <Headphones className="w-4 h-4 text-[#FFBF00] shrink-0" />
               <div>

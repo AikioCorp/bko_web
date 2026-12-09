@@ -112,13 +112,13 @@ function LibraryContent() {
           <h1 className="text-2xl md:text-3xl font-headline font-black text-white">
             Ma Bibliothèque
           </h1>
-          <p className="text-xs text-[#B8B8B8] mt-1">
+          <p className="text-xs text-[#6B7280] dark:text-[#B8B8B8] mt-1">
             Retrouvez vos épisodes enregistrés, vos émissions suivies et votre historique.
           </p>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-1.5 bg-[#141414] border border-[#242424] rounded-xl p-1 text-xs overflow-x-auto">
+        <div className="flex items-center gap-1.5 bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#242424] rounded-xl p-1 text-xs overflow-x-auto">
           <button onClick={() => setActiveTab('saved')} className={`px-3.5 py-1.5 rounded-lg font-semibold transition-all whitespace-nowrap ${activeTab === 'saved' ? 'bg-[#FFBF00] text-[#0B0B0B]' : 'text-[#888888] hover:text-white'}`}>
             Enregistrés
           </button>
@@ -152,7 +152,7 @@ function LibraryContent() {
             savedEpisodes.map((se: any) => (
               <div key={se.id} className="group flex items-center justify-between p-3 rounded-2xl hover:bg-[#141414] transition-all border border-transparent hover:border-[#222222]">
                 <div className="flex items-center gap-4">
-                  <div className="relative w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-[#282828] cursor-pointer" onClick={() => handlePlay(se)}>
+                  <div className="relative w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-[#E5E7EB] dark:border-[#282828] cursor-pointer" onClick={() => handlePlay(se)}>
                     <Image unoptimized src={se?.cover || se?.podcast?.cover || '/images/default-cover.jpg'} alt={se?.title || ''} fill className="object-cover" />
                     <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                       <Play className="w-5 h-5 fill-white text-white" />
@@ -195,7 +195,7 @@ function LibraryContent() {
             likedEpisodes.map((ep: any) => (
               <div key={ep.id} className="group flex items-center justify-between p-3 rounded-2xl hover:bg-[#141414] transition-all border border-transparent hover:border-[#222222]">
                 <div className="flex items-center gap-4 min-w-0">
-                  <div className="relative w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-[#282828] cursor-pointer" onClick={() => handlePlay(ep)}>
+                  <div className="relative w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-[#E5E7EB] dark:border-[#282828] cursor-pointer" onClick={() => handlePlay(ep)}>
                     <Image unoptimized src={ep?.cover || ep?.podcast?.cover || '/images/default-cover.jpg'} alt={ep?.title || ''} fill className="object-cover" />
                     <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                       <Play className="w-5 h-5 fill-white text-white" />
@@ -246,7 +246,7 @@ function LibraryContent() {
           ) : (
             followedPodcasts.map((podcast: any) => (
               <div key={podcast.id} className="group flex flex-col gap-2 p-2 rounded-xl hover:bg-[#141414] transition-colors border border-transparent hover:border-[#262626]">
-                <Link href={`/podcasts/${podcast.slug}`} className="relative aspect-square w-full rounded-lg overflow-hidden border border-[#262626]">
+                <Link href={`/podcasts/${podcast.slug}`} className="relative aspect-square w-full rounded-lg overflow-hidden border border-[#E5E7EB] dark:border-[#262626]">
                   <Image unoptimized src={podcast.cover || '/images/default-cover.jpg'} alt={podcast.name} fill className="object-cover transition-transform duration-500 group-hover:scale-110" />
                 </Link>
                 <div className="px-1">
@@ -281,9 +281,9 @@ function LibraryContent() {
                 const ep = h.episode;
                 const progress = ep?.durationSeconds ? (h.positionSeconds / ep.durationSeconds) * 100 : 0;
                 return (
-                  <div key={h.id} className="group flex flex-col bg-[#141414] border border-[#262626] rounded-2xl p-3 hover:border-[#FFBF00]/40 transition-colors cursor-pointer" onClick={() => handlePlay(ep, h.positionSeconds || 0)}>
+                  <div key={h.id} className="group flex flex-col bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-3 hover:border-[#FFBF00]/40 transition-colors cursor-pointer" onClick={() => handlePlay(ep, h.positionSeconds || 0)}>
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="relative w-12 h-12 rounded-lg overflow-hidden border border-[#282828] shrink-0">
+                      <div className="relative w-12 h-12 rounded-lg overflow-hidden border border-[#E5E7EB] dark:border-[#282828] shrink-0">
                         <Image unoptimized src={ep?.cover || ep?.podcast?.cover || '/images/default-cover.jpg'} alt={ep?.title || ''} fill className="object-cover" />
                         <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                           <Play className="w-4 h-4 fill-white text-white" />
@@ -329,9 +329,9 @@ function LibraryContent() {
                   <Link
                     key={pl.id}
                     href={`/playlists/${pl.id}`}
-                    className="group p-3 bg-[#141414] border border-[#262626] rounded-xl hover:border-[#FFBF00]/40 transition-colors block cursor-pointer"
+                    className="group p-3 bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl hover:border-[#FFBF00]/40 transition-colors block cursor-pointer"
                   >
-                    <div className="relative aspect-square bg-[#222222] rounded-lg overflow-hidden flex items-center justify-center mb-3">
+                    <div className="relative aspect-square bg-[#F3F4F6] dark:bg-[#222222] rounded-lg overflow-hidden flex items-center justify-center mb-3">
                       {firstCover ? (
                         <Image
                           unoptimized

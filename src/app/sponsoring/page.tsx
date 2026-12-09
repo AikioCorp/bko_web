@@ -69,16 +69,16 @@ export default function SponsoringMarketplacePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0B0B] text-white px-4 sm:px-6 md:px-10 py-12 pb-28 max-w-6xl mx-auto space-y-10">
+    <div className="min-h-screen bg-[#F8F9FA] dark:bg-[#0B0B0B] text-white px-4 sm:px-6 md:px-10 py-12 pb-28 max-w-6xl mx-auto space-y-10">
       <div className="text-center max-w-3xl mx-auto space-y-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141414] border border-[#262626] text-xs font-bold text-[#FFBF00]">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] text-xs font-bold text-[#FFBF00]">
           <Megaphone className="w-3.5 h-3.5" />
           <span>Place de Marché Sponsoring & Audio Ads</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
           Associez votre marque aux <span className="text-[#FFBF00]">voix influentes</span> du Mali et de la Diaspora
         </h1>
-        <p className="text-xs sm:text-sm text-[#A0A0A0] leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A0A0A0] leading-relaxed">
           Réservez des placements audio (Pre-Roll, Mid-Roll ou lecture par l&apos;animateur) ciblés par émission et par langue.
         </p>
       </div>
@@ -117,7 +117,7 @@ export default function SponsoringMarketplacePage() {
       {isLoading ? (
         <div className="py-16 text-center text-xs text-[#888]">Chargement des emplacements...</div>
       ) : !Array.isArray(items) || items.length === 0 ? (
-        <div className="p-10 rounded-2xl bg-[#141414] border border-[#262626] text-center text-xs text-[#888]">
+        <div className="p-10 rounded-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] text-center text-xs text-[#888]">
           Aucune émission disponible pour ce filtre.
         </div>
       ) : (
@@ -125,11 +125,11 @@ export default function SponsoringMarketplacePage() {
           {items.map((item: any) => (
             <div
               key={item.id}
-              className="rounded-2xl bg-[#141414] border border-[#242424] p-5 flex flex-col justify-between space-y-4 hover:border-[#383838] transition-colors"
+              className="rounded-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#242424] p-5 flex flex-col justify-between space-y-4 hover:border-[#383838] transition-colors"
             >
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-14 h-14 rounded-xl bg-[#1D1D1D] border border-[#2E2E2E] overflow-hidden shrink-0 flex items-center justify-center">
+                  <div className="w-14 h-14 rounded-xl bg-[#1D1D1D] border border-[#E5E7EB] dark:border-[#2E2E2E] overflow-hidden shrink-0 flex items-center justify-center">
                     {item.cover ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={item.cover} alt={item.name} className="w-full h-full object-cover" />
@@ -141,7 +141,7 @@ export default function SponsoringMarketplacePage() {
                     <h2 className="text-sm font-bold text-white truncate">{item.name}</h2>
                     <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#888] mt-1">
                       {item.language?.name && (
-                        <span className="px-2 py-0.5 rounded bg-[#1E1E1E] text-[#FFBF00] font-semibold">
+                        <span className="px-2 py-0.5 rounded bg-[#F3F4F6] dark:bg-[#1E1E1E] text-[#FFBF00] font-semibold">
                           {item.language.name}
                         </span>
                       )}
@@ -161,7 +161,7 @@ export default function SponsoringMarketplacePage() {
                   </p>
                 )}
 
-                <div className="space-y-2 pt-2 border-t border-[#222222]">
+                <div className="space-y-2 pt-2 border-t border-[#E5E7EB] dark:border-[#222222]">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[#777]">
                     Placements disponibles
                   </p>
@@ -174,7 +174,7 @@ export default function SponsoringMarketplacePage() {
                         setErrorMsg("");
                         setBookingTarget({ podcast: item, slot });
                       }}
-                      className="w-full p-2.5 rounded-xl bg-[#1A1A1A] hover:bg-[#222222] border border-[#2A2A2A] hover:border-[#FFBF00]/60 transition-colors flex items-center justify-between text-xs"
+                      className="w-full p-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] hover:bg-[#222222] border border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#FFBF00]/60 transition-colors flex items-center justify-between text-xs"
                     >
                       <span className="text-[#DDD] font-semibold">{slot.label}</span>
                       <span className="font-mono font-bold text-[#FFBF00]">
@@ -197,8 +197,8 @@ export default function SponsoringMarketplacePage() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-lg bg-[#141414] border border-[#262626] rounded-2xl p-6 space-y-4 text-white shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between border-b border-[#222222] pb-3">
+          <div className="w-full max-w-lg bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-6 space-y-4 text-white shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start justify-between border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
               <div>
                 <h3 className="text-base font-bold text-white">Réserver un placement audio</h3>
                 <p className="text-xs text-[#FFBF00] mt-0.5">
@@ -242,7 +242,7 @@ export default function SponsoringMarketplacePage() {
                       required
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#2E2E2E] text-white outline-none focus:border-[#FFBF00]"
+                      className="w-full px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] text-white outline-none focus:border-[#FFBF00]"
                     />
                   </div>
                   <div>
@@ -252,7 +252,7 @@ export default function SponsoringMarketplacePage() {
                       required
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#2E2E2E] text-white outline-none focus:border-[#FFBF00]"
+                      className="w-full px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] text-white outline-none focus:border-[#FFBF00]"
                     />
                   </div>
                 </div>
@@ -264,7 +264,7 @@ export default function SponsoringMarketplacePage() {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#2E2E2E] text-white outline-none focus:border-[#FFBF00]"
+                      className="w-full px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] text-white outline-none focus:border-[#FFBF00]"
                     />
                   </div>
                   <div>
@@ -283,7 +283,7 @@ export default function SponsoringMarketplacePage() {
                         }
                       }}
                       placeholder="66 00 00 00"
-                      className="w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#2E2E2E] text-white font-mono outline-none focus:border-[#FFBF00]"
+                      className="w-full px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] text-white font-mono outline-none focus:border-[#FFBF00]"
                     />
                   </div>
                 </div>
@@ -293,7 +293,7 @@ export default function SponsoringMarketplacePage() {
                     type="text"
                     value={targetPeriod}
                     onChange={(e) => setTargetPeriod(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#2E2E2E] text-white outline-none focus:border-[#FFBF00]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] text-white outline-none focus:border-[#FFBF00]"
                   />
                 </div>
                 <div>
@@ -303,7 +303,7 @@ export default function SponsoringMarketplacePage() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Objectifs de campagne, message clé..."
-                    className="w-full px-3 py-2 rounded-xl bg-[#1A1A1A] border border-[#2E2E2E] text-white outline-none focus:border-[#FFBF00] resize-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] text-white outline-none focus:border-[#FFBF00] resize-none"
                   />
                 </div>
                 <button

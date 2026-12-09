@@ -227,10 +227,10 @@ export default function EditEpisodePage() {
 
   return (
     <div className="w-full max-w-5xl mx-auto space-y-6 pb-16">
-      <div className="space-y-1.5 border-b border-[#1F1F23] pb-5">
+      <div className="space-y-1.5 border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-5">
         <Link
           href={`/studio/podcasts/${ep.podcastId}`}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] dark:text-[#A1A1AA] hover:text-white transition-colors"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
           <span>{ep.podcast.name}</span>
@@ -266,9 +266,9 @@ export default function EditEpisodePage() {
       )}
 
       {/* Publication */}
-      <Card className="bg-[#111113] border-[#1F1F23] p-5 sm:p-6 space-y-3">
+      <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] p-5 sm:p-6 space-y-3">
         <h2 className="font-bold text-base text-white">Publication</h2>
-        <p className="text-xs text-[#A1A1AA]">
+        <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA]">
           {status === "DRAFT" &&
             "Cet épisode n'est pas visible. Publiez-le maintenant ou programmez sa mise en ligne."}
           {status === "SCHEDULED" &&
@@ -386,7 +386,7 @@ export default function EditEpisodePage() {
       </Card>
 
       {/* Informations */}
-      <Card className="bg-[#111113] border-[#1F1F23] p-5 sm:p-6 space-y-4">
+      <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] p-5 sm:p-6 space-y-4">
         <h2 className="font-bold text-base text-white">Informations</h2>
         <Field label="Titre">
           <input
@@ -470,7 +470,7 @@ export default function EditEpisodePage() {
           (m) => m.type === "VIDEO" && m.provider === "YOUTUBE"
         );
         return (
-          <Card className="bg-[#111113] border-[#1F1F23] p-5 sm:p-6 space-y-4">
+          <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/25 flex items-center justify-center text-red-400 shrink-0">
@@ -480,7 +480,7 @@ export default function EditEpisodePage() {
                   <h2 className="font-bold text-base text-white">
                     Lien YouTube <span className="text-xs font-normal text-[#71717A]">(version vidéo)</span>
                   </h2>
-                  <p className="text-xs text-[#A1A1AA]">
+                  <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA]">
                     Associez ou remplacez la vidéo YouTube officielle de cet épisode sans toucher à la source audio.
                   </p>
                 </div>
@@ -493,7 +493,7 @@ export default function EditEpisodePage() {
             </div>
 
             {youtubeSource && (
-              <div className="rounded-xl bg-[#09090B] border border-[#222227] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="rounded-xl bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#222227] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   {youtubeSource.externalId && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -524,7 +524,7 @@ export default function EditEpisodePage() {
                       href={youtubeSource.externalUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] hover:bg-[#222227] border border-[#27272A] text-xs font-semibold text-white transition-colors"
                     >
                       <span>Ouvrir</span>
                       <ExternalLink className="w-3 h-3" />
@@ -574,7 +574,7 @@ export default function EditEpisodePage() {
       })()}
 
       {/* Sources média */}
-      <Card className="bg-[#111113] border-[#1F1F23] p-5 sm:p-6 space-y-4">
+      <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] p-5 sm:p-6 space-y-4">
         <h2 className="font-bold text-base text-white">
           Sources audio / vidéo
         </h2>
@@ -611,7 +611,7 @@ export default function EditEpisodePage() {
                         <Badge tone="red">Échec du traitement</Badge>
                       )}
                     </div>
-                    <p className="text-xs text-[#A1A1AA] truncate">
+                    <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA] truncate">
                       {m.externalUrl && m.sourceType !== "UPLOAD"
                         ? m.externalUrl
                         : m.mediaAsset
@@ -665,7 +665,7 @@ export default function EditEpisodePage() {
         )}
 
         {!readOnly && (
-          <div className="space-y-4 border-t border-[#1C1C20] pt-4">
+          <div className="space-y-4 border-t border-[#E5E7EB] dark:border-[#1C1C20] pt-4">
             <Field label="Ajouter un lien">
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
@@ -703,7 +703,7 @@ export default function EditEpisodePage() {
             )}
 
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-[#D4D4D8]">
+              <p className="text-xs font-semibold text-[#374151] dark:text-[#D4D4D8]">
                 Ou envoyer un fichier
               </p>
               {!showUpload ? (
@@ -743,16 +743,16 @@ export default function EditEpisodePage() {
       </Card>
 
       {/* Transcription */}
-      <Card className="bg-[#111113] border-[#1F1F23] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+      <Card className="bg-white dark:bg-[#111113] border-[#E5E7EB] dark:border-[#1F1F23] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
+          <div className="w-10 h-10 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFBF00]">
             <FileText className="w-4 h-4" />
           </div>
           <div>
             <h2 className="font-bold text-sm text-white">
               Transcription & chapitres
             </h2>
-            <p className="text-xs text-[#A1A1AA]">
+            <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA]">
               {ep._count.transcripts} transcription(s) • {ep._count.chapters}{" "}
               chapitre(s)
             </p>
@@ -769,7 +769,7 @@ export default function EditEpisodePage() {
           role="dialog"
           aria-modal="true"
         >
-          <Card className="bg-[#111113] border-[#27272A] w-full max-w-sm p-6 space-y-4">
+          <Card className="bg-white dark:bg-[#111113] border-[#27272A] w-full max-w-sm p-6 space-y-4">
             <h2 className="text-base font-bold text-white">
               Programmer la publication
             </h2>

@@ -90,8 +90,8 @@ export function LanguageMultiSelect({
               key={lang.code}
               className={`inline-flex items-center rounded-xl border transition-all ${
                 isSelected
-                  ? "bg-[#FFBF00]/15 border-[#FFBF00] text-[#FFBF00]"
-                  : "bg-[#0B0B0B] border-[#2A2A2A] text-[#B8B8B8] hover:border-[#4A4A4A] hover:text-white"
+                  ? "bg-[#FFBF00]/15 border-[#FFBF00] text-[#9E6500] dark:text-[#FFBF00]"
+                  : "bg-[#F9FAFB] dark:bg-[#0B0B0B] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#4B5563] dark:text-[#B8B8B8] hover:border-[#D1D5DB] dark:hover:border-[#4A4A4A] hover:text-[#0B0B0B] dark:hover:text-white"
               } ${disabled ? "opacity-50 pointer-events-none" : ""}`}
             >
               <button
@@ -114,7 +114,7 @@ export function LanguageMultiSelect({
                   className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
                     isSelected
                       ? "bg-[#FFBF00] border-[#FFBF00] text-[#0B0B0B]"
-                      : "border-[#3F3F46] bg-[#141414]"
+                      : "border-[#D1D5DB] dark:border-[#3F3F46] bg-white dark:bg-[#141414]"
                   }`}
                 >
                   {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
@@ -132,7 +132,7 @@ export function LanguageMultiSelect({
                   type="button"
                   onClick={(e) => handlePromotePrimary(lang.code, e)}
                   title={`Définir ${lang.name} comme langue principale`}
-                  className="pr-2.5 pl-1 py-1.5 text-[#FFBF00]/70 hover:text-[#FFBF00] transition-colors"
+                  className="pr-2.5 pl-1 py-1.5 text-[#9E6500]/70 dark:text-[#FFBF00]/70 hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors"
                 >
                   <Star className="w-3.5 h-3.5" />
                 </button>
@@ -142,7 +142,7 @@ export function LanguageMultiSelect({
         })}
       </div>
 
-      <p className="text-[11px] text-[#757575]">
+      <p className="text-[11px] text-[#6B7280] dark:text-[#757575]">
         {helperText ??
           (selected.length > 1
             ? `${selected.length} langues sélectionnées · Langue principale : ${getLanguageLabel(selected[0], available)} (cliquez sur ★ pour changer la langue principale).`
@@ -166,7 +166,7 @@ export function LanguageBadges({
   );
 
   if (unique.length === 0) {
-    return <span className="text-sm text-[#757575]">{emptyLabel}</span>;
+    return <span className="text-sm text-[#6B7280] dark:text-[#757575]">{emptyLabel}</span>;
   }
 
   return (
@@ -176,8 +176,8 @@ export function LanguageBadges({
           key={code}
           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold border ${
             index === 0
-              ? "bg-[#FFBF00]/15 text-[#FFBF00] border-[#FFBF00]/30"
-              : "bg-[#222222] text-white border-[#333333]"
+              ? "bg-[#FFBF00]/15 text-[#9E6500] dark:text-[#FFBF00] border-[#FFBF00]/40 dark:border-[#FFBF00]/30"
+              : "bg-[#F3F4F6] dark:bg-[#222222] text-[#0B0B0B] dark:text-white border-[#E5E7EB] dark:border-[#333333]"
           }`}
         >
           <span>{getLanguageLabel(code, options)}</span>

@@ -31,14 +31,14 @@ const CARDS = [
 export default function StudioPricingPage() {
   return (
     <div className="space-y-8 w-full pb-14">
-      <div className="border-b border-[#1F1F23] pb-6 flex flex-col gap-1.5">
+      <div className="border-b border-[#E5E7EB] dark:border-[#1F1F23] pb-6 flex flex-col gap-1.5">
         <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFBF00]">
           Offres & Accès
         </span>
         <h1 className="text-2xl sm:text-3xl font-headline font-bold tracking-tight text-white">
           Ce qui est inclus dans votre Studio
         </h1>
-        <p className="text-sm text-[#A1A1AA] max-w-2xl">
+        <p className="text-sm text-[#6B7280] dark:text-[#A1A1AA] max-w-2xl">
           Distinguez en un coup d&apos;œil votre espace créateur en ligne, la réservation du studio physique et votre abonnement auditeur.
         </p>
       </div>
@@ -49,14 +49,14 @@ export default function StudioPricingPage() {
           return (
             <div
               key={card.title}
-              className="bg-[#111113] border border-[#1F1F23] hover:border-[#2E2E34] rounded-2xl p-6 flex flex-col justify-between gap-6 transition-colors"
+              className="bg-white dark:bg-[#111113] border border-[#E5E7EB] dark:border-[#1F1F23] hover:border-[#2E2E34] rounded-2xl p-6 flex flex-col justify-between gap-6 transition-colors"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-[#F3F4F6] dark:bg-[#18181B] border border-[#27272A] flex items-center justify-center">
                     <Icon className="w-5 h-5 text-[#FFBF00]" />
                   </div>
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#71717A] px-2.5 py-1 rounded-lg bg-[#09090B] border border-[#1F1F23]">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#71717A] px-2.5 py-1 rounded-lg bg-[#F8F9FA] dark:bg-[#09090B] border border-[#E5E7EB] dark:border-[#1F1F23]">
                     {card.tag}
                   </span>
                 </div>
@@ -65,13 +65,13 @@ export default function StudioPricingPage() {
                   <h2 className="text-base font-headline font-bold text-white">
                     {card.title}
                   </h2>
-                  <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                  <p className="text-xs text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
                     {card.text}
                   </p>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#1F1F23]">
+              <div className="pt-4 border-t border-[#E5E7EB] dark:border-[#1F1F23]">
                 <Link
                   href={card.href}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FFBF00] hover:text-[#FFD24D] transition-colors"
