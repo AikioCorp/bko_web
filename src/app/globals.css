@@ -4,13 +4,13 @@
 
 :root {
   /* Semantic Colors - Bamako Podcast Design System (Light Mode) */
-  --bg-app: #F8F9FA;
+  --bg-app: #F5F6F8;
   --bg-surface: #FFFFFF;
-  --bg-surface-elevated: #F3F4F6;
+  --bg-surface-elevated: #EFF1F4;
   --bg-surface-hover: #E5E7EB;
 
-  --border-subtle: #E5E7EB;
-  --border-strong: #D1D5DB;
+  --border-subtle: #E2E5EA;
+  --border-strong: #CBD2D9;
 
   --text-primary: #0B0B0B;
   --text-secondary: #4B5563;
@@ -258,18 +258,20 @@ html.light .bg-\[\#0D0D0D\],
 html.light .bg-\[\#0E0E0E\],
 html.light .bg-\[\#0F0F0F\],
 html.light .bg-bamako-black {
-  background-color: #F8F9FA;
+  background-color: #F5F6F8;
 }
 
 html.light .bg-\[\#111111\],
 html.light .bg-\[\#111113\],
 html.light .bg-\[\#121212\],
+html.light .bg-\[\#121722\],
 html.light .bg-\[\#131313\],
 html.light .bg-\[\#141414\],
 html.light .bg-\[\#141416\],
 html.light .bg-\[\#141417\],
 html.light .bg-\[\#151515\],
 html.light .bg-\[\#161616\],
+html.light .bg-\[\#161B22\],
 html.light .bg-zinc-900,
 html.light .bg-neutral-900,
 html.light .bg-bamako-dark,
@@ -281,15 +283,93 @@ html.light .bg-\[\#171717\],
 html.light .bg-\[\#181818\],
 html.light .bg-\[\#18181B\],
 html.light .bg-\[\#18181C\],
+html.light .bg-\[\#191919\],
 html.light .bg-\[\#1A1A1A\],
 html.light .bg-\[\#1C1C1C\],
+html.light .bg-\[\#1C1C1E\],
 html.light .bg-\[\#1E1E1E\],
+html.light .bg-\[\#1E1E24\],
 html.light .bg-\[\#1F1F1F\],
+html.light .bg-\[\#1F242D\],
+html.light .bg-\[\#202020\],
 html.light .bg-\[\#222222\],
+html.light .bg-\[\#242424\],
+html.light .bg-\[\#252525\],
+html.light .bg-\[\#262626\],
+html.light .bg-\[\#282828\],
+html.light .bg-\[\#2A2A2A\],
+html.light .bg-\[\#2A2A32\],
+html.light .bg-\[\#2C2C2C\],
+html.light .bg-\[\#2C2C2E\],
 html.light .bg-zinc-800,
 html.light .bg-neutral-800,
 html.light .bg-bamako-card {
-  background-color: #F3F4F6;
+  background-color: #EFF1F4;
+}
+
+/* Warm gold-tinted dark callout cards -> soft cream tint in Light Mode */
+html.light .bg-\[\#1C1810\],
+html.light .bg-\[\#1B170A\],
+html.light .bg-\[\#1C180E\] {
+  background-color: #FFFBEB;
+}
+
+/* Dark hover states harmonized for Light Mode */
+html.light .hover\:bg-\[\#141414\]:hover,
+html.light .hover\:bg-\[\#161616\]:hover,
+html.light .hover\:bg-\[\#161B22\]:hover,
+html.light .hover\:bg-\[\#171717\]:hover,
+html.light .hover\:bg-\[\#181818\]:hover,
+html.light .hover\:bg-\[\#191919\]:hover,
+html.light .hover\:bg-\[\#1A1A1A\]:hover,
+html.light .hover\:bg-\[\#1C1C1C\]:hover,
+html.light .hover\:bg-\[\#1C1C1E\]:hover,
+html.light .hover\:bg-\[\#1E1E1E\]:hover,
+html.light .hover\:bg-\[\#1E1E24\]:hover,
+html.light .hover\:bg-\[\#1F1F1F\]:hover,
+html.light .hover\:bg-\[\#1F242D\]:hover,
+html.light .hover\:bg-\[\#202020\]:hover,
+html.light .hover\:bg-\[\#222222\]:hover,
+html.light .hover\:bg-\[\#242424\]:hover,
+html.light .hover\:bg-\[\#252525\]:hover,
+html.light .hover\:bg-\[\#262626\]:hover,
+html.light .hover\:bg-\[\#282828\]:hover,
+html.light .hover\:bg-\[\#2A2A2A\]:hover,
+html.light .hover\:bg-\[\#2A2A32\]:hover,
+html.light .hover\:bg-\[\#2C2C2C\]:hover,
+html.light .hover\:bg-\[\#2C2C2E\]:hover,
+html.light .hover\:bg-zinc-800:hover,
+html.light .hover\:bg-zinc-900:hover,
+html.light .hover\:bg-neutral-800:hover,
+html.light .hover\:bg-neutral-900:hover {
+  background-color: #E5E7EB;
+}
+
+html.light .hover\:text-white:hover {
+  color: #0B0B0B;
+}
+
+/* Subtle dark-alpha surfaces/borders for white-alpha utilities on light surfaces */
+html.light .bg-white\/5 {
+  background-color: rgba(15, 23, 42, 0.04);
+}
+html.light .bg-white\/10 {
+  background-color: rgba(15, 23, 42, 0.07);
+}
+html.light .hover\:bg-white\/5:hover {
+  background-color: rgba(15, 23, 42, 0.06);
+}
+html.light .hover\:bg-white\/10:hover {
+  background-color: rgba(15, 23, 42, 0.1);
+}
+html.light .border-white\/5 {
+  border-color: rgba(15, 23, 42, 0.07);
+}
+html.light .border-white\/10 {
+  border-color: rgba(15, 23, 42, 0.12);
+}
+html.light .border-white\/15 {
+  border-color: rgba(15, 23, 42, 0.16);
 }
 
 html.light .border-\[\#1C1C20\],
@@ -400,6 +480,9 @@ html.light [class*="bg-rose-"].text-white,
 html.light [class*="bg-teal-"].text-white,
 html.light [class*="bg-orange-"].text-white,
 html.light [class*="bg-green-"].text-white,
+html.light [class*="bg-\[\#238636\]"].text-white,
+html.light [class*="bg-\[\#10B981\]"].text-white,
+html.light [class*="bg-\[\#20BD5A\]"].text-white,
 html.light [class*="bg-pink-"].text-white {
   color: #FFFFFF;
 }

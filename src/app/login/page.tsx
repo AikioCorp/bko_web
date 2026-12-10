@@ -425,8 +425,8 @@ function AuthComponent() {
                 }}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all ${
                   loginMode === "password"
-                    ? "bg-[#242424] text-white shadow"
-                    : "text-[#888888] hover:text-white"
+                    ? "bg-white dark:bg-[#242424] text-[#0B0B0B] dark:text-white shadow-sm border border-[#E2E5EA] dark:border-transparent"
+                    : "text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white"
                 }`}
               >
                 Mot de passe
@@ -439,8 +439,8 @@ function AuthComponent() {
                 }}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                   loginMode === "otp"
-                    ? "bg-[#242424] text-[#FFBF00] shadow"
-                    : "text-[#888888] hover:text-[#FFBF00]"
+                    ? "bg-white dark:bg-[#242424] text-[#9E6500] dark:text-[#FFBF00] shadow-sm border border-[#E2E5EA] dark:border-transparent"
+                    : "text-[#6B7280] dark:text-[#888888] hover:text-[#9E6500] dark:hover:text-[#FFBF00]"
                 }`}
               >
                 <Sparkles className="w-3 h-3 text-[#FFBF00]" />
