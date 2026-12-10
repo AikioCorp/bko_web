@@ -28,11 +28,19 @@ export const BkoLogo: React.FC<BkoLogoProps> = ({
       <Link href="/" className={`inline-flex items-center ${className}`} title="Bamako Podcast">
         <div className="relative rounded-lg overflow-hidden shrink-0" style={{ width: dim.width, height: dim.height }}>
           <Image
+            src="/logo-noir.png"
+            alt="Bamako Podcast"
+            width={dim.width}
+            height={dim.height}
+            className="object-contain block dark:hidden"
+            priority
+          />
+          <Image
             src="/brand/app-icon.png"
             alt="Bamako Podcast"
             width={dim.width}
             height={dim.height}
-            className="object-contain"
+            className="object-contain hidden dark:block"
             priority
           />
         </div>
@@ -44,11 +52,19 @@ export const BkoLogo: React.FC<BkoLogoProps> = ({
     <Link href="/" className={`inline-flex items-center gap-3 group select-none ${className}`} title="Bamako Podcast">
       <div className="relative rounded-lg overflow-hidden shrink-0" style={{ width: dim.width, height: dim.height }}>
         <Image
+          src="/logo-noir.png"
+          alt="Bamako Podcast Symbol"
+          width={dim.width}
+          height={dim.height}
+          className="object-contain transition-transform group-hover:scale-105 block dark:hidden"
+          priority
+        />
+        <Image
           src="/brand/app-icon.png"
           alt="Bamako Podcast Symbol"
           width={dim.width}
           height={dim.height}
-          className="object-contain transition-transform group-hover:scale-105"
+          className="object-contain transition-transform group-hover:scale-105 hidden dark:block"
           priority
         />
       </div>

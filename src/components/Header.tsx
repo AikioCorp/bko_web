@@ -191,11 +191,19 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
           >
             <span className="w-6 h-6 rounded-[6px] bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#262626] overflow-hidden shrink-0 flex items-center justify-center">
               <Image
+                src="/logo-noir.png"
+                alt=""
+                width={24}
+                height={24}
+                className="w-6 h-6 object-contain block dark:hidden"
+                priority
+              />
+              <Image
                 src="/brand/app-icon.png"
                 alt=""
                 width={24}
                 height={24}
-                className="w-6 h-6 object-cover"
+                className="w-6 h-6 object-cover hidden dark:block"
                 priority
               />
             </span>
