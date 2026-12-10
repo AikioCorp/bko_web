@@ -127,7 +127,7 @@ export default function AdminEpisodesPage() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-5">
         <div>
           <h1 className="text-2xl font-bold text-[#0B0B0B] dark:text-white flex items-center gap-3">
-            <Headphones className="w-6 h-6 text-[#9E6500] dark:text-[#FFBF00]" />
+            <Headphones className="w-6 h-6 text-[#E5A800] dark:text-[#FFBF00]" />
             Épisodes
           </h1>
           <p className="text-sm text-[#6B7280] dark:text-[#888888] mt-1">
@@ -237,7 +237,7 @@ export default function AdminEpisodesPage() {
       <div className="bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl overflow-hidden">
         {isLoading ? (
           <div className="h-64 flex items-center justify-center">
-            <Loader2 className="w-7 h-7 text-[#9E6500] dark:text-[#FFBF00] animate-spin" />
+            <Loader2 className="w-7 h-7 text-[#E5A800] dark:text-[#FFBF00] animate-spin" />
           </div>
         ) : error ? (
           <div className="h-48 flex items-center justify-center text-sm text-red-600 dark:text-red-400">
@@ -288,12 +288,12 @@ export default function AdminEpisodesPage() {
                           <div className="min-w-0">
                             <AdminPageAccess href={`/admin/episodes/${ep.id}`}><Link
                               href={`/admin/episodes/${ep.id}`}
-                              className="font-bold text-[#0B0B0B] dark:text-white hover:text-[#9E6500] dark:hover:text-[#FFBF00] truncate block max-w-[260px]"
+                              className="font-bold text-[#0B0B0B] dark:text-white hover:text-[#E5A800] dark:hover:text-[#FFBF00] truncate block max-w-[260px]"
                             >
                               {ep.title}
                             </Link></AdminPageAccess>
                             {ep.isPremium && (
-                              <span className="text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00]">PREMIUM</span>
+                              <span className="text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00]">PREMIUM</span>
                             )}
                           </div>
                         </div>
@@ -349,7 +349,7 @@ export default function AdminEpisodesPage() {
                           <AdminPageAccess href={`/admin/episodes/${ep.id}`}><Link
                             href={`/admin/episodes/${ep.id}`}
                             title="Modifier"
-                            className="p-2 rounded-lg bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#9E6500] dark:bg-[#1C1C1C] dark:hover:bg-[#262626] dark:text-[#FFBF00] transition-colors"
+                            className="p-2 rounded-lg bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#E5A800] dark:bg-[#1C1C1C] dark:hover:bg-[#262626] dark:text-[#FFBF00] transition-colors"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </Link></AdminPageAccess>

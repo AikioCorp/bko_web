@@ -139,7 +139,7 @@ export function AdminRaffleModal({
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] dark:border-[#242428]">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#FFBF00]/15 flex items-center justify-center">
-              <Trophy className="w-5 h-5 text-[#9E6500] dark:text-[#FFBF00]" />
+              <Trophy className="w-5 h-5 text-[#E5A800] dark:text-[#FFBF00]" />
             </div>
             <div>
               <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">
@@ -238,7 +238,7 @@ export function AdminRaffleModal({
                 Exclure les admins
               </label>
               <span className="inline-flex items-center gap-1.5 font-semibold text-[#0B0B0B] dark:text-white">
-                <Users className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
+                <Users className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" />
                 {eligibleUsers.length} participant
                 {eligibleUsers.length > 1 ? "s" : ""}
               </span>
@@ -265,13 +265,13 @@ export function AdminRaffleModal({
                 <div className="flex flex-col items-center gap-1 text-xs text-[#4B5563] dark:text-[#D4D4D8]">
                   {winner.email && (
                     <span className="inline-flex items-center gap-1.5">
-                      <Mail className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
+                      <Mail className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" />
                       {winner.email}
                     </span>
                   )}
                   {winner.phoneNumber && (
                     <span className="inline-flex items-center gap-1.5">
-                      <Phone className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
+                      <Phone className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" />
                       {winner.phoneNumber}
                     </span>
                   )}
@@ -296,7 +296,7 @@ export function AdminRaffleModal({
               </div>
             ) : isSpinning && displayedUser ? (
               <div className="py-4 space-y-1">
-                <p className="text-xs uppercase tracking-wider font-semibold text-[#9E6500] dark:text-[#FFBF00]">
+                <p className="text-xs uppercase tracking-wider font-semibold text-[#E5A800] dark:text-[#FFBF00]">
                   Tirage en cours…
                 </p>
                 <p className="text-2xl font-extrabold text-[#0B0B0B] dark:text-white truncate">
@@ -305,7 +305,7 @@ export function AdminRaffleModal({
               </div>
             ) : (
               <div className="py-4 space-y-1">
-                <Trophy className="w-8 h-8 mx-auto text-[#9E6500] dark:text-[#FFBF00] opacity-80 mb-2" />
+                <Trophy className="w-8 h-8 mx-auto text-[#E5A800] dark:text-[#FFBF00] opacity-80 mb-2" />
                 <p className="text-sm font-semibold text-[#0B0B0B] dark:text-white">
                   {eligibleUsers.length > 0
                     ? "Prêt pour le tirage !"

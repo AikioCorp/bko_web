@@ -384,7 +384,7 @@ export default function CreatorsAdminPage() {
       {/* Toast Alert */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-white dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#333333] text-[#0B0B0B] dark:text-white px-5 py-3 rounded-xl shadow-2xl text-sm flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200">
-          <CheckCircle2 className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" />
+          <CheckCircle2 className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00]" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -395,11 +395,11 @@ export default function CreatorsAdminPage() {
           <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#888888] mb-1.5 uppercase tracking-wider font-semibold">
             <span>Administration</span>
             <span>/</span>
-            <span className="text-[#9E6500] dark:text-[#FFBF00]">Gestion des Créateurs</span>
+            <span className="text-[#E5A800] dark:text-[#FFBF00]">Gestion des Créateurs</span>
           </div>
           <h1 className="text-3xl font-extrabold text-[#0B0B0B] dark:text-white tracking-tight flex items-center gap-3">
             Créateurs & Artistes
-            {isValidating && <Loader2 className="w-5 h-5 text-[#9E6500] dark:text-[#FFBF00] animate-spin inline-block" />}
+            {isValidating && <Loader2 className="w-5 h-5 text-[#E5A800] dark:text-[#FFBF00] animate-spin inline-block" />}
           </h1>
           <p className="text-sm text-[#6B7280] dark:text-[#888888] mt-1 max-w-2xl">
             Supervisez les profils d&apos;artistes officiels, accordez le badge certifié, assignez les émissions et régulez les autorisations du studio.
@@ -432,7 +432,7 @@ export default function CreatorsAdminPage() {
         <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-5">
           <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888] text-xs font-semibold uppercase tracking-wider mb-2">
             <span>Profils Créateurs</span>
-            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-[#222222] flex items-center justify-center text-[#9E6500] dark:text-[#FFBF00]">
+            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-[#222222] flex items-center justify-center text-[#E5A800] dark:text-[#FFBF00]">
               <UserCheck className="w-4 h-4" />
             </div>
           </div>
@@ -469,7 +469,7 @@ export default function CreatorsAdminPage() {
         <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-5">
           <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888] text-xs font-semibold uppercase tracking-wider mb-2">
             <span>Abonnés Cumulés</span>
-            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-[#222222] flex items-center justify-center text-[#9E6500] dark:text-[#FFBF00]">
+            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-[#222222] flex items-center justify-center text-[#E5A800] dark:text-[#FFBF00]">
               <Users className="w-4 h-4" />
             </div>
           </div>
@@ -582,13 +582,13 @@ export default function CreatorsAdminPage() {
       {/* Main Content Area */}
       {isLoading ? (
         <div className="flex flex-col items-center justify-center min-h-[300px] gap-3">
-          <Loader2 className="w-8 h-8 text-[#9E6500] dark:text-[#FFBF00] animate-spin" />
+          <Loader2 className="w-8 h-8 text-[#E5A800] dark:text-[#FFBF00] animate-spin" />
           <span className="text-sm text-[#6B7280] dark:text-[#888888]">Chargement des profils créateurs...</span>
         </div>
       ) : creators.length === 0 ? (
         <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-12 text-center max-w-xl mx-auto my-8">
           <div className="w-16 h-16 rounded-2xl bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center mx-auto mb-4 text-[#6B7280] dark:text-[#888888]">
-            <UserCheck className="w-8 h-8 text-[#9E6500] dark:text-[#FFBF00]" />
+            <UserCheck className="w-8 h-8 text-[#E5A800] dark:text-[#FFBF00]" />
           </div>
           <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white mb-1">Aucun créateur trouvé</h3>
           <p className="text-sm text-[#6B7280] dark:text-[#888888] mb-6">
@@ -639,7 +639,7 @@ export default function CreatorsAdminPage() {
 
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <h3 className="font-bold text-[#0B0B0B] dark:text-white text-base truncate group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors">
+                          <h3 className="font-bold text-[#0B0B0B] dark:text-white text-base truncate group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
                             {c.displayName}
                           </h3>
                           {c.isVerified && (
@@ -716,7 +716,7 @@ export default function CreatorsAdminPage() {
                           setCreatorForAssign(c);
                           setIsAssignModalOpen(true);
                         }}
-                        className="text-xs text-[#9E6500] dark:text-[#FFBF00] hover:underline flex items-center gap-1"
+                        className="text-xs text-[#E5A800] dark:text-[#FFBF00] hover:underline flex items-center gap-1"
                       >
                         <Plus className="w-3 h-3" />
                         Rattacher une émission
@@ -799,7 +799,7 @@ export default function CreatorsAdminPage() {
                           )}
                         </div>
                         <div>
-                          <div className="font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors flex items-center gap-1.5">
+                          <div className="font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors flex items-center gap-1.5">
                             <span>{c.displayName}</span>
                             {c.isVerified && <BadgeCheck className="w-4 h-4 text-blue-600 dark:text-[#60A5FA]" />}
                           </div>
@@ -986,7 +986,7 @@ export default function CreatorsAdminPage() {
                 <div className="space-y-5">
                   {/* Formulaire de modification */}
                   <div className="space-y-4 bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-5">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#9E6500] dark:text-[#FFBF00] mb-3">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#E5A800] dark:text-[#FFBF00] mb-3">
                       Informations Publiques
                     </h3>
 
@@ -1141,7 +1141,7 @@ export default function CreatorsAdminPage() {
                     <div className="pt-2">
                       <AdminPageAccess href={`/admin/users`}><Link
                         href={`/admin/users`}
-                        className="text-xs text-[#9E6500] dark:text-[#FFBF00] hover:underline flex items-center gap-1"
+                        className="text-xs text-[#E5A800] dark:text-[#FFBF00] hover:underline flex items-center gap-1"
                       >
                         <span>Gérer ce compte dans Utilisateurs & Rôles</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1189,7 +1189,7 @@ export default function CreatorsAdminPage() {
                       }}
                       className="bg-white dark:bg-[#222222] hover:bg-[#F3F4F6] dark:hover:bg-[#2A2A2A] text-[#0B0B0B] dark:text-white border border-[#E5E7EB] dark:border-[#333333] text-xs"
                     >
-                      <Plus className="w-3.5 h-3.5 mr-1.5 text-[#9E6500] dark:text-[#FFBF00]" />
+                      <Plus className="w-3.5 h-3.5 mr-1.5 text-[#E5A800] dark:text-[#FFBF00]" />
                       Rattacher une émission
                     </Button></AdminAction>
                   </div>
@@ -1260,7 +1260,7 @@ export default function CreatorsAdminPage() {
                   </div>
 
                   <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-4 space-y-3">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-[#9E6500] dark:text-[#FFBF00] mb-2">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#E5A800] dark:text-[#FFBF00] mb-2">
                       Permissions Globales Créateur
                     </div>
 
@@ -1299,7 +1299,7 @@ export default function CreatorsAdminPage() {
 
                   <div className="p-4 bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl text-xs text-[#6B7280] dark:text-[#888888]">
                     Pour configurer les pays ouverts ou la bêta fermée, consultez le module{" "}
-                    <AdminPageAccess href="/admin/categories"><Link href="/admin/categories" className="text-[#9E6500] dark:text-[#FFBF00] hover:underline font-medium">
+                    <AdminPageAccess href="/admin/categories"><Link href="/admin/categories" className="text-[#E5A800] dark:text-[#FFBF00] hover:underline font-medium">
                       Catégories et Marchés
                     </Link></AdminPageAccess>.
                   </div>
@@ -1367,7 +1367,7 @@ export default function CreatorsAdminPage() {
                           <div className="font-semibold text-[#0B0B0B] dark:text-white">{u.fullName}</div>
                           <div className="text-[11px] text-[#6B7280] dark:text-[#777777]">{u.email}</div>
                         </div>
-                        {createUserId === u.id && <Check className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" />}
+                        {createUserId === u.id && <Check className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00]" />}
                       </div>
                     ))}
                   </div>

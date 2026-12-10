@@ -156,7 +156,7 @@ export function HeroBanner({
               {podcastHref && ep.podcast?.name && ep.podcast.name.toUpperCase() !== "BAMAKO PODCAST" && (
                 <Link
                   href={podcastHref}
-                  className="inline-block text-xs font-bold uppercase tracking-wider text-[#9E6500] dark:text-[#FFBF00] hover:underline truncate max-w-full"
+                  className="inline-block text-xs font-bold uppercase tracking-wider text-[#E5A800] dark:text-[#FFBF00] hover:underline truncate max-w-full"
                 >
                   {ep.podcast.name}
                 </Link>
@@ -164,7 +164,7 @@ export function HeroBanner({
               <h1 className="text-xl sm:text-2xl lg:text-[28px] font-black leading-tight tracking-tight text-[#0B0B0B] dark:text-white line-clamp-2 font-headline">
                 <Link
                   href={episodeHref}
-                  className="hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-sm"
+                  className="hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-sm"
                 >
                   {title}
                 </Link>

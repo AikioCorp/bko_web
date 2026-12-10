@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import useSWR from "swr";
@@ -50,7 +50,7 @@ export default function AdminAnalyticsPage() {
 
   return <div className="w-full space-y-6 pb-12">
     <header className="flex flex-col justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#262626] pb-5 xl:flex-row xl:items-center">
-      <div><h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-[#0B0B0B] dark:text-white"><BarChart3 className="shrink-0 text-[#9E6500] dark:text-[#FFBF00]" />Statistiques PostHog</h1><p className="mt-2 text-sm text-[#4B5563] dark:text-[#A0A0A0]">Écoutes, thèmes et activité de Bamako Podcast.</p></div>
+      <div><h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-[#0B0B0B] dark:text-white"><BarChart3 className="shrink-0 text-[#E5A800] dark:text-[#FFBF00]" />Statistiques PostHog</h1><p className="mt-2 text-sm text-[#4B5563] dark:text-[#A0A0A0]">Écoutes, thèmes et activité de Bamako Podcast.</p></div>
       <div className="flex flex-wrap items-center gap-2">
         <label className="sr-only" htmlFor="analytics-period">Période des statistiques</label>
         <select id="analytics-period" value={days} onChange={(event) => setDays(Number(event.target.value) as 7 | 30)} className={action}><option value={7}>7 jours</option><option value={30}>30 jours</option></select>
@@ -62,7 +62,7 @@ export default function AdminAnalyticsPage() {
     {isLoading && <div role="status" className={`${panel} animate-pulse text-[#6B7280] dark:text-[#A0A0A0]`}>Chargement des statistiques…</div>}
     {data && <div className="space-y-6" aria-busy={isValidating}>
       <div role="status" className={`${panel} text-sm text-[#4B5563] dark:text-[#A0A0A0]`}>
-        <span className="font-semibold text-[#9E6500] dark:text-[#FFBF00]">{fallback ? "Données de la base" : "Données PostHog"}</span>
+        <span className="font-semibold text-[#E5A800] dark:text-[#FFBF00]">{fallback ? "Données de la base" : "Données PostHog"}</span>
         <p className="mt-1">{fallback ? "La lecture PostHog est indisponible ou non configurée. Les écoutes et réservations viennent de la base. Les utilisateurs anonymes, vues de pages, thèmes et plateformes ne sont pas mesurés dans ce mode." : `Activité sur les ${data.periodDays} derniers jours. Les données peuvent être mises en cache pendant 10 minutes.`}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

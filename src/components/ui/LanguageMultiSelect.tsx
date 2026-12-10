@@ -90,7 +90,7 @@ export function LanguageMultiSelect({
               key={lang.code}
               className={`inline-flex items-center rounded-xl border transition-all ${
                 isSelected
-                  ? "bg-[#FFBF00]/15 border-[#FFBF00] text-[#9E6500] dark:text-[#FFBF00]"
+                  ? "bg-[#FFBF00]/15 border-[#FFBF00] text-[#E5A800] dark:text-[#FFBF00]"
                   : "bg-[#F9FAFB] dark:bg-[#0B0B0B] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#4B5563] dark:text-[#B8B8B8] hover:border-[#D1D5DB] dark:hover:border-[#4A4A4A] hover:text-[#0B0B0B] dark:hover:text-white"
               } ${disabled ? "opacity-50 pointer-events-none" : ""}`}
             >
@@ -132,7 +132,7 @@ export function LanguageMultiSelect({
                   type="button"
                   onClick={(e) => handlePromotePrimary(lang.code, e)}
                   title={`Définir ${lang.name} comme langue principale`}
-                  className="pr-2.5 pl-1 py-1.5 text-[#9E6500]/70 dark:text-[#FFBF00]/70 hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors"
+                  className="pr-2.5 pl-1 py-1.5 text-[#E5A800]/70 dark:text-[#FFBF00]/70 hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors"
                 >
                   <Star className="w-3.5 h-3.5" />
                 </button>
@@ -176,7 +176,7 @@ export function LanguageBadges({
           key={code}
           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold border ${
             index === 0
-              ? "bg-[#FFBF00]/15 text-[#9E6500] dark:text-[#FFBF00] border-[#FFBF00]/40 dark:border-[#FFBF00]/30"
+              ? "bg-[#FFBF00]/15 text-[#E5A800] dark:text-[#FFBF00] border-[#FFBF00]/40 dark:border-[#FFBF00]/30"
               : "bg-[#F3F4F6] dark:bg-[#222222] text-[#0B0B0B] dark:text-white border-[#E5E7EB] dark:border-[#333333]"
           }`}
         >

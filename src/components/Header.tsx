@@ -189,26 +189,28 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
             href="/"
             className="flex items-center gap-1.5 min-w-0 py-1 pr-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
           >
-            <span className="w-6 h-6 rounded-[6px] bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#262626] overflow-hidden shrink-0 flex items-center justify-center">
-              <Image
-                src="/logo-noir.png"
-                alt=""
-                width={24}
-                height={24}
-                className="w-6 h-6 object-contain block dark:hidden"
-                priority
-              />
-              <Image
-                src="/brand/app-icon.png"
-                alt=""
-                width={24}
-                height={24}
-                className="w-6 h-6 object-cover hidden dark:block"
-                priority
-              />
-            </span>
-            <span className="text-[14px] font-bold tracking-[-0.02em] text-[#0B0B0B] dark:text-white truncate">
-              Bamako Podcast
+            <Image
+              src="/logo-noir.png"
+              alt="Bamako Podcast"
+              width={120}
+              height={32}
+              className="h-7 w-auto object-contain block dark:hidden"
+              priority
+            />
+            <span className="hidden dark:inline-flex items-center gap-1.5 min-w-0">
+              <span className="w-6 h-6 rounded-[6px] bg-[#121212] border border-[#262626] overflow-hidden shrink-0 flex items-center justify-center">
+                <Image
+                  src="/brand/app-icon.png"
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="w-6 h-6 object-cover"
+                  priority
+                />
+              </span>
+              <span className="text-[14px] font-bold tracking-[-0.02em] text-white truncate">
+                Bamako Podcast
+              </span>
             </span>
           </Link>
         </div>

@@ -16,7 +16,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 }) => {
   return (
     <div className="bg-white dark:bg-[#121722] border border-[#E5E7EB] dark:border-[#1E2638] rounded-2xl p-8 md:p-12 text-center max-w-2xl mx-auto space-y-6 shadow-sm dark:shadow-xl">
-      <div className="w-16 h-16 bg-[#FFBF00]/15 dark:bg-[#E5A93C]/10 border border-[#FFBF00]/40 dark:border-[#E5A93C]/30 text-[#9E6500] dark:text-[#E5A93C] rounded-full flex items-center justify-center mx-auto">
+      <div className="w-16 h-16 bg-[#FFBF00]/15 dark:bg-[#E5A93C]/10 border border-[#FFBF00]/40 dark:border-[#E5A93C]/30 text-[#E5A800] dark:text-[#E5A93C] rounded-full flex items-center justify-center mx-auto">
         <SearchX className="w-8 h-8" />
       </div>
 
@@ -24,7 +24,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         <h3 className="text-xl font-extrabold text-[#0B0B0B] dark:text-white">{title}</h3>
         {query && (
           <p className="text-sm text-[#4B5563] dark:text-gray-400">
-            Aucun contenu ne correspond à la recherche <span className="text-[#9E6500] dark:text-[#FFBF00] font-semibold">"{query}"</span>.
+            Aucun contenu ne correspond à la recherche <span className="text-[#E5A800] dark:text-[#FFBF00] font-semibold">"{query}"</span>.
           </p>
         )}
       </div>

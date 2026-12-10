@@ -97,8 +97,8 @@ export default function AdminSystemPage() {
         );
       case "DEGRADED":
         return (
-          <span className="px-2.5 py-1 rounded-full bg-[#FFF7DC] dark:bg-amber-950/60 border border-[#FFBF00]/40 dark:border-amber-800/60 text-[#9E6500] dark:text-amber-300 text-xs font-bold flex items-center gap-1.5">
-            <AlertTriangle className="w-3 h-3 text-[#9E6500] dark:text-amber-400" />
+          <span className="px-2.5 py-1 rounded-full bg-[#FFF7DC] dark:bg-amber-950/60 border border-[#FFBF00]/40 dark:border-amber-800/60 text-[#E5A800] dark:text-amber-300 text-xs font-bold flex items-center gap-1.5">
+            <AlertTriangle className="w-3 h-3 text-[#E5A800] dark:text-amber-400" />
             Dégradé
           </span>
         );
@@ -132,7 +132,7 @@ export default function AdminSystemPage() {
           <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#888888] mb-1.5 uppercase tracking-wider font-semibold">
             <span>Super Admin</span>
             <span>/</span>
-            <span className="text-[#9E6500] dark:text-[#FFBF00]">Santé & Infrastructure</span>
+            <span className="text-[#E5A800] dark:text-[#FFBF00]">Santé & Infrastructure</span>
           </div>
           <h1 className="text-3xl font-extrabold text-[#0B0B0B] dark:text-white tracking-tight flex items-center gap-3">
             État du Système
@@ -171,7 +171,7 @@ export default function AdminSystemPage() {
               <div className={`w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 ${
                 isHealthy
                   ? "bg-emerald-50 dark:bg-emerald-950/70 border-emerald-200 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400"
-                  : "bg-[#FFF7DC] dark:bg-amber-950/70 border-[#FFBF00]/40 dark:border-amber-800/60 text-[#9E6500] dark:text-amber-400"
+                  : "bg-[#FFF7DC] dark:bg-amber-950/70 border-[#FFBF00]/40 dark:border-amber-800/60 text-[#E5A800] dark:text-amber-400"
               }`}>
                 {isHealthy ? <ShieldCheck className="w-7 h-7" /> : <AlertTriangle className="w-7 h-7" />}
               </div>
@@ -200,7 +200,7 @@ export default function AdminSystemPage() {
             <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-5">
               <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888] text-xs font-semibold uppercase tracking-wider mb-2">
                 <span>Disponibilité Processus</span>
-                <Clock className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" />
+                <Clock className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00]" />
               </div>
               <div className="text-2xl font-black text-[#0B0B0B] dark:text-white">{formatUptime(data.uptimeSeconds)}</div>
               <div className="text-xs text-[#6B7280] dark:text-[#777777] mt-1">Uptime continu du serveur backend</div>
@@ -232,7 +232,7 @@ export default function AdminSystemPage() {
               <div className="text-2xl font-black text-[#0B0B0B] dark:text-white">{data.counts.pendingJobs}</div>
               <div className="text-xs text-[#6B7280] dark:text-[#777777] mt-1">
                 {data.counts.failedJobs > 0 ? (
-                  <span className="text-[#9E6500] dark:text-amber-400 font-semibold">{data.counts.failedJobs} tâche(s) échouée(s)</span>
+                  <span className="text-[#E5A800] dark:text-amber-400 font-semibold">{data.counts.failedJobs} tâche(s) échouée(s)</span>
                 ) : (
                   <span className="text-emerald-600 dark:text-emerald-400">0 échec enregistré</span>
                 )}
@@ -242,7 +242,7 @@ export default function AdminSystemPage() {
 
           {/* Cartes des Services Détaillés */}
           <div className="space-y-4">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#9E6500] dark:text-[#FFBF00]">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#E5A800] dark:text-[#FFBF00]">
               Architecture des Services & Dépendances
             </h3>
 
@@ -295,7 +295,7 @@ export default function AdminSystemPage() {
               <div className="bg-[#F8F9FA] dark:bg-[#0E0E0E] p-4 rounded-xl border border-[#E5E7EB] dark:border-[#222222]">
                 <div className="text-2xl font-black text-[#0B0B0B] dark:text-white">{data.counts.episodes.toLocaleString()}</div>
                 <div className="text-xs text-[#6B7280] dark:text-[#888888] mt-1 flex items-center justify-center gap-1.5">
-                  <Mic2 className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
+                  <Mic2 className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" />
                   Épisodes
                 </div>
               </div>

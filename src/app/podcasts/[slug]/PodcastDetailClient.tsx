@@ -1,780 +1,744 @@
 "use client";
-
-import { useAuthActions } from "@/hooks/useAuthActions";
-
-import { useVisitorPreferencesStore } from "@/store/visitorPreferencesStore";
 import { captureEvent } from "@/lib/posthog";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import React, { useState, useEffect, useMemo, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
-import { useParams, useRouter } from "next/navigation";
 import {
-  Play,
-  Pause,
-  Share2,
-  Bookmark,
-  BookmarkCheck,
-  Heart,
-  Check,
-  SlidersHorizontal,
-  Headphones,
-  Video,
-  ListPlus,
+  Globe,
+  Tag,
   Radio,
-  ExternalLink,
-  ChevronRight,
-  ChevronDown,
-  Clock,
-  FolderPlus,
-  Sparkles,
-  Crown,
-  Lock
+  ArrowRight,
+  ArrowLeft,
+  Check,
+  Plus,
+  Compass,
+  AlertCircle,
+  RefreshCw,
+  Search,
 } from "lucide-react";
-import { studioApi } from "@/lib/studioApi";
-import { CREATOR_TIPS_ENABLED, CreatorTipModal } from "@/components/modals/CreatorTipModal";
-import { formatDate, formatDuration, shareOrCopy, toPlayerEpisode, resolveEpisodeCover } from "@/lib/playback";
-import { usePlayerStore } from "../../../store/playerStore";
-import { useAuthStore } from "../../../store/authStore";
-import { ReportButton } from "@/components/public/ReportButton";
-import { OpenInAppBanner } from "@/components/public/OpenInAppBanner";
-import { RemoteDownloadButton } from "@/components/public/RemoteDownloadButton";
-import { AddToPlaylistModal } from "@/components/modals/AddToPlaylistModal";
-import { ClaimPodcastModal } from "@/components/modals/ClaimPodcastModal";
-import { PodcastRating } from "@/components/PodcastRating";
-import { ShieldCheck } from "lucide-react";
+import { useAuthStore } from "@/store/authStore";
+import { API_BASE_URL, fetchApi } from "@/lib/api";
+import { getAccessToken } from "@/lib/token";
+import { sanitizeRedirect, getDestinationForRole } from "@/lib/auth-navigation";
 
-type Episode = {
+interface LanguageItem {
+  code: string;
+  name: string;
+  nativeName?: string | null;
+}
+
+interface TopicItem {
   id: string;
+  name: string;
   slug: string;
-  title: string;
-  description: string;
+  description?: string | null;
+}
+
+interface PodcastItem {
+  id: string;
+  title?: string;
+  name?: string;
   cover?: string | null;
-  audioCover?: string | null;
-  videoCover?: string | null;
-  effectiveCover?: string | null;
-  durationSeconds: number;
-  publishedAt?: string | null;
-  episodeNumber?: number | null;
-  languageCode?: string | null;
-  mediaSources: any[];
-  defaultMode: "AUDIO" | "VIDEO";
-  people: { role: string; person: { name: string } }[];
-  isPremium?: boolean;
-  premiumPrice?: number | null;
-};
+  coverUrl?: string | null;
+  imageUrl?: string | null;
+  authorName?: string | null;
+  author?: { name?: string } | null;
+  permanentPersons?: Array<{ person?: { name?: string } }>;
+}
 
-type SimilarPodcast = {
-  id: string;
-  slug: string;
-  name: string;
-  description?: string;
-  shortDescription?: string | null;
-  cover: string;
-  country?: { name: string; flagEmoji?: string };
-  primaryLanguage?: { name: string };
-  categories?: { category: { name: string; slug: string } }[];
-  _count?: { episodes: number; followers: number };
-};
+function sanitizeCoverUrl(raw?: string | null): string {
+  if (!raw || typeof raw !== "string") return "/images/default-cover.jpg";
+  let url = raw.trim();
+  if (!url) return "/images/default-cover.jpg";
 
-type Podcast = {
-  id: string;
-  slug: string;
-  name: string;
-  description: string;
-  shortDescription?: string | null;
-  cover: string;
-  website?: string | null;
-  isPremium?: boolean;
-  country: { name: string; flagEmoji?: string };
-  primaryLanguage: { name: string };
-  organization?: { name: string; slug: string } | null;
-  categories: { category: { name: string; slug: string } }[];
-  seasons: { id: string; number: number; title?: string | null }[];
-  episodes: (Episode & { seasonId?: string | null })[];
-  ownershipStatus?: string;
-  similarPodcasts?: SimilarPodcast[];
-  _count: { episodes: number; followers: number };
-  viewer: {
-    isFollowing: boolean;
-    hasActiveSubscription?: boolean;
-    purchasedEpisodeIds?: string[];
-    savedEpisodeIds: string[];
-    progress: Record<string, { positionSeconds: number; completed: boolean }>;
-  } | null;
-};
+  // Décodage des entités HTML couramment injectées par les flux RSS
+  url = url
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
 
-export default function PodcastPage() {
-  const { slug } = useParams<{ slug: string }>();
+  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("data:")) {
+    return url;
+  }
+
+  if (url.startsWith("/")) {
+    if (url.startsWith("/images/") || url.startsWith("/brand/") || url.endsWith(".png") || url.endsWith(".jpg")) {
+      return url;
+    }
+    const baseOrigin = API_BASE_URL.replace(/\/api\/v\d+\/?$/, "");
+    return `${baseOrigin}${url}`;
+  }
+
+  return "/images/default-cover.jpg";
+}
+
+function OnboardingContent() {
   const router = useRouter();
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const authLoading = useAuthStore((s) => s.isLoading);
-  const { currentEpisode, isPlaying, playEpisode, togglePlay, addToQueue } = usePlayerStore();
+  const searchParams = useSearchParams();
+  const { user, updateUser, checkAuth } = useAuthStore();
 
-  const [podcast, setPodcast] = useState<Podcast | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "notfound" | "error">("loading");
-  const [following, setFollowing] = useState(false);
-  const [followers, setFollowers] = useState(0);
-  const [saved, setSaved] = useState<Set<string>>(new Set());
-  const [notice, setNotice] = useState("");
-  const [expanded, setExpanded] = useState(false);
-  const [isTipOpen, setIsTipOpen] = useState(false);
-  const [sortOrder, setSortOrder] = useState<"recent" | "oldest">("recent");
-  const [playlistEpisodeId, setPlaylistEpisodeId] = useState<string | null>(null);
-  const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
-  const [expandedEpisodeIds, setExpandedEpisodeIds] = useState<Set<string>>(new Set());
+  const rawRedirect = searchParams.get("redirect");
+  const destination = sanitizeRedirect(rawRedirect);
 
-  const toggleEpisodeDescription = (episodeId: string) => {
-    setExpandedEpisodeIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(episodeId)) next.delete(episodeId);
-      else next.add(episodeId);
-      return next;
-    });
-  };
+  // Étape courante : 1: Langues, 2: Centres d'intérêt, 3: Émissions (facultatif)
+  const [step, setStep] = useState<1 | 2 | 3>(1);
 
-  const load = useCallback(async () => {
-    setStatus("loading");
-    try {
-      const p = await studioApi<Podcast>(`/podcasts/${slug}`);
-      setPodcast(p);
-      setFollowing(!!p.viewer?.isFollowing);
-      setFollowers(p._count.followers);
-      setSaved(new Set(p.viewer?.savedEpisodeIds ?? []));
-      setStatus("ready");
-    } catch (e: any) {
-      setStatus(/introuvable/i.test(e.message) ? "notfound" : "error");
-    }
-  }, [slug]);
+  // Données référentielles
+  const [languages, setLanguages] = useState<LanguageItem[]>([]);
+  const [topics, setTopics] = useState<TopicItem[]>([]);
+  const [podcasts, setPodcasts] = useState<PodcastItem[]>([]);
+  const [isLoadingRef, setIsLoadingRef] = useState(true);
+  const [refError, setRefError] = useState<string | null>(null);
 
+  // Sélections utilisateur
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
+  const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
+  const [selectedPodcasts, setSelectedPodcasts] = useState<string[]>([]);
+
+  // Recherche locale de thèmes et d'émissions
+  const [topicSearch, setTopicSearch] = useState("");
+  const [podcastSearch, setPodcastSearch] = useState("");
+
+  // Statuts de soumission
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  // 1. Charger les référentiels réels
   useEffect(() => {
-    if (!authLoading) load();
-  }, [load, authLoading, isAuthenticated]);
+    let isCancelled = false;
 
+    async function loadReferentials() {
+      setIsLoadingRef(true);
+      setRefError(null);
+
+      try {
+        const [langRes, topRes, podRes] = await Promise.all([
+          fetchApi("/languages?hasContent=true"),
+          fetchApi("/topics?hasContent=true"),
+          fetchApi("/podcasts?limit=48"),
+        ]);
+
+        if (isCancelled) return;
+
+        const langData = Array.isArray(langRes?.data)
+          ? langRes.data
+          : Array.isArray(langRes)
+          ? langRes
+          : [];
+        const topData = Array.isArray(topRes?.data)
+          ? topRes.data
+          : Array.isArray(topRes)
+          ? topRes
+          : [];
+        const podData = Array.isArray(podRes?.data?.items)
+          ? podRes.data.items
+          : Array.isArray(podRes?.data)
+          ? podRes.data
+          : Array.isArray(podRes)
+          ? podRes
+          : [];
+
+        setLanguages(langData);
+        setTopics(topData);
+        setPodcasts(podData);
+
+        // Pré-sélectionner la langue du navigateur si aucune sélection existante
+        if (langData.length > 0 && typeof navigator !== "undefined") {
+          const navLang = (navigator.language || "fr").slice(0, 2).toLowerCase();
+          const match =
+            langData.find((l: LanguageItem) => l.code?.toLowerCase() === navLang) ||
+            langData.find((l: LanguageItem) => l.code?.toLowerCase() === "fr");
+          if (match) {
+            setSelectedLanguages((prev) => (prev.length === 0 ? [match.code] : prev));
+          }
+        }
+      } catch (err: any) {
+        if (!isCancelled) {
+          setRefError("Impossible de charger les langues et les thèmes depuis le serveur.");
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsLoadingRef(false);
+        }
+      }
+    }
+
+    loadReferentials();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  // 2. Pré-remplir avec les préférences existantes de l'utilisateur
   useEffect(() => {
-    if (podcast) useVisitorPreferencesStore.getState().remember(podcast, "PODCAST");
-  }, [podcast]);
-
-  const promptAuth = useAuthActions(`podcast:${slug}`, { follow: () => following ? undefined : toggleFollow(), save: (ep: Episode) => saved.has(ep.id) ? undefined : toggleSave(ep) }, status === "ready" && !authLoading);
-  const flash = (m: string) => {
-    setNotice(m);
-    setTimeout(() => setNotice(""), 2800);
-  };
-
-  const toggleFollow = async () => {
-    if (!podcast) return;
-    if (!isAuthenticated) return promptAuth("follow", [], "suivre cette émission");
-    const next = !following;
-    setFollowing(next);
-    setFollowers((n) => n + (next ? 1 : -1));
-    try {
-      await studioApi(`/podcasts/${podcast.id}/follow`, { method: next ? "POST" : "DELETE" });
-      if (next) captureEvent("podcast_followed", { podcastId: podcast.id });
-      flash(next ? "Abonnement enregistré" : "Abonnement retiré");
-    } catch (e: any) {
-      setFollowing(!next);
-      setFollowers((n) => n + (next ? -1 : 1));
-      flash(e.message);
+    if (user) {
+      if (user.languagePreferences && user.languagePreferences.length > 0) {
+        const existingLangs = user.languagePreferences
+          .map((lp: any) => lp.languageCode || lp.language?.code)
+          .filter(Boolean);
+        setSelectedLanguages((prev) => (prev.length === 0 ? existingLangs : prev));
+      }
+      if (user.topicPreferences && user.topicPreferences.length > 0) {
+        const existingTopics = user.topicPreferences
+          .map((tp: any) => tp.topicId || tp.topic?.id)
+          .filter(Boolean);
+        setSelectedTopics((prev) => (prev.length === 0 ? existingTopics : prev));
+      }
+      if (user.followedPodcastIds && user.followedPodcastIds.length > 0) {
+        setSelectedPodcasts((prev) =>
+          prev.length === 0 ? user.followedPodcastIds || [] : prev
+        );
+      }
     }
+  }, [user]);
+
+  // Classement et filtrage dynamiques des podcasts selon langues, thèmes et recherche
+  const coherentPodcasts = useMemo(() => {
+    if (!podcasts || podcasts.length === 0) return [];
+    const langSet = new Set(selectedLanguages.map((l) => l.toLowerCase()));
+    const topicSet = new Set(selectedTopics);
+    const selectedTopicNames = topics
+      .filter((t) => topicSet.has(t.id))
+      .map((t) => ({ id: t.id, name: t.name, lower: (t.name || "").toLowerCase() }));
+    const q = podcastSearch.trim().toLowerCase();
+
+    const scored = podcasts
+      .map((p: any) => {
+        const primary = (p.primaryLanguageCode || p.primaryLanguage?.code || "").toLowerCase();
+        const langMatch = langSet.size > 0 && primary && langSet.has(primary);
+
+        const pTopicIds = new Set<string>([
+          ...(Array.isArray(p.topics) ? p.topics.map((x: any) => x.topicId || x.topic?.id || x.id) : []),
+          ...(Array.isArray(p.categories) ? p.categories.map((x: any) => x.categoryId || x.category?.id || x.id) : []),
+        ].filter(Boolean));
+        const pTopicText = [
+          p.name || p.title || "",
+          p.shortDescription || p.description || "",
+          ...(Array.isArray(p.categories) ? p.categories.map((x: any) => x.category?.name || x.name || "") : []),
+          ...(Array.isArray(p.topics) ? p.topics.map((x: any) => x.topic?.name || x.name || "") : []),
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        const matchedTopic = selectedTopicNames.find(
+          (t) => pTopicIds.has(t.id) || (t.lower.length >= 3 && pTopicText.includes(t.lower))
+        );
+
+        let score = 0;
+        if (langMatch) score += 3;
+        if (matchedTopic) score += 4;
+        const pop = (p._count?.followers || 0) * 2 + (p._count?.episodes || 0);
+
+        let matchBadge: string | null = null;
+        if (matchedTopic) matchBadge = matchedTopic.name;
+        else if (langMatch && p.primaryLanguage?.name) matchBadge = p.primaryLanguage.name;
+
+        return { podcast: p, score, pop, matchBadge };
+      })
+      .filter(({ podcast }) => {
+        if (!q) return true;
+        const hay = `${podcast.name || ""} ${podcast.title || ""} ${podcast.authorName || ""} ${podcast.author?.name || ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+    scored.sort((a, b) => b.score - a.score || b.pop - a.pop);
+    return scored;
+  }, [podcasts, selectedLanguages, selectedTopics, topics, podcastSearch]);
+
+  // Filtrage des thèmes par recherche
+  const filteredTopics = useMemo(() => {
+    if (!topicSearch.trim()) return topics;
+    const q = topicSearch.trim().toLowerCase();
+    return topics.filter(
+      (t) =>
+        t.name?.toLowerCase().includes(q) ||
+        t.slug?.toLowerCase().includes(q) ||
+        t.description?.toLowerCase().includes(q)
+    );
+  }, [topics, topicSearch]);
+
+  const toggleLanguage = (code: string) => {
+    setSelectedLanguages((prev) =>
+      prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]
+    );
   };
 
-  const toggleSave = async (ep: Episode) => {
-    if (!isAuthenticated) return promptAuth("save", [ep], "enregistrer cet épisode");
-    const has = saved.has(ep.id);
-    const copy = new Set(saved);
-    has ? copy.delete(ep.id) : copy.add(ep.id);
-    setSaved(copy);
-    try {
-      await studioApi(`/episodes/${ep.id}/save`, { method: has ? "DELETE" : "POST" });
-      flash(has ? "Retiré des favoris" : "Enregistré dans votre bibliothèque");
-    } catch (e: any) {
-      setSaved(saved);
-      flash(e.message);
-    }
+  const toggleTopic = (id: string) => {
+    if (!selectedTopics.includes(id)) captureEvent("topic_selected", { topic: id });
+    setSelectedTopics((prev) =>
+      prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]
+    );
   };
 
-  const play = (ep: Episode) => {
-    if (!podcast) return;
-    const isPremiumEp = Boolean(ep.isPremium || podcast.isPremium);
-    const hasAccess = !isPremiumEp || Boolean(podcast.viewer?.hasActiveSubscription || podcast.viewer?.purchasedEpisodeIds?.includes(ep.id));
-    if (!hasAccess) {
-      router.push(`/podcasts/${podcast.slug}/episodes/${ep.slug}`);
+  const togglePodcast = (id: string) => {
+    setSelectedPodcasts((prev) =>
+      prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
+    );
+  };
+
+  // Enregistrement fiable des préférences
+  const handleSavePreferences = async (isSkipping: boolean = false) => {
+    setIsSaving(true);
+    setSaveError(null);
+
+    const token = getAccessToken();
+    if (!token) {
+      // Si pas connecté, rediriger vers login
+      router.push(`/login?redirect=${encodeURIComponent(destination || "/")}`);
       return;
     }
-    if (currentEpisode?.id === ep.id) return togglePlay();
-    const prog = podcast.viewer?.progress[ep.id];
-    const startAt = prog && !prog.completed ? prog.positionSeconds : 0;
-    playEpisode(toPlayerEpisode(ep, podcast), ep.defaultMode, startAt);
+
+    try {
+      const payload: {
+        languageCodes?: string[];
+        topicIds?: string[];
+        podcastIds?: string[];
+      } = {};
+
+      if (isSkipping) {
+        // En cas de saut ("Plus tard"), on conserve les préférences existantes sans écraser
+        // et on marque l'état comme ignoré / plus tard
+        await fetch(`${API_BASE_URL}/recommendations/onboarding/state`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ state: "DISMISSED" }),
+        });
+      } else {
+        // Envoi des sélections explicites
+        payload.languageCodes = selectedLanguages;
+        payload.topicIds = selectedTopics;
+        payload.podcastIds = selectedPodcasts;
+
+        const res = await fetch(`${API_BASE_URL}/recommendations/onboarding`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error?.message || data.message || "Échec de l'enregistrement de vos préférences.");
+        }
+
+        for (const podcastId of selectedPodcasts) {
+          if (!user?.followedPodcastIds?.includes(podcastId)) {
+            captureEvent("podcast_followed", { podcastId });
+          }
+        }
+
+        // Mise à jour optimiste immédiate du store utilisateur avant checkAuth()
+        updateUser({
+          onboardingCompleted: true,
+          onboardingState: "COMPLETED",
+          hasPreferences: selectedLanguages.length > 0 && selectedTopics.length > 0,
+          languagePreferences: selectedLanguages.map((code) => ({
+            languageCode: code,
+            language: languages.find((l) => l.code === code),
+          })),
+          topicPreferences: selectedTopics.map((id) => ({
+            topicId: id,
+            topic: topics.find((t) => t.id === id),
+          })),
+          followedPodcastIds: selectedPodcasts,
+        });
+      }
+
+      // Recharger le profil canonique /me pour synchroniser l'état global
+      await checkAuth();
+
+      // Navigation vers la destination demandée ou l'espace standard
+      const finalTarget = destination || getDestinationForRole(user?.roles || []);
+      router.push(finalTarget);
+    } catch (err: any) {
+      setSaveError(err.message || "Une erreur est survenue lors de l'enregistrement. Veuillez réessayer.");
+      setIsSaving(false);
+    }
   };
 
-  const sortedEpisodes = useMemo(() => {
-    if (!podcast?.episodes) return [];
-    const list = [...podcast.episodes];
-    if (sortOrder === "oldest") {
-      return list.sort((a, b) => new Date(a.publishedAt || 0).getTime() - new Date(b.publishedAt || 0).getTime());
-    }
-    return list.sort((a, b) => new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime());
-  }, [podcast?.episodes, sortOrder]);
-
-  const latestEpisode = sortedEpisodes[0];
-
-  if (status === "loading") {
-    return (
-      <div className="w-full px-4 py-16 space-y-8 animate-pulse">
-        <div className="flex flex-col md:flex-row gap-8 items-start">
-          <div className="w-48 h-48 md:w-56 md:h-56 rounded-2xl bg-[#F3F4F6] dark:bg-[#181818] shrink-0" />
-          <div className="flex-1 space-y-4 w-full">
-            <div className="h-4 bg-[#F3F4F6] dark:bg-[#222222] rounded w-24" />
-            <div className="h-8 bg-[#F3F4F6] dark:bg-[#222222] rounded w-3/4" />
-            <div className="h-4 bg-[#F3F4F6] dark:bg-[#222222] rounded w-1/2" />
-            <div className="h-16 bg-[#F3F4F6] dark:bg-[#181818] rounded-xl w-full" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (status === "notfound") {
-    return (
-      <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-4">
-        <Radio className="w-12 h-12 text-[#444444] mx-auto" />
-        <h1 className="text-2xl font-black text-white">Émission introuvable</h1>
-        <p className="text-sm text-[#888888]">Cette émission n&apos;existe pas ou a été retirée du catalogue.</p>
-        <Link
-          href="/explore?view=podcasts"
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#FFBF00] text-[#0B0B0B] font-bold text-xs hover:bg-[#e6ac00] transition-colors"
-        >
-          Découvrir toutes les émissions
-        </Link>
-      </div>
-    );
-  }
-
-  if (status === "error" || !podcast) {
-    return (
-      <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-4">
-        <p className="text-sm font-semibold text-red-400">Impossible de charger cette émission.</p>
-        <button
-          onClick={load}
-          className="px-5 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] hover:bg-[#2A2A2A] text-white text-xs font-bold transition-colors"
-        >
-          Réessayer
-        </button>
-      </div>
-    );
-  }
-
   return (
-    <div className="w-full px-4 sm:px-6 md:px-8 py-8 space-y-10 animate-fade-in text-white select-none pb-36">
-      <OpenInAppBanner deepLinkPath={`/podcasts/${encodeURIComponent(podcast.slug)}`} />
+    <div className="min-h-screen bg-[#F8F9FA] dark:bg-[#0B0B0B] text-white flex flex-col items-center justify-center px-4 py-12 select-none">
+      <div className="w-full max-w-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden space-y-8">
+        
+        {/* Barre de progression par étapes (3 étapes nettes, zéro gradient) */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#8E8E93]">
+            <span className="uppercase tracking-wider">
+              Étape {step} sur 3 &bull;{" "}
+              {step === 1
+                ? "Langues d'écoute"
+                : step === 2
+                ? "Centres d'intérêt"
+                : "Émissions à découvrir"}
+            </span>
+            <button
+              onClick={() => handleSavePreferences(true)}
+              className="text-[#6B7280] dark:text-[#A1A1AA] hover:text-[#FFBF00] transition-colors font-medium py-1 px-2"
+            >
+              Passer pour le moment
+            </button>
+          </div>
 
-      {/* Toast Notification */}
-      {notice && (
-        <div className="fixed bottom-24 right-6 z-[90] px-4 py-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#1E1E1E] border border-[#E5E7EB] dark:border-[#333333] text-white text-xs font-semibold shadow-2xl animate-fade-in flex items-center gap-2">
-          <Check className="w-4 h-4 text-[#FFBF00]" />
-          <span>{notice}</span>
-        </div>
-      )}
-
-      {/* HERO / HEADER ÉDITORIAL (Inspiré Apple Podcasts & Spotify) */}
-      <header className="relative rounded-3xl border border-[#E5E7EB] dark:border-[#242424] bg-[#101010] p-6 sm:p-8 md:p-10 overflow-hidden">
-        {/* Subtle blur ambiance */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-25">
-          <img
-            src={podcast.cover || "/images/default-cover.jpg"}
-            alt=""
-            aria-hidden
-            className="w-full h-full object-cover blur-3xl scale-125"
-          />
-        </div>
-        <div className="absolute inset-0 bg-[#0B0B0B]/75 pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col md:flex-row gap-8 items-start md:items-center">
-          {/* Pochette principale */}
-          <div className="relative w-44 h-44 sm:w-52 sm:h-52 md:w-56 md:h-56 rounded-2xl overflow-hidden bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2E2E2E] shrink-0 mx-auto md:mx-0 shadow-2xl group">
-            <Image
-              unoptimized
-              src={podcast.cover || "/images/default-cover.jpg"}
-              alt={podcast.name}
-              fill
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
+          <div className="w-full h-1.5 bg-[#242424] rounded-full overflow-hidden">
+            <div
+              className="h-full bg-[#FFBF00] transition-all duration-300 ease-out"
+              style={{ width: `${(step / 3) * 100}%` }}
             />
           </div>
-
-          {/* Métadonnées & Actions */}
-          <div className="flex-1 min-w-0 space-y-4 text-center md:text-left">
-            {/* Badges catégorie & type */}
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-              <span className="px-3 py-1 rounded-full bg-[#FFBF00] text-[#0B0B0B] text-[10px] font-black uppercase tracking-wider">
-                Émission Officielle
-              </span>
-              {podcast.country?.name && (
-                <span className="px-2.5 py-1 rounded-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-[#6B7280] dark:text-[#B8B8B8] text-[11px] font-medium">
-                  {podcast.country.name}
-                </span>
-              )}
-              {podcast.primaryLanguage?.name && (
-                <span className="px-2.5 py-1 rounded-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-[#6B7280] dark:text-[#B8B8B8] text-[11px] font-medium">
-                  {podcast.primaryLanguage.name}
-                </span>
-              )}
-              {podcast.categories?.map((c) => (
-                <Link
-                  key={c.category.slug}
-                  href={`/explore?category=${c.category.slug}`}
-                  className="px-2.5 py-1 rounded-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-[#6B7280] dark:text-[#B8B8B8] hover:text-[#FFBF00] hover:border-[#FFBF00]/40 text-[11px] font-medium transition-colors"
-                >
-                  {c.category.name}
-                </Link>
-              ))}
-            </div>
-
-            {/* Titre */}
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-headline font-black text-white tracking-tight leading-tight">
-              {podcast.name}
-            </h1>
-
-            {/* Auteur & Organisation */}
-            <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E] font-medium">
-              {podcast.organization ? (
-                <Link
-                  href={`/organizations/${podcast.organization.slug}`}
-                  className="text-white hover:text-[#FFBF00] font-semibold underline underline-offset-2 transition-colors mr-1"
-                >
-                  {podcast.organization.name}
-                </Link>
-              ) : null}
-              <span>•</span>
-              <span className="mx-1.5">{podcast._count.episodes} épisode{podcast._count.episodes > 1 ? "s" : ""}</span>
-              <span>•</span>
-              <span className="ml-1.5">{followers.toLocaleString("fr-FR")} abonné{followers > 1 ? "s" : ""}</span>
-            </p>
-
-            {/* Notation communautaire */}
-            <div className="pt-1 flex justify-center md:justify-start">
-              <PodcastRating podcastId={podcast.id} />
-            </div>
-
-            {/* Description avec déploiement doux */}
-            <div className="text-xs sm:text-sm text-[#6B7280] dark:text-[#B8B8B8] leading-relaxed max-w-2xl">
-              <p className={expanded ? "" : "line-clamp-3"}>{podcast.description}</p>
-              {podcast.description.length > 220 && (
-                <button
-                  onClick={() => setExpanded(!expanded)}
-                  className="text-xs text-[#FFBF00] font-bold mt-1.5 hover:underline cursor-pointer inline-block"
-                >
-                  {expanded ? "Réduire" : "Lire la suite"}
-                </button>
-              )}
-            </div>
-
-            {/* Barre d'actions principales */}
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
-              {latestEpisode && (
-                <button
-                  onClick={() => play(latestEpisode)}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#FFBF00] hover:bg-[#e6ac00] text-[#0B0B0B] text-xs font-black transition-all shadow-md active:scale-95 cursor-pointer"
-                >
-                  {currentEpisode?.id === latestEpisode.id && isPlaying ? (
-                    <>
-                      <Pause className="w-4 h-4 fill-current" />
-                      <span>En lecture</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-4 h-4 fill-current ml-0.5" />
-                      <span>Dernier épisode</span>
-                    </>
-                  )}
-                </button>
-              )}
-
-              <button
-                onClick={toggleFollow}
-                aria-pressed={following}
-                className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold transition-all border cursor-pointer ${
-                  following
-                    ? "bg-[#181818] border-[#FFBF00]/50 text-[#FFBF00]"
-                    : "bg-[#181818] hover:bg-[#222222] border-[#2A2A2A] text-white"
-                }`}
-              >
-                {following ? <Check className="w-4 h-4 text-[#FFBF00]" /> : <Heart className="w-4 h-4 text-[#FFBF00]" />}
-                <span>{following ? "Abonné" : "S'abonner"}</span>
-              </button>
-
-              <button
-                onClick={() => setIsTipOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1C1810] hover:bg-[#262014] border border-[#FFBF00]/40 text-xs font-bold text-[#FFBF00] transition-colors cursor-pointer"
-                title={CREATOR_TIPS_ENABLED ? "Soutenir le créateur" : "Soutenir le créateur — Bientôt disponible"}
-              >
-                <Heart className="w-3.5 h-3.5" />
-                <span>Soutenir</span>
-                {!CREATOR_TIPS_ENABLED && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-[#FFBF00]/15 border border-[#FFBF00]/30 text-[10px] font-semibold leading-none text-[#FFBF00]">
-                    Bientôt
-                  </span>
-                )}
-              </button>
-
-              <button
-                onClick={async () => {
-                  const r = await shareOrCopy(podcast.name, `/podcasts/${podcast.slug}`);
-                  if (r === "copied") flash("Lien de l'émission copié !");
-                }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#F3F4F6] dark:bg-[#181818] hover:bg-[#222222] border border-[#E5E7EB] dark:border-[#2A2A2A] text-xs font-bold text-[#6B7280] dark:text-[#B8B8B8] hover:text-white transition-colors cursor-pointer"
-                title="Partager cette émission"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Partager</span>
-              </button>
-
-              <CreatorTipModal
-                isOpen={isTipOpen}
-                onClose={() => setIsTipOpen(false)}
-                podcastId={podcast.id}
-                podcastName={podcast.name}
-                onSuccess={() => flash("Merci pour votre soutien au créateur !")}
-              />
-
-              {podcast.website && (
-                <a
-                  href={podcast.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#F3F4F6] dark:bg-[#181818] hover:bg-[#222222] border border-[#E5E7EB] dark:border-[#2A2A2A] text-xs font-bold text-[#6B7280] dark:text-[#B8B8B8] hover:text-white transition-colors"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Site web</span>
-                </a>
-              )}
-
-              {(!podcast.ownershipStatus || podcast.ownershipStatus === "UNCLAIMED") && (
-                <button
-                  onClick={() => setIsClaimModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#F3F4F6] dark:bg-[#181818] hover:bg-[#222222] border border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#FFBF00]/40 text-xs font-bold text-[#6B7280] dark:text-[#B8B8B8] hover:text-[#FFBF00] transition-colors cursor-pointer"
-                  title="Vous êtes l'auteur de ce podcast ? Revendiquer la propriété"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#FFBF00]" />
-                  <span>Revendiquer</span>
-                </button>
-              )}
-
-              <ReportButton targetType="PODCAST" targetId={podcast.id} />
-            </div>
-          </div>
         </div>
-      </header>
 
-      {/* LISTE DES ÉPISODES */}
-      <section className="space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#202020] pb-4">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-              Tous les épisodes
-            </h2>
-            <p className="text-xs text-[#808080] mt-0.5">
-              {podcast.episodes.length} épisode{podcast.episodes.length > 1 ? "s" : ""} disponible{podcast.episodes.length > 1 ? "s" : ""}
-            </p>
-          </div>
-
-          {/* Tri */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-[#888888] font-medium">Trier par :</span>
-            <select
-              value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value as any)}
-              className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#262626] rounded-xl px-3 py-1.5 text-xs text-white outline-none cursor-pointer hover:border-[#FFBF00]/50 transition-colors"
+        {/* Bannière d'erreur de sauvegarde */}
+        {saveError && (
+          <div className="p-4 rounded-2xl bg-red-950/40 border border-red-500/30 text-red-300 text-xs flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+              <span>{saveError}</span>
+            </div>
+            <button
+              onClick={() => handleSavePreferences(false)}
+              className="px-3 py-1 bg-red-900/60 hover:bg-red-800 text-white rounded-lg font-bold text-xs shrink-0"
             >
-              <option value="recent">Plus récents</option>
-              <option value="oldest">Plus anciens</option>
-            </select>
-          </div>
-        </div>
-
-        {sortedEpisodes.length === 0 ? (
-          <div className="p-16 text-center rounded-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] space-y-2">
-            <Radio className="w-10 h-10 text-[#444444] mx-auto" />
-            <p className="text-sm font-bold text-white">Aucun épisode disponible</p>
-            <p className="text-xs text-[#757575]">Cette émission n&apos;a pas encore publié d&apos;épisodes.</p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {sortedEpisodes.map((ep, index) => {
-              const isCurrent = currentEpisode?.id === ep.id;
-              const prog = podcast.viewer?.progress[ep.id];
-              const pct = prog && ep.durationSeconds ? Math.min(100, (prog.positionSeconds / ep.durationSeconds) * 100) : 0;
-              const playable = ep.mediaSources.length > 0;
-              const isSaved = saved.has(ep.id);
-              const durationText = formatDuration(ep.durationSeconds);
-              const dateText = formatDate(ep.publishedAt);
-              const hasVideo = ep.mediaSources.some((s: any) => s.type === "VIDEO");
-
-              return (
-                <div
-                  key={ep.id}
-                  className={`group relative p-4 rounded-2xl border transition-all flex items-start gap-4 ${
-                    isCurrent
-                      ? "bg-[#181818] border-[#FFBF00]/40"
-                      : "bg-[#141414] hover:bg-[#181818] border-[#222222] hover:border-[#303030]"
-                  }`}
-                >
-                  {/* Thumbnail avec overlay Play */}
-                  <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#262626]">
-                    <Image
-                      unoptimized
-                      src={resolveEpisodeCover(ep, podcast) || ep.cover || podcast.cover || "/images/default-cover.jpg"}
-                      alt={ep.title}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <button
-                      onClick={() => play(ep)}
-                      disabled={!playable}
-                      className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-30 cursor-pointer"
-                      title={isCurrent && isPlaying ? "Mettre en pause" : "Écouter l'épisode"}
-                    >
-                      <div className="w-9 h-9 rounded-full bg-[#FFBF00] text-[#0B0B0B] flex items-center justify-center shadow-lg">
-                        {isCurrent && isPlaying ? (
-                          <Pause className="w-4 h-4 fill-current" />
-                        ) : (
-                          <Play className="w-4 h-4 fill-current ml-0.5" />
-                        )}
-                      </div>
-                    </button>
-                  </div>
-
-                  {/* Détails de l'épisode */}
-                  <div className="flex-1 min-w-0 space-y-1.5">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {ep.isPremium && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#1F1B0B] border border-[#FFBF00]/60 text-[#FFBF00] text-[10px] font-bold flex items-center gap-1 shadow-sm">
-                          <Crown className="w-3 h-3 fill-current" />
-                          Premium {ep.premiumPrice ? `• ${ep.premiumPrice.toLocaleString('fr-FR')} F` : ""}
-                        </span>
-                      )}
-
-                      {hasVideo ? (
-                        <span className="px-2 py-0.5 rounded-full bg-[#202020] text-[#6B7280] dark:text-[#A0A0A0] text-[10px] font-bold flex items-center gap-1">
-                          <Video className="w-3 h-3 text-[#FFBF00]" /> Vidéo
-                        </span>
-                      ) : (
-                        <span className="px-2 py-0.5 rounded-full bg-[#202020] text-[#6B7280] dark:text-[#A0A0A0] text-[10px] font-bold flex items-center gap-1">
-                          <Headphones className="w-3 h-3 text-[#FFBF00]" /> Audio
-                        </span>
-                      )}
-
-                      {ep.episodeNumber && (
-                        <span className="text-[10px] font-bold text-[#888888]">
-                          Épisode {ep.episodeNumber}
-                        </span>
-                      )}
-
-                      {dateText && (
-                        <span className="text-[11px] text-[#707070] font-medium">
-                          • {dateText}
-                        </span>
-                      )}
-
-                      {durationText && (
-                        <span className="text-[11px] text-[#707070] font-medium">
-                          • {durationText}
-                        </span>
-                      )}
-
-                      {prog?.completed && (
-                        <span className="text-[10px] font-bold text-[#FFBF00]">
-                          • Terminé
-                        </span>
-                      )}
-                    </div>
-
-                    <Link
-                      href={`/podcasts/${podcast.slug}/episodes/${ep.slug || ep.id}`}
-                      className="block"
-                    >
-                      <h3 className="text-sm sm:text-base font-bold text-white group-hover:text-[#FFBF00] transition-colors line-clamp-2 leading-snug">
-                        {ep.title}
-                      </h3>
-                    </Link>
-
-                    <div>
-                      <p
-                        className={`text-xs text-[#999999] leading-relaxed transition-all ${
-                          expandedEpisodeIds.has(ep.id) ? "whitespace-pre-wrap" : "line-clamp-2"
-                        }`}
-                      >
-                        {ep.description}
-                      </p>
-                      {ep.description && ep.description.length > 120 && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            toggleEpisodeDescription(ep.id);
-                          }}
-                          className="text-[11px] font-bold text-[#FFBF00] hover:underline mt-1 inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <span>{expandedEpisodeIds.has(ep.id) ? "Réduire" : "Lire la suite"}</span>
-                          <ChevronDown
-                            className={`w-3 h-3 transition-transform duration-200 ${
-                              expandedEpisodeIds.has(ep.id) ? "rotate-180" : ""
-                            }`}
-                          />
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Barre de progression d'écoute */}
-                    {pct > 0 && !prog?.completed && (
-                      <div className="pt-1.5">
-                        <div className="w-44 bg-[#2A2A2A] h-1.5 rounded-full overflow-hidden">
-                          <div className="bg-[#FFBF00] h-full rounded-full" style={{ width: `${pct}%` }} />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Actions d'épisode */}
-                  <div className="flex items-center gap-1 shrink-0 self-center">
-                    <button
-                      onClick={() => play(ep)}
-                      disabled={!playable}
-                      className="p-2.5 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1C] hover:bg-[#FFBF00] text-white hover:text-[#0B0B0B] transition-colors cursor-pointer"
-                      title={isCurrent && isPlaying ? "Mettre en pause" : "Écouter"}
-                    >
-                      {isCurrent && isPlaying ? (
-                        <Pause className="w-4 h-4 fill-current" />
-                      ) : (
-                        <Play className="w-4 h-4 fill-current ml-0.5" />
-                      )}
-                    </button>
-
-                    <RemoteDownloadButton
-                      episodeId={ep.id}
-                      variant="icon"
-                      onFeedback={flash}
-                    />
-
-                    <button
-                      onClick={() => {
-                        addToQueue(toPlayerEpisode(ep, podcast));
-                        flash("Épisode ajouté à la file d'attente");
-                      }}
-                      className="p-2.5 rounded-xl hover:bg-[#202020] text-[#888888] hover:text-white transition-colors cursor-pointer"
-                      title="Ajouter à la file d'attente"
-                    >
-                      <ListPlus className="w-4 h-4" />
-                    </button>
-
-                    <button
-                      onClick={() => setPlaylistEpisodeId(ep.id)}
-                      className="p-2.5 rounded-xl hover:bg-[#202020] text-[#888888] hover:text-white transition-colors cursor-pointer"
-                      title="Ajouter à une playlist"
-                    >
-                      <FolderPlus className="w-4 h-4" />
-                    </button>
-
-                    <button
-                      onClick={() => toggleSave(ep)}
-                      className="p-2.5 rounded-xl hover:bg-[#202020] text-[#888888] hover:text-[#FFBF00] transition-colors cursor-pointer"
-                      title={isSaved ? "Retirer des favoris" : "Enregistrer"}
-                    >
-                      {isSaved ? (
-                        <BookmarkCheck className="w-4 h-4 text-[#FFBF00]" />
-                      ) : (
-                        <Bookmark className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
+              Réessayer
+            </button>
           </div>
         )}
-      </section>
 
-      {/* SECTION ÉMISSIONS SIMILAIRES */}
-      {podcast.similarPodcasts && podcast.similarPodcasts.length > 0 && (
-        <section className="space-y-4 pt-4 border-t border-[#202020]">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#FFBF00]" />
-                Émissions similaires
-              </h2>
-              <p className="text-xs text-[#808080] mt-0.5">
-                D&apos;autres podcasts du même univers éditorial à découvrir
+        {/* Étape 1 : Langues d'écoute */}
+        {step === 1 && (
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <div className="w-12 h-12 rounded-2xl bg-[#1F1B10] border border-[#FFBF00]/30 text-[#FFBF00] flex items-center justify-center">
+                <Globe className="w-6 h-6" />
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                Dans quelles langues écoutez-vous ?
+              </h1>
+              <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
+                Choisissez une ou plusieurs langues pour que nous vous proposions des émissions adaptées à vos habitudes. Vos choix d'écoute ne modifieront pas la langue de votre interface.
               </p>
             </div>
-            <Link
-              href="/explore?view=podcasts"
-              className="text-xs font-bold text-[#FFBF00] hover:underline flex items-center gap-1"
-            >
-              <span>Tout voir</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {podcast.similarPodcasts.map((sim) => (
-              <Link
-                key={sim.id}
-                href={`/podcasts/${sim.slug}`}
-                className="group bg-white dark:bg-[#141414] hover:bg-[#181818] border border-[#E5E7EB] dark:border-[#222222] hover:border-[#FFBF00]/40 rounded-2xl p-3.5 transition-all flex flex-col space-y-3"
+            {isLoadingRef ? (
+              <div className="py-12 flex flex-col items-center justify-center gap-3 text-[#71717A] text-xs">
+                <RefreshCw className="w-5 h-5 animate-spin text-[#FFBF00]" />
+                <span>Chargement des langues disponibles...</span>
+              </div>
+            ) : refError ? (
+              <div className="p-4 rounded-xl bg-[#1C1814] border border-[#3A3225] text-amber-200 text-xs">
+                {refError}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[46vh] overflow-y-auto pr-1">
+                {languages.map((lang) => {
+                  const isSelected = selectedLanguages.includes(lang.code);
+                  return (
+                    <button
+                      key={lang.code}
+                      type="button"
+                      onClick={() => toggleLanguage(lang.code)}
+                      className={`p-4 rounded-2xl border text-left transition-all flex items-center justify-between gap-3 ${
+                        isSelected
+                          ? "bg-[#1E1B12] border-[#FFBF00] text-white"
+                          : "bg-[#0E0E0E] border-[#242424] text-[#D4D4D8] hover:border-[#383838] hover:text-white"
+                      }`}
+                    >
+                      <div className="space-y-0.5">
+                        <div className="font-bold text-sm text-white flex items-center gap-2">
+                          <span>{lang.name}</span>
+                          {lang.nativeName && (
+                            <span className="text-xs text-[#8E8E93] font-normal">
+                              ({lang.nativeName})
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[11px] text-[#71717A] uppercase font-mono">
+                          {lang.code}
+                        </span>
+                      </div>
+
+                      <div
+                        className={`w-6 h-6 rounded-full flex items-center justify-center border shrink-0 transition-colors ${
+                          isSelected
+                            ? "bg-[#FFBF00] border-[#FFBF00] text-black"
+                            : "border-[#3A3A3C] text-transparent"
+                        }`}
+                      >
+                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="pt-4 flex items-center justify-between gap-3 border-t border-[#E5E7EB] dark:border-[#242424]">
+              <div className="text-xs text-[#71717A]">
+                {selectedLanguages.length === 0
+                  ? "Sélectionnez au moins une langue"
+                  : `${selectedLanguages.length} langue${selectedLanguages.length > 1 ? "s" : ""} sélectionnée${selectedLanguages.length > 1 ? "s" : ""}`}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                disabled={selectedLanguages.length === 0}
+                className="py-3 px-6 rounded-xl bg-[#FFBF00] hover:bg-[#E5AB00] text-black font-extrabold text-xs transition-colors flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#F3F4F6] dark:bg-[#1E1E1E] border border-[#E5E7EB] dark:border-[#262626]">
-                  <Image
-                    unoptimized
-                    src={sim.cover || "/images/default-cover.jpg"}
-                    alt={sim.name}
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  {sim.categories && sim.categories[0] && (
-                    <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-[#0B0B0B]/85 border border-[#E5E7EB] dark:border-[#2E2E2E] text-[10px] font-bold text-[#FFBF00]">
-                      {sim.categories[0].category.name}
-                    </span>
-                  )}
-                </div>
-
-                <div className="min-w-0 space-y-1">
-                  <h3 className="text-sm font-bold text-white group-hover:text-[#FFBF00] transition-colors truncate">
-                    {sim.name}
-                  </h3>
-                  <div className="flex items-center gap-2 text-[11px] text-[#808080]">
-                    <span>{sim._count?.episodes || 0} épisode{(sim._count?.episodes || 0) > 1 ? "s" : ""}</span>
-                    {sim._count?.followers ? (
-                      <>
-                        <span>•</span>
-                        <span>{sim._count.followers} abonné{sim._count.followers > 1 ? "s" : ""}</span>
-                      </>
-                    ) : null}
-                  </div>
-                </div>
-              </Link>
-            ))}
+                <span>Continuer</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
-        </section>
-      )}
+        )}
 
-      {/* MODAL AJOUT À UNE PLAYLIST */}
-      <AddToPlaylistModal
-        episodeId={playlistEpisodeId}
-        isOpen={!!playlistEpisodeId}
-        onClose={() => setPlaylistEpisodeId(null)}
-      />
+        {/* Étape 2 : Centres d'intérêt (Véritables sujets / Topics) */}
+        {step === 2 && (
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <div className="w-12 h-12 rounded-2xl bg-[#1F1B10] border border-[#FFBF00]/30 text-[#FFBF00] flex items-center justify-center">
+                <Tag className="w-6 h-6" />
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                Quels sujets vous passionnent ?
+              </h1>
+              <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
+                Sélectionnez vos centres d'intérêt afin que nous puissions affiner vos découvertes et vos recommandations.
+              </p>
+            </div>
 
-      {/* MODAL REVENDICATION DE PODCAST */}
-      {podcast && (
-        <ClaimPodcastModal
-          isOpen={isClaimModalOpen}
-          onClose={() => setIsClaimModalOpen(false)}
-          podcastId={podcast.id}
-          podcastName={podcast.name}
-          podcastCover={podcast.cover}
-        />
-      )}
+            {/* Barre de recherche de sujets */}
+            <div className="relative">
+              <Search className="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Rechercher un sujet (ex: Histoire, Économie, Musique...)"
+                value={topicSearch}
+                onChange={(e) => setTopicSearch(e.target.value)}
+                className="w-full bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#242424] focus:border-[#FFBF00] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[#52525B] outline-none transition-colors"
+              />
+            </div>
+
+            {isLoadingRef ? (
+              <div className="py-12 flex flex-col items-center justify-center gap-3 text-[#71717A] text-xs">
+                <RefreshCw className="w-5 h-5 animate-spin text-[#FFBF00]" />
+                <span>Chargement des thématiques...</span>
+              </div>
+            ) : filteredTopics.length === 0 ? (
+              <div className="py-8 text-center text-[#71717A] text-xs bg-[#F8F9FA] dark:bg-[#0E0E0E] rounded-2xl border border-[#E5E7EB] dark:border-[#242424] p-6">
+                Aucun sujet ne correspond à votre recherche.
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-2.5 max-h-[42vh] overflow-y-auto pr-1">
+                {filteredTopics.map((topic) => {
+                  const isSelected = selectedTopics.includes(topic.id);
+                  return (
+                    <button
+                      key={topic.id}
+                      type="button"
+                      onClick={() => toggleTopic(topic.id)}
+                      className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all border flex items-center gap-2 ${
+                        isSelected
+                          ? "bg-[#FFBF00] border-[#FFBF00] text-black"
+                          : "bg-[#0E0E0E] border-[#242424] text-[#D4D4D8] hover:border-[#3A3A3C] hover:text-white"
+                      }`}
+                    >
+                      <span>{topic.name}</span>
+                      {isSelected ? (
+                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      ) : (
+                        <Plus className="w-3.5 h-3.5 text-[#71717A]" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="pt-4 flex items-center justify-between gap-3 border-t border-[#E5E7EB] dark:border-[#242424]">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="py-3 px-4 rounded-xl bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white font-bold text-xs transition-colors flex items-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Retour</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setStep(3)}
+                className="py-3 px-6 rounded-xl bg-[#FFBF00] hover:bg-[#E5AB00] text-black font-extrabold text-xs transition-colors flex items-center gap-2"
+              >
+                <span>Continuer</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Étape 3 : Émissions à découvrir & suivre (Facultatif) */}
+        {step === 3 && (
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <div className="w-12 h-12 rounded-2xl bg-[#FFBF00]/15 dark:bg-[#1F1B10] border border-[#FFBF00]/40 text-[#E5A800] dark:text-[#FFBF00] flex items-center justify-center">
+                <Radio className="w-6 h-6" />
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B0B0B] dark:text-white">
+                {selectedTopics.length > 0 || selectedLanguages.length > 0
+                  ? "Émissions sélectionnées pour vous"
+                  : "Découvrez des émissions populaires"}
+              </h1>
+              <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#A1A1AA] leading-relaxed">
+                Classées selon vos langues et centres d&apos;intérêt. Suivez vos premiers podcasts pour les retrouver dans votre bibliothèque.
+              </p>
+            </div>
+
+            {/* Barre de recherche rapide d'émissions */}
+            <div className="relative">
+              <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={podcastSearch}
+                onChange={(e) => setPodcastSearch(e.target.value)}
+                placeholder="Rechercher une émission..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#242424] text-xs sm:text-sm text-[#0B0B0B] dark:text-white placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#FFBF00]"
+              />
+            </div>
+
+            {isLoadingRef ? (
+              <div className="py-12 flex flex-col items-center justify-center gap-3 text-[#71717A] text-xs">
+                <RefreshCw className="w-5 h-5 animate-spin text-[#FFBF00]" />
+                <span>Chargement des émissions...</span>
+              </div>
+            ) : coherentPodcasts.length === 0 ? (
+              <div className="py-8 text-center text-[#71717A] text-xs bg-[#F8F9FA] dark:bg-[#0E0E0E] rounded-2xl border border-[#E5E7EB] dark:border-[#242424] p-6">
+                {podcastSearch.trim()
+                  ? "Aucune émission ne correspond à votre recherche."
+                  : "Aucune émission disponible pour le moment. Vous pourrez en découvrir sur la page d'accueil !"}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[44vh] overflow-y-auto pr-1">
+                {coherentPodcasts.map(({ podcast, matchBadge }) => {
+                  const isFollowed = selectedPodcasts.includes(podcast.id);
+                  const title = podcast.name || podcast.title || "Émission";
+                  const author =
+                    podcast.authorName ||
+                    podcast.author?.name ||
+                    podcast.permanentPersons?.[0]?.person?.name ||
+                    "Bamako Podcast";
+                  const cover = sanitizeCoverUrl(
+                    podcast.cover || podcast.coverUrl || podcast.imageUrl
+                  );
+
+                  return (
+                    <div
+                      key={podcast.id}
+                      className="p-3 bg-white dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#242424] rounded-2xl flex items-center justify-between gap-3 hover:border-[#FFBF00]/60 transition-colors"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-12 h-12 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1E] overflow-hidden shrink-0 relative flex items-center justify-center border border-[#E5E7EB] dark:border-[#262626]">
+                          {cover ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={cover}
+                              alt={title}
+                              className="w-full h-full object-cover"
+                              loading="lazy"
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = "/images/default-cover.jpg";
+                              }}
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-[#F3F4F6] dark:bg-[#1A1A1A] flex items-center justify-center text-[#E5A800] dark:text-[#FFBF00]">
+                              <Radio className="w-5 h-5" />
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <h2 className="text-xs font-bold text-[#0B0B0B] dark:text-white truncate">{title}</h2>
+                          <p className="text-[11px] text-[#6B7280] dark:text-[#8E8E93] truncate">{author}</p>
+                          {matchBadge && (
+                            <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#FFBF00]/15 text-[#E5A800] dark:text-[#FFBF00] text-[10px] font-semibold truncate max-w-full">
+                              {matchBadge}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => togglePodcast(podcast.id)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
+                          isFollowed
+                            ? "bg-[#F3F4F6] dark:bg-[#27272A] text-[#0B0B0B] dark:text-white border border-[#D1D5DB] dark:border-[#3F3F46]"
+                            : "bg-[#FFBF00] text-black hover:bg-[#E5AB00]"
+                        }`}
+                      >
+                        {isFollowed ? "Suivi" : "Suivre"}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="pt-4 flex items-center justify-between gap-3 border-t border-[#E5E7EB] dark:border-[#242424]">
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="py-3 px-4 rounded-xl bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white font-bold text-xs transition-colors flex items-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Retour</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSavePreferences(false)}
+                disabled={isSaving}
+                className="py-3 px-6 rounded-xl bg-[#FFBF00] hover:bg-[#E5AB00] text-black font-extrabold text-xs transition-colors flex items-center gap-2 disabled:opacity-50"
+              >
+                {isSaving ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>Enregistrement...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Terminer & commencer à écouter</span>
+                    <Compass className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        )}
+
+      </div>
     </div>
+  );
+}
+
+export default function OnboardingPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#F8F9FA] dark:bg-[#0B0B0B] flex items-center justify-center text-white text-xs">
+          Chargement de l'espace de personnalisation...
+        </div>
+      }
+    >
+      <OnboardingContent />
+    </Suspense>
   );
 }

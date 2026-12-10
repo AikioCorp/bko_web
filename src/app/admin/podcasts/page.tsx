@@ -241,7 +241,7 @@ export default function AdminPodcastsPage() {
     }
     if (fmt === "HYBRID" || fmt === "BOTH" || fmt === "AUDIO_VIDEO") {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#FFF7DC] dark:bg-[#262012] text-[#9E6500] dark:text-[#FFBF00] border border-[#FFBF00]/40 dark:border-[#524115]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#FFF7DC] dark:bg-[#262012] text-[#E5A800] dark:text-[#FFBF00] border border-[#FFBF00]/40 dark:border-[#524115]">
           <Headphones className="w-3 h-3" />+<Video className="w-3 h-3" /> Audio & Vidéo
         </span>
       );
@@ -257,7 +257,7 @@ export default function AdminPodcastsPage() {
     if (podcast.organization?.name) {
       return (
         <div className="flex items-center gap-1.5 text-xs text-[#0B0B0B] dark:text-white">
-          <Building2 className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00] shrink-0" />
+          <Building2 className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00] shrink-0" />
           <span className="font-medium truncate max-w-[140px]">{podcast.organization.name}</span>
         </div>
       );
@@ -285,10 +285,10 @@ export default function AdminPodcastsPage() {
           <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#757575] font-semibold uppercase tracking-wider mb-2">
             <span>Administration</span>
             <span>/</span>
-            <span className="text-[#9E6500] dark:text-[#FFBF00]">Émissions</span>
+            <span className="text-[#E5A800] dark:text-[#FFBF00]">Émissions</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold flex items-center gap-3">
-            <Radio className="w-8 h-8 text-[#9E6500] dark:text-[#FFBF00]" />
+            <Radio className="w-8 h-8 text-[#E5A800] dark:text-[#FFBF00]" />
             Émissions
           </h1>
           <p className="text-[#6B7280] dark:text-[#888888] mt-1.5 text-sm">
@@ -308,7 +308,7 @@ export default function AdminPodcastsPage() {
             className="bg-white dark:bg-[#171717] hover:bg-[#F3F4F6] dark:hover:bg-[#262626] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white"
             onClick={() => router.push("/admin/podcasts/import-rss")}
           >
-            <Rss className="w-4 h-4 mr-2 text-[#9E6500] dark:text-[#FFBF00]" /> Importer via RSS
+            <Rss className="w-4 h-4 mr-2 text-[#E5A800] dark:text-[#FFBF00]" /> Importer via RSS
           </Button></AdminAction>
           <AdminAction permission="catalog.create"><Button
             className="bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold"
@@ -437,7 +437,7 @@ export default function AdminPodcastsPage() {
       {/* Actions groupées */}
       {selectedIds.size > 0 && (
         <div className="bg-[#F8F9FA] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-3 flex items-center justify-between animate-in fade-in">
-          <span className="text-xs font-bold text-[#9E6500] dark:text-[#FFBF00]">
+          <span className="text-xs font-bold text-[#E5A800] dark:text-[#FFBF00]">
             {selectedIds.size} émission(s) sélectionnée(s)
           </span>
           <div className="flex items-center gap-2">
@@ -505,7 +505,7 @@ export default function AdminPodcastsPage() {
                   <td colSpan={7} className="p-16 text-center text-[#6B7280] dark:text-[#757575]">
                     {loading ? (
                       <div className="flex flex-col items-center justify-center gap-3">
-                        <Loader2 className="w-7 h-7 animate-spin text-[#9E6500] dark:text-[#FFBF00]" />
+                        <Loader2 className="w-7 h-7 animate-spin text-[#E5A800] dark:text-[#FFBF00]" />
                         <span className="text-sm text-[#6B7280] dark:text-[#888888]">Chargement des émissions...</span>
                       </div>
                     ) : (
@@ -544,7 +544,7 @@ export default function AdminPodcastsPage() {
                             className="w-12 h-12 rounded-lg object-cover bg-[#F3F4F6] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] shrink-0"
                           />
                           <div>
-                            <p className="font-bold text-[#0B0B0B] dark:text-white text-sm group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors leading-snug">
+                            <p className="font-bold text-[#0B0B0B] dark:text-white text-sm group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors leading-snug">
                               {p.name}
                             </p>
                             <p className="text-xs text-[#6B7280] dark:text-[#757575] flex items-center gap-1.5 mt-0.5">
@@ -581,7 +581,7 @@ export default function AdminPodcastsPage() {
                           <AdminAction permission="catalog.edit"><Button
                             size="sm"
                             variant="ghost"
-                            className="h-8 px-2 text-xs text-[#4B5563] dark:text-[#B8B8B8] hover:text-[#9E6500] dark:hover:text-[#FFBF00] hover:bg-[#E5E7EB] dark:hover:bg-[#2A2A2A]"
+                            className="h-8 px-2 text-xs text-[#4B5563] dark:text-[#B8B8B8] hover:text-[#E5A800] dark:hover:text-[#FFBF00] hover:bg-[#E5E7EB] dark:hover:bg-[#2A2A2A]"
                             onClick={() => router.push(`/admin/podcasts/${p.id}/edit`)}
                             title="Modifier les informations"
                           >

@@ -320,7 +320,7 @@ export default function AdminYoutubeImportPage() {
         <div className="space-y-4">
           {loadingChannels ? (
             <div className="h-48 flex items-center justify-center">
-              <Loader2 className="w-8 h-8 text-[#9E6500] dark:text-[#FFBF00] animate-spin" />
+              <Loader2 className="w-8 h-8 text-[#E5A800] dark:text-[#FFBF00] animate-spin" />
             </div>
           ) : channels.length === 0 ? (
             <div className="bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-12 text-center space-y-3">
@@ -353,7 +353,7 @@ export default function AdminYoutubeImportPage() {
                       )}
                       <div className="space-y-1">
                         <div className="flex items-center gap-2.5">
-                          <h4 className="text-[#0B0B0B] dark:text-white font-bold text-sm"><Link href={`/admin/podcasts/${c.podcastId}/youtube`} className="hover:text-[#9E6500] dark:hover:text-[#FFBF00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]">{c.channelTitle}</Link></h4>
+                          <h4 className="text-[#0B0B0B] dark:text-white font-bold text-sm"><Link href={`/admin/podcasts/${c.podcastId}/youtube`} className="hover:text-[#E5A800] dark:hover:text-[#FFBF00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]">{c.channelTitle}</Link></h4>
                           <span
                             className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border ${
                               c.syncStatus === "SYNCING"
@@ -370,7 +370,7 @@ export default function AdminYoutubeImportPage() {
                           Émission :{" "}
                           <AdminPageAccess href={`/admin/podcasts/${c.podcast?.id}`}><Link
                             href={`/admin/podcasts/${c.podcast?.id}`}
-                            className="text-[#9E6500] dark:text-[#FFBF00] font-bold hover:underline"
+                            className="text-[#E5A800] dark:text-[#FFBF00] font-bold hover:underline"
                           >
                             {c.podcast?.name || "Sans nom"}
                           </Link></AdminPageAccess>{" "}
@@ -437,8 +437,8 @@ export default function AdminYoutubeImportPage() {
                 URL ou identifiant de la chaîne YouTube
               </label>
               <p className="text-xs text-[#6B7280] dark:text-gray-400">
-                Saisissez l'URL d'une chaîne (<code className="text-[#9E6500] dark:text-[#FFBF00]">https://youtube.com/@chaine</code>,{" "}
-                <code className="text-[#9E6500] dark:text-[#FFBF00]">/channel/UC...</code>) ou son identifiant. Les liens de vidéos isolées sont refusés.
+                Saisissez l'URL d'une chaîne (<code className="text-[#E5A800] dark:text-[#FFBF00]">https://youtube.com/@chaine</code>,{" "}
+                <code className="text-[#E5A800] dark:text-[#FFBF00]">/channel/UC...</code>) ou son identifiant. Les liens de vidéos isolées sont refusés.
               </p>
             </div>
 
@@ -484,14 +484,14 @@ export default function AdminYoutubeImportPage() {
 
                 <div className="text-xs text-right text-[#6B7280] dark:text-gray-400">
                   <p>Vidéos dans le flux : <strong className="text-[#0B0B0B] dark:text-white">{(previewData.videos || previewData.items || []).length}</strong></p>
-                  <p>Sélectionnées : <strong className="text-[#9E6500] dark:text-[#FFBF00]">{selectedVideoIds.size}</strong></p>
+                  <p>Sélectionnées : <strong className="text-[#E5A800] dark:text-[#FFBF00]">{selectedVideoIds.size}</strong></p>
                 </div>
               </div>
 
               {/* Choix Destination : Nouvelle émission ou existante */}
               <div className="bg-[#F8F9FA] dark:bg-black border border-[#E5E7EB] dark:border-[#222222] rounded-xl p-5 space-y-4 text-xs">
                 <h4 className="text-[#0B0B0B] dark:text-white font-bold text-sm flex items-center gap-2">
-                  <Sliders className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" /> Destination & Paramètres éditoriaux
+                  <Sliders className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00]" /> Destination & Paramètres éditoriaux
                 </h4>
 
                 <div className="flex items-center gap-4">
@@ -577,7 +577,7 @@ export default function AdminYoutubeImportPage() {
                     <span>Publier directement les vidéos importées (sinon état Brouillon)</span>
                   </label>
 
-                  <label className="flex items-center gap-2 cursor-pointer text-[#9E6500] dark:text-[#FFBF00] font-semibold">
+                  <label className="flex items-center gap-2 cursor-pointer text-[#E5A800] dark:text-[#FFBF00] font-semibold">
                     <input
                       type="checkbox"
                       checked={excludeShorts}
@@ -593,8 +593,8 @@ export default function AdminYoutubeImportPage() {
               {/* Liste des vidéos sélectionnables */}
               <div className="space-y-3">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs border-b border-[#E5E7EB] dark:border-[#222222] pb-4">
-                  <div className="md:col-span-2 space-y-3"><label className="block text-sm text-[#0B0B0B] dark:text-white">Publications recherchées<select value={discoveryMode} onChange={e=>{const mode=e.target.value;setDiscoveryMode(mode);setExcludeShorts(mode==="STANDARD");setSelectedVideoIds(previous=>new Set(Array.from(previous).filter(id=>{const item=(previewData.videos||previewData.items||[]).find((v:any)=>(v.videoId||v.youtubeVideoId)===id);return item&&(mode==="ALL"||(mode==="SHORTS"?item.isLikelyShort:!item.isLikelyShort));})));}} className="ml-3 rounded-lg bg-[#F3F4F6] dark:bg-[#222] border border-[#E5E7EB] dark:border-transparent text-[#0B0B0B] dark:text-white p-2"><option value="STANDARD">Vidéos hors Shorts présumés</option><option value="SHORTS">Shorts présumés</option><option value="ALL">Toutes les publications</option></select></label><p className="text-sm text-[#4B5563] dark:text-[#A0A0A0]">{previewData.note}</p><p className="text-[#6B7280] dark:text-gray-400">{(previewData.videos||previewData.items||[]).length} publications parcourues · {(previewData.videos||previewData.items||[]).filter(matchesDiscovery).length} correspondantes · {(previewData.videos||previewData.items||[]).filter((i:any)=>!matchesDiscovery(i)).length} hors filtre · {(previewData.videos||previewData.items||[]).filter((i:any)=>matchesDiscovery(i)&&i.embeddable!==false&&!i.alreadyImported&&!i.isAlreadyImported).length} admissibles{(previewData.videos||previewData.items||[]).some((i:any)=>i.willMergeWithAudio) ? ` · ${(previewData.videos||previewData.items||[]).filter((i:any)=>i.willMergeWithAudio).length} fusion(s) audio` : ""} · {selectedVideoIds.size} sélectionnées</p><p className="text-[#6B7280] dark:text-gray-500">Identification indicative des Shorts. Chaque chargement parcourt au maximum 5 pages pour trouver 20 vidéos correspondantes. Les nouvelles vidéos restent à sélectionner.</p></div>{archivesMode&&<p className="text-sm text-[#9E6500] dark:text-[#FFBF00]">Cet import conserve les réglages actuels de la chaîne. Les vidéos déjà présentes seront ignorées.</p>}
-                  {previewData.nextPageToken&&<button type="button" disabled={loadingMore} onClick={()=>void loadMoreVideos()} className="text-sm text-[#9E6500] dark:text-[#FFBF00]">{loadingMore?"Chargement…":"Charger davantage de publications correspondantes"}</button>}
+                  <div className="md:col-span-2 space-y-3"><label className="block text-sm text-[#0B0B0B] dark:text-white">Publications recherchées<select value={discoveryMode} onChange={e=>{const mode=e.target.value;setDiscoveryMode(mode);setExcludeShorts(mode==="STANDARD");setSelectedVideoIds(previous=>new Set(Array.from(previous).filter(id=>{const item=(previewData.videos||previewData.items||[]).find((v:any)=>(v.videoId||v.youtubeVideoId)===id);return item&&(mode==="ALL"||(mode==="SHORTS"?item.isLikelyShort:!item.isLikelyShort));})));}} className="ml-3 rounded-lg bg-[#F3F4F6] dark:bg-[#222] border border-[#E5E7EB] dark:border-transparent text-[#0B0B0B] dark:text-white p-2"><option value="STANDARD">Vidéos hors Shorts présumés</option><option value="SHORTS">Shorts présumés</option><option value="ALL">Toutes les publications</option></select></label><p className="text-sm text-[#4B5563] dark:text-[#A0A0A0]">{previewData.note}</p><p className="text-[#6B7280] dark:text-gray-400">{(previewData.videos||previewData.items||[]).length} publications parcourues · {(previewData.videos||previewData.items||[]).filter(matchesDiscovery).length} correspondantes · {(previewData.videos||previewData.items||[]).filter((i:any)=>!matchesDiscovery(i)).length} hors filtre · {(previewData.videos||previewData.items||[]).filter((i:any)=>matchesDiscovery(i)&&i.embeddable!==false&&!i.alreadyImported&&!i.isAlreadyImported).length} admissibles{(previewData.videos||previewData.items||[]).some((i:any)=>i.willMergeWithAudio) ? ` · ${(previewData.videos||previewData.items||[]).filter((i:any)=>i.willMergeWithAudio).length} fusion(s) audio` : ""} · {selectedVideoIds.size} sélectionnées</p><p className="text-[#6B7280] dark:text-gray-500">Identification indicative des Shorts. Chaque chargement parcourt au maximum 5 pages pour trouver 20 vidéos correspondantes. Les nouvelles vidéos restent à sélectionner.</p></div>{archivesMode&&<p className="text-sm text-[#E5A800] dark:text-[#FFBF00]">Cet import conserve les réglages actuels de la chaîne. Les vidéos déjà présentes seront ignorées.</p>}
+                  {previewData.nextPageToken&&<button type="button" disabled={loadingMore} onClick={()=>void loadMoreVideos()} className="text-sm text-[#E5A800] dark:text-[#FFBF00]">{loadingMore?"Chargement…":"Charger davantage de publications correspondantes"}</button>}
                   <label className="block text-sm text-[#0B0B0B] dark:text-white">Import initial<select disabled={archivesMode} value={initialImportMode} onChange={e=>setInitialImportMode(e.target.value as any)} className="ml-3 rounded-lg bg-[#F3F4F6] dark:bg-[#222] border border-[#E5E7EB] dark:border-transparent text-[#0B0B0B] dark:text-white p-2"><option value="SELECT">Importer les vidéos sélectionnées</option><option value="FUTURE_ONLY">Aucune ancienne vidéo, prochaines publications uniquement</option></select></label>
                   <label className="flex items-center gap-2 text-sm text-[#0B0B0B] dark:text-white"><input type="checkbox" disabled={archivesMode} checked={autoSyncFuture} onChange={e=>setAutoSyncFuture(e.target.checked)}/>Importer automatiquement les prochaines publications</label>
                   {targetMode==="new"&&<AdminCountryPicker value={countryId} onChange={setCountryId}/>}
@@ -623,7 +623,7 @@ export default function AdminYoutubeImportPage() {
                         });
                         setSelectedVideoIds(all);
                       }}
-                      className="text-[#9E6500] dark:text-[#FFBF00] font-bold hover:underline"
+                      className="text-[#E5A800] dark:text-[#FFBF00] font-bold hover:underline"
                     >
                       Tout sélectionner
                     </button>

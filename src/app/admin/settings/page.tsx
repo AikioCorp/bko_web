@@ -56,7 +56,7 @@ export default function AdminSettingsPage() {
           <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#888888] mb-1.5 uppercase tracking-wider font-semibold">
             <span>Super Admin</span>
             <span>/</span>
-            <span className="text-[#9E6500] dark:text-[#FFBF00]">Configuration</span>
+            <span className="text-[#E5A800] dark:text-[#FFBF00]">Configuration</span>
           </div>
           <h1 className="text-3xl font-extrabold text-[#0B0B0B] dark:text-white tracking-tight flex items-center gap-3">
             Paramètres & Interrupteurs
@@ -90,7 +90,7 @@ export default function AdminSettingsPage() {
           {/* Feature Flags Section */}
           <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-6 space-y-4">
             <div className="border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-[#9E6500] dark:text-[#FFBF00] flex items-center gap-2">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-[#E5A800] dark:text-[#FFBF00] flex items-center gap-2">
                 <Sliders className="w-4 h-4" />
                 Interrupteurs de Fonctionnalités (Feature Flags)
               </h3>
@@ -116,7 +116,7 @@ export default function AdminSettingsPage() {
               <div className="py-3 flex items-center justify-between">
                 <div>
                   <div className="text-sm font-bold text-[#0B0B0B] dark:text-white flex items-center gap-2">
-                    <Rss className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" />
+                    <Rss className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00]" />
                     Importation et synchronisation des flux RSS
                   </div>
                   <p className="text-xs text-[#6B7280] dark:text-[#777777]">Permet le moissonnage automatique des podcasts distants.</p>
@@ -158,7 +158,7 @@ export default function AdminSettingsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-6 space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#FFF7DC] dark:bg-[#222] border border-[#FFBF00]/40 dark:border-[#333] flex items-center justify-center text-[#9E6500] dark:text-[#FFBF00]">
+                <div className="w-10 h-10 rounded-xl bg-[#FFF7DC] dark:bg-[#222] border border-[#FFBF00]/40 dark:border-[#333] flex items-center justify-center text-[#E5A800] dark:text-[#FFBF00]">
                   <HardDrive className="w-5 h-5" />
                 </div>
                 <div>
@@ -169,7 +169,7 @@ export default function AdminSettingsPage() {
 
               <div className="p-3 bg-[#F8F9FA] dark:bg-[#0E0E0E] rounded-xl border border-[#E5E7EB] dark:border-[#222] flex items-center justify-between text-xs">
                 <span className="text-[#6B7280] dark:text-[#888888]">Statut configuration S3 / R2 :</span>
-                <span className={`font-bold ${data.storage.configured ? "text-emerald-700 dark:text-emerald-400" : "text-[#9E6500] dark:text-amber-400"}`}>
+                <span className={`font-bold ${data.storage.configured ? "text-emerald-700 dark:text-emerald-400" : "text-[#E5A800] dark:text-amber-400"}`}>
                   {data.storage.configured ? "Bucket Connecté" : "Stockage Local Actif"}
                 </span>
               </div>
@@ -188,7 +188,7 @@ export default function AdminSettingsPage() {
 
               <div className="p-3 bg-[#F8F9FA] dark:bg-[#0E0E0E] rounded-xl border border-[#E5E7EB] dark:border-[#222] flex items-center justify-between text-xs">
                 <span className="text-[#6B7280] dark:text-[#888888]">Statut clé API OpenAI :</span>
-                <span className={`font-bold ${data.transcription.configured ? "text-emerald-700 dark:text-emerald-400" : "text-[#9E6500] dark:text-amber-400"}`}>
+                <span className={`font-bold ${data.transcription.configured ? "text-emerald-700 dark:text-emerald-400" : "text-[#E5A800] dark:text-amber-400"}`}>
                   {data.transcription.configured ? "Clé API Détectée" : "En attente de clé"}
                 </span>
               </div>

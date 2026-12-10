@@ -475,7 +475,7 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
         <aside className="bg-white dark:bg-[#121214] border border-[#E5E7EB] dark:border-[#262626] rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#888888] flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
+              <Clock className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" />
               {admin ? "Tickets utilisateurs" : isSuspendedMode ? "Mes recours" : "Mes demandes"} ({items.length})
             </h3>
             {!admin && (
@@ -707,8 +707,8 @@ export function SupportWorkspace({ admin = false }: SupportWorkspaceProps) {
                         <div className="flex items-center gap-1.5 font-bold">
                           {isStaff ? (
                             <>
-                              <ShieldCheck className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
-                              <span className="text-[#9E6500] dark:text-[#FFBF00]">Équipe de modération & assistance</span>
+                              <ShieldCheck className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" />
+                              <span className="text-[#E5A800] dark:text-[#FFBF00]">Équipe de modération & assistance</span>
                             </>
                           ) : (
                             <>

@@ -16,7 +16,7 @@ export const DownloadAppSection: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           {/* Left Text & Features */}
           <div className="space-y-4 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFBF00]/15 dark:bg-[#1C180E] border border-[#FFBF00]/40 text-[#9E6500] dark:text-[#FFBF00] text-xs font-bold">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFBF00]/15 dark:bg-[#1C180E] border border-[#FFBF00]/40 text-[#E5A800] dark:text-[#FFBF00] text-xs font-bold">
               <Smartphone className="w-3.5 h-3.5" />
               <span>APPLICATION MOBILE OFFICIELLE</span>
             </div>
@@ -32,15 +32,15 @@ export const DownloadAppSection: React.FC = () => {
             {/* Micro Feature Pills */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
               <div className="flex items-center gap-2 text-xs text-[#374151] dark:text-[#E5E5E5]">
-                <CheckCircle2 className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00] shrink-0" />
                 <span>Mode 100% Hors-ligne</span>
               </div>
               <div className="flex items-center gap-2 text-xs text-[#374151] dark:text-[#E5E5E5]">
-                <CheckCircle2 className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00] shrink-0" />
                 <span>Lecture en arrière-plan</span>
               </div>
               <div className="flex items-center gap-2 text-xs text-[#374151] dark:text-[#E5E5E5]">
-                <CheckCircle2 className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00] shrink-0" />
                 <span>Sans consommation data</span>
               </div>
             </div>
@@ -58,12 +58,13 @@ export const DownloadAppSection: React.FC = () => {
             </button>
 
             <a
-              href="/downloads/bamako-podcast.apk"
-              download
+              href="https://play.google.com/store/apps/details?id=studio.bamakopodcast.app"
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1C] hover:bg-[#E5E7EB] dark:hover:bg-[#252525] border border-[#E5E7EB] dark:border-[#2E2E2E] hover:border-[#FFBF00]/50 text-[#0B0B0B] dark:text-white text-xs font-bold transition-all text-center"
             >
-              <Download className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" />
-              <span>Télécharger l'APK (.apk)</span>
+              <Download className="w-4 h-4 text-[#FFBF00]" />
+              <span>Ouvrir sur Google Play</span>
             </a>
           </div>
         </div>

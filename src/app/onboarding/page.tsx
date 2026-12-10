@@ -589,7 +589,7 @@ function OnboardingContent() {
         {step === 3 && (
           <div className="space-y-6">
             <div className="space-y-2">
-              <div className="w-12 h-12 rounded-2xl bg-[#FFBF00]/15 dark:bg-[#1F1B10] border border-[#FFBF00]/40 text-[#9E6500] dark:text-[#FFBF00] flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-[#FFBF00]/15 dark:bg-[#1F1B10] border border-[#FFBF00]/40 text-[#E5A800] dark:text-[#FFBF00] flex items-center justify-center">
                 <Radio className="w-6 h-6" />
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B0B0B] dark:text-white">
@@ -659,7 +659,7 @@ function OnboardingContent() {
                               }}
                             />
                           ) : (
-                            <div className="w-full h-full bg-[#F3F4F6] dark:bg-[#1A1A1A] flex items-center justify-center text-[#9E6500] dark:text-[#FFBF00]">
+                            <div className="w-full h-full bg-[#F3F4F6] dark:bg-[#1A1A1A] flex items-center justify-center text-[#E5A800] dark:text-[#FFBF00]">
                               <Radio className="w-5 h-5" />
                             </div>
                           )}
@@ -668,7 +668,7 @@ function OnboardingContent() {
                           <h2 className="text-xs font-bold text-[#0B0B0B] dark:text-white truncate">{title}</h2>
                           <p className="text-[11px] text-[#6B7280] dark:text-[#8E8E93] truncate">{author}</p>
                           {matchBadge && (
-                            <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#FFBF00]/15 text-[#9E6500] dark:text-[#FFBF00] text-[10px] font-semibold truncate max-w-full">
+                            <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#FFBF00]/15 text-[#E5A800] dark:text-[#FFBF00] text-[10px] font-semibold truncate max-w-full">
                               {matchBadge}
                             </span>
                           )}

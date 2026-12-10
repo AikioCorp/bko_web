@@ -320,7 +320,7 @@ export default function StudioOffersAdminPage() {
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="p-1.5 rounded-lg bg-[#FFF8E1] dark:bg-[#181818] text-[#9E6500] dark:text-[#FFBF00]">
+            <span className="p-1.5 rounded-lg bg-[#FFF8E1] dark:bg-[#181818] text-[#E5A800] dark:text-[#FFBF00]">
               <Radio className="w-4 h-4" />
             </span>
             <h1 className="text-2xl font-black text-[#0B0B0B] dark:text-white tracking-tight">Studio & Tarification</h1>
@@ -373,7 +373,7 @@ export default function StudioOffersAdminPage() {
       {activeTab === "offers" ? (
         isLoading && !offers ? (
         <div className="flex justify-center p-16">
-          <Loader2 className="w-8 h-8 text-[#9E6500] dark:text-[#FFBF00] animate-spin" />
+          <Loader2 className="w-8 h-8 text-[#E5A800] dark:text-[#FFBF00] animate-spin" />
         </div>
       ) : offers?.length === 0 ? (
         <div className="text-center py-16 border border-[#E5E7EB] dark:border-[#222] border-dashed rounded-3xl bg-[#F8F9FA] dark:bg-[#111]">
@@ -394,7 +394,7 @@ export default function StudioOffersAdminPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-[#0B0B0B] dark:text-white flex items-center gap-2">
-                  <Radio className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" />
+                  <Radio className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00]" />
                   <span>Formules d'Enregistrement Studio ({packages.length})</span>
                 </h2>
                 <p className="text-xs text-[#6B7280] dark:text-[#777777]">
@@ -482,7 +482,7 @@ export default function StudioOffersAdminPage() {
                       <div className="p-3 rounded-2xl bg-[#F8F9FA] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#242424] flex items-baseline justify-between">
                         <span className="text-xs text-[#6B7280] dark:text-[#808080] font-medium">Prix d'appel (dès) :</span>
                         <div className="flex items-baseline gap-1">
-                          <span className="text-lg font-black text-[#9E6500] dark:text-[#FFBF00] font-mono">{pkg.price}</span>
+                          <span className="text-lg font-black text-[#E5A800] dark:text-[#FFBF00] font-mono">{pkg.price}</span>
                           <span className="text-xs text-[#6B7280] dark:text-[#808080]">{pkg.unit}</span>
                         </div>
                       </div>
@@ -517,7 +517,7 @@ export default function StudioOffersAdminPage() {
                                   )}
                                 </div>
                                 <div className="text-right shrink-0">
-                                  <span className="text-[#9E6500] dark:text-[#FFBF00] font-bold font-mono block">{basePrice}</span>
+                                  <span className="text-[#E5A800] dark:text-[#FFBF00] font-bold font-mono block">{basePrice}</span>
                                   {teaserPrice && (
                                     <span className="text-[10px] text-[#6B7280] dark:text-[#9A9A9A] block">{teaserPrice}</span>
                                   )}
@@ -537,7 +537,7 @@ export default function StudioOffersAdminPage() {
                           <ul className="space-y-1.5">
                             {inclusions.map((inc, i) => (
                               <li key={i} className="flex items-start gap-2 text-xs text-[#4B5563] dark:text-[#A0A0A0]">
-                                <Check className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00] shrink-0 mt-0.5" />
+                                <Check className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00] shrink-0 mt-0.5" />
                                 <span>{inc}</span>
                               </li>
                             ))}
@@ -562,7 +562,7 @@ export default function StudioOffersAdminPage() {
           <div className="space-y-4 pt-6 border-t border-[#E5E7EB] dark:border-[#222222]">
             <div>
               <h2 className="text-lg font-bold text-[#0B0B0B] dark:text-white flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" />
+                <Sparkles className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00]" />
                 <span>Prestations à la Carte & Post-production ({services.length})</span>
               </h2>
               <p className="text-xs text-[#6B7280] dark:text-[#777777]">
@@ -610,7 +610,7 @@ export default function StudioOffersAdminPage() {
                     </div>
 
                     <div className="flex items-baseline gap-1.5">
-                      <span className="text-lg font-black text-[#9E6500] dark:text-[#FFBF00] font-mono">{service.price}</span>
+                      <span className="text-lg font-black text-[#E5A800] dark:text-[#FFBF00] font-mono">{service.price}</span>
                       {service.unit && <span className="text-xs text-[#6B7280] dark:text-[#777]">{service.unit}</span>}
                     </div>
 
@@ -622,7 +622,7 @@ export default function StudioOffersAdminPage() {
                       <ul className="space-y-1.5 pt-2 border-t border-[#E5E7EB] dark:border-[#1E1E1E]">
                         {service.features.map((f: string, idx: number) => (
                           <li key={idx} className="flex items-start gap-2 text-[11px] text-[#4B5563] dark:text-[#A0A0A0]">
-                            <Check className="w-3 h-3 text-[#9E6500] dark:text-[#FFBF00] shrink-0 mt-0.5" />
+                            <Check className="w-3 h-3 text-[#E5A800] dark:text-[#FFBF00] shrink-0 mt-0.5" />
                             <span>{f}</span>
                           </li>
                         ))}
@@ -743,7 +743,7 @@ export default function StudioOffersAdminPage() {
                     setBookingAssigneeFilter("ALL");
                     setBookingSearch("");
                   }}
-                  className="text-[#9E6500] dark:text-[#FFBF00] hover:underline font-semibold cursor-pointer"
+                  className="text-[#E5A800] dark:text-[#FFBF00] hover:underline font-semibold cursor-pointer"
                 >
                   Réinitialiser les filtres
                 </button>
@@ -754,7 +754,7 @@ export default function StudioOffersAdminPage() {
           {/* Liste des demandes */}
           {isBookingsLoading && !bookingsResult ? (
             <div className="flex justify-center p-16">
-              <Loader2 className="w-8 h-8 text-[#9E6500] dark:text-[#FFBF00] animate-spin" />
+              <Loader2 className="w-8 h-8 text-[#E5A800] dark:text-[#FFBF00] animate-spin" />
             </div>
           ) : filteredBookings.length === 0 ? (
             <div className="text-center py-16 border border-[#E5E7EB] dark:border-[#222] border-dashed rounded-3xl bg-[#F8F9FA] dark:bg-[#111]">
@@ -790,7 +790,7 @@ export default function StudioOffersAdminPage() {
                     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E7EB] dark:border-[#202020] pb-3">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-[#9E6500] dark:text-[#FFBF00]">{b.reference}</span>
+                          <span className="font-mono text-xs font-bold text-[#E5A800] dark:text-[#FFBF00]">{b.reference}</span>
                           <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${statusMeta.badgeClass}`}>
                             <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dotClass}`} />
                             {b.statusLabel || statusMeta.label}
@@ -809,7 +809,7 @@ export default function StudioOffersAdminPage() {
                         <h4 className="text-base font-bold text-[#0B0B0B] dark:text-white flex flex-wrap items-center gap-2">
                           <span>{b.contactName}</span>
                           {b.company && <span className="text-xs text-[#6B7280] dark:text-[#888] font-normal">({b.company})</span>}
-                          {b.podcastName && <span className="text-xs text-[#9E6500] dark:text-[#FFBF00] font-normal">— « {b.podcastName} »</span>}
+                          {b.podcastName && <span className="text-xs text-[#E5A800] dark:text-[#FFBF00] font-normal">— « {b.podcastName} »</span>}
                         </h4>
                       </div>
 
@@ -842,7 +842,7 @@ export default function StudioOffersAdminPage() {
                     {/* Assignation équipe + Actions rapides statut en 1 clic */}
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 rounded-xl bg-[#F8F9FA] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#232323]">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <UserCheck className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] shrink-0" />
+                        <UserCheck className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00] shrink-0" />
                         <span className="text-[#4B5563] dark:text-[#999] font-semibold">Assigné à :</span>
                         <AdminAction permission="offers.edit">
                           <select
@@ -937,7 +937,7 @@ export default function StudioOffersAdminPage() {
                       {b.estimatedPrice && (
                         <div className="p-2.5 rounded-xl bg-[#F8F9FA] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#222]">
                           <span className="text-[10px] uppercase font-bold text-[#6B7280] dark:text-[#777] block">Tarif indicatif</span>
-                          <span className={isVisit ? "text-emerald-600 dark:text-emerald-400 font-bold" : "text-[#9E6500] dark:text-[#FFBF00] font-bold"}>
+                          <span className={isVisit ? "text-emerald-600 dark:text-emerald-400 font-bold" : "text-[#E5A800] dark:text-[#FFBF00] font-bold"}>
                             {b.estimatedPrice}
                           </span>
                         </div>
@@ -949,7 +949,7 @@ export default function StudioOffersAdminPage() {
                       <div className="space-y-2 text-xs pt-1 border-t border-[#E5E7EB] dark:border-[#1C1C1C]">
                         {b.mediaFilesUrl && (
                           <div className="flex items-center gap-2 text-[#4B5563] dark:text-[#AAA]">
-                            <ExternalLink className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
+                            <ExternalLink className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" />
                             <span>Fichiers bruts :</span>
                             <a
                               href={b.mediaFilesUrl}
@@ -969,7 +969,7 @@ export default function StudioOffersAdminPage() {
                         {b.clientReply && (
                           <div className="p-3 rounded-xl bg-amber-50 dark:bg-[#1A1710] border border-amber-200 dark:border-[#FFBF00]/35 text-amber-950 dark:text-[#F0E2B6] text-[11px] space-y-1">
                             <div className="flex items-center justify-between gap-2">
-                              <strong className="text-[#9E6500] dark:text-[#FFBF00] flex items-center gap-1.5">
+                              <strong className="text-[#E5A800] dark:text-[#FFBF00] flex items-center gap-1.5">
                                 <Send className="w-3 h-3" />
                                 Réponse envoyée au client (visible dans son profil)
                               </strong>
@@ -1028,7 +1028,7 @@ export default function StudioOffersAdminPage() {
             <div className="flex items-start justify-between border-b border-[#E5E7EB] dark:border-[#242424] pb-3">
               <div>
                 <h3 className="text-base font-bold text-[#0B0B0B] dark:text-white">Gérer & Répondre au client</h3>
-                <p className="text-xs font-mono text-[#9E6500] dark:text-[#FFBF00]">
+                <p className="text-xs font-mono text-[#E5A800] dark:text-[#FFBF00]">
                   {selectedBookingForStatus.reference} • {selectedBookingForStatus.contactName}
                 </p>
               </div>
@@ -1061,7 +1061,7 @@ export default function StudioOffersAdminPage() {
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-[#374151] dark:text-[#CCC] flex items-center gap-1.5">
-                    <UserCheck className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
+                    <UserCheck className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" />
                     <span>Membre d&apos;équipe assigné</span>
                   </label>
                   <select
@@ -1083,7 +1083,7 @@ export default function StudioOffersAdminPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-[#374151] dark:text-[#CCC] flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
+                    <Calendar className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" />
                     <span>Date (YYYY-MM-DD)</span>
                   </label>
                   <input
@@ -1107,7 +1107,7 @@ export default function StudioOffersAdminPage() {
 
               {/* Réponse visible par le client */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#9E6500] dark:text-[#FFBF00] flex items-center justify-between">
+                <label className="text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
                     <Send className="w-3.5 h-3.5" />
                     <span>Réponse visible par le client (Email + Profil)</span>
@@ -1180,7 +1180,7 @@ export default function StudioOffersAdminPage() {
               </div>
 
               <div className="space-y-2 pt-2 border-t border-[#E5E7EB] dark:border-[#242424]">
-                <label className="text-xs font-bold text-[#9E6500] dark:text-[#FFBF00] block">
+                <label className="text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] block">
                   Livraison des fichiers post-session (WAV/MP4/Montage)
                 </label>
                 <input
@@ -1313,7 +1313,7 @@ export default function StudioOffersAdminPage() {
               {formData.type === "PACKAGE" && (
                 <div className="p-3.5 rounded-2xl bg-[#F8F9FA] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#282828] space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="text-[11px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider flex items-center gap-1.5">
                       <Building2 className="w-3.5 h-3.5" />
                       <span>Ajouter un tarif de salle</span>
                     </span>
@@ -1327,7 +1327,7 @@ export default function StudioOffersAdminPage() {
                         onClick={() => handleAddSpaceHelper(space)}
                         className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#222222] hover:bg-[#F3F4F6] dark:hover:bg-[#2A2A2A] border border-[#E5E7EB] dark:border-[#333333] hover:border-[#FFBF00]/50 text-[#0B0B0B] dark:text-white text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer"
                       >
-                        <Plus className="w-3 h-3 text-[#9E6500] dark:text-[#FFBF00]" />
+                        <Plus className="w-3 h-3 text-[#E5A800] dark:text-[#FFBF00]" />
                         <span>{space}</span>
                       </button>
                     ))}
@@ -1353,7 +1353,7 @@ export default function StudioOffersAdminPage() {
                             : "bg-[#F8F9FA] dark:bg-[#181818] border-[#E5E7EB] dark:border-[#2A2A2A]"
                         )}
                       >
-                        <span className="text-[#9E6500] dark:text-[#FFBF00] shrink-0">
+                        <span className="text-[#E5A800] dark:text-[#FFBF00] shrink-0">
                           {isSpaceRate ? <Building2 className="w-3.5 h-3.5" /> : <Check className="w-3.5 h-3.5" />}
                         </span>
                         <input

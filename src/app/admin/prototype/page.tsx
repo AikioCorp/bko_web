@@ -82,7 +82,7 @@ export default function PrototypeShowcasePage() {
 
         {/* Navigation & Context */}
         <div className="flex items-center gap-3">
-          <AdminPageAccess href="/admin/podcasts"><Link href="/admin/podcasts" className="text-xs font-bold text-[#6B7280] dark:text-[#888888] hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors flex items-center">
+          <AdminPageAccess href="/admin/podcasts"><Link href="/admin/podcasts" className="text-xs font-bold text-[#6B7280] dark:text-[#888888] hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors flex items-center">
             <ChevronLeft className="w-4 h-4 mr-1" /> Sortir du prototype
           </Link></AdminPageAccess>
           <span className="text-[#D1D5DB] dark:text-[#333333]">|</span>
@@ -135,7 +135,7 @@ export default function PrototypeShowcasePage() {
             onClick={() => setViewportMode("DESKTOP")}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
               viewportMode === "DESKTOP"
-                ? "bg-white dark:bg-[#222222] text-[#9E6500] dark:text-[#FFBF00] shadow-sm dark:shadow-none"
+                ? "bg-white dark:bg-[#222222] text-[#E5A800] dark:text-[#FFBF00] shadow-sm dark:shadow-none"
                 : "text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white"
             }`}
           >
@@ -145,7 +145,7 @@ export default function PrototypeShowcasePage() {
             onClick={() => setViewportMode("MOBILE")}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
               viewportMode === "MOBILE"
-                ? "bg-white dark:bg-[#222222] text-[#9E6500] dark:text-[#FFBF00] shadow-sm dark:shadow-none"
+                ? "bg-white dark:bg-[#222222] text-[#E5A800] dark:text-[#FFBF00] shadow-sm dark:shadow-none"
                 : "text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white"
             }`}
           >
@@ -158,7 +158,7 @@ export default function PrototypeShowcasePage() {
       {/* Screen Sub-Banner & Scenario Hints */}
       <div className="bg-[#F3F4F6] dark:bg-[#101010] border-b border-[#E5E7EB] dark:border-[#222222] px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3">
-          <span className="font-extrabold text-[#9E6500] dark:text-[#FFBF00]">{currentScreen.title}</span>
+          <span className="font-extrabold text-[#E5A800] dark:text-[#FFBF00]">{currentScreen.title}</span>
           <span className="text-[#0B0B0B] dark:text-white font-semibold">{currentScreen.name}</span>
           <span className="bg-white dark:bg-[#1C1C1C] text-[#4B5563] dark:text-[#888888] px-2 py-0.5 rounded text-[11px] border border-[#E5E7EB] dark:border-[#2A2A2A]">
             {currentScreen.category}
@@ -205,13 +205,13 @@ export default function PrototypeShowcasePage() {
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
                   <h2 className="text-2xl font-black text-[#0B0B0B] dark:text-white flex items-center gap-2">
-                    <Radio className="w-6 h-6 text-[#9E6500] dark:text-[#FFBF00]" /> Émissions
+                    <Radio className="w-6 h-6 text-[#E5A800] dark:text-[#FFBF00]" /> Émissions
                   </h2>
                   <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">Toutes les séries disponibles sur la plateforme.</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Button onClick={() => setActiveScreenId(8)} variant="outline" className="text-xs h-9 bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#222222]">
-                    <Rss className="w-3.5 h-3.5 mr-1.5 text-[#9E6500] dark:text-[#FFBF00]" /> Importer via RSS
+                    <Rss className="w-3.5 h-3.5 mr-1.5 text-[#E5A800] dark:text-[#FFBF00]" /> Importer via RSS
                   </Button>
                   <Button onClick={() => setActiveScreenId(2)} className="text-xs h-9 bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold">
                     + Créer une émission
@@ -266,7 +266,7 @@ export default function PrototypeShowcasePage() {
                       <Button size="sm" variant="ghost" onClick={() => setActiveScreenId(12)} className="h-8 text-xs text-[#4B5563] dark:text-[#B8B8B8] hover:text-[#0B0B0B] dark:hover:text-white">
                         Ouvrir
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setActiveScreenId(4)} className="h-8 text-xs text-[#9E6500] dark:text-[#FFBF00] hover:bg-[#F3F4F6] dark:hover:bg-[#2A2A2A]">
+                      <Button size="sm" variant="ghost" onClick={() => setActiveScreenId(4)} className="h-8 text-xs text-[#E5A800] dark:text-[#FFBF00] hover:bg-[#F3F4F6] dark:hover:bg-[#2A2A2A]">
                         + Épisode
                       </Button>
                     </div>
@@ -282,7 +282,7 @@ export default function PrototypeShowcasePage() {
           {activeScreenId === 2 && (
             <div className="space-y-6 animate-in fade-in">
               <div>
-                <span className="text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider">Création d'émission</span>
+                <span className="text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider">Création d'émission</span>
                 <h2 className="text-xl font-black text-[#0B0B0B] dark:text-white mt-1">Quel format décrit le mieux votre émission ?</h2>
                 <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-1">
                   Ce choix configure le format par défaut de l'émission et de vos prochains épisodes.
@@ -290,7 +290,7 @@ export default function PrototypeShowcasePage() {
               </div>
 
               <div className="p-3 bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl flex items-start gap-2.5 text-xs text-[#374151] dark:text-[#CCCCCC]">
-                <Info className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] shrink-0 mt-0.5" />
+                <Info className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00] shrink-0 mt-0.5" />
                 <span>
                   <strong>Évolution possible :</strong> Le format choisi prépare le premier épisode. Il reste possible d'ajouter d'autres formats plus tard.
                 </span>
@@ -313,13 +313,13 @@ export default function PrototypeShowcasePage() {
                       }`}
                     >
                       <div className="space-y-3">
-                        <div className="w-10 h-10 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] text-[#9E6500] dark:text-[#FFBF00] flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] text-[#E5A800] dark:text-[#FFBF00] flex items-center justify-center">
                           <Icon className="w-5 h-5" />
                         </div>
                         <h3 className="text-sm font-bold text-[#0B0B0B] dark:text-white">{c.title}</h3>
                         <p className="text-[11px] text-[#6B7280] dark:text-[#888888] leading-relaxed">{c.desc}</p>
                       </div>
-                      <div className="pt-4 mt-4 border-t border-[#E5E7EB] dark:border-[#2A2A2A] text-xs font-bold text-[#9E6500] dark:text-[#FFBF00] flex items-center justify-between">
+                      <div className="pt-4 mt-4 border-t border-[#E5E7EB] dark:border-[#2A2A2A] text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] flex items-center justify-between">
                         <span>Sélectionner</span>
                         <ChevronRight className="w-4 h-4" />
                       </div>
@@ -331,7 +331,7 @@ export default function PrototypeShowcasePage() {
               {/* Entrée RSS distincte */}
               <div className="p-4 bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <Rss className="w-5 h-5 text-[#9E6500] dark:text-[#FFBF00]" />
+                  <Rss className="w-5 h-5 text-[#E5A800] dark:text-[#FFBF00]" />
                   <div>
                     <p className="text-xs font-bold text-[#0B0B0B] dark:text-white">J'ai déjà un flux RSS</p>
                     <p className="text-[10px] text-[#6B7280] dark:text-[#757575]">Importez une émission déjà existante en 4 étapes simples.</p>
@@ -351,7 +351,7 @@ export default function PrototypeShowcasePage() {
             <div className="space-y-6 animate-in fade-in">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider">Émission ({demoFormat})</span>
+                  <span className="text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider">Émission ({demoFormat})</span>
                   <h2 className="text-xl font-black text-[#0B0B0B] dark:text-white">Informations de l'émission</h2>
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => setActiveScreenId(2)} className="text-xs text-[#6B7280] dark:text-[#888888]">
@@ -409,7 +409,7 @@ export default function PrototypeShowcasePage() {
 
                 {/* Live Preview à droite */}
                 <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-5 space-y-3">
-                  <span className="text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider block">Aperçu en direct</span>
+                  <span className="text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider block">Aperçu en direct</span>
                   <div className="w-20 h-20 rounded-xl bg-[#F3F4F6] dark:bg-[#222222] overflow-hidden border border-[#E5E7EB] dark:border-[#2A2A2A]">
                     <img src="https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=200&h=200&fit=crop" alt="Pochette" className="w-full h-full object-cover" />
                   </div>
@@ -420,7 +420,7 @@ export default function PrototypeShowcasePage() {
                   <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#2A2A2A] text-[10px] text-[#6B7280] dark:text-[#757575] space-y-1">
                     <div className="flex justify-between"><span>Format</span><span className="text-[#0B0B0B] dark:text-white">{demoFormat}</span></div>
                     <div className="flex justify-between"><span>Langue</span><span className="text-[#0B0B0B] dark:text-white">FR</span></div>
-                    <div className="flex justify-between"><span>Statut</span><span className="text-[#9E6500] dark:text-[#FFBF00]">Brouillon</span></div>
+                    <div className="flex justify-between"><span>Statut</span><span className="text-[#E5A800] dark:text-[#FFBF00]">Brouillon</span></div>
                   </div>
                 </div>
               </div>
@@ -469,7 +469,7 @@ export default function PrototypeShowcasePage() {
             <div className="space-y-6 animate-in fade-in">
               <div className="flex justify-between items-center">
                 <div>
-                  <span className="text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider">Source Média ({demoFormat})</span>
+                  <span className="text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider">Source Média ({demoFormat})</span>
                   <h2 className="text-xl font-black text-[#0B0B0B] dark:text-white">Ajouter la source principale</h2>
                 </div>
                 <div className="flex gap-2">
@@ -486,7 +486,7 @@ export default function PrototypeShowcasePage() {
               <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 space-y-4">
                 {sourceTab === "FILE" ? (
                   <div className="border-2 border-dashed border-[#D1D5DB] dark:border-[#2A2A2A] rounded-xl p-8 text-center bg-[#F8F9FA] dark:bg-[#0B0B0B]">
-                    <UploadCloud className="w-8 h-8 text-[#9E6500] dark:text-[#FFBF00] mx-auto mb-2" />
+                    <UploadCloud className="w-8 h-8 text-[#E5A800] dark:text-[#FFBF00] mx-auto mb-2" />
                     <p className="text-xs font-bold text-[#0B0B0B] dark:text-white">Glissez le fichier {demoFormat === "AUDIO" ? "audio (MP3, WAV, max 250 Mo)" : "vidéo (MP4, max 2 Go)"}</p>
                     <p className="text-[11px] text-[#6B7280] dark:text-[#757575] mt-1">Upload direct vers Cloudflare R2</p>
                   </div>
@@ -531,7 +531,7 @@ export default function PrototypeShowcasePage() {
           {activeScreenId === 6 && (
             <div className="space-y-6 animate-in fade-in">
               <div>
-                <span className="text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider">Épisode</span>
+                <span className="text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider">Épisode</span>
                 <h2 className="text-xl font-black text-[#0B0B0B] dark:text-white">Informations de l'épisode</h2>
               </div>
 
@@ -547,7 +547,7 @@ export default function PrototypeShowcasePage() {
 
                 <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between">
                   <span className="text-[#6B7280] dark:text-[#888888]">Pochette héritée de l'émission</span>
-                  <span className="text-[#9E6500] dark:text-[#FFBF00] font-semibold cursor-pointer">Personnaliser</span>
+                  <span className="text-[#E5A800] dark:text-[#FFBF00] font-semibold cursor-pointer">Personnaliser</span>
                 </div>
               </div>
 
@@ -556,7 +556,7 @@ export default function PrototypeShowcasePage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="text-xs font-bold text-[#0B0B0B] dark:text-white flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
+                      <Sparkles className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" />
                       {demoFormat === "AUDIO" ? "Ajouter aussi une version vidéo" : "Ajouter aussi une version audio"}
                     </h3>
                     <p className="text-[11px] text-[#6B7280] dark:text-[#757575]">Les deux versions appartiennent au même épisode (aucun doublon).</p>
@@ -572,7 +572,7 @@ export default function PrototypeShowcasePage() {
 
                 {hasSecondaryMedia && (
                   <div className="p-3 bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl text-xs space-y-2 animate-in fade-in">
-                    <span className="text-[#9E6500] dark:text-[#FFBF00] font-bold">Version {demoFormat === "AUDIO" ? "Vidéo" : "Audio"} rattachée :</span>
+                    <span className="text-[#E5A800] dark:text-[#FFBF00] font-bold">Version {demoFormat === "AUDIO" ? "Vidéo" : "Audio"} rattachée :</span>
                     <input defaultValue={demoFormat === "AUDIO" ? "https://youtube.com/watch?v=sample" : "https://stream.bko/audio.mp3"} className="w-full bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-2 text-[#0B0B0B] dark:text-white" />
                   </div>
                 )}
@@ -599,7 +599,7 @@ export default function PrototypeShowcasePage() {
                 {/* Carte publique avec lecteur exclusif */}
                 <div className="lg:col-span-2 space-y-4">
                   <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 space-y-4">
-                    <span className="text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider block">Carte publique de l'épisode</span>
+                    <span className="text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider block">Carte publique de l'épisode</span>
                     <div className="flex gap-4 items-start">
                       <img src="https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=100&h=100&fit=crop" alt="Cover" className="w-20 h-20 rounded-xl object-cover border border-[#E5E7EB] dark:border-[#2A2A2A] shrink-0" />
                       <div className="space-y-1">
@@ -679,7 +679,7 @@ export default function PrototypeShowcasePage() {
           {/* ========================================================================= */}
           {activeScreenId === 8 && (
             <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 space-y-5 animate-in fade-in">
-              <span className="text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider">Import RSS • Étape 1/4</span>
+              <span className="text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider">Import RSS • Étape 1/4</span>
               <h2 className="text-xl font-black text-[#0B0B0B] dark:text-white">Adresse du flux RSS</h2>
               <input defaultValue="https://feeds.acast.com/public/shows/mali-culture" className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-xs text-[#0B0B0B] dark:text-white" />
               <div className="p-3 bg-[#F8F9FA] dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl text-xs text-[#6B7280] dark:text-[#888888]">
@@ -696,7 +696,7 @@ export default function PrototypeShowcasePage() {
           {/* ========================================================================= */}
           {activeScreenId === 9 && (
             <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 space-y-5 animate-in fade-in">
-              <span className="text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider">Import RSS • Étape 2/4</span>
+              <span className="text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider">Import RSS • Étape 2/4</span>
               <h2 className="text-xl font-black text-[#0B0B0B] dark:text-white">Prévisualisation du flux</h2>
               <div className="flex gap-4 items-center p-3 bg-[#F8F9FA] dark:bg-[#0B0B0B] rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A]">
                 <img src="https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=100&h=100&fit=crop" className="w-16 h-16 rounded-lg object-cover" />
@@ -717,7 +717,7 @@ export default function PrototypeShowcasePage() {
           {/* ========================================================================= */}
           {activeScreenId === 10 && (
             <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 space-y-5 animate-in fade-in text-xs">
-              <span className="text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider">Import RSS • Étape 3/4</span>
+              <span className="text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider">Import RSS • Étape 3/4</span>
               <h2 className="text-xl font-black text-[#0B0B0B] dark:text-white">Réglages et droits de synchronisation</h2>
               <div className="space-y-3">
                 <label className="flex items-center gap-2 text-[#0B0B0B] dark:text-white">
@@ -744,7 +744,7 @@ export default function PrototypeShowcasePage() {
           {/* ========================================================================= */}
           {activeScreenId === 11 && (
             <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 space-y-5 animate-in fade-in text-center">
-              <span className="text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider">Import RSS • Étape 4/4</span>
+              <span className="text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider">Import RSS • Étape 4/4</span>
               <div className="w-12 h-12 rounded-full bg-green-50 text-green-700 border border-green-200 dark:bg-green-500/10 dark:text-green-400 dark:border-green-500/20 flex items-center justify-center mx-auto">
                 <CheckCircle className="w-6 h-6" />
               </div>
@@ -765,7 +765,7 @@ export default function PrototypeShowcasePage() {
             <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 space-y-5 animate-in fade-in text-xs">
               <div className="flex justify-between items-center border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-3">
                 <div>
-                  <span className="text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider">Fiche Émission</span>
+                  <span className="text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider">Fiche Émission</span>
                   <h2 className="text-lg font-black text-[#0B0B0B] dark:text-white">Onglet : Source RSS</h2>
                 </div>
                 <span className="bg-green-50 text-green-700 border border-green-200 dark:bg-green-500/10 dark:text-green-400 dark:border-green-500/20 px-2 py-0.5 rounded text-[11px] font-bold">
@@ -784,7 +784,7 @@ export default function PrototypeShowcasePage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#6B7280] dark:text-[#757575]">Épisodes synchronisés :</span>
-                  <span className="text-[#9E6500] dark:text-[#FFBF00] font-bold">28 épisodes</span>
+                  <span className="text-[#E5A800] dark:text-[#FFBF00] font-bold">28 épisodes</span>
                 </div>
               </div>
 
@@ -832,7 +832,7 @@ export default function PrototypeShowcasePage() {
             size="sm"
             disabled={activeScreenId >= 12}
             onClick={nextScreen}
-            className="text-xs bg-[#F3F4F6] hover:bg-[#E5E7EB] dark:bg-[#222222] dark:hover:bg-[#333333] text-[#9E6500] dark:text-[#FFBF00] font-bold px-4"
+            className="text-xs bg-[#F3F4F6] hover:bg-[#E5E7EB] dark:bg-[#222222] dark:hover:bg-[#333333] text-[#E5A800] dark:text-[#FFBF00] font-bold px-4"
           >
             Écran suivant →
           </Button>

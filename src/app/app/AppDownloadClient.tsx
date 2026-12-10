@@ -117,7 +117,7 @@ export function AppDownloadClient({
                   className="w-full h-full object-contain rounded-2xl"
                 />
               </div>
-              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-white dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#9E6500] dark:text-[#FFBF00] shadow-sm whitespace-nowrap">
+              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-white dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#2E2E2E] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#E5A800] dark:text-[#FFBF00] shadow-sm whitespace-nowrap">
                 <Smartphone className="w-3 h-3" />
                 Mobile
               </span>
@@ -125,7 +125,7 @@ export function AppDownloadClient({
 
             <h1 className="font-headline text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0B0B0B] dark:text-white">
               Bamako Podcast{" "}
-              <span className="text-[#9E6500] dark:text-[#FFBF00]">
+              <span className="text-[#E5A800] dark:text-[#FFBF00]">
                 dans votre poche
               </span>
             </h1>
@@ -145,14 +145,14 @@ export function AppDownloadClient({
               className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-[#FFBF00]/40 dark:border-[#FFBF00]/35 bg-[#FFBF00]/10 px-4 py-3.5 text-sm text-[#0B0B0B] dark:text-white"
             >
               <div className="flex items-center gap-2.5">
-                <Loader2 className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] animate-spin shrink-0" />
+                <Loader2 className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00] animate-spin shrink-0" />
                 <span>
                   Redirection vers <strong>{redirectTarget.storeName}</strong>…
                 </span>
               </div>
               <a
                 href={redirectTarget.url}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9E6500] dark:text-[#FFBF00] hover:text-[#7A4E00] dark:hover:text-[#FFD24D] underline underline-offset-4 shrink-0"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E5A800] dark:text-[#FFBF00] hover:text-[#7A4E00] dark:hover:text-[#FFD24D] underline underline-offset-4 shrink-0"
               >
                 <span>Ouvrir maintenant</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -187,7 +187,7 @@ export function AppDownloadClient({
                     </span>
                   </div>
                 </div>
-                <ExternalLink className="w-4 h-4 text-[#6B7280] dark:text-[#757575] group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] shrink-0 transition-colors" />
+                <ExternalLink className="w-4 h-4 text-[#6B7280] dark:text-[#757575] group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] shrink-0 transition-colors" />
               </a>
             ) : (
               <div
@@ -206,7 +206,7 @@ export function AppDownloadClient({
                     <span className="block font-headline text-base font-bold text-[#0B0B0B] dark:text-white leading-tight">
                       App Store
                     </span>
-                    <span className="inline-flex items-center mt-1 rounded-full bg-[#FFBF00]/15 border border-[#FFBF00]/30 dark:border-[#FFBF00]/25 px-2 py-0.5 text-[10px] font-semibold text-[#9E6500] dark:text-[#FFBF00]">
+                    <span className="inline-flex items-center mt-1 rounded-full bg-[#FFBF00]/15 border border-[#FFBF00]/30 dark:border-[#FFBF00]/25 px-2 py-0.5 text-[10px] font-semibold text-[#E5A800] dark:text-[#FFBF00]">
                       Bientôt disponible
                     </span>
                   </div>
@@ -239,7 +239,7 @@ export function AppDownloadClient({
                     </span>
                   </div>
                 </div>
-                <ExternalLink className="w-4 h-4 text-[#6B7280] dark:text-[#757575] group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] shrink-0 transition-colors" />
+                <ExternalLink className="w-4 h-4 text-[#6B7280] dark:text-[#757575] group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] shrink-0 transition-colors" />
               </a>
             ) : (
               <div
@@ -258,7 +258,7 @@ export function AppDownloadClient({
                     <span className="block font-headline text-base font-bold text-[#0B0B0B] dark:text-white leading-tight">
                       Google Play
                     </span>
-                    <span className="inline-flex items-center mt-1 rounded-full bg-[#FFBF00]/15 border border-[#FFBF00]/30 dark:border-[#FFBF00]/25 px-2 py-0.5 text-[10px] font-semibold text-[#9E6500] dark:text-[#FFBF00]">
+                    <span className="inline-flex items-center mt-1 rounded-full bg-[#FFBF00]/15 border border-[#FFBF00]/30 dark:border-[#FFBF00]/25 px-2 py-0.5 text-[10px] font-semibold text-[#E5A800] dark:text-[#FFBF00]">
                       Bientôt disponible
                     </span>
                   </div>
@@ -282,7 +282,7 @@ export function AppDownloadClient({
           {/* 3 points forts simples */}
           <div className="mt-8 pt-6 border-t border-[#E5E7EB] dark:border-[#1F1F23] grid grid-cols-1 sm:grid-cols-3 gap-3 text-center sm:text-left">
             <div className="rounded-2xl bg-[#F8F9FA] dark:bg-[#161618] border border-[#E5E7EB] dark:border-[#222226] p-3.5 flex sm:flex-col items-center sm:items-start gap-3 sm:gap-1.5">
-              <Headphones className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] shrink-0" />
+              <Headphones className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00] shrink-0" />
               <div>
                 <p className="text-xs font-semibold text-[#0B0B0B] dark:text-white">
                   Audio &amp; Vidéo
@@ -293,7 +293,7 @@ export function AppDownloadClient({
               </div>
             </div>
             <div className="rounded-2xl bg-[#F8F9FA] dark:bg-[#161618] border border-[#E5E7EB] dark:border-[#222226] p-3.5 flex sm:flex-col items-center sm:items-start gap-3 sm:gap-1.5">
-              <WifiOff className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] shrink-0" />
+              <WifiOff className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00] shrink-0" />
               <div>
                 <p className="text-xs font-semibold text-[#0B0B0B] dark:text-white">
                   Écoute hors ligne
@@ -304,7 +304,7 @@ export function AppDownloadClient({
               </div>
             </div>
             <div className="rounded-2xl bg-[#F8F9FA] dark:bg-[#161618] border border-[#E5E7EB] dark:border-[#222226] p-3.5 flex sm:flex-col items-center sm:items-start gap-3 sm:gap-1.5">
-              <Sparkles className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] shrink-0" />
+              <Sparkles className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00] shrink-0" />
               <div>
                 <p className="text-xs font-semibold text-[#0B0B0B] dark:text-white">
                   Accès gratuit

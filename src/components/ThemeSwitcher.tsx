@@ -255,7 +255,7 @@ export function ThemeSwitcher({
         aria-hidden="true"
         className="w-full flex items-center justify-between px-1.5 pointer-events-none"
       >
-        <Sun className="w-3.5 h-3.5 text-[#9E6500] opacity-50" />
+        <Sun className="w-3.5 h-3.5 text-[#E5A800] opacity-50" />
         <Moon className="w-3.5 h-3.5 text-[#9CA3AF] opacity-60" />
       </span>
 

@@ -153,7 +153,7 @@ export default function AdminDashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-5">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#0B0B0B] dark:text-white flex items-center gap-2.5">
-            <ShieldAlert className="w-6 h-6 text-[#9E6500] dark:text-[#FFBF00]" />
+            <ShieldAlert className="w-6 h-6 text-[#E5A800] dark:text-[#FFBF00]" />
             Centre de Contrôle
           </h1>
           <p className="text-[#4B5563] dark:text-[#888888] text-sm mt-1">
@@ -263,7 +263,7 @@ export default function AdminDashboardPage() {
             <div className="flex items-baseline justify-between mt-1">
               <div className="text-2xl font-bold text-[#0B0B0B] dark:text-white tracking-tight">{formatBytes(kpis.storageBytes)}</div>
               <span className={`text-[11px] font-semibold px-2 py-0.5 rounded ${
-                kpis.failedJobs > 0 ? "bg-[#FFF7DC] dark:bg-amber-950 text-[#9E6500] dark:text-amber-300 border border-[#FFBF00]/40 dark:border-amber-800/40" : "bg-emerald-50 dark:bg-[#1A1A1A] text-emerald-700 dark:text-emerald-400"
+                kpis.failedJobs > 0 ? "bg-[#FFF7DC] dark:bg-amber-950 text-[#E5A800] dark:text-amber-300 border border-[#FFBF00]/40 dark:border-amber-800/40" : "bg-emerald-50 dark:bg-[#1A1A1A] text-emerald-700 dark:text-emerald-400"
               }`}>
                 {kpis.failedJobs > 0 ? `${kpis.failedJobs} tâche(s) échec` : "Système sain"}
               </span>
@@ -285,7 +285,7 @@ export default function AdminDashboardPage() {
             <div className="flex items-center justify-between pb-4 border-b border-[#E5E7EB] dark:border-[#1E1E1E]">
               <div>
                 <h2 className="text-base font-semibold text-[#0B0B0B] dark:text-white flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" />
+                  <CheckCircle2 className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00]" />
                   File de Validation Éditoriale
                 </h2>
                 <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">Contenus soumis nécessitant une revue avant diffusion.</p>
@@ -436,7 +436,7 @@ export default function AdminDashboardPage() {
 
               <Button asChild className="w-full justify-start bg-[#F8F9FA] hover:bg-[#F3F4F6] dark:bg-[#161616] dark:hover:bg-[#202020] text-[#0B0B0B] dark:text-white border border-[#E5E7EB] dark:border-[#262626] h-10 text-xs font-medium">
                 <AdminPageAccess href="/admin/analytics"><Link href="/admin/analytics">
-                  <Activity className="w-4 h-4 mr-2.5 text-[#9E6500] dark:text-[#FFBF00]" />
+                  <Activity className="w-4 h-4 mr-2.5 text-[#E5A800] dark:text-[#FFBF00]" />
                   Statistiques & Audiences
                 </Link></AdminPageAccess>
               </Button>
@@ -467,7 +467,7 @@ export default function AdminDashboardPage() {
             </div>
             <div className="flex justify-between">
               <span>Tâches en échec</span>
-              <span className={`font-mono ${kpis.failedJobs > 0 ? "text-[#9E6500] dark:text-amber-400 font-bold" : "text-[#374151] dark:text-[#CCCCCC]"}`}>
+              <span className={`font-mono ${kpis.failedJobs > 0 ? "text-[#E5A800] dark:text-amber-400 font-bold" : "text-[#374151] dark:text-[#CCCCCC]"}`}>
                 {kpis.failedJobs}
               </span>
             </div>

@@ -46,18 +46,18 @@ export const Footer: React.FC = () => {
 
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#F3F4F6] dark:bg-[#111113] text-[#0B0B0B] dark:text-[#D4D4D8] border border-[#E5E7EB] dark:border-[#1F1F23]">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00] shrink-0" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00] shrink-0" />
                 <span>Conforme APDP &amp; RGPD</span>
               </span>
             </div>
 
             <div className="space-y-1.5 text-[11px] text-[#6B7280] dark:text-[#71717A] pt-1">
               <p className="flex items-start gap-2">
-                <MapPin className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00] shrink-0 mt-0.5" />
+                <MapPin className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00] shrink-0 mt-0.5" />
                 <span>Faladié Sema, Rue 826, Porte 272, Bamako, Mali</span>
               </p>
               <p className="flex items-center gap-2">
-                <Phone className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00] shrink-0" />
+                <Phone className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00] shrink-0" />
                 <a
                   href="tel:+22390759090"
                   className="hover:text-[#0B0B0B] dark:hover:text-white transition-colors font-mono"
@@ -80,7 +80,7 @@ export const Footer: React.FC = () => {
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="text-[#4B5563] dark:text-[#A1A1AA] hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors inline-block leading-snug"
+                      className="text-[#4B5563] dark:text-[#A1A1AA] hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors inline-block leading-snug"
                     >
                       {item.label}
                     </Link>
@@ -99,7 +99,7 @@ export const Footer: React.FC = () => {
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="text-[#4B5563] dark:text-[#A1A1AA] hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors inline-block leading-snug"
+                      className="text-[#4B5563] dark:text-[#A1A1AA] hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors inline-block leading-snug"
                     >
                       {item.label}
                     </Link>
@@ -108,7 +108,7 @@ export const Footer: React.FC = () => {
                 <li className="pt-1">
                   <Link
                     href="/studio-booking"
-                    className="inline-flex items-center gap-1 text-[#9E6500] dark:text-[#FFBF00] hover:underline font-semibold transition-colors leading-snug"
+                    className="inline-flex items-center gap-1 text-[#E5A800] dark:text-[#FFBF00] hover:underline font-semibold transition-colors leading-snug"
                   >
                     <span>Réserver le Studio</span>
                     <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
@@ -129,7 +129,7 @@ export const Footer: React.FC = () => {
                       href={item.href}
                       className={`${
                         item.highlight ? "text-[#0B0B0B] dark:text-white font-medium" : "text-[#4B5563] dark:text-[#A1A1AA]"
-                      } hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors inline-block leading-snug`}
+                      } hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors inline-block leading-snug`}
                     >
                       {item.label}
                     </Link>
@@ -146,7 +146,7 @@ export const Footer: React.FC = () => {
               <div className="space-y-3 text-[11px] text-[#6B7280] dark:text-[#71717A] leading-relaxed">
                 <div className="space-y-1.5">
                   <p className="flex items-center gap-1.5 text-[#0B0B0B] dark:text-[#D4D4D8] font-medium">
-                    <Youtube className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00] shrink-0" />
+                    <Youtube className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00] shrink-0" />
                     <span>YouTube API</span>
                   </p>
                   <p>
@@ -155,7 +155,7 @@ export const Footer: React.FC = () => {
                       href="https://www.youtube.com/t/terms"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#4B5563] dark:text-[#A1A1AA] hover:text-[#9E6500] dark:hover:text-[#FFBF00] underline underline-offset-2"
+                      className="text-[#4B5563] dark:text-[#A1A1AA] hover:text-[#E5A800] dark:hover:text-[#FFBF00] underline underline-offset-2"
                     >
                       CGU YouTube
                     </a>{" "}
@@ -164,7 +164,7 @@ export const Footer: React.FC = () => {
                       href="https://policies.google.com/privacy"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#4B5563] dark:text-[#A1A1AA] hover:text-[#9E6500] dark:hover:text-[#FFBF00] underline underline-offset-2"
+                      className="text-[#4B5563] dark:text-[#A1A1AA] hover:text-[#E5A800] dark:hover:text-[#FFBF00] underline underline-offset-2"
                     >
                       politique Google
                     </a>
@@ -176,7 +176,7 @@ export const Footer: React.FC = () => {
                   <p className="text-[#0B0B0B] dark:text-white font-semibold">Contact DPO</p>
                   <a
                     href="mailto:privacy@bamakopodcast.studio"
-                    className="text-[#9E6500] dark:text-[#FFBF00] hover:underline break-all inline-block"
+                    className="text-[#E5A800] dark:text-[#FFBF00] hover:underline break-all inline-block"
                   >
                     privacy@bamakopodcast.studio
                   </a>
@@ -195,7 +195,7 @@ export const Footer: React.FC = () => {
                 href="https://aikio.co"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#0B0B0B] dark:text-white hover:text-[#9E6500] dark:hover:text-[#FFBF00] font-medium transition-colors"
+                className="text-[#0B0B0B] dark:text-white hover:text-[#E5A800] dark:hover:text-[#FFBF00] font-medium transition-colors"
               >
                 Aikio Corp. S.A.S
               </a>

@@ -158,7 +158,7 @@ export function AdminPasswordModal({
         {/* Header Modal */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-[#E5E7EB] dark:border-[#222222] bg-[#F8F9FA] dark:bg-[#111111]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FFF7DC] dark:bg-[#221A05] border border-[#FFBF00]/50 dark:border-[#FFBF00]/40 flex items-center justify-center text-[#9E6500] dark:text-[#FFBF00]">
+            <div className="w-10 h-10 rounded-xl bg-[#FFF7DC] dark:bg-[#221A05] border border-[#FFBF00]/50 dark:border-[#FFBF00]/40 flex items-center justify-center text-[#E5A800] dark:text-[#FFBF00]">
               <KeyRound className="w-5 h-5" />
             </div>
             <div>
@@ -193,7 +193,7 @@ export function AdminPasswordModal({
                   Nouveau mot de passe généré :
                 </div>
                 <div className="flex items-center justify-between p-3 rounded-lg bg-white dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#333333]">
-                  <span className="font-mono text-base font-bold text-[#9E6500] dark:text-[#FFBF00] tracking-wider select-all">
+                  <span className="font-mono text-base font-bold text-[#E5A800] dark:text-[#FFBF00] tracking-wider select-all">
                     {successData.generatedPassword}
                   </span>
                   <button
@@ -257,7 +257,7 @@ export function AdminPasswordModal({
                       : "text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white"
                   }`}
                 >
-                  <Mail className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" />
+                  <Mail className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00]" />
                   <span>Envoyer OTP</span>
                 </button>
 
@@ -296,10 +296,10 @@ export function AdminPasswordModal({
                 <div className="p-4 rounded-xl bg-[#F8F9FA] dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#262626] space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#0B0B0B] dark:text-white flex items-center gap-1.5">
-                      <Mail className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" />
+                      <Mail className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00]" />
                       Code OTP par Email
                     </span>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FFF7DC] dark:bg-[#2E2405] text-[#9E6500] dark:text-[#FFBF00] border border-[#FFBF00]/40 dark:border-[#FFBF00]/30">
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FFF7DC] dark:bg-[#2E2405] text-[#E5A800] dark:text-[#FFBF00] border border-[#FFBF00]/40 dark:border-[#FFBF00]/30">
                       Recommandé
                     </span>
                   </div>
@@ -329,7 +329,7 @@ export function AdminPasswordModal({
                   </div>
 
                   <div className="flex items-center justify-between p-3 rounded-lg bg-white dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#303030]">
-                    <span className="font-mono text-sm font-bold text-[#9E6500] dark:text-[#FFBF00] tracking-wider select-all">
+                    <span className="font-mono text-sm font-bold text-[#E5A800] dark:text-[#FFBF00] tracking-wider select-all">
                       {generatedPreview}
                     </span>
                     <button

@@ -35,7 +35,7 @@ export const PodcastCardCompact: React.FC<{ podcast: PodcastItem }> = ({ podcast
         />
       </div>
       <div className="min-w-0 flex-1">
-        <h4 className="text-sm font-semibold text-[#0B0B0B] dark:text-[#F0F6FC] truncate group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors">
+        <h4 className="text-sm font-semibold text-[#0B0B0B] dark:text-[#F0F6FC] truncate group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
           {podcast.name}
         </h4>
         {subtitle && <p className="text-xs text-[#4B5563] dark:text-[#8B949E] truncate">{subtitle}</p>}
@@ -61,7 +61,7 @@ export const PodcastCardStandard: React.FC<{ podcast: PodcastItem }> = ({ podcas
 
       {/* Text Below Cover */}
       <div className="space-y-0.5 px-0.5">
-        <h3 className="text-sm font-bold text-[#0B0B0B] dark:text-[#F0F6FC] group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors line-clamp-1">
+        <h3 className="text-sm font-bold text-[#0B0B0B] dark:text-[#F0F6FC] group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors line-clamp-1">
           {podcast.name}
         </h3>
         {subtitle && <p className="text-xs text-[#4B5563] dark:text-[#8B949E] line-clamp-1">{subtitle}</p>}
@@ -81,7 +81,7 @@ export const PodcastCardFeatured: React.FC<{ podcast: PodcastItem }> = ({ podcas
       />
     </div>
     <div className="flex-1 min-w-0 space-y-3">
-      <span className="text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-widest">À LA UNE</span>
+      <span className="text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-widest">À LA UNE</span>
       <h2 className="text-2xl md:text-4xl font-black text-[#0B0B0B] dark:text-[#F0F6FC] line-clamp-2">{podcast.name}</h2>
       <p className="text-xs md:text-sm text-[#4B5563] dark:text-[#8B949E] line-clamp-3 leading-relaxed">{podcast.description}</p>
       <div className="pt-3">
@@ -136,7 +136,7 @@ export const EpisodeCardHorizontal: React.FC<{ episode: EpisodeItem; onPlay?: ()
       <div className="min-w-0 space-y-0.5">
         <Link
           href={`/podcasts/${episode.podcast.slug}/episodes/${episode.slug}`}
-          className="text-xs font-bold text-[#0B0B0B] dark:text-[#F0F6FC] hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors line-clamp-1"
+          className="text-xs font-bold text-[#0B0B0B] dark:text-[#F0F6FC] hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors line-clamp-1"
         >
           {episode.title}
         </Link>
@@ -189,10 +189,10 @@ export const CategoryCard: React.FC<{ name: string; slug: string; icon?: string;
     className="group flex flex-col justify-between p-4 rounded-2xl bg-white dark:bg-[#161B22] border border-[#E5E7EB] dark:border-[#21262D] hover:border-[#FFBF00] transition-all min-h-[90px]"
   >
     <div>
-      <h3 className="text-xs font-bold text-[#0B0B0B] dark:text-[#F0F6FC] group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors">{name}</h3>
+      <h3 className="text-xs font-bold text-[#0B0B0B] dark:text-[#F0F6FC] group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">{name}</h3>
       {count ? <p className="text-[10px] text-[#4B5563] dark:text-[#8B949E] mt-1">{count} émissions</p> : null}
     </div>
-    <span className="text-[10px] text-[#9E6500] dark:text-[#FFBF00] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
+    <span className="text-[10px] text-[#E5A800] dark:text-[#FFBF00] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
       Explorer →
     </span>
   </Link>
@@ -211,7 +211,7 @@ export const PersonAvatar: React.FC<{ name: string; photo?: string; role?: strin
       />
     </div>
     <div>
-      <h4 className="text-xs font-bold text-[#0B0B0B] dark:text-[#F0F6FC] group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors line-clamp-1">
+      <h4 className="text-xs font-bold text-[#0B0B0B] dark:text-[#F0F6FC] group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors line-clamp-1">
         {name}
       </h4>
       {role ? <p className="text-[10px] text-[#4B5563] dark:text-[#8B949E] line-clamp-1">{role}</p> : null}

@@ -131,7 +131,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
             {accessError ? "Impossible de vérifier vos autorisations. Réessayez pour continuer." : "Votre compte ne dispose d’aucune autorisation d’administration."}
           </p>
           <div className="flex flex-col gap-3">
-            {accessError && <button onClick={refresh} className="text-[#9E6500] dark:text-[#FFBF00] font-semibold">Réessayer</button>}
+            {accessError && <button onClick={refresh} className="text-[#E5A800] dark:text-[#FFBF00] font-semibold">Réessayer</button>}
             <Link
               href="/"
               className="w-full py-2.5 rounded-xl bg-[#FFBF00] text-[#0B0B0B] font-bold text-sm hover:bg-[#E5AC00] transition-colors text-center"
@@ -287,7 +287,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
 
         <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-6 no-scrollbar relative">
           <div className="w-full">
-            {pageAllowed ? <React.Fragment key={access?.permissions.slice().sort().join(",")}>{children}</React.Fragment> : <div role="alert" className="py-12"><h1 className="text-xl font-semibold text-[#0B0B0B] dark:text-white">Accès non autorisé</h1><p className="mt-3 text-[#4B5563] dark:text-[#A0A0A0]">Vous ne disposez pas des autorisations nécessaires pour cette page.</p><Link href={firstAdminPage(access)} className="inline-block mt-5 text-[#9E6500] dark:text-[#FFBF00] font-semibold">Ouvrir mon espace autorisé</Link></div>}
+            {pageAllowed ? <React.Fragment key={access?.permissions.slice().sort().join(",")}>{children}</React.Fragment> : <div role="alert" className="py-12"><h1 className="text-xl font-semibold text-[#0B0B0B] dark:text-white">Accès non autorisé</h1><p className="mt-3 text-[#4B5563] dark:text-[#A0A0A0]">Vous ne disposez pas des autorisations nécessaires pour cette page.</p><Link href={firstAdminPage(access)} className="inline-block mt-5 text-[#E5A800] dark:text-[#FFBF00] font-semibold">Ouvrir mon espace autorisé</Link></div>}
           </div>
         </div>
       </div>

@@ -153,7 +153,7 @@ export default function CategoriesLanguagesPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
           <h1 className="text-3xl font-extrabold flex items-center gap-3 text-[#0B0B0B] dark:text-white">
-            <Tag className="w-8 h-8 text-[#9E6500] dark:text-[#FFBF00]" />
+            <Tag className="w-8 h-8 text-[#E5A800] dark:text-[#FFBF00]" />
             Catégories et langues
           </h1>
           <p className="text-[#4B5563] dark:text-[#888888] mt-2">Gérez les choix disponibles pour la classification des podcasts.</p>
@@ -229,12 +229,12 @@ export default function CategoriesLanguagesPage() {
                     <tr key={cat.id} className="hover:bg-[#F8F9FA] dark:hover:bg-[#1C1C1C] transition-colors group cursor-pointer" onClick={canEditCatalog?() => setEditingItem({ ...cat, isCategory: true }):undefined}>
                       <td className="p-4 font-bold text-[#0B0B0B] dark:text-white text-sm">
                         <span className="inline-flex items-center gap-2">
-                          <CategoryIcon icon={cat.icon} name={cat.name} className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] shrink-0" />
+                          <CategoryIcon icon={cat.icon} name={cat.name} className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00] shrink-0" />
                           <span>{cat.name}</span>
                         </span>
                       </td>
                       <td className="p-4 text-sm text-[#4B5563] dark:text-[#B8B8B8] max-w-md truncate">{cat.description || "—"}</td>
-                      <td className="p-4 text-center text-sm font-bold text-[#9E6500] dark:text-[#FFBF00]">{cat._count?.podcasts || 0}</td>
+                      <td className="p-4 text-center text-sm font-bold text-[#E5A800] dark:text-[#FFBF00]">{cat._count?.podcasts || 0}</td>
                       <td className="p-4">
                         {cat.isActive ? (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 dark:bg-green-500/10 text-emerald-700 dark:text-green-500">
@@ -290,7 +290,7 @@ export default function CategoriesLanguagesPage() {
                       <td className="p-4 font-mono text-sm text-[#6B7280] dark:text-[#757575]">{lang.code}</td>
                       <td className="p-4 font-bold text-[#0B0B0B] dark:text-white text-sm">{lang.name}</td>
                       <td className="p-4 text-sm text-[#4B5563] dark:text-[#B8B8B8]">{lang.nativeName}</td>
-                      <td className="p-4 text-center text-sm font-bold text-[#9E6500] dark:text-[#FFBF00]">{lang._count?.primaryPodcasts || 0}</td>
+                      <td className="p-4 text-center text-sm font-bold text-[#E5A800] dark:text-[#FFBF00]">{lang._count?.primaryPodcasts || 0}</td>
                       <td className="p-4">
                         {lang.isActive ? (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 dark:bg-green-500/10 text-emerald-700 dark:text-green-500">

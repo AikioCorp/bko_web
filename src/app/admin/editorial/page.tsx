@@ -156,7 +156,7 @@ export default function EditorialListPage() {
   if (isLoading) {
     return (
       <div className="p-8 text-[#6B7280] dark:text-[#888888] flex items-center gap-3">
-        <Loader2 className="w-5 h-5 animate-spin text-[#9E6500] dark:text-[#FFBF00]" />
+        <Loader2 className="w-5 h-5 animate-spin text-[#E5A800] dark:text-[#FFBF00]" />
         Chargement des sélections...
       </div>
     );
@@ -342,7 +342,7 @@ export default function EditorialListPage() {
 
                     {/* Title */}
                     <td className="px-6 py-4">
-                      <div className="font-semibold text-[#0B0B0B] dark:text-white group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors flex items-center gap-2">
+                      <div className="font-semibold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors flex items-center gap-2">
                         {section.title}
                       </div>
                       <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5 font-mono">

@@ -29,7 +29,7 @@ const ROLE_INFO_MAP: Record<string, { label: string; badgeBg: string; badgeText:
   SUPER_ADMIN: {
     label: "Super Admin",
     badgeBg: "bg-[#FFF7DC] dark:bg-[#2E2405] border border-[#FFBF00]/50 dark:border-[#FFBF00]/40",
-    badgeText: "text-[#9E6500] dark:text-[#FFBF00]",
+    badgeText: "text-[#E5A800] dark:text-[#FFBF00]",
     icon: Crown,
   },
   ADMIN: {
@@ -165,7 +165,7 @@ export function AdminCreateUserModal({
           {/* En-tête */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] dark:border-[#202020] bg-[#F8F9FA] dark:bg-[#141414]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#FFF7DC] dark:bg-[#1F1800] border border-[#FFBF00]/50 dark:border-[#FFBF00]/40 flex items-center justify-center text-[#9E6500] dark:text-[#FFBF00]">
+              <div className="w-10 h-10 rounded-xl bg-[#FFF7DC] dark:bg-[#1F1800] border border-[#FFBF00]/50 dark:border-[#FFBF00]/40 flex items-center justify-center text-[#E5A800] dark:text-[#FFBF00]">
                 <UserPlus className="w-5 h-5" />
               </div>
               <div>
@@ -197,7 +197,7 @@ export function AdminCreateUserModal({
               {/* Nom complet */}
               <div>
                 <label className="block text-xs font-semibold text-[#374151] dark:text-[#CCCCCC] mb-1.5">
-                  Nom complet <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
+                  Nom complet <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
                 </label>
                 <div className="relative">
                   <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] dark:text-[#666666]" />
@@ -215,7 +215,7 @@ export function AdminCreateUserModal({
               {/* Email */}
               <div>
                 <label className="block text-xs font-semibold text-[#374151] dark:text-[#CCCCCC] mb-1.5">
-                  Adresse e-mail <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
+                  Adresse e-mail <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] dark:text-[#666666]" />
@@ -268,7 +268,7 @@ export function AdminCreateUserModal({
             {/* Mot de passe */}
             <div>
               <label className="block text-xs font-semibold text-[#374151] dark:text-[#CCCCCC] mb-1.5">
-                Mot de passe initial <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
+                Mot de passe initial <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] dark:text-[#666666]" />
@@ -333,7 +333,7 @@ export function AdminCreateUserModal({
                       onClick={() => toggleRole(roleName)}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                         active
-                          ? "bg-[#FFF7DC] dark:bg-[#1F1800] border-[#FFBF00] text-[#9E6500] dark:text-[#FFBF00]"
+                          ? "bg-[#FFF7DC] dark:bg-[#1F1800] border-[#FFBF00] text-[#E5A800] dark:text-[#FFBF00]"
                           : "bg-[#F8F9FA] dark:bg-[#161616] border-[#E5E7EB] dark:border-[#282828] text-[#4B5563] dark:text-[#999999] hover:text-[#0B0B0B] dark:hover:text-white"
                       }`}
                     >

@@ -1,1231 +1,763 @@
 "use client";
+import { AdminPageAccess } from "@/components/admin/AdminAccess";
+import { AdminAction } from "@/components/admin/AdminAccess";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
 import useSWR from "swr";
+import { adminApi } from "@/lib/api";
 import {
-  ArrowLeft,
-  ExternalLink,
-  RefreshCw,
+  ChevronLeft,
+  ChevronRight,
   Save,
-  Youtube,
-  Pause,
-  Play,
-  Trash2,
-  Send,
-  Settings2,
-  CheckCircle2,
+  CheckCircle,
   AlertCircle,
-  Loader2,
-  Sliders,
-  X,
+  UploadCloud,
   Image as ImageIcon,
-  Camera,
+  Loader2,
+  Headphones,
+  Video,
+  Radio,
+  Rss,
+  Building2,
+  UserCheck,
+  Globe,
+  Sparkles,
+  ArrowRight,
+  Eye,
+  Info
 } from "lucide-react";
-import { fetchApi } from "@/lib/api";
-import { AdminAction, useAdminAccess } from "@/components/admin/AdminAccess";
-import { hasPermission } from "@/lib/admin-permissions";
+import { Button } from "@/components/ui/button";
 import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
 import { buildLanguagePayload, extractLanguageCodes } from "@/lib/languages";
-import { CoverImageUploader, uploadImageFile } from "@/components/media/CoverImageUploader";
+import { CoverImageUploader } from "@/components/media/CoverImageUploader";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 
-type ChannelDraft = {
-  channelTitle: string;
-  channelDescription: string;
-  syncEnabled: boolean;
-  autoPublish: boolean;
-  excludeShorts: boolean;
-  keepManualEdits: boolean;
-  filterKeywords: string;
-  excludeKeywords: string;
-};
+type FormatChoice = "AUDIO" | "VIDEO" | "HYBRID";
 
-type PodcastForm = {
-  name: string;
-  shortDescription: string;
-  description: string;
-  languages: string[];
-  status: string;
-  cover: string;
-  categoryIds: string[];
-};
-
-const fromChannel = (c: any): ChannelDraft => ({
-  channelTitle: c.channelTitle || "",
-  channelDescription: c.channelDescription || "",
-  syncEnabled: !!c.syncEnabled,
-  autoPublish: c.importSettings?.autoPublish === true,
-  excludeShorts: c.importSettings?.excludeShorts !== false,
-  keepManualEdits: c.importSettings?.keepManualEdits !== false,
-  filterKeywords: (c.importSettings?.filterKeywords || c.importSettings?.includeKeywords || []).join(", "),
-  excludeKeywords: (c.importSettings?.excludeKeywords || []).join(", "),
-});
-
-const fromPodcast = (p: any): PodcastForm => ({
-  name: p?.name || "",
-  shortDescription: p?.shortDescription || "",
-  description: p?.description || "",
-  languages: extractLanguageCodes(p, "fr"),
-  status: p?.status || "DRAFT",
-  cover: p?.cover || "",
-  categoryIds: Array.isArray(p?.categories) ? p.categories.map((c: any) => c.categoryId) : [],
-});
-
-const statusLabel = (status: string) =>
-  ({
-    IDLE: "À jour",
-    PENDING: "En attente",
-    RUNNING: "En cours",
-    SYNCING: "Synchronisation",
-    SUCCESS: "Terminée",
-    PARTIAL: "Résultat partiel",
-    ERROR: "Erreur",
-    FAILED: "Échec",
-    PAUSED: "Suspendue",
-  }[status] || status);
-
-const formatDate = (value?: string | null) =>
-  value ? new Date(value).toLocaleString("fr-FR") : "Jamais";
-
-const fetcher = (url: string) => fetchApi(url).then((r) => r.data);
-
-export default function AdminYoutubeChannelPage() {
-  const { id } = useParams<{ id: string }>();
+export default function NewPodcastWizard() {
   const router = useRouter();
-  const { access } = useAdminAccess();
-  const canEdit = hasPermission(access, "catalog.edit");
 
-  const endpoint = `/admin/podcasts/${encodeURIComponent(id)}/youtube`;
+  // Screen 2 (Choice) vs Screen 3 (Form)
+  const [currentScreen, setCurrentScreen] = useState<"CHOICE" | "FORM">("CHOICE");
+  const [selectedFormat, setSelectedFormat] = useState<FormatChoice>("AUDIO");
 
-  const { data: channel, error, isLoading, mutate } = useSWR(endpoint, fetcher, {
-    refreshInterval: 10000,
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingBanner, setUploadingBanner] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Form states
+  const [formData, setFormData] = useState({
+    name: "",
+    descriptionShort: "",
+    description: "",
+    cover: "",
+    banner: "",
+    primaryLanguageCode: "fr",
+    secondaryLanguageCodes: [] as string[],
+    languages: ["fr"] as string[],
+    categoryIds: [] as string[],
+    countryId: "ML",
+    city: "",
+    organizationId: "",
+    ownershipStatus: "UNCLAIMED",
+    website: "",
   });
-  const { data: podcastData, mutate: mutatePodcast } = useSWR(
-    id ? `/admin/podcasts/${encodeURIComponent(id)}` : null,
-    fetcher
-  );
-  const { data: episodesData, mutate: mutateEpisodes } = useSWR(
-    id ? `/admin/podcasts/${encodeURIComponent(id)}/episodes` : null,
-    (url: string) => fetchApi(url).then((r) => (Array.isArray(r.data) ? r.data : []))
-  );
-  const { data: categories } = useSWR("/admin/categories", (url: string) =>
-    fetchApi(url).then((r) => (Array.isArray(r.data) ? r.data : []))
-  );
-  const { data: languages } = useSWR("/admin/languages", (url: string) =>
-    fetchApi(url).then((r) => (Array.isArray(r.data) ? r.data : []))
-  );
 
-  const [tab, setTab] = useState<"overview" | "podcast" | "videos" | "settings" | "history">("overview");
-  const [draft, setDraft] = useState<ChannelDraft | null>(null);
-  const [baseline, setBaseline] = useState<ChannelDraft | null>(null);
-
-  const [podcastForm, setPodcastForm] = useState<PodcastForm | null>(null);
-  const [podcastBaseline, setPodcastBaseline] = useState<PodcastForm | null>(null);
-
-  const [busy, setBusy] = useState("");
-  const [failure, setFailure] = useState("");
-  const [message, setMessage] = useState("");
-  const [showPublishModal, setShowPublishModal] = useState(false);
-  const headerCoverInputRef = useRef<HTMLInputElement | null>(null);
-
-  const [search, setSearch] = useState("");
-  const [query, setQuery] = useState("");
-  const [page, setPage] = useState(1);
-
-  const {
-    data: videos,
-    error: videosError,
-    isLoading: loadingVideos,
-    mutate: mutateVideos,
-  } = useSWR(
-    tab === "videos" ? `${endpoint}/videos?page=${page}&q=${encodeURIComponent(query)}` : null,
-    fetcher
-  );
-
-  const dirtyChannel = !!draft && JSON.stringify(draft) !== JSON.stringify(baseline);
-  const dirtyPodcast =
-    !!podcastForm && JSON.stringify(podcastForm) !== JSON.stringify(podcastBaseline);
-  const dirty = dirtyChannel || dirtyPodcast;
-
-  const episodes = Array.isArray(episodesData) ? episodesData : [];
-  const draftEpisodes = episodes.filter((ep: any) => ep.status === "DRAFT");
-  const draftCount = draftEpisodes.length;
-  const isAutoPublish = channel?.importSettings?.autoPublish === true;
-
+  // Load draft from localStorage on mount
   useEffect(() => {
-    if (channel && draft === null) {
-      const next = fromChannel(channel);
-      setDraft(next);
-      setBaseline(next);
+    try {
+      const saved = localStorage.getItem("bko_podcast_new_draft");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.formData) {
+          const clean = { ...parsed.formData };
+          if (clean.cover?.startsWith("data:")) clean.cover = "";
+          if (clean.banner?.startsWith("data:")) clean.banner = "";
+          if (!Array.isArray(clean.languages) || clean.languages.length === 0) {
+            clean.languages = extractLanguageCodes(clean, "fr");
+          }
+          setFormData(clean);
+        }
+        if (parsed.selectedFormat) setSelectedFormat(parsed.selectedFormat);
+        if (parsed.currentScreen) setCurrentScreen(parsed.currentScreen);
+      }
+    } catch {}
+  }, []);
+
+  // Save draft
+  useEffect(() => {
+    try {
+      const clean = {
+        ...formData,
+        cover: formData.cover.startsWith("data:") ? "" : formData.cover,
+        banner: formData.banner.startsWith("data:") ? "" : formData.banner,
+      };
+      localStorage.setItem("bko_podcast_new_draft", JSON.stringify({
+        currentScreen,
+        selectedFormat,
+        formData: clean,
+      }));
+    } catch {}
+  }, [currentScreen, selectedFormat, formData]);
+
+  // Referential data
+  const { data: catData } = useSWR("/admin/categories", (url) => adminApi(url).then(res => res.data));
+  const { data: langData } = useSWR("/admin/languages", (url) => adminApi(url).then(res => res.data));
+  const { data: countryData } = useSWR("/countries", (url) => adminApi(url).then(res => res.data));
+  const { data: orgsData } = useSWR("/admin/organizations", (url) => adminApi(url).then(res => res.data));
+
+  const categories = (catData || []).filter((c: any) => c.isActive);
+  const languages = (langData || []).filter((l: any) => l.isActive);
+  const countries = Array.isArray(countryData) ? countryData : [];
+  const organizations = Array.isArray(orgsData) ? orgsData : (orgsData?.items || []);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleCategoryToggle = (id: string) => {
+    setFormData(prev => ({
+      ...prev,
+      categoryIds: prev.categoryIds.includes(id)
+        ? prev.categoryIds.filter(c => c !== id)
+        : [...prev.categoryIds, id]
+    }));
+  };
+
+  const handleLanguagesChange = (next: string[]) => {
+    setFormData(prev => ({
+      ...prev,
+      languages: next,
+      primaryLanguageCode: next[0] || "fr",
+      secondaryLanguageCodes: next.slice(1),
+    }));
+  };
+
+  // Enregistrement (Brouillon ou avec redirection)
+  const handleSave = async (redirectTarget: "DETAILS" | "NEW_EPISODE" | "STAY") => {
+    if (!formData.name.trim()) {
+      setError("Le nom de l'émission est obligatoire.");
+      return;
     }
-  }, [channel, draft]);
-
-  useEffect(() => {
-    if (podcastData && podcastForm === null) {
-      const next = fromPodcast(podcastData);
-      setPodcastForm(next);
-      setPodcastBaseline(next);
+    if (!formData.description.trim()) {
+      setError("La description complète est obligatoire.");
+      return;
     }
-  }, [podcastData, podcastForm]);
+    if (!formData.cover) {
+      setError("La pochette de l'émission est obligatoire.");
+      return;
+    }
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setQuery(search.trim());
-      setPage(1);
-    }, 350);
-    return () => clearTimeout(timer);
-  }, [search]);
+    setIsSubmitting(true);
+    setError(null);
 
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+    try {
+      const payload = {
+        name: formData.name.trim(),
+        description: formData.description.trim(),
+        shortDescription: formData.descriptionShort.trim() || undefined,
+        cover: formData.cover.trim(),
+        banner: formData.banner.trim() || undefined,
+        ...buildLanguagePayload(formData.languages, "fr"),
+        categoryIds: formData.categoryIds,
+        countryId: formData.countryId || "ML",
+        city: formData.city.trim() || undefined,
+        organizationId: formData.organizationId || undefined,
+        ownershipStatus: formData.ownershipStatus,
+        website: formData.website.trim() || undefined,
+        format: selectedFormat,
+        status: "DRAFT",
+      };
 
-  const guardNavigation = (e: React.MouseEvent) => {
-    if (dirty && !confirm("Quitter cette fiche sans enregistrer vos modifications ?")) {
-      e.preventDefault();
+      const res = await adminApi("/admin/podcasts", {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.success) throw new Error(res.message || "Erreur de création de l'émission");
+
+      localStorage.removeItem("bko_podcast_new_draft");
+      const createdId = res.data.id || res.data.slug;
+
+      if (redirectTarget === "NEW_EPISODE") {
+        router.push(`/admin/podcasts/${createdId}/episodes/new`);
+      } else {
+        router.push(`/admin/podcasts/${createdId}`);
+      }
+    } catch (e: any) {
+      setError(e.message || "Une erreur est survenue lors de l'enregistrement.");
+      setIsSubmitting(false);
     }
   };
 
-  function changeChannel<K extends keyof ChannelDraft>(key: K, value: ChannelDraft[K]) {
-    setDraft((previous) => (previous ? { ...previous, [key]: value } : previous));
-    setMessage("");
-  }
-
-  function changePodcast<K extends keyof PodcastForm>(key: K, value: PodcastForm[K]) {
-    setPodcastForm((previous) => (previous ? { ...previous, [key]: value } : previous));
-    setMessage("");
-  }
-
-  function toggleCategory(catId: string) {
-    setPodcastForm((prev) => {
-      if (!prev) return prev;
-      const exists = prev.categoryIds.includes(catId);
-      return {
-        ...prev,
-        categoryIds: exists
-          ? prev.categoryIds.filter((c) => c !== catId)
-          : [...prev.categoryIds, catId],
-      };
-    });
-    setMessage("");
-  }
-
-  async function saveChannelSettings(e: React.FormEvent) {
-    e.preventDefault();
-    if (!canEdit || !draft || !baseline) return;
-    setBusy("save");
-    setFailure("");
-    setMessage("");
-    try {
-      const body: any = {};
-      for (const key of ["channelTitle", "channelDescription", "syncEnabled"] as const) {
-        if (draft[key] !== baseline[key]) body[key] = draft[key];
-      }
-      const settings: any = {};
-      for (const key of [
-        "autoPublish",
-        "excludeShorts",
-        "keepManualEdits",
-        "filterKeywords",
-        "excludeKeywords",
-      ] as const) {
-        if (draft[key] !== baseline[key]) {
-          settings[key] = key.endsWith("Keywords")
-            ? (draft[key] as string)
-                .split(",")
-                .map((s) => s.trim())
-                .filter(Boolean)
-            : draft[key];
-        }
-      }
-      if (Object.keys(settings).length) body.settings = settings;
-      const result = await fetchApi(endpoint + "/settings", {
-        method: "PATCH",
-        body: JSON.stringify(body),
-      });
-      const next = fromChannel(result.data);
-      setDraft(next);
-      setBaseline(next);
-      await mutate();
-      setMessage("Les réglages de la chaîne ont été enregistrés.");
-    } catch (err: any) {
-      setFailure(err.message);
-    } finally {
-      setBusy("");
-    }
-  }
-
-  async function handleQuickCoverUpload(file: File) {
-    if (!canEdit || busy) return;
-    setBusy("upload-cover");
-    setFailure("");
-    setMessage("");
-    try {
-      const publicUrl = await uploadImageFile(file, "covers");
-      await fetchApi(`/admin/podcasts/${encodeURIComponent(id)}`, {
-        method: "PUT",
-        body: JSON.stringify({ cover: publicUrl }),
-      });
-      setPodcastForm((prev) => (prev ? { ...prev, cover: publicUrl } : prev));
-      setPodcastBaseline((prev) => (prev ? { ...prev, cover: publicUrl } : prev));
-      await Promise.all([mutatePodcast(), mutate()]);
-      setMessage("Le logo de l'émission a été mis à jour.");
-    } catch (err: any) {
-      setFailure(err?.message || "Impossible de mettre à jour le logo.");
-    } finally {
-      setBusy("");
-      if (headerCoverInputRef.current) headerCoverInputRef.current.value = "";
-    }
-  }
-
-  async function savePodcastInfo(e: React.FormEvent) {
-    e.preventDefault();
-    if (!canEdit || !podcastForm) return;
-    setBusy("save-podcast");
-    setFailure("");
-    setMessage("");
-    try {
-      await fetchApi(`/admin/podcasts/${encodeURIComponent(id)}`, {
-        method: "PUT",
-        body: JSON.stringify({
-          name: podcastForm.name.trim(),
-          shortDescription: podcastForm.shortDescription.trim(),
-          description: podcastForm.description.trim(),
-          ...buildLanguagePayload(podcastForm.languages, "fr"),
-          status: podcastForm.status,
-          cover: podcastForm.cover.trim() || undefined,
-          categoryIds: podcastForm.categoryIds,
-        }),
-      });
-      setPodcastBaseline(podcastForm);
-      await Promise.all([mutatePodcast(), mutate()]);
-      setMessage("Les informations de l'émission liée ont été enregistrées.");
-    } catch (err: any) {
-      setFailure(err.message || "Erreur lors de l'enregistrement de l'émission.");
-    } finally {
-      setBusy("");
-    }
-  }
-
-  async function toggleAutoPublish(nextAutoPublish: boolean) {
-    if (!canEdit || !channel || busy || isAutoPublish === nextAutoPublish) return;
-    setBusy("autoPublish");
-    setFailure("");
-    setMessage("");
-    try {
-      await fetchApi(endpoint + "/settings", {
-        method: "PATCH",
-        body: JSON.stringify({ settings: { autoPublish: nextAutoPublish } }),
-      });
-      setDraft((d) => (d ? { ...d, autoPublish: nextAutoPublish } : d));
-      setBaseline((d) => (d ? { ...d, autoPublish: nextAutoPublish } : d));
-      await mutate();
-      setMessage(
-        nextAutoPublish
-          ? "Mode passé en « Publication automatique » pour les prochains imports."
-          : "Mode passé en « Brouillons » pour les prochains imports."
-      );
-    } catch (err: any) {
-      setFailure(err.message || "Impossible de modifier le mode de publication.");
-    } finally {
-      setBusy("");
-    }
-  }
-
-  async function publishAllDrafts() {
-    if (!canEdit || draftCount === 0 || busy) return;
-    setBusy("publish-drafts");
-    setFailure("");
-    setMessage("");
-    try {
-      const ids = draftEpisodes.map((ep: any) => ep.id);
-      await fetchApi("/admin/episodes/bulk-publish", {
-        method: "POST",
-        body: JSON.stringify({ ids }),
-      });
-      setShowPublishModal(false);
-      await Promise.all([mutateEpisodes(), mutate(), mutateVideos()]);
-      setMessage(
-        `${ids.length} brouillon${ids.length > 1 ? "s" : ""} publié${ids.length > 1 ? "s" : ""} avec succès.`
-      );
-    } catch (err: any) {
-      setFailure(err.message || "Impossible de publier les brouillons.");
-    } finally {
-      setBusy("");
-    }
-  }
-
-  async function synchronize() {
-    setBusy("sync");
-    setFailure("");
-    setMessage("");
-    try {
-      await fetchApi(endpoint + "/sync", { method: "POST" });
-      setMessage("Synchronisation placée en file d’attente. Son résultat apparaîtra dans l’historique.");
-      await mutate();
-    } catch (err: any) {
-      setFailure(err.message);
-    } finally {
-      setBusy("");
-    }
-  }
-
-  async function toggleSync() {
-    setBusy("toggle");
-    setFailure("");
-    try {
-      const next = !channel.syncEnabled;
-      await fetchApi(endpoint + "/settings", {
-        method: "PATCH",
-        body: JSON.stringify({ syncEnabled: next }),
-      });
-      setDraft((d) => (d ? { ...d, syncEnabled: next } : d));
-      setBaseline((d) => (d ? { ...d, syncEnabled: next } : d));
-      await mutate();
-      setMessage(
-        next
-          ? "Synchronisation automatique réactivée."
-          : "Synchronisation automatique suspendue."
-      );
-    } catch (err: any) {
-      setFailure(err.message);
-    } finally {
-      setBusy("");
-    }
-  }
-
-  async function disconnect() {
-    if (
-      !confirm(
-        "Déconnecter cette chaîne ? Les épisodes déjà importés seront conservés et la synchronisation s’arrêtera."
-      )
-    )
-      return;
-    setBusy("disconnect");
-    setFailure("");
-    try {
-      await fetchApi(endpoint, { method: "DELETE" });
-      router.push("/admin/podcasts/import-youtube");
-    } catch (err: any) {
-      setFailure(err.message);
-      setBusy("");
-    }
-  }
-
-  const inputCls =
-    "mt-2 w-full rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-[#F8F9FA] dark:bg-[#0B0B0B] px-3.5 py-2.5 text-sm text-[#0B0B0B] dark:text-white outline-none focus:border-[#FFBF00] disabled:opacity-60";
-
-  if (isLoading) {
+  // ==========================================
+  // ÉCRAN 2 — CHOIX DU PARCOURS DE CRÉATION
+  // ==========================================
+  if (currentScreen === "CHOICE") {
     return (
-      <div className="flex items-center justify-center py-24 text-[#6B7280] dark:text-[#757575]" role="status">
-        <Loader2 className="w-6 h-6 animate-spin mr-2 text-[#9E6500] dark:text-[#FFBF00]" />
-        Chargement de la chaîne…
-      </div>
-    );
-  }
+      <div className="w-full py-4 pb-28 text-[#0B0B0B] dark:text-white space-y-8 animate-in fade-in">
 
-  if (!channel) {
-    return (
-      <section className="py-10 max-w-xl">
-        <h1 className="text-xl font-bold text-[#0B0B0B] dark:text-white">
-          {error ? "Impossible de charger cette chaîne" : "Aucune chaîne connectée"}
-        </h1>
-        <p className="mt-3 text-sm text-[#6B7280] dark:text-white/60">
-          {error ? error.message : "Cette émission ne possède plus de connexion YouTube."}
-        </p>
-        <div className="mt-5 flex items-center gap-4">
-          {error && (
-            <button onClick={() => void mutate()} className="text-sm font-semibold text-[#9E6500] dark:text-[#FFBF00]">
-              Réessayer
-            </button>
-          )}
-          <Link className="text-sm font-semibold text-[#9E6500] dark:text-[#FFBF00] hover:underline" href="/admin/podcasts/import-youtube">
-            Retour aux chaînes
-          </Link>
+        {/* Navigation & Header */}
+        <div className="space-y-3">
+          <AdminPageAccess href="/admin/podcasts"><Link
+            href="/admin/podcasts"
+            className="inline-flex items-center text-xs font-semibold text-[#6B7280] dark:text-[#888888] hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4 mr-1" /> Retour aux émissions
+          </Link></AdminPageAccess>
+          <div className="flex items-center gap-2 text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider">
+            <span>Étape 1 sur 2</span>
+            <span>•</span>
+            <span>Type d'émission</span>
+          </div>
+          <h1 className="text-2xl md:text-3xl font-extrabold text-[#0B0B0B] dark:text-white">
+            Choisir le format de votre émission
+          </h1>
+          <p className="text-sm text-[#6B7280] dark:text-[#888888] max-w-2xl">
+            Sélectionnez la structure principale de votre nouvelle émission. Le format choisi configure l'expérience par défaut de vos auditeurs et prépare la création de votre premier épisode.
+          </p>
         </div>
-      </section>
-    );
-  }
 
-  return (
-    <div className="mx-auto max-w-6xl pb-14 text-[#0B0B0B] dark:text-white">
-      <Link
-        href="/admin/podcasts/import-youtube"
-        onClick={guardNavigation}
-        className="mb-6 inline-flex items-center gap-2 text-sm text-[#6B7280] dark:text-white/60 hover:text-[#0B0B0B] dark:hover:text-white transition-colors"
-      >
-        <ArrowLeft size={16} />
-        Toutes les chaînes YouTube
-      </Link>
-
-      {/* En-tête */}
-      <header className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="flex items-start gap-4 min-w-0">
-          <input
-            ref={headerCoverInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
-            className="hidden"
-            disabled={!canEdit || !!busy}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void handleQuickCoverUpload(file);
-            }}
-          />
-          {canEdit ? (
-            <button
-              type="button"
-              onClick={() => headerCoverInputRef.current?.click()}
-              disabled={!!busy}
-              title="Cliquer pour changer le logo de l'émission"
-              className="relative h-20 w-20 rounded-2xl overflow-hidden bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#FFBF00] flex items-center justify-center shrink-0 group transition-colors cursor-pointer"
-            >
-              {podcastForm?.cover || podcastData?.cover || channel.thumbnailUrl ? (
-                <img
-                  src={podcastForm?.cover || podcastData?.cover || channel.thumbnailUrl}
-                  alt={podcastData?.name || channel.channelTitle}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <Youtube className="h-10 w-10 text-[#9E6500] dark:text-[#FFBF00]" />
-              )}
-              {busy === "upload-cover" ? (
-                <span className="absolute inset-0 bg-black/75 flex items-center justify-center">
-                  <Loader2 className="h-5 w-5 text-[#FFBF00] animate-spin" />
-                </span>
-              ) : (
-                <span className="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-white">
-                  <Camera className="w-4 h-4 text-[#FFBF00]" />
-                  <span>Changer</span>
-                </span>
-              )}
-            </button>
-          ) : podcastForm?.cover || podcastData?.cover || channel.thumbnailUrl ? (
-            <img
-              src={podcastForm?.cover || podcastData?.cover || channel.thumbnailUrl}
-              alt={podcastData?.name || channel.channelTitle}
-              className="h-20 w-20 rounded-2xl object-cover border border-[#E5E7EB] dark:border-[#2A2A2A] shrink-0"
-            />
-          ) : (
-            <div className="h-20 w-20 rounded-2xl bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center shrink-0">
-              <Youtube className="h-10 w-10 text-[#9E6500] dark:text-[#FFBF00]" />
-            </div>
-          )}
-          <div className="min-w-0">
-            <p className="mb-1 text-xs font-bold uppercase tracking-wider text-[#9E6500] dark:text-[#FFBF00]">
-              Chaîne YouTube
-            </p>
-            <h1 className="text-2xl font-extrabold text-[#0B0B0B] dark:text-white truncate">{channel.channelTitle}</h1>
-            <p className="mt-1.5 text-sm text-[#4B5563] dark:text-[#B8B8B8]">
-              Émission liée :{" "}
-              <span className="text-[#0B0B0B] dark:text-white font-semibold">
-                {podcastData?.name || channel.podcast?.name || "Émission"}
-              </span>
-            </p>
-            <p className="mt-1 break-all text-xs text-[#6B7280] dark:text-white/45 font-mono">{channel.channelId}</p>
+        {/* Note pédagogique */}
+        <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-4 flex items-start gap-3.5">
+          <Info className="w-5 h-5 text-[#E5A800] dark:text-[#FFBF00] shrink-0 mt-0.5" />
+          <div className="text-xs text-[#4B5563] dark:text-[#B8B8B8] leading-relaxed">
+            <span className="font-bold text-[#0B0B0B] dark:text-white">Évolution flexible : </span>
+            Le format choisi décrit l'émission et prépare le parcours du premier épisode. Il reste possible d'ajouter d'autres formats plus tard (par exemple ajouter une vidéo filmée à un épisode d'une émission initialement audio).
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <Link
-            href={`/admin/podcasts/${encodeURIComponent(id)}`}
-            onClick={guardNavigation}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0B0B0B] text-white hover:bg-[#222222] dark:bg-white dark:text-[#0B0B0B] dark:hover:bg-[#E5E5E5] px-4 py-2.5 text-xs font-bold transition-colors"
-          >
-            <Settings2 size={15} />
-            Gérer l&apos;émission complète
-          </Link>
+        {/* Les 3 Grandes Cartes de Format */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
 
-          <AdminAction permission="catalog.edit">
-            <button
-              disabled={!!busy}
-              onClick={() => void synchronize()}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#FFBF00] hover:bg-[#E5AB00] px-4 py-2.5 text-xs font-bold text-[#0B0B0B] disabled:opacity-50 transition-colors"
-            >
-              <RefreshCw size={14} className={busy === "sync" ? "animate-spin" : ""} />
-              {busy === "sync" ? "Planification…" : "Synchroniser"}
-            </button>
-          </AdminAction>
-
-          <AdminAction permission="catalog.edit">
-            <button
-              disabled={!!busy}
-              onClick={() => void toggleSync()}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-[#F8F9FA] dark:bg-[#0B0B0B] hover:bg-[#F3F4F6] dark:hover:bg-[#222222] px-3.5 py-2.5 text-xs font-semibold text-[#0B0B0B] dark:text-white disabled:opacity-50 transition-colors"
-            >
-              {channel.syncEnabled ? <Pause size={14} /> : <Play size={14} />}
-              {channel.syncEnabled ? "Suspendre" : "Reprendre"}
-            </button>
-          </AdminAction>
-
-          <a
-            href={`https://www.youtube.com/channel/${encodeURIComponent(channel.channelId)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-[#F8F9FA] dark:bg-[#0B0B0B] hover:bg-[#F3F4F6] dark:hover:bg-[#222222] px-3.5 py-2.5 text-xs font-semibold text-[#4B5563] dark:text-white/80 hover:text-[#0B0B0B] dark:hover:text-white transition-colors"
-          >
-            YouTube
-            <ExternalLink size={13} />
-          </a>
-        </div>
-      </header>
-
-      {/* Bannière publication & brouillons */}
-      <div className="mt-5 bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#888888]">
-            Mode de publication :
-          </span>
-          <AdminAction permission="catalog.edit">
-            <div className="inline-flex rounded-xl bg-[#F3F4F6] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] p-1">
-              <button
-                type="button"
-                disabled={!!busy}
-                onClick={() => void toggleAutoPublish(true)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                  isAutoPublish
-                    ? "bg-[#FFBF00] text-[#0B0B0B]"
-                    : "text-[#4B5563] dark:text-[#A0A0A0] hover:text-[#0B0B0B] dark:hover:text-white"
-                }`}
-              >
-                Publication automatique
-              </button>
-              <button
-                type="button"
-                disabled={!!busy}
-                onClick={() => void toggleAutoPublish(false)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                  !isAutoPublish
-                    ? "bg-white dark:bg-[#262626] text-[#0B0B0B] dark:text-white border border-[#E5E7EB] dark:border-transparent"
-                    : "text-[#4B5563] dark:text-[#A0A0A0] hover:text-[#0B0B0B] dark:hover:text-white"
-                }`}
-              >
-                Brouillons
-              </button>
-            </div>
-          </AdminAction>
-          {busy === "autoPublish" && (
-            <Loader2 className="w-4 h-4 animate-spin text-[#9E6500] dark:text-[#FFBF00]" />
-          )}
-        </div>
-
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-[#4B5563] dark:text-[#A0A0A0]">
-            {draftCount > 0
-              ? `${draftCount} brouillon${draftCount > 1 ? "s" : ""} en attente`
-              : "Aucun brouillon en attente"}
-          </span>
-          <AdminAction permission="catalog.edit">
-            <button
-              type="button"
-              disabled={draftCount === 0 || !!busy}
-              onClick={() => setShowPublishModal(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-[#E5E7EB] dark:disabled:bg-[#262626] disabled:text-[#9CA3AF] dark:disabled:text-[#666666] px-4 py-2 text-xs font-bold text-white transition-colors"
-            >
-              <Send size={14} />
-              Publier les brouillons{draftCount > 0 ? ` (${draftCount})` : ""}
-            </button>
-          </AdminAction>
-        </div>
-      </div>
-
-      {/* Alertes */}
-      {(failure || error) && (
-        <div
-          role="alert"
-          className="mt-4 p-4 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/25 text-sm text-red-700 dark:text-red-400 flex items-center gap-2.5"
-        >
-          <AlertCircle size={16} className="shrink-0" />
-          <span>
-            {failure || "Actualisation impossible. Les dernières données connues restent affichées."}
-          </span>
-        </div>
-      )}
-      {message && (
-        <div
-          role="status"
-          className="mt-4 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 text-sm text-emerald-700 dark:text-emerald-300 flex items-center gap-2.5"
-        >
-          <CheckCircle2 size={16} className="shrink-0" />
-          <span>{message}</span>
-        </div>
-      )}
-
-      {dirty && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 dark:bg-[#FFBF00]/10 border border-amber-200 dark:border-[#FFBF00]/30 p-4 text-sm text-[#9E6500] dark:text-[#FFBF00]">
-          <p>Modifications non enregistrées.</p>
-          <button
-            type="button"
-            onClick={() => {
-              if (channel) {
-                const next = fromChannel(channel);
-                setDraft(next);
-                setBaseline(next);
-              }
-              if (podcastData) {
-                const nextP = fromPodcast(podcastData);
-                setPodcastForm(nextP);
-                setPodcastBaseline(nextP);
-              }
-            }}
-            className="underline font-semibold"
-          >
-            Annuler les modifications
-          </button>
-        </div>
-      )}
-
-      {/* Onglets */}
-      <nav
-        aria-label="Sections de la chaîne"
-        className="mt-6 flex gap-6 overflow-x-auto border-b border-[#E5E7EB] dark:border-[#2A2A2A]"
-      >
-        {(
-          [
-            ["overview", "Vue d’ensemble"],
-            ["podcast", "Émission liée"],
-            ["videos", "Vidéos importées"],
-            ["settings", "Réglages YouTube"],
-            ["history", "Historique"],
-          ] as const
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            aria-current={tab === key ? "page" : undefined}
-            onClick={() => setTab(key)}
-            className={`shrink-0 border-b-2 pb-3 text-sm font-semibold transition-colors ${
-              tab === key
-                ? "border-[#9E6500] dark:border-[#FFBF00] text-[#9E6500] dark:text-[#FFBF00]"
-                : "border-transparent text-[#6B7280] dark:text-[#757575] hover:text-[#0B0B0B] dark:hover:text-white"
+          {/* Carte 1 : Émission audio */}
+          <div
+            onClick={() => { setSelectedFormat("AUDIO"); setCurrentScreen("FORM"); }}
+            className={`cursor-pointer rounded-2xl p-6 border transition-all flex flex-col justify-between group ${
+              selectedFormat === "AUDIO"
+                ? "bg-white dark:bg-[#171717] border-[#FFBF00] ring-1 ring-[#FFBF00]"
+                : "bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#D1D5DB] dark:hover:border-[#444444] hover:bg-[#F8F9FA] dark:hover:bg-[#1C1C1C]"
             }`}
           >
-            {label}
-          </button>
-        ))}
-      </nav>
-
-      {/* ONGLET: VUE D'ENSEMBLE */}
-      {tab === "overview" && (
-        <section className="mt-7 space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ["État", statusLabel(channel.syncStatus)],
-              ["Synchronisation auto", channel.syncEnabled ? "Activée" : "Désactivée"],
-              ["Vidéos référencées", channel._count?.importedVideos ?? 0],
-              ["Dernière synchronisation", formatDate(channel.lastSyncAt)],
-            ].map(([label, value]) => (
-              <div
-                key={String(label)}
-                className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-4"
-              >
-                <p className="text-xs text-[#6B7280] dark:text-[#757575]">{label}</p>
-                <p className="mt-1.5 text-lg font-bold text-[#0B0B0B] dark:text-white">{value}</p>
+            <div className="space-y-4">
+              <div className="w-14 h-14 rounded-xl bg-sky-50 dark:bg-[#15232D] text-sky-700 dark:text-[#7DD3FC] border border-sky-200 dark:border-[#1E3A4C] flex items-center justify-center group-hover:scale-105 transition-transform">
+                <Headphones className="w-7 h-7" />
               </div>
-            ))}
-          </div>
-
-          {channel.errorMessage && (
-            <div className="rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/25 p-4">
-              <p className="font-semibold text-red-700 dark:text-red-400 text-sm">Dernière erreur</p>
-              <p className="mt-1.5 whitespace-pre-wrap break-words text-sm text-red-600 dark:text-red-300">
-                {channel.errorMessage}
-              </p>
-            </div>
-          )}
-
-          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-5 space-y-3">
-            <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">À propos de cette connexion</h2>
-            <p className="whitespace-pre-wrap break-words text-sm leading-6 text-[#4B5563] dark:text-[#B8B8B8]">
-              {channel.channelDescription || "Aucune description renseignée."}
-            </p>
-            <div className="pt-3 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex flex-wrap gap-6 text-xs text-[#4B5563] dark:text-[#A0A0A0]">
-              <span>
-                Nouveaux épisodes :{" "}
-                <strong className="text-[#0B0B0B] dark:text-white">
-                  {isAutoPublish ? "Publication automatique" : "Brouillon"}
-                </strong>
-              </span>
-              <span>
-                Prochaine vérification :{" "}
-                <strong className="text-[#0B0B0B] dark:text-white">
-                  {channel.syncEnabled
-                    ? channel.nextSyncAt
-                      ? formatDate(channel.nextSyncAt)
-                      : "En attente"
-                    : "Désactivée"}
-                </strong>
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-3">
-            <AdminAction permission="catalog.edit">
-              <Link
-                href={`/admin/podcasts/import-youtube?podcastId=${encodeURIComponent(id)}&archives=1`}
-                onClick={guardNavigation}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white dark:bg-[#171717] hover:bg-[#F3F4F6] dark:hover:bg-[#222222] px-4 py-2.5 text-sm font-semibold text-[#0B0B0B] dark:text-white transition-colors"
-              >
-                Parcourir et importer les archives
-              </Link>
-            </AdminAction>
-            <button
-              type="button"
-              onClick={() => setTab("podcast")}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white dark:bg-[#171717] hover:bg-[#F3F4F6] dark:hover:bg-[#222222] px-4 py-2.5 text-sm font-semibold text-[#9E6500] dark:text-[#FFBF00] transition-colors"
-            >
-              <Sliders size={15} />
-              Modifier les infos de l&apos;émission liée
-            </button>
-          </div>
-        </section>
-      )}
-
-      {/* ONGLET: ÉMISSION LIÉE */}
-      {tab === "podcast" && (
-        <section className="mt-7 max-w-3xl">
-          {!podcastForm ? (
-            <div className="py-12 flex items-center text-sm text-[#6B7280] dark:text-[#757575]">
-              <Loader2 className="w-5 h-5 animate-spin mr-2 text-[#9E6500] dark:text-[#FFBF00]" />
-              Chargement des informations de l&apos;émission…
-            </div>
-          ) : (
-            <form
-              onSubmit={savePodcastInfo}
-              className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 space-y-5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
-                <div>
-                  <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">Informations de l&apos;émission liée</h2>
-                  <p className="text-xs text-[#6B7280] dark:text-[#757575] mt-0.5">
-                    Modifiez directement la fiche publique de l&apos;émission sans quitter cette page.
-                  </p>
-                </div>
-                <Link
-                  href={`/admin/podcasts/${encodeURIComponent(id)}`}
-                  onClick={guardNavigation}
-                  className="text-xs font-bold text-[#9E6500] dark:text-[#FFBF00] hover:underline"
-                >
-                  Ouvrir la fiche complète →
-                </Link>
+              <div>
+                <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
+                  Émission audio
+                </h3>
+                <span className="inline-block mt-1 text-[11px] font-semibold text-sky-700 dark:text-[#7DD3FC] bg-sky-50 dark:bg-[#15232D] px-2 py-0.5 rounded border border-sky-200 dark:border-[#1E3A4C]">
+                  Podcast vocal classique
+                </span>
               </div>
-
-              <fieldset disabled={!canEdit || !!busy} className="space-y-5 disabled:opacity-70">
-                <div>
-                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider">
-                    Titre de l&apos;émission *
-                  </label>
-                  <input
-                    required
-                    type="text"
-                    value={podcastForm.name}
-                    onChange={(e) => changePodcast("name", e.target.value)}
-                    className={inputCls}
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider">
-                    Description courte
-                  </label>
-                  <input
-                    type="text"
-                    value={podcastForm.shortDescription}
-                    onChange={(e) => changePodcast("shortDescription", e.target.value)}
-                    placeholder="Une phrase résumant l'émission…"
-                    className={inputCls}
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider">
-                    Description complète
-                  </label>
-                  <textarea
-                    rows={4}
-                    value={podcastForm.description}
-                    onChange={(e) => changePodcast("description", e.target.value)}
-                    className={inputCls}
-                  />
-                </div>
-
-                <CoverImageUploader
-                  label="Logo / Image de couverture"
-                  value={podcastForm.cover}
-                  onChange={(url) => changePodcast("cover", url)}
-                  folder="covers"
-                  disabled={!canEdit || !!busy}
-                />
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider mb-2">
-                      Langues de l&apos;émission
-                    </label>
-                    <LanguageMultiSelect
-                      value={podcastForm.languages}
-                      options={languages}
-                      disabled={!canEdit || !!busy}
-                      onChange={(next) => changePodcast("languages", next)}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider">
-                      Statut de l&apos;émission
-                    </label>
-                    <select
-                      value={podcastForm.status}
-                      onChange={(e) => changePodcast("status", e.target.value)}
-                      className={inputCls}
-                    >
-                      <option value="PUBLISHED">Publié</option>
-                      <option value="DRAFT">Brouillon</option>
-                      <option value="PENDING">En attente</option>
-                      <option value="SUSPENDED">Suspendu</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#A0A0A0] uppercase tracking-wider mb-2.5">
-                    Catégories
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {categories?.map((c: any) => {
-                      const selected = podcastForm.categoryIds.includes(c.id);
-                      return (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={() => toggleCategory(c.id)}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
-                            selected
-                              ? "bg-[#FFBF00]/15 border-[#FFBF00] text-[#9E6500] dark:text-[#FFBF00]"
-                              : "bg-[#F8F9FA] dark:bg-[#0B0B0B] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#4B5563] dark:text-[#B8B8B8] hover:border-[#D1D5DB] dark:hover:border-[#555555]"
-                          }`}
-                        >
-                          <CategoryIcon icon={c.icon} name={c.name} />
-                          <span>{c.name}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </fieldset>
-
-              <AdminAction permission="catalog.edit">
-                <div className="pt-3 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-end">
-                  <button
-                    type="submit"
-                    disabled={!dirtyPodcast || !!busy || !podcastForm.name.trim()}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#FFBF00] hover:bg-[#E5AB00] px-5 py-2.5 text-sm font-bold text-[#0B0B0B] disabled:opacity-40 transition-colors"
-                  >
-                    {busy === "save-podcast" ? (
-                      <Loader2 size={16} className="animate-spin" />
-                    ) : (
-                      <Save size={16} />
-                    )}
-                    {busy === "save-podcast" ? "Enregistrement…" : "Enregistrer l'émission"}
-                  </button>
-                </div>
-              </AdminAction>
-            </form>
-          )}
-        </section>
-      )}
-
-      {/* ONGLET: VIDÉOS IMPORTÉES */}
-      {tab === "videos" && (
-        <section className="mt-6">
-          <label className="block max-w-md text-xs font-bold uppercase tracking-wider text-[#4B5563] dark:text-[#A0A0A0]">
-            Rechercher une vidéo
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Titre de la vidéo…"
-              className={inputCls}
-            />
-          </label>
-          {loadingVideos && (
-            <p role="status" className="py-6 text-sm text-[#6B7280] dark:text-[#757575]">
-              Chargement…
-            </p>
-          )}
-          {videosError && (
-            <p role="alert" className="py-6 text-sm text-red-600 dark:text-red-400">
-              Impossible de charger les vidéos.
-            </p>
-          )}
-          <div className="mt-5 bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl divide-y divide-[#E5E7EB] dark:divide-[#2A2A2A]">
-            {videos?.items?.map((video: any) => (
-              <article
-                key={video.id}
-                className="flex flex-wrap items-center justify-between gap-4 p-4"
-              >
-                <div className="min-w-0 flex-1">
-                  <h2 className="text-sm font-semibold text-[#0B0B0B] dark:text-white truncate">
-                    {video.localEpisode?.title || video.videoTitle}
-                  </h2>
-                  <p className="mt-1 text-xs text-[#6B7280] dark:text-white/50">
-                    {video.localEpisode?.status || "Épisode local absent"} ·{" "}
-                    {formatDate(video.publishedAt)}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  {video.localEpisode && (
-                    <Link
-                      href={`/admin/episodes/${video.localEpisode.id}`}
-                      onClick={guardNavigation}
-                      className="rounded-lg border border-[#E5E7EB] dark:border-[#2A2A2A] bg-[#F8F9FA] dark:bg-[#0B0B0B] hover:bg-[#F3F4F6] dark:hover:bg-[#222222] px-3 py-1.5 text-xs font-semibold text-[#0B0B0B] dark:text-white transition-colors"
-                    >
-                      Ouvrir l’épisode
-                    </Link>
-                  )}
-                  <a
-                    href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.videoId)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Voir ${video.videoTitle} sur YouTube`}
-                    className="p-2 text-[#6B7280] dark:text-white/60 hover:text-[#0B0B0B] dark:hover:text-white"
-                  >
-                    <ExternalLink size={16} />
-                  </a>
-                </div>
-              </article>
-            ))}
-            {videos?.total === 0 && (
-              <p className="p-8 text-center text-sm text-[#6B7280] dark:text-white/50">
-                Aucune vidéo correspondant à cette recherche.
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] leading-relaxed">
+                Idéal pour les chroniques parlées, interviews en studio, débats, documentaires sonores et récits. Conçu pour une écoute nomade fluide.
               </p>
-            )}
-          </div>
-          {videos && videos.total > 0 && (
-            <div className="mt-5 flex flex-wrap items-center gap-5 text-sm text-[#4B5563] dark:text-[#B8B8B8]">
-              <button
-                type="button"
-                disabled={page === 1}
-                onClick={() => setPage((p) => p - 1)}
-                className="disabled:opacity-30 hover:text-[#0B0B0B] dark:hover:text-white"
-              >
-                Précédent
-              </button>
-              <span>
-                Page {page} · {videos.total} vidéos
-              </span>
-              <button
-                type="button"
-                disabled={page * videos.pageSize >= videos.total}
-                onClick={() => setPage((p) => p + 1)}
-                className="disabled:opacity-30 hover:text-[#0B0B0B] dark:hover:text-white"
-              >
-                Suivant
-              </button>
             </div>
-          )}
-        </section>
-      )}
 
-      {/* ONGLET: RÉGLAGES YOUTUBE */}
-      {tab === "settings" && draft && (
-        <form
-          onSubmit={saveChannelSettings}
-          className="mt-7 max-w-3xl bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 space-y-6"
-        >
-          <p className="text-sm leading-6 text-[#6B7280] dark:text-white/60">
-            Ces réglages concernent Bamako Podcast. Le nom de la chaîne sur YouTube et les épisodes
-            déjà publiés ne sont pas modifiés.
-          </p>
-          <fieldset disabled={!canEdit || !!busy} className="space-y-5 disabled:opacity-70">
-            <label className="block text-sm font-semibold text-[#0B0B0B] dark:text-white">
-              Nom affiché de la chaîne
-              <input
-                required
-                maxLength={200}
-                value={draft.channelTitle}
-                onChange={(e) => changeChannel("channelTitle", e.target.value)}
-                className={inputCls}
-              />
-            </label>
-            <label className="block text-sm font-semibold text-[#0B0B0B] dark:text-white">
-              Description de la connexion
-              <textarea
-                maxLength={5000}
-                rows={4}
-                value={draft.channelDescription}
-                onChange={(e) => changeChannel("channelDescription", e.target.value)}
-                className={inputCls}
-              />
-            </label>
-            <div className="space-y-3 pt-1">
-              {(
-                [
-                  ["syncEnabled", "Importer automatiquement les prochaines publications"],
-                  ["autoPublish", "Publier directement les nouveaux épisodes"],
-                  ["excludeShorts", "Exclure les Shorts présumés"],
-                  ["keepManualEdits", "Protéger les titres et descriptions modifiés localement"],
-                ] as const
-              ).map(([key, label]) => (
-                <label key={key} className="flex items-center gap-3 text-sm text-[#1F2937] dark:text-white/90">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 accent-[#FFBF00]"
-                    checked={draft[key] as boolean}
-                    onChange={(e) => changeChannel(key, e.target.checked)}
-                  />
-                  {label}
-                </label>
-              ))}
+            <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00]">
+              <span>Configurer ce format</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
-            <p className="text-xs text-[#6B7280] dark:text-white/50">
-              Si la publication directe est désactivée, les imports sont créés en brouillon.
-            </p>
-            <label className="block text-sm font-semibold text-[#0B0B0B] dark:text-white">
-              Mots-clés à inclure
-              <input
-                maxLength={2000}
-                placeholder="Entretien, culture…"
-                value={draft.filterKeywords}
-                onChange={(e) => changeChannel("filterKeywords", e.target.value)}
-                className={inputCls}
-              />
-            </label>
-            <label className="block text-sm font-semibold text-[#0B0B0B] dark:text-white">
-              Mots-clés à exclure
-              <input
-                maxLength={2000}
-                value={draft.excludeKeywords}
-                onChange={(e) => changeChannel("excludeKeywords", e.target.value)}
-                className={inputCls}
-              />
-            </label>
-            <p className="text-xs text-[#6B7280] dark:text-white/50">
-              Séparez les mots-clés par des virgules. Au maximum 30 expressions de 100 caractères
-              par liste.
-            </p>
-          </fieldset>
-
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#E5E7EB] dark:border-[#2A2A2A]">
-            <AdminAction permission="catalog.delete">
-              <button
-                type="button"
-                disabled={!!busy}
-                onClick={() => void disconnect()}
-                className="inline-flex items-center gap-2 text-xs font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
-              >
-                <Trash2 size={15} />
-                Déconnecter la chaîne
-              </button>
-            </AdminAction>
-
-            <AdminAction permission="catalog.edit">
-              <button
-                type="submit"
-                disabled={!dirtyChannel || !!busy}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#FFBF00] hover:bg-[#E5AB00] px-5 py-2.5 text-sm font-bold text-[#0B0B0B] disabled:opacity-40 transition-colors"
-              >
-                <Save size={16} />
-                {busy === "save" ? "Enregistrement…" : "Enregistrer les réglages"}
-              </button>
-            </AdminAction>
           </div>
-        </form>
-      )}
 
-      {/* ONGLET: HISTORIQUE */}
-      {tab === "history" && (
-        <section className="mt-7">
-          <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">Les 10 dernières synchronisations</h2>
-          <div className="mt-4 bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl divide-y divide-[#E5E7EB] dark:divide-[#2A2A2A]">
-            {channel.syncRuns?.map((run: any) => (
-              <article key={run.id} className="p-4">
-                <div className="flex flex-wrap justify-between gap-3 text-sm">
-                  <p className="font-semibold text-[#0B0B0B] dark:text-white">{statusLabel(run.status)}</p>
-                  <p className="text-xs text-[#6B7280] dark:text-white/50">{formatDate(run.startedAt)}</p>
-                </div>
-                <p className="mt-2 text-xs text-[#4B5563] dark:text-white/60">
-                  {run.videosDiscovered} découvertes · {run.videosImported} importées ·{" "}
-                  {run.videosUpdated} mises à jour · {run.videosSkipped} ignorées ·{" "}
-                  {run.videosFailed} erreurs
-                </p>
-                {run.errorMessage && (
-                  <p className="mt-2 whitespace-pre-wrap break-words text-xs text-red-600 dark:text-red-400">
-                    {run.errorMessage}
-                  </p>
-                )}
-              </article>
-            ))}
-            {!channel.syncRuns?.length && (
-              <p className="p-8 text-center text-sm text-[#6B7280] dark:text-white/50">
-                Aucune synchronisation enregistrée.
-              </p>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* MODAL CONFIRMATION PUBLICATION BROUILLONS */}
-      {showPublishModal && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => !busy && setShowPublishModal(false)}
-        >
+          {/* Carte 2 : Émission vidéo */}
           <div
-            className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl max-w-md w-full p-6 space-y-4"
-            onClick={(e) => e.stopPropagation()}
+            onClick={() => { setSelectedFormat("VIDEO"); setCurrentScreen("FORM"); }}
+            className={`cursor-pointer rounded-2xl p-6 border transition-all flex flex-col justify-between group ${
+              selectedFormat === "VIDEO"
+                ? "bg-white dark:bg-[#171717] border-[#FFBF00] ring-1 ring-[#FFBF00]"
+                : "bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#D1D5DB] dark:hover:border-[#444444] hover:bg-[#F8F9FA] dark:hover:bg-[#1C1C1C]"
+            }`}
           >
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white">Publier les brouillons</h3>
-              <button
-                type="button"
-                onClick={() => setShowPublishModal(false)}
-                className="text-[#6B7280] dark:text-[#757575] hover:text-[#0B0B0B] dark:hover:text-white"
-              >
-                <X size={18} />
-              </button>
+            <div className="space-y-4">
+              <div className="w-14 h-14 rounded-xl bg-purple-50 dark:bg-[#1F172E] text-purple-700 dark:text-[#D8B4FE] border border-purple-200 dark:border-[#3B2D54] flex items-center justify-center group-hover:scale-105 transition-transform">
+                <Video className="w-7 h-7" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
+                  Émission vidéo
+                </h3>
+                <span className="inline-block mt-1 text-[11px] font-semibold text-purple-700 dark:text-[#D8B4FE] bg-purple-50 dark:bg-[#1F172E] px-2 py-0.5 rounded border border-purple-200 dark:border-[#3B2D54]">
+                  Format visuel & talk-show
+                </span>
+              </div>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] leading-relaxed">
+                Pour les talk-shows filmés, émissions plateau, reportages vidéo et vlogs culturels. Compatible avec les fichiers vidéo directs et les liens YouTube.
+              </p>
             </div>
-            <p className="text-sm text-[#4B5563] dark:text-[#B8B8B8]">
-              Vous allez publier{" "}
-              <strong className="text-[#0B0B0B] dark:text-white">
-                {draftCount} épisode{draftCount > 1 ? "s" : ""} en brouillon
-              </strong>{" "}
-              de cette émission. Ils seront immédiatement visibles sur Bamako Podcast.
+
+            <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00]">
+              <span>Configurer ce format</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </div>
+
+          {/* Carte 3 : Émission audio et vidéo */}
+          <div
+            onClick={() => { setSelectedFormat("HYBRID"); setCurrentScreen("FORM"); }}
+            className={`cursor-pointer rounded-2xl p-6 border transition-all flex flex-col justify-between group ${
+              selectedFormat === "HYBRID"
+                ? "bg-white dark:bg-[#171717] border-[#FFBF00] ring-1 ring-[#FFBF00]"
+                : "bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#D1D5DB] dark:hover:border-[#444444] hover:bg-[#F8F9FA] dark:hover:bg-[#1C1C1C]"
+            }`}
+          >
+            <div className="space-y-4">
+              <div className="w-14 h-14 rounded-xl bg-amber-50 dark:bg-[#262012] text-[#E5A800] dark:text-[#FFBF00] border border-amber-200 dark:border-[#524115] flex items-center justify-center group-hover:scale-105 transition-transform">
+                <Sparkles className="w-7 h-7" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
+                  Émission audio & vidéo
+                </h3>
+                <span className="inline-block mt-1 text-[11px] font-semibold text-[#E5A800] dark:text-[#FFBF00] bg-amber-50 dark:bg-[#262012] px-2 py-0.5 rounded border border-amber-200 dark:border-[#524115]">
+                  Double diffusion intégrée
+                </span>
+              </div>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] leading-relaxed">
+                Le meilleur des deux mondes : chaque épisode peut offrir une version audio pour l'écoute nomade et une version vidéo filmée pour le salon et mobile.
+              </p>
+            </div>
+
+            <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00]">
+              <span>Configurer ce format</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </div>
+
+        </div>
+
+        {/* Entrée distincte : Flux RSS */}
+        <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-[#F8F9FA] dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center text-[#E5A800] dark:text-[#FFBF00] shrink-0">
+              <Rss className="w-6 h-6" />
+            </div>
+            <div>
+              <h4 className="text-base font-bold text-[#0B0B0B] dark:text-white">J'ai déjà un flux RSS</h4>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">
+                Vous hébergez déjà votre émission sur Acast, Anchor/Spotify for Podcasters ou un serveur dédié ? Importez-la en 4 étapes.
+              </p>
+            </div>
+          </div>
+
+          <AdminAction permission="catalog.create"><Button
+            onClick={() => router.push("/admin/podcasts/import-rss")}
+            variant="outline"
+            className="bg-[#F8F9FA] hover:bg-[#F3F4F6] dark:bg-[#1F1F1F] dark:hover:bg-[#2A2A2A] border-[#E5E7EB] dark:border-[#333333] text-[#0B0B0B] dark:text-white shrink-0 text-xs font-semibold h-10 px-5"
+          >
+            Importer via RSS
+          </Button></AdminAction>
+        </div>
+
+      </div>
+    );
+  }
+
+  // ==========================================
+  // ÉCRAN 3 — INFORMATIONS DE L’ÉMISSION
+  // ==========================================
+  const formatLabels = {
+    AUDIO: "Émission audio",
+    VIDEO: "Émission vidéo",
+    HYBRID: "Émission audio & vidéo",
+  };
+
+  return (
+    <div className="w-full flex flex-col pb-32 text-[#0B0B0B] dark:text-white">
+
+      {/* Fil d'Ariane & Titre */}
+      <div className="space-y-4 mb-8">
+        <button
+          onClick={() => setCurrentScreen("CHOICE")}
+          className="inline-flex items-center text-xs font-semibold text-[#6B7280] dark:text-[#888888] hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors"
+        >
+          <ChevronLeft className="w-4 h-4 mr-1" /> Modifier le format ({formatLabels[selectedFormat]})
+        </button>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider mb-1">
+              <span>Étape 2 sur 2</span>
+              <span>•</span>
+              <span>Informations générales</span>
+            </div>
+            <h1 className="text-2xl md:text-3xl font-extrabold text-[#0B0B0B] dark:text-white">
+              Créer une nouvelle émission
+            </h1>
+            <p className="text-sm text-[#6B7280] dark:text-[#888888] mt-1">
+              Renseignez l'identité, les visuels, la classification et le responsable de l'émission.
             </p>
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                disabled={!!busy}
-                onClick={() => setShowPublishModal(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-[#4B5563] dark:text-[#A0A0A0] hover:text-[#0B0B0B] dark:hover:text-white"
-              >
-                Annuler
-              </button>
-              <button
-                type="button"
-                disabled={!!busy}
-                onClick={() => void publishAllDrafts()}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white disabled:opacity-50"
-              >
-                {busy === "publish-drafts" ? (
-                  <Loader2 size={14} className="animate-spin" />
-                ) : (
-                  <Send size={14} />
-                )}
-                Confirmer la publication
-              </button>
-            </div>
+          </div>
+
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] text-xs font-semibold text-[#0B0B0B] dark:text-white">
+            <span className="text-[#6B7280] dark:text-[#888888]">Format :</span>
+            <span className="text-[#E5A800] dark:text-[#FFBF00]">{formatLabels[selectedFormat]}</span>
           </div>
         </div>
+      </div>
+
+      {error && (
+        <div className="mb-6 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-700 dark:text-red-400 p-4 rounded-xl flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
+          <p className="text-sm font-medium">{error}</p>
+        </div>
       )}
+
+      {/* Disposition principale : Formulaire (gauche) + Aperçu en direct (droite) */}
+      <div className="flex flex-col lg:flex-row gap-8 items-start">
+
+        {/* Colonne Formulaire (2/3 sur desktop) */}
+        <div className="w-full lg:flex-1 space-y-8">
+
+          {/* BLOC 1 : IDENTITÉ */}
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
+            <div className="border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
+              <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">1. Identité de l'émission</h2>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">Le nom et la description permettront aux auditeurs de découvrir votre série.</p>
+            </div>
+
+            <div className="space-y-5">
+              <div>
+                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                  Nom de l'émission <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="Ex: Les Voix du Mandé, Économie Bamako..."
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                  Résumé court (Slogan / Accroche)
+                </label>
+                <input
+                  type="text"
+                  name="descriptionShort"
+                  value={formData.descriptionShort}
+                  onChange={handleChange}
+                  placeholder="Ex: Le rendez-vous hebdomadaire des récits et traditions orales."
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                  Description complète <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
+                </label>
+                <textarea
+                  name="description"
+                  rows={5}
+                  value={formData.description}
+                  onChange={handleChange}
+                  placeholder="Présentez le concept de l'émission, les thèmes abordés, le ton et la fréquence de diffusion..."
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555] resize-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* BLOC 2 : VISUELS */}
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
+            <div className="border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
+              <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">2. Identité visuelle</h2>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">Pochette carrée obligatoire et bannière d'en-tête facultative.</p>
+            </div>
+
+            <div className="space-y-6">
+              {/* Pochette */}
+              <CoverImageUploader
+                label="Pochette carrée (1:1, min 1400×1400 px)"
+                value={formData.cover}
+                onChange={(url) => setFormData((prev) => ({ ...prev, cover: url }))}
+                folder="covers"
+                required
+                onUploadingChange={setUploadingCover}
+              />
+
+              {/* Bannière */}
+              <div className="pt-4 border-t border-[#E5E7EB] dark:border-[#2A2A2A]">
+                <CoverImageUploader
+                  label="Bannière de couverture (Optionnel, format paysage 16:9)"
+                  value={formData.banner}
+                  onChange={(url) => setFormData((prev) => ({ ...prev, banner: url }))}
+                  folder="banners"
+                  aspect="banner"
+                  onUploadingChange={setUploadingBanner}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* BLOC 3 : CLASSIFICATION & LOCALISATION */}
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
+            <div className="border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
+              <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">3. Classification & Langues</h2>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">Catégorisez l'émission pour faciliter sa recommandation.</p>
+            </div>
+
+            <div className="space-y-5">
+              <div>
+                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                  Langues de l&apos;émission <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
+                </label>
+                <LanguageMultiSelect
+                  value={formData.languages}
+                  options={languages}
+                  onChange={handleLanguagesChange}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                  Pays d&apos;origine
+                </label>
+                <select
+                  name="countryId"
+                  value={formData.countryId}
+                  onChange={handleChange}
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white appearance-none"
+                >
+                  {countries.length === 0 && <option value="ML">Mali</option>}
+                  {countries.map((c: any) => (
+                    <option key={c.id} value={c.id}>{c.flagEmoji ? `${c.flagEmoji} ` : ""}{c.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Catégories */}
+              <div>
+                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-3">
+                  Catégories (Sélectionnez au moins une catégorie)
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {categories.map((c: any) => {
+                    const isSelected = formData.categoryIds.includes(c.id);
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => handleCategoryToggle(c.id)}
+                        className={`flex items-center gap-2 p-3 rounded-xl border text-xs font-semibold transition-colors text-left ${
+                          isSelected
+                            ? "bg-[#FFBF00]/15 border-[#FFBF00] text-[#E5A800] dark:text-[#FFBF00]"
+                            : "bg-[#F8F9FA] dark:bg-[#0B0B0B] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:border-[#D1D5DB] dark:hover:border-[#555555]"
+                        }`}
+                      >
+                        <CategoryIcon icon={c.icon} name={c.name} />
+                        <span className="truncate">{c.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Ville */}
+              <div>
+                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                  Ville d'enregistrement (Optionnel)
+                </label>
+                <input
+                  type="text"
+                  name="city"
+                  value={formData.city}
+                  onChange={handleChange}
+                  placeholder="Ex: Bamako, Ségou, Sikasso..."
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555]"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* BLOC 4 : GESTION & RESPONSABLE */}
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
+            <div className="border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
+              <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">4. Responsable & Propriété</h2>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">Attribution éditoriale et gestion des droits de l'émission.</p>
+            </div>
+
+            <div className="space-y-5">
+              <div>
+                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                  Organisation ou Créateur responsable
+                </label>
+                <select
+                  name="organizationId"
+                  value={formData.organizationId}
+                  onChange={handleChange}
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white appearance-none"
+                >
+                  <option value="">Aucune organisation (Créateur indépendant / Plateforme)</option>
+                  {organizations.map((org: any) => (
+                    <option key={org.id} value={org.id}>{org.name}</option>
+                  ))}
+                </select>
+                <p className="text-xs text-[#6B7280] dark:text-[#757575] mt-1.5">
+                  Permet de regrouper les émissions par maison de production ou radio partenaire.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                    Statut de propriété
+                  </label>
+                  <select
+                    name="ownershipStatus"
+                    value={formData.ownershipStatus}
+                    onChange={handleChange}
+                    className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white appearance-none"
+                  >
+                    <option value="UNCLAIMED">Propriétaire non revendiqué (Géré par la plateforme)</option>
+                    <option value="CLAIMED">Revendiqué (Propriétaire officiel authentifié)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                    Site web officiel (Optionnel)
+                  </label>
+                  <input
+                    type="url"
+                    name="website"
+                    value={formData.website}
+                    onChange={handleChange}
+                    placeholder="https://..."
+                    className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555]"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* BARRE D'ACTIONS DU FORMULAIRE */}
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <AdminAction permission="catalog.create"><Button
+              type="button"
+              variant="ghost"
+              disabled={isSubmitting}
+              onClick={() => handleSave("STAY")}
+              className="text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white text-xs w-full sm:w-auto"
+            >
+              <Save className="w-4 h-4 mr-2" /> Enregistrer le brouillon
+            </Button></AdminAction>
+
+            <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+              <AdminAction permission="catalog.create"><Button
+                type="button"
+                variant="outline"
+                disabled={isSubmitting}
+                onClick={() => handleSave("DETAILS")}
+                className="bg-[#F8F9FA] dark:bg-[#1C1C1C] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#262626] text-xs font-semibold h-11 w-full sm:w-auto px-5"
+              >
+                Terminer sans épisode
+              </Button></AdminAction>
+
+              <AdminAction permission="catalog.create"><Button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => handleSave("NEW_EPISODE")}
+                className="bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold text-xs h-11 w-full sm:w-auto px-6"
+              >
+                {isSubmitting ? (
+                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Création en cours...</>
+                ) : (
+                  <>Continuer vers le premier épisode <ArrowRight className="w-4 h-4 ml-2" /></>
+                )}
+              </Button></AdminAction>
+            </div>
+          </div>
+
+        </div>
+
+        {/* Colonne Aperçu en Direct (1/3 sur desktop, sous le formulaire sur mobile) */}
+        <div className="w-full lg:w-80 shrink-0 sticky top-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider flex items-center gap-1.5">
+              <Eye className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" /> Aperçu de l'émission
+            </h3>
+            <span className="text-[10px] text-[#E5A800] dark:text-[#FFBF00] bg-[#FFBF00]/15 dark:bg-[#FFBF00]/10 px-2 py-0.5 rounded font-bold">
+              En direct
+            </span>
+          </div>
+
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl overflow-hidden shadow-xl">
+            {/* Bannière ou placeholder */}
+            <div className="w-full h-24 bg-[#F3F4F6] dark:bg-[#0B0B0B] relative overflow-hidden">
+              {formData.banner ? (
+                <img src={formData.banner} alt="Bannière" className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full bg-[#F3F4F6] dark:bg-[#121212] flex items-center justify-center">
+                  <span className="text-[10px] text-[#9CA3AF] dark:text-[#444444]">Bannière d'en-tête (Optionnelle)</span>
+                </div>
+              )}
+            </div>
+
+            <div className="p-5 space-y-4 -mt-10 relative">
+              {/* Pochette avec ombre */}
+              <div className="w-20 h-20 rounded-xl bg-[#F8F9FA] dark:bg-[#0B0B0B] border-2 border-white dark:border-[#171717] overflow-hidden shadow-2xl relative">
+                {formData.cover ? (
+                  <img src={formData.cover} alt="Pochette" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-[#E5E7EB] dark:bg-[#222222]">
+                    <Radio className="w-6 h-6 text-[#9CA3AF] dark:text-[#555555]" />
+                  </div>
+                )}
+              </div>
+
+              {/* Titre & Slogan */}
+              <div>
+                <span className="inline-block text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase mb-1">
+                  {formatLabels[selectedFormat]}
+                </span>
+                <h4 className="text-base font-extrabold text-[#0B0B0B] dark:text-white leading-tight">
+                  {formData.name || "Titre de l'émission"}
+                </h4>
+                <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-1 line-clamp-2">
+                  {formData.descriptionShort || formData.description || "Description de l'émission qui s'affichera sur Bamako Podcast..."}
+                </p>
+              </div>
+
+              {/* Badges d'information */}
+              <div className="pt-3 border-t border-[#E5E7EB] dark:border-[#2A2A2A] space-y-2 text-xs">
+                <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888]">
+                  <span>Langues</span>
+                  <span className="text-[#0B0B0B] dark:text-white font-semibold">
+                    {formData.languages.map((c) => c.toUpperCase()).join(" · ")}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888]">
+                  <span>Pays / Ville</span>
+                  <span className="text-[#0B0B0B] dark:text-white font-semibold">{formData.countryId} {formData.city ? `(${formData.city})` : ""}</span>
+                </div>
+                <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888]">
+                  <span>Responsable</span>
+                  <span className="text-[#0B0B0B] dark:text-white font-semibold truncate max-w-[120px]">
+                    {formData.ownershipStatus === "UNCLAIMED" ? "Non revendiqué" : "Revendiqué"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888]">
+                  <span>Statut initial</span>
+                  <span className="text-[#E5A800] dark:text-[#FFBF00] font-semibold">Brouillon</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="text-[11px] text-[#6B7280] dark:text-[#757575] text-center px-2">
+            La création d'une émission ne publie aucun contenu tant qu'aucun épisode n'est validé et publié.
+          </div>
+        </div>
+
+      </div>
     </div>
   );
 }

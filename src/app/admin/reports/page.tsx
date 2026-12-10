@@ -49,7 +49,7 @@ export default function AdminReportsPage() {
       INAPPROPRIATE: "bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-500",
       SPAM: "bg-[#F3F4F6] dark:bg-gray-500/10 text-[#4B5563] dark:text-gray-400",
       IMPERSONATION: "bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-500",
-      MISINFORMATION: "bg-[#FFF7DC] dark:bg-yellow-500/10 text-[#9E6500] dark:text-yellow-500",
+      MISINFORMATION: "bg-[#FFF7DC] dark:bg-yellow-500/10 text-[#E5A800] dark:text-yellow-500",
     };
     return (
       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider ${colors[reason] || "bg-[#F3F4F6] dark:bg-[#222] text-[#4B5563] dark:text-[#888]"}`}>
@@ -142,7 +142,7 @@ export default function AdminReportsPage() {
                         </span>
                       )}
                       {report.status === "IN_REVIEW" && (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-sm font-semibold bg-[#FFF7DC] dark:bg-amber-500/10 text-[#9E6500] dark:text-amber-400 mb-4">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-sm font-semibold bg-[#FFF7DC] dark:bg-amber-500/10 text-[#E5A800] dark:text-amber-400 mb-4">
                           <AlertTriangle className="w-4 h-4" /> En cours d&apos;examen
                         </span>
                       )}

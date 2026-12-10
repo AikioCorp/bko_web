@@ -203,12 +203,12 @@ export function UnifiedEpisodeCard({
               podcastHref ? (
                 <Link
                   href={podcastHref}
-                  className="truncate font-semibold text-[#9E6500] dark:text-[#FFBF00] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-sm"
+                  className="truncate font-semibold text-[#E5A800] dark:text-[#FFBF00] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-sm"
                 >
                   {podcastName}
                 </Link>
               ) : (
-                <span className="truncate font-semibold text-[#9E6500] dark:text-[#FFBF00]">
+                <span className="truncate font-semibold text-[#E5A800] dark:text-[#FFBF00]">
                   {podcastName}
                 </span>
               )
@@ -224,7 +224,7 @@ export function UnifiedEpisodeCard({
           <h3 className="text-[14px] sm:text-[15px] font-bold leading-snug text-[#0B0B0B] dark:text-white">
             <Link
               href={episodeHref}
-              className="line-clamp-2 hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-sm"
+              className="line-clamp-2 hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-sm"
             >
               {title}
             </Link>

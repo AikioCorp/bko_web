@@ -59,13 +59,13 @@ export function QuickAccessShowsGrid({
                 />
               </div>
 
-              <span className="min-w-0 flex-1 text-xs sm:text-sm font-bold text-[#0B0B0B] dark:text-white leading-snug line-clamp-2 group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors">
+              <span className="min-w-0 flex-1 text-xs sm:text-sm font-bold text-[#0B0B0B] dark:text-white leading-snug line-clamp-2 group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
                 {title}
               </span>
 
               <ChevronRight
                 aria-hidden="true"
-                className="hidden sm:block h-4 w-4 shrink-0 text-[#9CA3AF] dark:text-[#5A5A5A] opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00]"
+                className="hidden sm:block h-4 w-4 shrink-0 text-[#9CA3AF] dark:text-[#5A5A5A] opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00]"
               />
             </Link>
           );

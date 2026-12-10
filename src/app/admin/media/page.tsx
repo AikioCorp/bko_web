@@ -223,7 +223,7 @@ export default function AdminMediaPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-bold text-[#0B0B0B] dark:text-white tracking-tight flex items-center gap-2.5">
-              <HardDrive className="w-6 h-6 text-[#9E6500] dark:text-[#FFBF00]" />
+              <HardDrive className="w-6 h-6 text-[#E5A800] dark:text-[#FFBF00]" />
               Imports & Médias
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F3F4F6] dark:bg-[#1C1C1C] text-[#4B5563] dark:text-[#AAAAAA] border border-[#E5E7EB] dark:border-[#282828] flex items-center gap-1.5">
@@ -259,7 +259,7 @@ export default function AdminMediaPage() {
         <div className="p-4 rounded-xl bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222]">
           <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888] text-xs font-medium mb-1">
             <span>Espace Total Consommé</span>
-            <Database className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" />
+            <Database className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00]" />
           </div>
           <div className="text-2xl font-bold text-[#0B0B0B] dark:text-white">
             {storageData?.totalBytes ? formatBytes(storageData.totalBytes) : "0 Mo"}
@@ -432,7 +432,7 @@ export default function AdminMediaPage() {
                   {isMediaLoading ? (
                     <tr>
                       <td colSpan={6} className="px-6 py-20 text-center text-[#6B7280] dark:text-[#888888]">
-                        <Loader2 className="w-6 h-6 animate-spin mx-auto mb-3 text-[#9E6500] dark:text-[#FFBF00]" />
+                        <Loader2 className="w-6 h-6 animate-spin mx-auto mb-3 text-[#E5A800] dark:text-[#FFBF00]" />
                         Chargement de l'inventaire des médias...
                       </td>
                     </tr>
@@ -541,7 +541,7 @@ export default function AdminMediaPage() {
             <div className="p-4 rounded-xl bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222]">
               <div className="text-xs text-[#6B7280] dark:text-[#888888] font-medium mb-1 flex items-center justify-between">
                 <span>File d'importation RSS</span>
-                <Rss className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" />
+                <Rss className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00]" />
               </div>
               <div className="text-lg font-bold text-[#0B0B0B] dark:text-white">rss-importer</div>
               <p className="text-xs text-[#6B7280] dark:text-[#666666] mt-1">Synchronisation automatique des épisodes distants</p>
@@ -627,7 +627,7 @@ export default function AdminMediaPage() {
         <div className="space-y-6">
           <div className="p-6 rounded-2xl bg-white dark:bg-[#111111] border border-[#E5E7EB] dark:border-[#222222]">
             <h3 className="text-base font-bold text-[#0B0B0B] dark:text-white mb-1.5 flex items-center gap-2">
-              <Rss className="w-5 h-5 text-[#9E6500] dark:text-[#FFBF00]" />
+              <Rss className="w-5 h-5 text-[#E5A800] dark:text-[#FFBF00]" />
               Tester & Analyser un flux RSS de podcast
             </h3>
             <p className="text-xs text-[#6B7280] dark:text-[#888888] mb-5">
@@ -728,7 +728,7 @@ export default function AdminMediaPage() {
           >
             <div className="flex items-center justify-between pb-4 border-b border-[#E5E7EB] dark:border-[#242424] mb-4">
               <div className="flex items-center gap-2.5">
-                <HardDrive className="w-5 h-5 text-[#9E6500] dark:text-[#FFBF00]" />
+                <HardDrive className="w-5 h-5 text-[#E5A800] dark:text-[#FFBF00]" />
                 <h3 className="text-base font-bold text-[#0B0B0B] dark:text-white">Détails du média S3</h3>
               </div>
               <button

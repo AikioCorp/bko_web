@@ -2,1228 +2,762 @@
 import { AdminPageAccess } from "@/components/admin/AdminAccess";
 import { AdminAction } from "@/components/admin/AdminAccess";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
 import useSWR from "swr";
 import { adminApi } from "@/lib/api";
 import {
   ChevronLeft,
   ChevronRight,
-  Headphones,
-  Video,
-  UploadCloud,
-  Link2,
+  Save,
   CheckCircle,
   AlertCircle,
+  UploadCloud,
+  Image as ImageIcon,
   Loader2,
-  Clock,
-  Play,
-  Pause,
-  RotateCcw,
-  Trash2,
-  Eye,
-  Calendar,
-  Sparkles,
-  Info,
+  Headphones,
+  Video,
   Radio,
-  FileAudio,
-  FileVideo,
-  ExternalLink,
-  ShieldAlert,
-  Image as ImageIcon
+  Rss,
+  Building2,
+  UserCheck,
+  Globe,
+  Sparkles,
+  ArrowRight,
+  Eye,
+  Info
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
 import { buildLanguagePayload, extractLanguageCodes } from "@/lib/languages";
-import dynamic from "next/dynamic";
+import { CoverImageUploader } from "@/components/media/CoverImageUploader";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
 
-const ReactPlayer = dynamic(() => import("react-player"), { ssr: false });
+type FormatChoice = "AUDIO" | "VIDEO" | "HYBRID";
 
-type EpisodeFormat = "AUDIO" | "VIDEO";
-type SourceMethod = "FILE" | "LINK";
-type SourceStatus = "IDLE" | "UPLOADING" | "CHECKING" | "PROCESSING" | "READY" | "ERROR";
-
-interface MediaSourceState {
-  method: SourceMethod;
-  file: File | null;
-  url: string;
-  name: string;
-  sizeBytes: number;
-  durationSeconds: number;
-  progress: number;
-  status: SourceStatus;
-  errorMessage: string | null;
-  assetUrl?: string;
-  youtubeId?: string;
-}
-
-export default function NewEpisodeWizard() {
-  const params = useParams();
-  const podcastId = params.id as string;
+export default function NewPodcastWizard() {
   const router = useRouter();
 
-  // Fetch show details
-  const { data: podcastData, isLoading: loadingPodcast } = useSWR(
-    podcastId ? `/admin/podcasts/${podcastId}` : null,
-    (url: string) => adminApi(url).then(res => res.data)
-  );
-  const { data: languagesData } = useSWR("/admin/languages", (url: string) => adminApi(url).then(res => res.data));
-  const podcast = podcastData || null;
+  // Screen 2 (Choice) vs Screen 3 (Form)
+  const [currentScreen, setCurrentScreen] = useState<"CHOICE" | "FORM">("CHOICE");
+  const [selectedFormat, setSelectedFormat] = useState<FormatChoice>("AUDIO");
 
-  // Wizard Steps: 1 (Format), 2 (Source), 3 (Infos & Cross-media), 4 (Aperçu & Publication)
-  const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
-
-  // Step 1: Format
-  const [selectedFormat, setSelectedFormat] = useState<EpisodeFormat>("AUDIO");
-
-  // Step 2: Primary Source
-  const [primarySource, setPrimarySource] = useState<MediaSourceState>({
-    method: "FILE",
-    file: null,
-    url: "",
-    name: "",
-    sizeBytes: 0,
-    durationSeconds: 0,
-    progress: 0,
-    status: "IDLE",
-    errorMessage: null,
-  });
-
-  // Secondary Source (cross-media option: video if audio, audio if video)
-  const [hasSecondarySource, setHasSecondarySource] = useState(false);
-  const [secondarySource, setSecondarySource] = useState<MediaSourceState>({
-    method: "LINK",
-    file: null,
-    url: "",
-    name: "",
-    sizeBytes: 0,
-    durationSeconds: 0,
-    progress: 0,
-    status: "IDLE",
-    errorMessage: null,
-  });
-
-  // Step 3: Information
-  const [title, setTitle] = useState("");
-  const [summary, setSummary] = useState("");
-  const [description, setDescription] = useState("");
-  const [cover, setCover] = useState("");
-  const [useCustomCover, setUseCustomCover] = useState(false);
-  const [selectedLanguages, setSelectedLanguages] = useState<string[]>(["fr"]);
-  const [seasonNumber, setSeasonNumber] = useState<number | "">("");
-  const [episodeNumber, setEpisodeNumber] = useState<number | "">("");
-  const [episodeType, setEpisodeType] = useState<"FULL" | "TRAILER" | "BONUS">("FULL");
-  const [isExplicit, setIsExplicit] = useState(false);
-
-  // Step 4: Publication & Playback
-  const [activePlayer, setActivePlayer] = useState<"NONE" | "AUDIO" | "VIDEO">("NONE");
-  const [publishAction, setPublishAction] = useState<"DRAFT" | "NOW" | "SCHEDULE" | "REVIEW">("DRAFT");
-  const [scheduleDate, setScheduleDate] = useState("");
-  const [scheduleTime, setScheduleTime] = useState("18:00");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [globalError, setGlobalError] = useState<string | null>(null);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingBanner, setUploadingBanner] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  // Inherit podcast attributes once loaded
+  // Form states
+  const [formData, setFormData] = useState({
+    name: "",
+    descriptionShort: "",
+    description: "",
+    cover: "",
+    banner: "",
+    primaryLanguageCode: "fr",
+    secondaryLanguageCodes: [] as string[],
+    languages: ["fr"] as string[],
+    categoryIds: [] as string[],
+    countryId: "ML",
+    city: "",
+    organizationId: "",
+    ownershipStatus: "UNCLAIMED",
+    website: "",
+  });
+
+  // Load draft from localStorage on mount
   useEffect(() => {
-    if (podcast) {
-      if (podcast.defaultFormat === "VIDEO" || podcast.format === "VIDEO") {
-        setSelectedFormat("VIDEO");
+    try {
+      const saved = localStorage.getItem("bko_podcast_new_draft");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.formData) {
+          const clean = { ...parsed.formData };
+          if (clean.cover?.startsWith("data:")) clean.cover = "";
+          if (clean.banner?.startsWith("data:")) clean.banner = "";
+          if (!Array.isArray(clean.languages) || clean.languages.length === 0) {
+            clean.languages = extractLanguageCodes(clean, "fr");
+          }
+          setFormData(clean);
+        }
+        if (parsed.selectedFormat) setSelectedFormat(parsed.selectedFormat);
+        if (parsed.currentScreen) setCurrentScreen(parsed.currentScreen);
       }
-      setSelectedLanguages(extractLanguageCodes(podcast, "fr"));
-      setCover(podcast.cover || "");
-    }
-  }, [podcast]);
+    } catch {}
+  }, []);
 
-  // Handle Primary File Drop / Select
-  const handlePrimaryFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const maxAudioBytes = 250 * 1024 * 1024;
-    const maxVideoBytes = 2000 * 1024 * 1024;
-    const isAudio = selectedFormat === "AUDIO";
-    const maxAllowed = isAudio ? maxAudioBytes : maxVideoBytes;
-
-    if (file.size > maxAllowed) {
-      setPrimarySource(prev => ({
-        ...prev,
-        status: "ERROR",
-        errorMessage: `Le fichier dépasse la limite autorisée de ${isAudio ? "250 Mo" : "2 Go"}.`,
+  // Save draft
+  useEffect(() => {
+    try {
+      const clean = {
+        ...formData,
+        cover: formData.cover.startsWith("data:") ? "" : formData.cover,
+        banner: formData.banner.startsWith("data:") ? "" : formData.banner,
+      };
+      localStorage.setItem("bko_podcast_new_draft", JSON.stringify({
+        currentScreen,
+        selectedFormat,
+        formData: clean,
       }));
+    } catch {}
+  }, [currentScreen, selectedFormat, formData]);
+
+  // Referential data
+  const { data: catData } = useSWR("/admin/categories", (url) => adminApi(url).then(res => res.data));
+  const { data: langData } = useSWR("/admin/languages", (url) => adminApi(url).then(res => res.data));
+  const { data: countryData } = useSWR("/countries", (url) => adminApi(url).then(res => res.data));
+  const { data: orgsData } = useSWR("/admin/organizations", (url) => adminApi(url).then(res => res.data));
+
+  const categories = (catData || []).filter((c: any) => c.isActive);
+  const languages = (langData || []).filter((l: any) => l.isActive);
+  const countries = Array.isArray(countryData) ? countryData : [];
+  const organizations = Array.isArray(orgsData) ? orgsData : (orgsData?.items || []);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleCategoryToggle = (id: string) => {
+    setFormData(prev => ({
+      ...prev,
+      categoryIds: prev.categoryIds.includes(id)
+        ? prev.categoryIds.filter(c => c !== id)
+        : [...prev.categoryIds, id]
+    }));
+  };
+
+  const handleLanguagesChange = (next: string[]) => {
+    setFormData(prev => ({
+      ...prev,
+      languages: next,
+      primaryLanguageCode: next[0] || "fr",
+      secondaryLanguageCodes: next.slice(1),
+    }));
+  };
+
+  // Enregistrement (Brouillon ou avec redirection)
+  const handleSave = async (redirectTarget: "DETAILS" | "NEW_EPISODE" | "STAY") => {
+    if (!formData.name.trim()) {
+      setError("Le nom de l'émission est obligatoire.");
       return;
     }
-
-    setPrimarySource({
-      method: "FILE",
-      file,
-      url: "",
-      name: file.name,
-      sizeBytes: file.size,
-      durationSeconds: 0,
-      progress: 10,
-      status: "UPLOADING",
-      errorMessage: null,
-    });
-
-    // Simulated progress to provide immediate visual feedback before completion
-    let fakeProgress = 10;
-    const timer = setInterval(() => {
-      fakeProgress += 20;
-      if (fakeProgress >= 100) {
-        clearInterval(timer);
-        setPrimarySource(prev => ({
-          ...prev,
-          progress: 100,
-          status: "READY",
-          assetUrl: URL.createObjectURL(file),
-          durationSeconds: isAudio ? 1845 : 2410,
-        }));
-      } else {
-        setPrimarySource(prev => ({ ...prev, progress: fakeProgress }));
-      }
-    }, 250);
-  };
-
-  // Handle Link Verification
-  const handleVerifyPrimaryLink = async () => {
-    if (!primarySource.url.trim()) return;
-    setPrimarySource(prev => ({
-      ...prev,
-      status: "CHECKING",
-      errorMessage: null,
-    }));
-
-    const url = primarySource.url.trim();
-
-    // Check YouTube
-    if (selectedFormat === "VIDEO") {
-      const ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
-      if (ytMatch) {
-        setTimeout(() => {
-          setPrimarySource(prev => ({
-            ...prev,
-            status: "READY",
-            name: `Vidéo YouTube (${ytMatch[1]})`,
-            youtubeId: ytMatch[1],
-            durationSeconds: 1540,
-          }));
-          if (!title) setTitle("Épisode importé depuis YouTube");
-        }, 600);
-        return;
-      }
-    } else {
-      // Audio: Warn if YouTube or Spotify provided as direct audio
-      if (url.includes("youtube.com") || url.includes("youtu.be") || url.includes("spotify.com")) {
-        setPrimarySource(prev => ({
-          ...prev,
-          status: "ERROR",
-          errorMessage: "Une page YouTube ou Spotify ne constitue pas une adresse audio directe (MP3/M4A/WAV requis).",
-        }));
-        return;
-      }
+    if (!formData.description.trim()) {
+      setError("La description complète est obligatoire.");
+      return;
     }
-
-    // Direct stream link simulation
-    setTimeout(() => {
-      if (!url.startsWith("http")) {
-        setPrimarySource(prev => ({
-          ...prev,
-          status: "ERROR",
-          errorMessage: "Adresse URL non valide. Veuillez indiquer une URL absolue commençant par https://.",
-        }));
-        return;
-      }
-
-      setPrimarySource(prev => ({
-        ...prev,
-        status: "READY",
-        name: url.split("/").pop() || "Flux média distant",
-        assetUrl: url,
-        durationSeconds: 2100,
-      }));
-    }, 700);
-  };
-
-  // Checklist computation for Publication
-  const checklist = [
-    { label: "Titre de l'épisode renseigné", valid: !!title.trim() },
-    { label: "Description renseignée", valid: !!description.trim() },
-    { label: "Émission parente rattachée", valid: !!podcast },
-    { label: "Langue de diffusion définie", valid: selectedLanguages.length > 0 },
-    { label: "Au moins une source média utilisable", valid: primarySource.status === "READY" || secondarySource.status === "READY" },
-    { label: "Traitement de la source terminé", valid: primarySource.status === "READY" },
-    { label: "Émission autorisée à publier", valid: podcast?.status !== "SUSPENDED" && podcast?.status !== "ARCHIVED" },
-  ];
-  const allChecksPass = checklist.every(c => c.valid);
-
-  // Exclusive Player toggle
-  const togglePlayAudio = () => {
-    if (activePlayer === "AUDIO") {
-      setActivePlayer("NONE");
-    } else {
-      setActivePlayer("AUDIO"); // Automatically pauses video
-    }
-  };
-
-  const togglePlayVideo = () => {
-    if (activePlayer === "VIDEO") {
-      setActivePlayer("NONE");
-    } else {
-      setActivePlayer("VIDEO"); // Automatically pauses audio
-    }
-  };
-
-  // Final Action Handler
-  const handleFinalSubmit = async () => {
-    if (!allChecksPass && publishAction !== "DRAFT") {
-      setGlobalError("Veuillez remplir tous les critères requis de la checklist avant de publier.");
+    if (!formData.cover) {
+      setError("La pochette de l'émission est obligatoire.");
       return;
     }
 
     setIsSubmitting(true);
-    setGlobalError(null);
+    setError(null);
 
     try {
-      // Create episode payload
-      const payload: any = {
-        title: title.trim(),
-        summary: summary.trim() || undefined,
-        description: description.trim(),
-        cover: useCustomCover && cover ? cover.trim() : podcast?.cover,
-        ...buildLanguagePayload(selectedLanguages, "fr"),
-        seasonNumber: seasonNumber !== "" ? Number(seasonNumber) : undefined,
-        episodeNumber: episodeNumber !== "" ? Number(episodeNumber) : undefined,
-        episodeType,
-        explicit: isExplicit,
+      const payload = {
+        name: formData.name.trim(),
+        description: formData.description.trim(),
+        shortDescription: formData.descriptionShort.trim() || undefined,
+        cover: formData.cover.trim(),
+        banner: formData.banner.trim() || undefined,
+        ...buildLanguagePayload(formData.languages, "fr"),
+        categoryIds: formData.categoryIds,
+        countryId: formData.countryId || "ML",
+        city: formData.city.trim() || undefined,
+        organizationId: formData.organizationId || undefined,
+        ownershipStatus: formData.ownershipStatus,
+        website: formData.website.trim() || undefined,
         format: selectedFormat,
-        status: publishAction === "NOW" ? "PUBLISHED" : publishAction === "SCHEDULE" ? "SCHEDULED" : "DRAFT",
+        status: "DRAFT",
       };
 
-      if (publishAction === "SCHEDULE") {
-        payload.scheduledAt = `${scheduleDate}T${scheduleTime}:00Z`;
-      }
-
-      const res = await adminApi(`/admin/podcasts/${podcastId}/episodes`, {
+      const res = await adminApi("/admin/podcasts", {
         method: "POST",
-        body: JSON.stringify(payload),
+        body: JSON.stringify(payload)
       });
 
-      if (!res.success) throw new Error(res.message || "Erreur de création de l'épisode.");
+      if (!res.success) throw new Error(res.message || "Erreur de création de l'émission");
 
-      const newEpId = res.data.id;
+      localStorage.removeItem("bko_podcast_new_draft");
+      const createdId = res.data.id || res.data.slug;
 
-      // Attach YouTube source if present
-      if (primarySource.youtubeId) {
-        await adminApi(`/admin/episodes/${newEpId}/sources/youtube`, {
-          method: "POST",
-          body: JSON.stringify({
-            url: primarySource.url,
-            durationSeconds: primarySource.durationSeconds || 1800,
-          }),
-        }).catch(() => {});
+      if (redirectTarget === "NEW_EPISODE") {
+        router.push(`/admin/podcasts/${createdId}/episodes/new`);
+      } else {
+        router.push(`/admin/podcasts/${createdId}`);
       }
-
-      router.push(`/admin/podcasts/${podcastId}`);
-    } catch (err: any) {
-      setGlobalError(err.message || "Échec de l'enregistrement de l'épisode.");
+    } catch (e: any) {
+      setError(e.message || "Une erreur est survenue lors de l'enregistrement.");
       setIsSubmitting(false);
     }
   };
 
-  return (
-    <div className="w-full py-4 pb-32 text-[#0B0B0B] dark:text-white space-y-8 animate-in fade-in">
+  // ==========================================
+  // ÉCRAN 2 — CHOIX DU PARCOURS DE CRÉATION
+  // ==========================================
+  if (currentScreen === "CHOICE") {
+    return (
+      <div className="w-full py-4 pb-28 text-[#0B0B0B] dark:text-white space-y-8 animate-in fade-in">
 
-      {/* Fil d'Ariane & Émission parente */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#888888] font-semibold">
-          <AdminPageAccess href="/admin/podcasts"><Link href="/admin/podcasts" className="hover:text-[#0B0B0B] dark:hover:text-white transition-colors">Émissions</Link></AdminPageAccess>
-          <span>/</span>
-          <AdminPageAccess href={`/admin/podcasts/${podcastId}`}><Link href={`/admin/podcasts/${podcastId}`} className="text-[#9E6500] dark:text-[#FFBF00] hover:underline font-bold">
-            {podcast?.name || "Chargement..."}
+        {/* Navigation & Header */}
+        <div className="space-y-3">
+          <AdminPageAccess href="/admin/podcasts"><Link
+            href="/admin/podcasts"
+            className="inline-flex items-center text-xs font-semibold text-[#6B7280] dark:text-[#888888] hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4 mr-1" /> Retour aux émissions
           </Link></AdminPageAccess>
-          <span>/</span>
-          <span className="text-[#0B0B0B] dark:text-white">Nouvel épisode</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[#0B0B0B] dark:text-white flex items-center gap-3">
-            Créer un épisode
+          <div className="flex items-center gap-2 text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider">
+            <span>Étape 1 sur 2</span>
+            <span>•</span>
+            <span>Type d'émission</span>
+          </div>
+          <h1 className="text-2xl md:text-3xl font-extrabold text-[#0B0B0B] dark:text-white">
+            Choisir le format de votre émission
           </h1>
-          {podcast && (
-            <span className="hidden sm:inline-flex text-xs text-[#6B7280] dark:text-[#888888] bg-white dark:bg-[#171717] px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#2A2A2A]">
-              Émission : <strong className="text-[#0B0B0B] dark:text-white ml-1">{podcast.name}</strong>
-            </span>
-          )}
+          <p className="text-sm text-[#6B7280] dark:text-[#888888] max-w-2xl">
+            Sélectionnez la structure principale de votre nouvelle émission. Le format choisi configure l'expérience par défaut de vos auditeurs et prépare la création de votre premier épisode.
+          </p>
         </div>
+
+        {/* Note pédagogique */}
+        <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-4 flex items-start gap-3.5">
+          <Info className="w-5 h-5 text-[#E5A800] dark:text-[#FFBF00] shrink-0 mt-0.5" />
+          <div className="text-xs text-[#4B5563] dark:text-[#B8B8B8] leading-relaxed">
+            <span className="font-bold text-[#0B0B0B] dark:text-white">Évolution flexible : </span>
+            Le format choisi décrit l'émission et prépare le parcours du premier épisode. Il reste possible d'ajouter d'autres formats plus tard (par exemple ajouter une vidéo filmée à un épisode d'une émission initialement audio).
+          </div>
+        </div>
+
+        {/* Les 3 Grandes Cartes de Format */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+          {/* Carte 1 : Émission audio */}
+          <div
+            onClick={() => { setSelectedFormat("AUDIO"); setCurrentScreen("FORM"); }}
+            className={`cursor-pointer rounded-2xl p-6 border transition-all flex flex-col justify-between group ${
+              selectedFormat === "AUDIO"
+                ? "bg-white dark:bg-[#171717] border-[#FFBF00] ring-1 ring-[#FFBF00]"
+                : "bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#D1D5DB] dark:hover:border-[#444444] hover:bg-[#F8F9FA] dark:hover:bg-[#1C1C1C]"
+            }`}
+          >
+            <div className="space-y-4">
+              <div className="w-14 h-14 rounded-xl bg-sky-50 dark:bg-[#15232D] text-sky-700 dark:text-[#7DD3FC] border border-sky-200 dark:border-[#1E3A4C] flex items-center justify-center group-hover:scale-105 transition-transform">
+                <Headphones className="w-7 h-7" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
+                  Émission audio
+                </h3>
+                <span className="inline-block mt-1 text-[11px] font-semibold text-sky-700 dark:text-[#7DD3FC] bg-sky-50 dark:bg-[#15232D] px-2 py-0.5 rounded border border-sky-200 dark:border-[#1E3A4C]">
+                  Podcast vocal classique
+                </span>
+              </div>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] leading-relaxed">
+                Idéal pour les chroniques parlées, interviews en studio, débats, documentaires sonores et récits. Conçu pour une écoute nomade fluide.
+              </p>
+            </div>
+
+            <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00]">
+              <span>Configurer ce format</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </div>
+
+          {/* Carte 2 : Émission vidéo */}
+          <div
+            onClick={() => { setSelectedFormat("VIDEO"); setCurrentScreen("FORM"); }}
+            className={`cursor-pointer rounded-2xl p-6 border transition-all flex flex-col justify-between group ${
+              selectedFormat === "VIDEO"
+                ? "bg-white dark:bg-[#171717] border-[#FFBF00] ring-1 ring-[#FFBF00]"
+                : "bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#D1D5DB] dark:hover:border-[#444444] hover:bg-[#F8F9FA] dark:hover:bg-[#1C1C1C]"
+            }`}
+          >
+            <div className="space-y-4">
+              <div className="w-14 h-14 rounded-xl bg-purple-50 dark:bg-[#1F172E] text-purple-700 dark:text-[#D8B4FE] border border-purple-200 dark:border-[#3B2D54] flex items-center justify-center group-hover:scale-105 transition-transform">
+                <Video className="w-7 h-7" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
+                  Émission vidéo
+                </h3>
+                <span className="inline-block mt-1 text-[11px] font-semibold text-purple-700 dark:text-[#D8B4FE] bg-purple-50 dark:bg-[#1F172E] px-2 py-0.5 rounded border border-purple-200 dark:border-[#3B2D54]">
+                  Format visuel & talk-show
+                </span>
+              </div>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] leading-relaxed">
+                Pour les talk-shows filmés, émissions plateau, reportages vidéo et vlogs culturels. Compatible avec les fichiers vidéo directs et les liens YouTube.
+              </p>
+            </div>
+
+            <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00]">
+              <span>Configurer ce format</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </div>
+
+          {/* Carte 3 : Émission audio et vidéo */}
+          <div
+            onClick={() => { setSelectedFormat("HYBRID"); setCurrentScreen("FORM"); }}
+            className={`cursor-pointer rounded-2xl p-6 border transition-all flex flex-col justify-between group ${
+              selectedFormat === "HYBRID"
+                ? "bg-white dark:bg-[#171717] border-[#FFBF00] ring-1 ring-[#FFBF00]"
+                : "bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#D1D5DB] dark:hover:border-[#444444] hover:bg-[#F8F9FA] dark:hover:bg-[#1C1C1C]"
+            }`}
+          >
+            <div className="space-y-4">
+              <div className="w-14 h-14 rounded-xl bg-amber-50 dark:bg-[#262012] text-[#E5A800] dark:text-[#FFBF00] border border-amber-200 dark:border-[#524115] flex items-center justify-center group-hover:scale-105 transition-transform">
+                <Sparkles className="w-7 h-7" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
+                  Émission audio & vidéo
+                </h3>
+                <span className="inline-block mt-1 text-[11px] font-semibold text-[#E5A800] dark:text-[#FFBF00] bg-amber-50 dark:bg-[#262012] px-2 py-0.5 rounded border border-amber-200 dark:border-[#524115]">
+                  Double diffusion intégrée
+                </span>
+              </div>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] leading-relaxed">
+                Le meilleur des deux mondes : chaque épisode peut offrir une version audio pour l'écoute nomade et une version vidéo filmée pour le salon et mobile.
+              </p>
+            </div>
+
+            <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00]">
+              <span>Configurer ce format</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </div>
+
+        </div>
+
+        {/* Entrée distincte : Flux RSS */}
+        <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-[#F8F9FA] dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center text-[#E5A800] dark:text-[#FFBF00] shrink-0">
+              <Rss className="w-6 h-6" />
+            </div>
+            <div>
+              <h4 className="text-base font-bold text-[#0B0B0B] dark:text-white">J'ai déjà un flux RSS</h4>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">
+                Vous hébergez déjà votre émission sur Acast, Anchor/Spotify for Podcasters ou un serveur dédié ? Importez-la en 4 étapes.
+              </p>
+            </div>
+          </div>
+
+          <AdminAction permission="catalog.create"><Button
+            onClick={() => router.push("/admin/podcasts/import-rss")}
+            variant="outline"
+            className="bg-[#F8F9FA] hover:bg-[#F3F4F6] dark:bg-[#1F1F1F] dark:hover:bg-[#2A2A2A] border-[#E5E7EB] dark:border-[#333333] text-[#0B0B0B] dark:text-white shrink-0 text-xs font-semibold h-10 px-5"
+          >
+            Importer via RSS
+          </Button></AdminAction>
+        </div>
+
       </div>
+    );
+  }
 
-      {/* Stepper des 4 Écrans */}
-      <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-4">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-          {[
-            { step: 1, title: "1. Format", desc: "Audio ou Vidéo" },
-            { step: 2, title: "2. Source", desc: "Fichier ou Lien" },
-            { step: 3, title: "3. Informations", desc: "Métadonnées & Cross-média" },
-            { step: 4, title: "4. Publication", desc: "Aperçu & Diffusion" },
-          ].map(s => {
-            const isActive = currentStep === s.step;
-            const isDone = currentStep > s.step;
-            return (
-              <button
-                key={s.step}
-                type="button"
-                onClick={() => {
-                  if (s.step < currentStep || (s.step === 2 && primarySource.status === "READY")) {
-                    setCurrentStep(s.step as any);
-                  }
-                }}
-                disabled={s.step > currentStep + 1}
-                className={`p-3 rounded-xl text-left border transition-all ${
-                  isActive
-                    ? "bg-[#FFFBEB] dark:bg-[#222222] border-[#FFBF00] text-[#0B0B0B] dark:text-white"
-                    : isDone
-                    ? "bg-[#F8F9FA] dark:bg-[#141414] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#4B5563] dark:text-[#B8B8B8] hover:border-[#D1D5DB] dark:hover:border-[#444444]"
-                    : "bg-[#F3F4F6] dark:bg-[#0E0E0E] border-[#E5E7EB] dark:border-[#222222] text-[#9CA3AF] dark:text-[#555555] opacity-60"
-                }`}
-              >
-                <div className="flex items-center justify-between mb-1">
-                  <span className={`text-xs font-bold ${isActive ? "text-[#9E6500] dark:text-[#FFBF00]" : isDone ? "text-[#0B0B0B] dark:text-white" : ""}`}>
-                    {s.title}
-                  </span>
-                  {isDone && <CheckCircle className="w-3.5 h-3.5 text-green-600 dark:text-green-400" />}
-                </div>
-                <p className="text-[11px] text-[#6B7280] dark:text-[#757575] truncate">{s.desc}</p>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+  // ==========================================
+  // ÉCRAN 3 — INFORMATIONS DE L’ÉMISSION
+  // ==========================================
+  const formatLabels = {
+    AUDIO: "Émission audio",
+    VIDEO: "Émission vidéo",
+    HYBRID: "Émission audio & vidéo",
+  };
 
-      {globalError && (
-        <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-700 dark:text-red-400 p-4 rounded-xl flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-          <p className="text-sm font-medium">{globalError}</p>
-        </div>
-      )}
+  return (
+    <div className="w-full flex flex-col pb-32 text-[#0B0B0B] dark:text-white">
 
-      {/* ========================================================= */}
-      {/* ÉCRAN 4 — CHOIX DU FORMAT D’UN ÉPISODE                    */}
-      {/* ========================================================= */}
-      {currentStep === 1 && (
-        <div className="space-y-6 animate-in fade-in">
+      {/* Fil d'Ariane & Titre */}
+      <div className="space-y-4 mb-8">
+        <button
+          onClick={() => setCurrentScreen("CHOICE")}
+          className="inline-flex items-center text-xs font-semibold text-[#6B7280] dark:text-[#888888] hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors"
+        >
+          <ChevronLeft className="w-4 h-4 mr-1" /> Modifier le format ({formatLabels[selectedFormat]})
+        </button>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-[#0B0B0B] dark:text-white">Sélectionnez le format principal de l'épisode</h2>
-            <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-1">
-              Ce format détermine la source principale de l'épisode. Vous pourrez ajouter une version complémentaire à l'étape suivante.
+            <div className="flex items-center gap-2 text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider mb-1">
+              <span>Étape 2 sur 2</span>
+              <span>•</span>
+              <span>Informations générales</span>
+            </div>
+            <h1 className="text-2xl md:text-3xl font-extrabold text-[#0B0B0B] dark:text-white">
+              Créer une nouvelle émission
+            </h1>
+            <p className="text-sm text-[#6B7280] dark:text-[#888888] mt-1">
+              Renseignez l'identité, les visuels, la classification et le responsable de l'émission.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Carte Épisode audio */}
-            <div
-              onClick={() => setSelectedFormat("AUDIO")}
-              className={`cursor-pointer rounded-2xl p-6 border transition-all flex flex-col justify-between group ${
-                selectedFormat === "AUDIO"
-                  ? "bg-white dark:bg-[#171717] border-[#FFBF00] ring-1 ring-[#FFBF00]"
-                  : "bg-white dark:bg-[#141414] border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#D1D5DB] dark:hover:border-[#444444] hover:bg-[#F8F9FA] dark:hover:bg-[#1C1C1C]"
-              }`}
-            >
-              <div className="space-y-4">
-                <div className="w-14 h-14 rounded-xl bg-sky-50 dark:bg-[#15232D] text-sky-700 dark:text-[#7DD3FC] border border-sky-200 dark:border-[#1E3A4C] flex items-center justify-center">
-                  <Headphones className="w-7 h-7" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors">
-                    Épisode audio
-                  </h3>
-                  <span className="text-[11px] text-sky-700 dark:text-[#7DD3FC] bg-sky-50 dark:bg-[#15232D] px-2 py-0.5 rounded font-semibold inline-block mt-1">
-                    Écoute nomade
-                  </span>
-                </div>
-                <p className="text-xs text-[#6B7280] dark:text-[#888888] leading-relaxed">
-                  Fichier MP3/M4A/WAV ou URL directe de streaming. Idéal pour les émissions de débat, chroniques et documentaires sonores.
-                </p>
-              </div>
-
-              <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white">
-                <span>{selectedFormat === "AUDIO" ? "Format sélectionné" : "Choisir l'audio"}</span>
-                <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${selectedFormat === "AUDIO" ? "border-[#FFBF00] bg-[#FFBF00]" : "border-[#D1D5DB] dark:border-[#444444]"}`}>
-                  {selectedFormat === "AUDIO" && <div className="w-2 h-2 rounded-full bg-[#0B0B0B]" />}
-                </div>
-              </div>
-            </div>
-
-            {/* Carte Épisode vidéo */}
-            <div
-              onClick={() => setSelectedFormat("VIDEO")}
-              className={`cursor-pointer rounded-2xl p-6 border transition-all flex flex-col justify-between group ${
-                selectedFormat === "VIDEO"
-                  ? "bg-white dark:bg-[#171717] border-[#FFBF00] ring-1 ring-[#FFBF00]"
-                  : "bg-white dark:bg-[#141414] border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#D1D5DB] dark:hover:border-[#444444] hover:bg-[#F8F9FA] dark:hover:bg-[#1C1C1C]"
-              }`}
-            >
-              <div className="space-y-4">
-                <div className="w-14 h-14 rounded-xl bg-purple-50 dark:bg-[#1F172E] text-purple-700 dark:text-[#D8B4FE] border border-purple-200 dark:border-[#3B2D54] flex items-center justify-center">
-                  <Video className="w-7 h-7" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors">
-                    Épisode vidéo
-                  </h3>
-                  <span className="text-[11px] text-purple-700 dark:text-[#D8B4FE] bg-purple-50 dark:bg-[#1F172E] px-2 py-0.5 rounded font-semibold inline-block mt-1">
-                    Talk-show & vidéo filmée
-                  </span>
-                </div>
-                <p className="text-xs text-[#6B7280] dark:text-[#888888] leading-relaxed">
-                  Fichier MP4/MOV direct ou lien YouTube canonique. Lecture visuelle dans le lecteur officiel intégré.
-                </p>
-              </div>
-
-              <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white">
-                <span>{selectedFormat === "VIDEO" ? "Format sélectionné" : "Choisir la vidéo"}</span>
-                <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${selectedFormat === "VIDEO" ? "border-[#FFBF00] bg-[#FFBF00]" : "border-[#D1D5DB] dark:border-[#444444]"}`}>
-                  {selectedFormat === "VIDEO" && <div className="w-2 h-2 rounded-full bg-[#0B0B0B]" />}
-                </div>
-              </div>
-            </div>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] text-xs font-semibold text-[#0B0B0B] dark:text-white">
+            <span className="text-[#6B7280] dark:text-[#888888]">Format :</span>
+            <span className="text-[#E5A800] dark:text-[#FFBF00]">{formatLabels[selectedFormat]}</span>
           </div>
+        </div>
+      </div>
 
-          <div className="flex justify-end pt-4">
-            <Button
-              onClick={() => setCurrentStep(2)}
-              className="bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold text-xs h-11 px-6"
-            >
-              Continuer vers la source <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
-          </div>
+      {error && (
+        <div className="mb-6 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-700 dark:text-red-400 p-4 rounded-xl flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
+          <p className="text-sm font-medium">{error}</p>
         </div>
       )}
 
-      {/* ========================================================= */}
-      {/* ÉCRAN 5 — SOURCE DE L’ÉPISODE                              */}
-      {/* ========================================================= */}
-      {currentStep === 2 && (
-        <div className="space-y-6 animate-in fade-in">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-bold text-[#0B0B0B] dark:text-white">
-                Source principale de l'épisode ({selectedFormat === "AUDIO" ? "Audio" : "Vidéo"})
-              </h2>
-              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">
-                Importez votre fichier sur le stockage Cloudflare R2 ou fournissez une URL compatible.
-              </p>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setCurrentStep(1)}
-              className="text-xs text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white"
-            >
-              Changer de format
-            </Button>
-          </div>
+      {/* Disposition principale : Formulaire (gauche) + Aperçu en direct (droite) */}
+      <div className="flex flex-col lg:flex-row gap-8 items-start">
 
-          {/* Onglets Fichier vs Lien */}
-          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
-            <div className="flex items-center gap-3 border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
-              <button
-                type="button"
-                onClick={() => setPrimarySource(prev => ({ ...prev, method: "FILE" }))}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-                  primarySource.method === "FILE"
-                    ? "bg-[#FFBF00] text-[#0B0B0B]"
-                    : "bg-[#F3F4F6] dark:bg-[#0B0B0B] text-[#4B5563] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white"
-                }`}
-              >
-                <UploadCloud className="w-4 h-4" /> Importer un fichier
-              </button>
-              <button
-                type="button"
-                onClick={() => setPrimarySource(prev => ({ ...prev, method: "LINK" }))}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-                  primarySource.method === "LINK"
-                    ? "bg-[#FFBF00] text-[#0B0B0B]"
-                    : "bg-[#F3F4F6] dark:bg-[#0B0B0B] text-[#4B5563] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white"
-                }`}
-              >
-                <Link2 className="w-4 h-4" /> Ajouter un lien
-              </button>
-            </div>
+        {/* Colonne Formulaire (2/3 sur desktop) */}
+        <div className="w-full lg:flex-1 space-y-8">
 
-            {/* Onglet Fichier */}
-            {primarySource.method === "FILE" && (
-              <div className="space-y-4">
-                <label className="block border-2 border-dashed border-[#D1D5DB] dark:border-[#2A2A2A] hover:border-[#FFBF00]/70 dark:hover:border-[#FFBF00]/50 rounded-2xl p-8 text-center cursor-pointer bg-[#F8F9FA] dark:bg-[#0E0E0E] transition-colors group">
-                  <div className="w-16 h-16 rounded-2xl bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform text-[#9E6500] dark:text-[#FFBF00]">
-                    {selectedFormat === "AUDIO" ? <FileAudio className="w-8 h-8" /> : <FileVideo className="w-8 h-8" />}
-                  </div>
-                  <p className="text-sm font-bold text-[#0B0B0B] dark:text-white mb-1">
-                    Glissez votre fichier ici ou <span className="text-[#9E6500] dark:text-[#FFBF00] underline">Parcourir</span>
-                  </p>
-                  <p className="text-xs text-[#6B7280] dark:text-[#757575] max-w-md mx-auto">
-                    {selectedFormat === "AUDIO"
-                      ? "Formats acceptés : MP3, M4A, WAV. Limite maximale serveur : 250 Mo."
-                      : "Formats acceptés : MP4, MOV. Limite maximale serveur : 2 Go."}
-                  </p>
-                  <input
-                    type="file"
-                    accept={selectedFormat === "AUDIO" ? "audio/mpeg,audio/mp4,audio/x-m4a,audio/wav" : "video/mp4,video/quicktime"}
-                    onChange={handlePrimaryFileSelect}
-                    className="hidden"
-                  />
-                </label>
-
-                <div className="flex items-center justify-between text-[11px] text-[#6B7280] dark:text-[#757575] px-1">
-                  <span>Stockage sécurisé Cloudflare R2 (Bamako Podcast)</span>
-                  <span>Transcodage automatique HLS</span>
-                </div>
-              </div>
-            )}
-
-            {/* Onglet Lien */}
-            {primarySource.method === "LINK" && (
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
-                    {selectedFormat === "AUDIO" ? "URL directe du fichier audio" : "Lien YouTube ou URL directe de la vidéo"}
-                  </label>
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <input
-                      type="url"
-                      value={primarySource.url}
-                      onChange={(e) => setPrimarySource(prev => ({ ...prev, url: e.target.value }))}
-                      placeholder={selectedFormat === "AUDIO" ? "https://domaine.com/episode.mp3" : "https://www.youtube.com/watch?v=..."}
-                      className="flex-1 bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555]"
-                    />
-                    <Button
-                      type="button"
-                      onClick={handleVerifyPrimaryLink}
-                      disabled={!primarySource.url.trim() || primarySource.status === "CHECKING"}
-                      className="bg-[#F3F4F6] hover:bg-[#E5E7EB] dark:bg-[#2A2A2A] dark:hover:bg-[#333333] text-[#0B0B0B] dark:text-white border border-[#E5E7EB] dark:border-transparent text-xs font-bold h-12 px-6 shrink-0"
-                    >
-                      {primarySource.status === "CHECKING" ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-                      Vérifier le lien
-                    </Button>
-                  </div>
-                </div>
-
-                {selectedFormat === "AUDIO" ? (
-                  <div className="p-3 bg-[#F8F9FA] dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl text-xs text-[#4B5563] dark:text-[#888888] flex items-start gap-2.5">
-                    <Info className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] shrink-0 mt-0.5" />
-                    <span>
-                      <strong>Précision importante :</strong> Une page web Spotify, Apple Podcasts ou YouTube ne constitue pas une adresse audio directe exploitable. Le lien doit pointer directement vers un fichier streamable.
-                    </span>
-                  </div>
-                ) : (
-                  <div className="p-3 bg-[#F8F9FA] dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl text-xs text-[#4B5563] dark:text-[#888888] flex items-start gap-2.5">
-                    <Info className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] shrink-0 mt-0.5" />
-                    <span>
-                      <strong>Intégration officielle YouTube :</strong> La vidéo sera lue dans le lecteur officiel visible de YouTube sans extraction audio ni téléchargement illégal.
-                    </span>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* État de la source après ajout */}
-            {primarySource.status !== "IDLE" && (
-              <div className="pt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] space-y-4">
-                <div className="bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-lg bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center text-[#9E6500] dark:text-[#FFBF00] shrink-0">
-                      {selectedFormat === "AUDIO" ? <Headphones className="w-5 h-5" /> : <Video className="w-5 h-5" />}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#0B0B0B] dark:text-white truncate max-w-xs">{primarySource.name || "Média en cours"}</p>
-                      <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">
-                        <span>{selectedFormat}</span>
-                        {primarySource.sizeBytes > 0 && (
-                          <>
-                            <span>•</span>
-                            <span>{(primarySource.sizeBytes / (1024 * 1024)).toFixed(1)} Mo</span>
-                          </>
-                        )}
-                        {primarySource.durationSeconds > 0 && (
-                          <>
-                            <span>•</span>
-                            <span>{Math.floor(primarySource.durationSeconds / 60)} min {primarySource.durationSeconds % 60}s</span>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Badge d'état & Actions */}
-                  <div className="flex items-center gap-2 self-end sm:self-center">
-                    {primarySource.status === "UPLOADING" && (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-500/20">
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" /> Envoi ({primarySource.progress}%)
-                      </span>
-                    )}
-                    {primarySource.status === "CHECKING" && (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20">
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" /> Vérification du lien...
-                      </span>
-                    )}
-                    {primarySource.status === "READY" && (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-green-50 dark:bg-green-500/10 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-500/20">
-                        <CheckCircle className="w-3.5 h-3.5" /> Source prête
-                      </span>
-                    )}
-                    {primarySource.status === "ERROR" && (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/20">
-                        <AlertCircle className="w-3.5 h-3.5" /> Erreur
-                      </span>
-                    )}
-
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setPrimarySource({
-                        method: "FILE",
-                        file: null,
-                        url: "",
-                        name: "",
-                        sizeBytes: 0,
-                        durationSeconds: 0,
-                        progress: 0,
-                        status: "IDLE",
-                        errorMessage: null,
-                      })}
-                      className="text-xs text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white"
-                    >
-                      Remplacer
-                    </Button>
-                  </div>
-                </div>
-
-                {primarySource.errorMessage && (
-                  <p className="text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-500/10 p-3 rounded-lg border border-red-200 dark:border-red-500/20">
-                    {primarySource.errorMessage}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-
-          <div className="flex items-center justify-between pt-4">
-            <Button
-              variant="outline"
-              onClick={() => setCurrentStep(1)}
-              className="bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#222222] text-xs h-11 px-5"
-            >
-              <ChevronLeft className="w-4 h-4 mr-1" /> Retour
-            </Button>
-            <Button
-              disabled={primarySource.status !== "READY"}
-              onClick={() => setCurrentStep(3)}
-              className="bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold text-xs h-11 px-6 disabled:opacity-40"
-            >
-              Renseigner les informations <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================= */}
-      {/* ÉCRAN 6 — INFORMATIONS DE L’ÉPISODE & CROSS-MÉDIA          */}
-      {/* ========================================================= */}
-      {currentStep === 3 && (
-        <div className="space-y-8 animate-in fade-in">
-
-          {/* Métadonnées de l'épisode */}
+          {/* BLOC 1 : IDENTITÉ */}
           <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
             <div className="border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
-              <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">Métadonnées de l'épisode</h2>
-              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">Ces informations apparaîtront dans le lecteur et le catalogue.</p>
+              <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">1. Identité de l'émission</h2>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">Le nom et la description permettront aux auditeurs de découvrir votre série.</p>
             </div>
 
             <div className="space-y-5">
               <div>
                 <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
-                  Titre de l'épisode <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
+                  Nom de l'émission <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
                 </label>
                 <input
                   type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Ex: Épisode 1 : L'héritage des griots"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="Ex: Les Voix du Mandé, Économie Bamako..."
                   className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555]"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
-                  Résumé court (Facultatif)
+                  Résumé court (Slogan / Accroche)
                 </label>
                 <input
                   type="text"
-                  value={summary}
-                  onChange={(e) => setSummary(e.target.value)}
-                  placeholder="Accroche en une phrase pour la liste d'épisodes..."
+                  name="descriptionShort"
+                  value={formData.descriptionShort}
+                  onChange={handleChange}
+                  placeholder="Ex: Le rendez-vous hebdomadaire des récits et traditions orales."
                   className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555]"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
-                  Description complète <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
+                  Description complète <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
                 </label>
                 <textarea
+                  name="description"
                   rows={5}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Notes de l'épisode, intervenants, chapitres, liens utiles..."
+                  value={formData.description}
+                  onChange={handleChange}
+                  placeholder="Présentez le concept de l'émission, les thèmes abordés, le ton et la fréquence de diffusion..."
                   className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555] resize-none"
                 />
               </div>
+            </div>
+          </div>
 
-              {/* Pochette de l'épisode (Héritée vs Spécifique) */}
+          {/* BLOC 2 : VISUELS */}
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
+            <div className="border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
+              <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">2. Identité visuelle</h2>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">Pochette carrée obligatoire et bannière d'en-tête facultative.</p>
+            </div>
+
+            <div className="space-y-6">
+              {/* Pochette */}
+              <CoverImageUploader
+                label="Pochette carrée (1:1, min 1400×1400 px)"
+                value={formData.cover}
+                onChange={(url) => setFormData((prev) => ({ ...prev, cover: url }))}
+                folder="covers"
+                required
+                onUploadingChange={setUploadingCover}
+              />
+
+              {/* Bannière */}
               <div className="pt-4 border-t border-[#E5E7EB] dark:border-[#2A2A2A]">
-                <div className="flex items-center justify-between mb-3">
-                  <label className="text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase">
-                    Pochette de l'épisode
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setUseCustomCover(!useCustomCover)}
-                    className="text-xs font-semibold text-[#9E6500] dark:text-[#FFBF00] hover:underline"
-                  >
-                    {useCustomCover ? "Réutiliser la pochette de l'émission" : "Définir une pochette spécifique"}
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-xl bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] overflow-hidden flex items-center justify-center shrink-0">
-                    {useCustomCover && cover ? (
-                      <img src={cover} alt="Pochette épisode" className="w-full h-full object-cover" />
-                    ) : podcast?.cover ? (
-                      <img src={podcast.cover} alt="Pochette émission" className="w-full h-full object-cover" />
-                    ) : (
-                      <ImageIcon className="w-6 h-6 text-[#9CA3AF] dark:text-[#555555]" />
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    {useCustomCover ? (
-                      <input
-                        type="text"
-                        value={cover}
-                        onChange={(e) => setCover(e.target.value)}
-                        placeholder="URL de l'image spécifique de cet épisode..."
-                        className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-2.5 text-xs text-[#0B0B0B] dark:text-white"
-                      />
-                    ) : (
-                      <p className="text-xs text-[#6B7280] dark:text-[#888888]">
-                        Cet épisode hérite automatiquement de la pochette de l'émission <strong>{podcast?.name}</strong>.
-                      </p>
-                    )}
-                  </div>
-                </div>
+                <CoverImageUploader
+                  label="Bannière de couverture (Optionnel, format paysage 16:9)"
+                  value={formData.banner}
+                  onChange={(url) => setFormData((prev) => ({ ...prev, banner: url }))}
+                  folder="banners"
+                  aspect="banner"
+                  onUploadingChange={setUploadingBanner}
+                />
               </div>
+            </div>
+          </div>
 
-              {/* Langues */}
-              <div className="pt-4 border-t border-[#E5E7EB] dark:border-[#2A2A2A]">
+          {/* BLOC 3 : CLASSIFICATION & LOCALISATION */}
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
+            <div className="border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
+              <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">3. Classification & Langues</h2>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">Catégorisez l'émission pour faciliter sa recommandation.</p>
+            </div>
+
+            <div className="space-y-5">
+              <div>
                 <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
-                  Langues de l&apos;épisode <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
+                  Langues de l&apos;émission <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
                 </label>
                 <LanguageMultiSelect
-                  value={selectedLanguages}
-                  options={languagesData}
-                  onChange={setSelectedLanguages}
+                  value={formData.languages}
+                  options={languages}
+                  onChange={handleLanguagesChange}
                 />
               </div>
 
-              {/* Saison, Numéro, Type, Explicite */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-[#E5E7EB] dark:border-[#2A2A2A]">
-                <div>
-                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-1.5">Saison</label>
-                  <input
-                    type="number"
-                    value={seasonNumber}
-                    onChange={(e) => setSeasonNumber(e.target.value ? Number(e.target.value) : "")}
-                    placeholder="1"
-                    className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm text-[#0B0B0B] dark:text-white"
-                  />
+              <div>
+                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                  Pays d&apos;origine
+                </label>
+                <select
+                  name="countryId"
+                  value={formData.countryId}
+                  onChange={handleChange}
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white appearance-none"
+                >
+                  {countries.length === 0 && <option value="ML">Mali</option>}
+                  {countries.map((c: any) => (
+                    <option key={c.id} value={c.id}>{c.flagEmoji ? `${c.flagEmoji} ` : ""}{c.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Catégories */}
+              <div>
+                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-3">
+                  Catégories (Sélectionnez au moins une catégorie)
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {categories.map((c: any) => {
+                    const isSelected = formData.categoryIds.includes(c.id);
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => handleCategoryToggle(c.id)}
+                        className={`flex items-center gap-2 p-3 rounded-xl border text-xs font-semibold transition-colors text-left ${
+                          isSelected
+                            ? "bg-[#FFBF00]/15 border-[#FFBF00] text-[#E5A800] dark:text-[#FFBF00]"
+                            : "bg-[#F8F9FA] dark:bg-[#0B0B0B] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:border-[#D1D5DB] dark:hover:border-[#555555]"
+                        }`}
+                      >
+                        <CategoryIcon icon={c.icon} name={c.name} />
+                        <span className="truncate">{c.name}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-                <div>
-                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-1.5">Numéro</label>
-                  <input
-                    type="number"
-                    value={episodeNumber}
-                    onChange={(e) => setEpisodeNumber(e.target.value ? Number(e.target.value) : "")}
-                    placeholder="1"
-                    className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm text-[#0B0B0B] dark:text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-1.5">Type</label>
-                  <select
-                    value={episodeType}
-                    onChange={(e) => setEpisodeType(e.target.value as any)}
-                    className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm text-[#0B0B0B] dark:text-white outline-none"
-                  >
-                    <option value="FULL">Épisode complet</option>
-                    <option value="TRAILER">Bande-annonce</option>
-                    <option value="BONUS">Bonus</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-1.5">Contenu explicite</label>
-                  <div className="flex items-center h-11 px-3 bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl">
-                    <label className="flex items-center gap-2 cursor-pointer text-xs text-[#0B0B0B] dark:text-white">
-                      <input
-                        type="checkbox"
-                        checked={isExplicit}
-                        onChange={(e) => setIsExplicit(e.target.checked)}
-                        className="w-4 h-4 rounded bg-white dark:bg-[#171717] border-[#D1D5DB] dark:border-[#2A2A2A] accent-[#FFBF00]"
-                      />
-                      <span>Explicite (18+)</span>
-                    </label>
-                  </div>
-                </div>
+              </div>
+
+              {/* Ville */}
+              <div>
+                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                  Ville d'enregistrement (Optionnel)
+                </label>
+                <input
+                  type="text"
+                  name="city"
+                  value={formData.city}
+                  onChange={handleChange}
+                  placeholder="Ex: Bamako, Ségou, Sikasso..."
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555]"
+                />
               </div>
             </div>
           </div>
 
-          {/* ========================================================= */}
-          {/* CROSS-MEDIA SECTION : UN SEUL ÉPISODE, DOUBLE VERSION    */}
-          {/* ========================================================= */}
-          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          {/* BLOC 4 : GESTION & RESPONSABLE */}
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
+            <div className="border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
+              <h2 className="text-base font-bold text-[#0B0B0B] dark:text-white">4. Responsable & Propriété</h2>
+              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">Attribution éditoriale et gestion des droits de l'émission.</p>
+            </div>
+
+            <div className="space-y-5">
               <div>
-                <h3 className="text-base font-bold text-[#0B0B0B] dark:text-white flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" />
-                  {selectedFormat === "AUDIO"
-                    ? "Ajouter aussi une version vidéo"
-                    : "Ajouter aussi une version audio"}
-                </h3>
-                <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">
-                  Ne crée pas de doublon : les deux versions appartiennent au même épisode et sont interchangeables par l'auditeur.
+                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                  Organisation ou Créateur responsable
+                </label>
+                <select
+                  name="organizationId"
+                  value={formData.organizationId}
+                  onChange={handleChange}
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white appearance-none"
+                >
+                  <option value="">Aucune organisation (Créateur indépendant / Plateforme)</option>
+                  {organizations.map((org: any) => (
+                    <option key={org.id} value={org.id}>{org.name}</option>
+                  ))}
+                </select>
+                <p className="text-xs text-[#6B7280] dark:text-[#757575] mt-1.5">
+                  Permet de regrouper les émissions par maison de production ou radio partenaire.
                 </p>
               </div>
 
-              {!hasSecondarySource && (
-                <Button
-                  type="button"
-                  onClick={() => setHasSecondarySource(true)}
-                  className="bg-[#F3F4F6] hover:bg-[#E5E7EB] dark:bg-[#2A2A2A] dark:hover:bg-[#3A3A3A] text-[#0B0B0B] dark:text-white border border-[#E5E7EB] dark:border-transparent text-xs font-bold shrink-0"
-                >
-                  {selectedFormat === "AUDIO" ? "+ Ajouter la vidéo" : "+ Ajouter l'audio"}
-                </Button>
-              )}
-            </div>
-
-            {hasSecondarySource && (
-              <div className="pt-4 border-t border-[#E5E7EB] dark:border-[#2A2A2A] space-y-4 animate-in fade-in">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase">
-                    Version complémentaire : {selectedFormat === "AUDIO" ? "Vidéo" : "Audio"}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => { setHasSecondarySource(false); setSecondarySource(prev => ({ ...prev, status: "IDLE", url: "" })); }}
-                    className="text-xs text-red-600 dark:text-red-400 hover:underline"
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                    Statut de propriété
+                  </label>
+                  <select
+                    name="ownershipStatus"
+                    value={formData.ownershipStatus}
+                    onChange={handleChange}
+                    className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white appearance-none"
                   >
-                    Retirer cette version
-                  </button>
+                    <option value="UNCLAIMED">Propriétaire non revendiqué (Géré par la plateforme)</option>
+                    <option value="CLAIMED">Revendiqué (Propriétaire officiel authentifié)</option>
+                  </select>
                 </div>
 
                 <div>
+                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                    Site web officiel (Optionnel)
+                  </label>
                   <input
                     type="url"
-                    value={secondarySource.url}
-                    onChange={(e) => setSecondarySource(prev => ({ ...prev, url: e.target.value }))}
-                    placeholder={selectedFormat === "AUDIO" ? "Lien YouTube ou URL vidéo directe..." : "URL audio MP3/M4A directe..."}
-                    className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm text-[#0B0B0B] dark:text-white focus:border-[#FFBF00] outline-none"
+                    name="website"
+                    value={formData.website}
+                    onChange={handleChange}
+                    placeholder="https://..."
+                    className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555]"
                   />
-                  <div className="mt-2 flex items-center justify-between">
-                    <p className="text-[11px] text-[#6B7280] dark:text-[#757575]">
-                      Les deux sources sont synchronisées sur le même lecteur.
-                    </p>
-                    <Button
-                      size="sm"
-                      type="button"
-                      onClick={() => setSecondarySource(prev => ({ ...prev, status: "READY", name: "Version rattachée" }))}
-                      disabled={!secondarySource.url.trim()}
-                      className="bg-[#F3F4F6] hover:bg-[#E5E7EB] dark:bg-[#2A2A2A] dark:hover:bg-[#333333] text-[#0B0B0B] dark:text-white border border-[#E5E7EB] dark:border-transparent text-xs h-8"
-                    >
-                      Valider la source
-                    </Button>
-                  </div>
                 </div>
               </div>
-            )}
+            </div>
           </div>
 
-          <div className="flex items-center justify-between pt-4">
-            <Button
-              variant="outline"
-              onClick={() => setCurrentStep(2)}
-              className="bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#222222] text-xs h-11 px-5"
+          {/* BARRE D'ACTIONS DU FORMULAIRE */}
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <AdminAction permission="catalog.create"><Button
+              type="button"
+              variant="ghost"
+              disabled={isSubmitting}
+              onClick={() => handleSave("STAY")}
+              className="text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white text-xs w-full sm:w-auto"
             >
-              <ChevronLeft className="w-4 h-4 mr-1" /> Retour
-            </Button>
-            <Button
-              disabled={!title.trim() || !description.trim()}
-              onClick={() => setCurrentStep(4)}
-              className="bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold text-xs h-11 px-6 disabled:opacity-40"
-            >
-              Passer à l'aperçu et publication <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
+              <Save className="w-4 h-4 mr-2" /> Enregistrer le brouillon
+            </Button></AdminAction>
+
+            <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+              <AdminAction permission="catalog.create"><Button
+                type="button"
+                variant="outline"
+                disabled={isSubmitting}
+                onClick={() => handleSave("DETAILS")}
+                className="bg-[#F8F9FA] dark:bg-[#1C1C1C] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#262626] text-xs font-semibold h-11 w-full sm:w-auto px-5"
+              >
+                Terminer sans épisode
+              </Button></AdminAction>
+
+              <AdminAction permission="catalog.create"><Button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => handleSave("NEW_EPISODE")}
+                className="bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold text-xs h-11 w-full sm:w-auto px-6"
+              >
+                {isSubmitting ? (
+                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Création en cours...</>
+                ) : (
+                  <>Continuer vers le premier épisode <ArrowRight className="w-4 h-4 ml-2" /></>
+                )}
+              </Button></AdminAction>
+            </div>
           </div>
+
         </div>
-      )}
 
-      {/* ========================================================= */}
-      {/* ÉCRAN 7 — APERÇU ET PUBLICATION                            */}
-      {/* ========================================================= */}
-      {currentStep === 4 && (
-        <div className="space-y-8 animate-in fade-in">
+        {/* Colonne Aperçu en Direct (1/3 sur desktop, sous le formulaire sur mobile) */}
+        <div className="w-full lg:w-80 shrink-0 sticky top-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider flex items-center gap-1.5">
+              <Eye className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" /> Aperçu de l'émission
+            </h3>
+            <span className="text-[10px] text-[#E5A800] dark:text-[#FFBF00] bg-[#FFBF00]/15 dark:bg-[#FFBF00]/10 px-2 py-0.5 rounded font-bold">
+              En direct
+            </span>
+          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl overflow-hidden shadow-xl">
+            {/* Bannière ou placeholder */}
+            <div className="w-full h-24 bg-[#F3F4F6] dark:bg-[#0B0B0B] relative overflow-hidden">
+              {formData.banner ? (
+                <img src={formData.banner} alt="Bannière" className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full bg-[#F3F4F6] dark:bg-[#121212] flex items-center justify-center">
+                  <span className="text-[10px] text-[#9CA3AF] dark:text-[#444444]">Bannière d'en-tête (Optionnelle)</span>
+                </div>
+              )}
+            </div>
 
-            {/* Colonne gauche (2/3) : Carte publique & Lecteur exclusif */}
-            <div className="lg:col-span-2 space-y-6">
-              <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 md:p-8 space-y-6">
-                <div className="flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
-                  <h3 className="text-base font-bold text-[#0B0B0B] dark:text-white flex items-center gap-2">
-                    <Eye className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" /> Carte publique de l'épisode
-                  </h3>
-                  <span className="text-xs text-[#9E6500] dark:text-[#FFBF00] bg-[#FFBF00]/15 dark:bg-[#FFBF00]/10 px-2 py-0.5 rounded font-bold">
-                    Aperçu utilisateur
+            <div className="p-5 space-y-4 -mt-10 relative">
+              {/* Pochette avec ombre */}
+              <div className="w-20 h-20 rounded-xl bg-[#F8F9FA] dark:bg-[#0B0B0B] border-2 border-white dark:border-[#171717] overflow-hidden shadow-2xl relative">
+                {formData.cover ? (
+                  <img src={formData.cover} alt="Pochette" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-[#E5E7EB] dark:bg-[#222222]">
+                    <Radio className="w-6 h-6 text-[#9CA3AF] dark:text-[#555555]" />
+                  </div>
+                )}
+              </div>
+
+              {/* Titre & Slogan */}
+              <div>
+                <span className="inline-block text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase mb-1">
+                  {formatLabels[selectedFormat]}
+                </span>
+                <h4 className="text-base font-extrabold text-[#0B0B0B] dark:text-white leading-tight">
+                  {formData.name || "Titre de l'émission"}
+                </h4>
+                <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-1 line-clamp-2">
+                  {formData.descriptionShort || formData.description || "Description de l'émission qui s'affichera sur Bamako Podcast..."}
+                </p>
+              </div>
+
+              {/* Badges d'information */}
+              <div className="pt-3 border-t border-[#E5E7EB] dark:border-[#2A2A2A] space-y-2 text-xs">
+                <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888]">
+                  <span>Langues</span>
+                  <span className="text-[#0B0B0B] dark:text-white font-semibold">
+                    {formData.languages.map((c) => c.toUpperCase()).join(" · ")}
                   </span>
                 </div>
-
-                {/* Carte de lecture publique */}
-                <div className="bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 flex flex-col sm:flex-row gap-5 items-start">
-                  <div className="w-24 h-24 rounded-xl bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] overflow-hidden shrink-0">
-                    <img
-                      src={useCustomCover && cover ? cover : podcast?.cover || "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=200&h=200&fit=crop"}
-                      alt="Pochette"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="flex-1 min-w-0 space-y-2">
-                    <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#888888]">
-                      <span>{podcast?.name}</span>
-                      <span>•</span>
-                      <span>{seasonNumber ? `S${seasonNumber} ` : ""}EP {episodeNumber || "1"}</span>
-                      {isExplicit && <span className="bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400 px-1 rounded text-[10px] font-bold">18+</span>}
-                    </div>
-                    <h4 className="text-lg font-bold text-[#0B0B0B] dark:text-white truncate">{title || "Titre de l'épisode"}</h4>
-                    <p className="text-xs text-[#6B7280] dark:text-[#888888] line-clamp-2">{summary || description}</p>
-
-                    {/* Boutons de lecture contextuels : Écouter / Regarder */}
-                    <div className="pt-3 flex flex-wrap items-center gap-3">
-                      {(selectedFormat === "AUDIO" || (hasSecondarySource && selectedFormat === "VIDEO")) && (
-                        <Button
-                          onClick={togglePlayAudio}
-                          className={`text-xs font-bold h-10 px-5 rounded-xl transition-all ${
-                            activePlayer === "AUDIO"
-                              ? "bg-[#0B0B0B] text-white dark:bg-white dark:text-black"
-                              : "bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B]"
-                          }`}
-                        >
-                          {activePlayer === "AUDIO" ? <Pause className="w-4 h-4 mr-2" /> : <Play className="w-4 h-4 mr-2" />}
-                          {activePlayer === "AUDIO" ? "Pause audio" : "Écouter (Audio)"}
-                        </Button>
-                      )}
-
-                      {(selectedFormat === "VIDEO" || (hasSecondarySource && selectedFormat === "AUDIO")) && (
-                        <Button
-                          onClick={togglePlayVideo}
-                          className={`text-xs font-bold h-10 px-5 rounded-xl transition-all ${
-                            activePlayer === "VIDEO"
-                              ? "bg-[#0B0B0B] text-white dark:bg-white dark:text-black"
-                              : "bg-[#E5E7EB] hover:bg-[#D1D5DB] text-[#0B0B0B] dark:bg-[#2A2A2A] dark:hover:bg-[#333333] dark:text-white"
-                          }`}
-                        >
-                          {activePlayer === "VIDEO" ? <Pause className="w-4 h-4 mr-2" /> : <Play className="w-4 h-4 mr-2" />}
-                          {activePlayer === "VIDEO" ? "Pause vidéo" : "Regarder (Vidéo)"}
-                        </Button>
-                      )}
-                    </div>
-                  </div>
+                <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888]">
+                  <span>Pays / Ville</span>
+                  <span className="text-[#0B0B0B] dark:text-white font-semibold">{formData.countryId} {formData.city ? `(${formData.city})` : ""}</span>
                 </div>
-
-                {/* Lecteur Actif Visible (Exclusive Player) */}
-                {activePlayer === "AUDIO" && (
-                  <div className="p-4 bg-[#F8F9FA] dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl flex items-center justify-between gap-4 animate-in fade-in">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-[#FFBF00] text-[#0B0B0B] flex items-center justify-center">
-                        <Headphones className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-[#0B0B0B] dark:text-white">Lecture audio en cours</p>
-                        <p className="text-[11px] text-[#6B7280] dark:text-[#757575]">{primarySource.name || "Flux audio"}</p>
-                      </div>
-                    </div>
-                    <Button size="sm" variant="ghost" onClick={() => setActivePlayer("NONE")} className="text-xs text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white">
-                      Fermer
-                    </Button>
-                  </div>
-                )}
-
-                {activePlayer === "VIDEO" && (
-                  <div className="space-y-2 animate-in fade-in">
-                    <div className="w-full aspect-video bg-black rounded-xl overflow-hidden border border-[#E5E7EB] dark:border-[#2A2A2A]">
-                      {primarySource.youtubeId ? (
-                        <iframe
-                          src={`https://www.youtube.com/embed/${primarySource.youtubeId}?autoplay=1`}
-                          title="Lecteur YouTube Officiel"
-                          className="w-full h-full border-0"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                        />
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center text-xs text-[#757575] p-6 text-center">
-                          <Video className="w-10 h-10 text-[#444444] mb-2" />
-                          <span>Lecteur vidéo HTML5 officiel sécurisé</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
+                <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888]">
+                  <span>Responsable</span>
+                  <span className="text-[#0B0B0B] dark:text-white font-semibold truncate max-w-[120px]">
+                    {formData.ownershipStatus === "UNCLAIMED" ? "Non revendiqué" : "Revendiqué"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888]">
+                  <span>Statut initial</span>
+                  <span className="text-[#E5A800] dark:text-[#FFBF00] font-semibold">Brouillon</span>
+                </div>
               </div>
             </div>
-
-            {/* Colonne droite (1/3) : Checklist & Actions de Publication */}
-            <div className="space-y-6">
-
-              {/* Checklist de Publication */}
-              <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 space-y-4">
-                <h4 className="text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider">
-                  Checklist de publication
-                </h4>
-                <div className="space-y-2.5">
-                  {checklist.map((item, idx) => (
-                    <div key={idx} className="flex items-start gap-2.5 text-xs">
-                      {item.valid ? (
-                        <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 shrink-0 mt-0.5" />
-                      ) : (
-                        <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
-                      )}
-                      <span className={item.valid ? "text-[#374151] dark:text-[#CCCCCC]" : "text-red-600 dark:text-red-400"}>
-                        {item.label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Paramètres de Diffusion */}
-              <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 space-y-5">
-                <h4 className="text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider">
-                  Options de diffusion
-                </h4>
-
-                <div className="space-y-3">
-                  <label className="flex items-center gap-3 p-3 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-[#F8F9FA] dark:bg-[#0E0E0E] cursor-pointer hover:border-[#D1D5DB] dark:hover:border-[#444444]">
-                    <input
-                      type="radio"
-                      name="pubAction"
-                      checked={publishAction === "NOW"}
-                      onChange={() => setPublishAction("NOW")}
-                      className="accent-[#FFBF00]"
-                    />
-                    <div>
-                      <p className="text-xs font-bold text-[#0B0B0B] dark:text-white">Publier immédiatement</p>
-                      <p className="text-[11px] text-[#6B7280] dark:text-[#757575]">L'épisode devient disponible instantanément.</p>
-                    </div>
-                  </label>
-
-                  <label className="flex items-center gap-3 p-3 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-[#F8F9FA] dark:bg-[#0E0E0E] cursor-pointer hover:border-[#D1D5DB] dark:hover:border-[#444444]">
-                    <input
-                      type="radio"
-                      name="pubAction"
-                      checked={publishAction === "SCHEDULE"}
-                      onChange={() => setPublishAction("SCHEDULE")}
-                      className="accent-[#FFBF00]"
-                    />
-                    <div>
-                      <p className="text-xs font-bold text-[#0B0B0B] dark:text-white">Programmer la sortie</p>
-                      <p className="text-[11px] text-[#6B7280] dark:text-[#757575]">Diffusion à une date et heure précises.</p>
-                    </div>
-                  </label>
-
-                  {publishAction === "SCHEDULE" && (
-                    <div className="p-3 bg-[#F3F4F6] dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl space-y-3 animate-in fade-in">
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <label className="block text-[10px] font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-1">Date</label>
-                          <input
-                            type="date"
-                            value={scheduleDate}
-                            onChange={(e) => setScheduleDate(e.target.value)}
-                            className="w-full bg-white dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-2 text-xs text-[#0B0B0B] dark:text-white"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[10px] font-bold text-[#6B7280] dark:text-[#757575] uppercase mb-1">Heure</label>
-                          <input
-                            type="time"
-                            value={scheduleTime}
-                            onChange={(e) => setScheduleTime(e.target.value)}
-                            className="w-full bg-white dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg p-2 text-xs text-[#0B0B0B] dark:text-white"
-                          />
-                        </div>
-                      </div>
-                      <p className="text-[10px] text-[#6B7280] dark:text-[#757575]">
-                        Fuseau horaire : <strong>GMT+0 (Heure de Bamako)</strong>
-                      </p>
-                    </div>
-                  )}
-
-                  <label className="flex items-center gap-3 p-3 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-[#F8F9FA] dark:bg-[#0E0E0E] cursor-pointer hover:border-[#D1D5DB] dark:hover:border-[#444444]">
-                    <input
-                      type="radio"
-                      name="pubAction"
-                      checked={publishAction === "DRAFT"}
-                      onChange={() => setPublishAction("DRAFT")}
-                      className="accent-[#FFBF00]"
-                    />
-                    <div>
-                      <p className="text-xs font-bold text-[#0B0B0B] dark:text-white">Enregistrer comme brouillon</p>
-                      <p className="text-[11px] text-[#6B7280] dark:text-[#757575]">Conservez le travail sans le diffuser.</p>
-                    </div>
-                  </label>
-                </div>
-
-                {/* Bouton d'action principal */}
-                <AdminAction permission="catalog.create"><Button
-                  onClick={handleFinalSubmit}
-                  disabled={isSubmitting}
-                  className="w-full bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold text-xs h-12 rounded-xl"
-                >
-                  {isSubmitting ? (
-                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Traitement en cours...</>
-                  ) : publishAction === "NOW" ? (
-                    "Publier maintenant"
-                  ) : publishAction === "SCHEDULE" ? (
-                    "Programmer la publication"
-                  ) : (
-                    "Enregistrer le brouillon"
-                  )}
-                </Button></AdminAction>
-              </div>
-
-            </div>
-
           </div>
 
-          <div className="flex items-center justify-start pt-4">
-            <Button
-              variant="outline"
-              onClick={() => setCurrentStep(3)}
-              className="bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#222222] text-xs h-11 px-5"
-            >
-              <ChevronLeft className="w-4 h-4 mr-1" /> Revenir aux informations
-            </Button>
+          <div className="text-[11px] text-[#6B7280] dark:text-[#757575] text-center px-2">
+            La création d'une émission ne publie aucun contenu tant qu'aucun épisode n'est validé et publié.
           </div>
-
         </div>
-      )}
 
+      </div>
     </div>
   );
 }

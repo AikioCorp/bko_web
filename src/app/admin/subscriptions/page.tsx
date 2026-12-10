@@ -204,7 +204,7 @@ export default function AdminSubscriptionsPage() {
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <div className="w-8 h-8 rounded-lg bg-[#FFF8E1] dark:bg-[#18160E] border border-[#FFBF00]/40 flex items-center justify-center text-[#9E6500] dark:text-[#FFBF00]">
+            <div className="w-8 h-8 rounded-lg bg-[#FFF8E1] dark:bg-[#18160E] border border-[#FFBF00]/40 flex items-center justify-center text-[#E5A800] dark:text-[#FFBF00]">
               <Crown className="w-4 h-4" />
             </div>
             <h1 className="text-2xl font-bold text-[#0B0B0B] dark:text-white tracking-tight">
@@ -255,7 +255,7 @@ export default function AdminSubscriptionsPage() {
         </div>
         <div className="p-4 rounded-2xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222]">
           <span className="text-xs text-[#6B7280] dark:text-[#777777] font-medium">Total souscriptions</span>
-          <p className="text-2xl font-black text-[#9E6500] dark:text-[#FFBF00] mt-1">
+          <p className="text-2xl font-black text-[#E5A800] dark:text-[#FFBF00] mt-1">
             {plans?.reduce((acc, p) => acc + (p._count?.subscriptions || 0), 0) ?? 0}
           </p>
         </div>
@@ -264,7 +264,7 @@ export default function AdminSubscriptionsPage() {
       {/* Plans List */}
       {isLoading ? (
         <div className="py-20 flex flex-col items-center justify-center gap-3">
-          <Loader2 className="w-8 h-8 text-[#9E6500] dark:text-[#FFBF00] animate-spin" />
+          <Loader2 className="w-8 h-8 text-[#E5A800] dark:text-[#FFBF00] animate-spin" />
           <span className="text-xs text-[#6B7280] dark:text-[#777777]">Chargement des formules...</span>
         </div>
       ) : error ? (
@@ -323,7 +323,7 @@ export default function AdminSubscriptionsPage() {
                 {/* Prix et récurrence */}
                 <div className="p-3 rounded-xl bg-[#F8F9FA] dark:bg-[#0C0C0C] border border-[#E5E7EB] dark:border-[#1E1E1E]">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-black text-[#9E6500] dark:text-[#FFBF00]">
+                    <span className="text-2xl font-black text-[#E5A800] dark:text-[#FFBF00]">
                       {plan.price.toLocaleString("fr-FR")}
                     </span>
                     <span className="text-xs font-bold text-[#0B0B0B] dark:text-white">FCFA</span>
@@ -355,7 +355,7 @@ export default function AdminSubscriptionsPage() {
                   <ul className="space-y-1">
                     {plan.features.slice(0, 4).map((f, i) => (
                       <li key={i} className="text-xs text-[#374151] dark:text-[#CCCCCC] flex items-start gap-1.5">
-                        <Check className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00] shrink-0 mt-0.5" />
+                        <Check className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00] shrink-0 mt-0.5" />
                         <span className="truncate">{f}</span>
                       </li>
                     ))}
@@ -410,7 +410,7 @@ export default function AdminSubscriptionsPage() {
         </div>
       ) : (
         <div className="p-16 rounded-3xl bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] text-center space-y-4">
-          <Crown className="w-12 h-12 text-[#9E6500]/60 dark:text-[#FFBF00]/60 mx-auto" />
+          <Crown className="w-12 h-12 text-[#E5A800]/60 dark:text-[#FFBF00]/60 mx-auto" />
           <h2 className="text-lg font-bold text-[#0B0B0B] dark:text-white">Aucune formule configurée</h2>
           <p className="text-xs text-[#6B7280] dark:text-[#888888] max-w-md mx-auto">
             Créez votre première offre d'abonnement pour permettre à vos auditeurs de soutenir le média et d'écouter en illimité.
@@ -436,7 +436,7 @@ export default function AdminSubscriptionsPage() {
             {/* Modal Header */}
             <div className="p-6 border-b border-[#E5E7EB] dark:border-[#222222] flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
-                <Crown className="w-5 h-5 text-[#9E6500] dark:text-[#FFBF00]" />
+                <Crown className="w-5 h-5 text-[#E5A800] dark:text-[#FFBF00]" />
                 <h3 className="font-bold text-lg text-[#0B0B0B] dark:text-white">
                   {editingPlan ? `Modifier : ${editingPlan.name}` : "Nouvelle Formule d'Abonnement"}
                 </h3>
@@ -576,7 +576,7 @@ export default function AdminSubscriptionsPage() {
                       className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-[#F8F9FA] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#262626] text-xs text-[#0B0B0B] dark:text-white"
                     >
                       <span className="flex items-center gap-2">
-                        <Check className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
+                        <Check className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" />
                         <span>{feat}</span>
                       </span>
                       <button

@@ -38,7 +38,7 @@ export default function AdminAuditPage() {
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#0B0B0B] dark:text-white mb-2 flex items-center gap-3">
-            <Activity className="w-6 h-6 text-[#9E6500] dark:text-[#FFBF00]" />
+            <Activity className="w-6 h-6 text-[#E5A800] dark:text-[#FFBF00]" />
             Journal des actions
           </h1>
           <p className="text-[#4B5563] dark:text-[#888888]">Traçabilité complète des actions critiques effectuées sur la plateforme.</p>
@@ -126,7 +126,7 @@ export default function AdminAuditPage() {
           <div className="absolute inset-0 bg-black/80" onClick={() => setSelectedLog(null)} />
           <div className="relative bg-white dark:bg-[#111] border border-[#E5E7EB] dark:border-[#222] w-full max-w-2xl rounded-2xl p-6 flex flex-col max-h-[90vh] animate-in zoom-in-95">
             <h2 className="text-xl font-bold text-[#0B0B0B] dark:text-white mb-2 border-b border-[#E5E7EB] dark:border-[#222] pb-4 flex items-center gap-2">
-              <Activity className="w-5 h-5 text-[#9E6500] dark:text-[#FFBF00]" />
+              <Activity className="w-5 h-5 text-[#E5A800] dark:text-[#FFBF00]" />
               Détails de l'événement
             </h2>
             

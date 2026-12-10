@@ -252,6 +252,23 @@
    Ensures all legacy dark-only pages stay crisp and readable in Light Mode
    while keeping Dark Mode (html.dark) 100% intact.
    ============================================================================ */
+
+/* Universal catch-all (zero-specificity via :where) for any dark hex bg-[#0/1/2...] */
+html.light :where([class*="bg-[#0"]:not([class*="bg-[#0D9488"]):not([class*="bg-[#0F766E"]):not([class*="bg-[#059669"]):not([class*="bg-[#047857"]):not([class*="bg-[#0284C7"]):not([class*="bg-[#0369A1"]):not([class*="bg-[#0891B2"])) {
+  background-color: #FFFFFF;
+}
+html.light :where([class*="bg-[#1"]:not([class*="bg-[#10B981"]):not([class*="bg-[#14B8A6"]):not([class*="bg-[#16A34A"]):not([class*="bg-[#15803D"]):not([class*="bg-[#1D4ED8"]):not([class*="bg-[#1E40AF"])) {
+  background-color: #FFFFFF;
+}
+html.light :where([class*="bg-[#2"]:not([class*="bg-[#238636"]):not([class*="bg-[#20BD5A"]):not([class*="bg-[#25D366"]):not([class*="bg-[#22C55E"]):not([class*="bg-[#2563EB"])) {
+  background-color: #EFF1F4;
+}
+
+/* Universal catch-all for dark hover:bg-[#0/1/2...] */
+html.light :where([class*="hover:bg-[#0"], [class*="hover:bg-[#1"]:not([class*="hover:bg-[#10B981"]), [class*="hover:bg-[#2"]:not([class*="hover:bg-[#20BD5A"]):not([class*="hover:bg-[#238636"]):not([class*="hover:bg-[#25D366"])):hover {
+  background-color: #E5E7EB;
+}
+
 html.light .bg-\[\#0B0B0B\],
 html.light .bg-\[\#09090B\],
 html.light .bg-\[\#0D0D0D\],
@@ -305,6 +322,30 @@ html.light .bg-zinc-800,
 html.light .bg-neutral-800,
 html.light .bg-bamako-card {
   background-color: #EFF1F4;
+}
+
+/* Dark hex backgrounds with opacity modifiers (sticky bars, glass overlays, cards) */
+html.light .bg-\[\#0B0B0B\]\/95,
+html.light .bg-\[\#0B0B0B\]\/90,
+html.light .bg-\[\#0B0B0B\]\/85,
+html.light .bg-\[\#0B0B0B\]\/80,
+html.light .bg-\[\#0B0B0B\]\/70,
+html.light .bg-\[\#0D0D0D\]\/75,
+html.light .bg-\[\#0B0F17\]\/80,
+html.light .bg-\[\#0B0F17\]\/60 {
+  background-color: rgba(245, 246, 248, 0.94);
+}
+
+html.light .bg-\[\#111111\]\/90,
+html.light .bg-\[\#121212\]\/95,
+html.light .bg-\[\#141414\]\/95,
+html.light .bg-\[\#151515\]\/95 {
+  background-color: rgba(255, 255, 255, 0.96);
+}
+
+html.light .bg-\[\#181818\]\/50,
+html.light .bg-\[\#1F242D\]\/50 {
+  background-color: rgba(239, 241, 244, 0.85);
 }
 
 /* Warm gold-tinted dark callout cards -> soft cream tint in Light Mode */
@@ -448,9 +489,15 @@ html.light .text-white\/40 {
   color: #4B5563;
 }
 
-/* Readable warm gold for yellow text links on light surfaces */
+/* Keep Bamako Podcast signature vibrant gold in Light Mode (no muddy brown) */
 html.light .text-\[\#FFBF00\] {
-  color: #9E6500;
+  color: #E5A800;
+}
+html.light svg.text-\[\#FFBF00\],
+html.light .text-\[\#FFBF00\] svg,
+html.light svg.text-\[\#E5A800\],
+html.light .text-\[\#E5A800\] svg {
+  color: #FFBF00;
 }
 
 /* Hide scrollbars cleanly on horizontal carousels */
@@ -490,6 +537,14 @@ html.light [class*="bg-pink-"].text-white {
 html.light [class*="bg-black"] .text-\[\#FFBF00\],
 html.light [class*="bg-black"].text-\[\#FFBF00\] {
   color: #FFBF00;
+}
+
+/* Re-enforce dark text inside light modals/cards nested inside dark backdrops (bg-black/80) */
+html.light .bg-white .text-white,
+html.light .bg-\[\#F3F4F6\] .text-white,
+html.light .bg-\[\#F5F6F8\] .text-white,
+html.light .bg-\[\#F8F9FA\] .text-white {
+  color: #0B0B0B;
 }
 
 /* Smooth theme switch transition */

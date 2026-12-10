@@ -981,12 +981,12 @@ export const PersistentPlayer = () => {
               <div className="min-w-0 flex-1">
                 <ScrollingTitle
                   title={decodeHtmlEntities(currentEpisode.title)}
-                  className="text-xs sm:text-sm font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors"
+                  className="text-xs sm:text-sm font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors"
                 />
                 <div className="flex items-center gap-1.5 text-[11px] text-[#6B7280] dark:text-[#9A9A9A] mt-0.5 min-w-0">
                   <span className="truncate">{currentEpisode.podcast.name}</span>
                   {total > 0 && (
-                    <span className="hidden sm:inline shrink-0 font-mono text-[11px] text-[#9E6500] dark:text-[#FFBF00] tabular-nums">
+                    <span className="hidden sm:inline shrink-0 font-mono text-[11px] text-[#E5A800] dark:text-[#FFBF00] tabular-nums">
                       • {fmt(currentTime)} / {fmt(total)}
                     </span>
                   )}
@@ -999,7 +999,7 @@ export const PersistentPlayer = () => {
               <button
                 type="button"
                 onClick={() => seek(Math.max(0, currentTime - 15))}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-[#374151] dark:text-[#D4D4D4] hover:text-[#9E6500] dark:hover:text-[#FFBF00] hover:bg-[#F3F4F6] dark:hover:bg-[#1F1F1F] active:scale-95 transition-all relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-[#374151] dark:text-[#D4D4D4] hover:text-[#E5A800] dark:hover:text-[#FFBF00] hover:bg-[#F3F4F6] dark:hover:bg-[#1F1F1F] active:scale-95 transition-all relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
                 aria-label="Reculer de 15 secondes"
                 title="Reculer de 15 s"
               >
@@ -1026,7 +1026,7 @@ export const PersistentPlayer = () => {
               <button
                 type="button"
                 onClick={() => seek(Math.min(total, currentTime + 30))}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-[#374151] dark:text-[#D4D4D4] hover:text-[#9E6500] dark:hover:text-[#FFBF00] hover:bg-[#F3F4F6] dark:hover:bg-[#1F1F1F] active:scale-95 transition-all relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-[#374151] dark:text-[#D4D4D4] hover:text-[#E5A800] dark:hover:text-[#FFBF00] hover:bg-[#F3F4F6] dark:hover:bg-[#1F1F1F] active:scale-95 transition-all relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
                 aria-label="Avancer de 30 secondes"
                 title="Avancer de 30 s"
               >
@@ -1061,7 +1061,7 @@ export const PersistentPlayer = () => {
               <button
                 type="button"
                 onClick={toggleRightPanel}
-                className="hidden md:flex w-10 h-10 rounded-full items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] hover:text-[#9E6500] dark:hover:text-[#FFBF00] hover:bg-[#F3F4F6] dark:hover:bg-[#1F1F1F] transition-colors relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                className="hidden md:flex w-10 h-10 rounded-full items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] hover:text-[#E5A800] dark:hover:text-[#FFBF00] hover:bg-[#F3F4F6] dark:hover:bg-[#1F1F1F] transition-colors relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
                 aria-label="Afficher la file d'attente"
                 title="File d'attente"
               >

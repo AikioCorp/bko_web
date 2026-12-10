@@ -54,11 +54,11 @@ export function TopShowsCarousel({
           >
             <h2
               id="top-shows-heading"
-              className="text-xl md:text-2xl font-black text-[#0B0B0B] dark:text-white tracking-tight group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors"
+              className="text-xl md:text-2xl font-black text-[#0B0B0B] dark:text-white tracking-tight group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors"
             >
               {title}
             </h2>
-            <ChevronRight className="h-5 w-5 text-[#6B7280] dark:text-[#757575] group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] group-hover:translate-x-0.5 transition-all" />
+            <ChevronRight className="h-5 w-5 text-[#6B7280] dark:text-[#757575] group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] group-hover:translate-x-0.5 transition-all" />
           </Link>
           {subtitle && (
             <p className="mt-0.5 text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E]">{subtitle}</p>
@@ -86,7 +86,7 @@ export function TopShowsCarousel({
           </div>
           <Link
             href={seeAllHref}
-            className="text-xs font-bold text-[#9E6500] dark:text-[#FFBF00] hover:underline px-2 py-1"
+            className="text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] hover:underline px-2 py-1"
           >
             Voir tout
           </Link>
@@ -135,13 +135,13 @@ export function TopShowsCarousel({
                 <span
                   aria-hidden="true"
                   className={`text-xl font-black leading-none tabular-nums shrink-0 pt-0.5 ${
-                    rank <= 3 ? "text-[#9E6500] dark:text-[#FFBF00]" : "text-[#9CA3AF] dark:text-[#6E6E6E]"
+                    rank <= 3 ? "text-[#E5A800] dark:text-[#FFBF00]" : "text-[#9CA3AF] dark:text-[#6E6E6E]"
                   }`}
                 >
                   {rank}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-bold text-[#0B0B0B] dark:text-white truncate group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors">
+                  <h3 className="text-sm font-bold text-[#0B0B0B] dark:text-white truncate group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
                     {pod.name || pod.title}
                   </h3>
                   <p className="mt-0.5 text-xs text-[#6B7280] dark:text-[#8E8E8E] truncate">

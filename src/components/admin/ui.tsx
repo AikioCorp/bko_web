@@ -21,7 +21,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 export function Badge({ tone = "gray", children }: { tone?: "gray" | "amber" | "red" | "green" | "blue"; children: React.ReactNode }) {
   const tones = {
     gray: "bg-[#F3F4F6] text-[#4B5563] dark:bg-[#262626] dark:text-gray-300",
-    amber: "bg-[#FFF7DC] text-[#9E6500] dark:bg-[#FFBF00]/15 dark:text-[#FFBF00]",
+    amber: "bg-[#FFF7DC] text-[#E5A800] dark:bg-[#FFBF00]/15 dark:text-[#FFBF00]",
     red: "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-400",
     green: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400",
     blue: "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400",

@@ -48,36 +48,46 @@ export const BkoLogo: React.FC<BkoLogoProps> = ({
     );
   }
 
+  const logoHeights = {
+    sm: "h-8",
+    md: "h-10",
+    lg: "h-12",
+  };
+
   return (
     <Link href="/" className={`inline-flex items-center gap-3 group select-none ${className}`} title="Bamako Podcast">
-      <div className="relative rounded-lg overflow-hidden shrink-0" style={{ width: dim.width, height: dim.height }}>
-        <Image
-          src="/logo-noir.png"
-          alt="Bamako Podcast Symbol"
-          width={dim.width}
-          height={dim.height}
-          className="object-contain transition-transform group-hover:scale-105 block dark:hidden"
-          priority
-        />
-        <Image
-          src="/brand/app-icon.png"
-          alt="Bamako Podcast Symbol"
-          width={dim.width}
-          height={dim.height}
-          className="object-contain transition-transform group-hover:scale-105 hidden dark:block"
-          priority
-        />
-      </div>
-      {showText && (
-        <div className="flex flex-col leading-tight">
-          <span className={`font-headline font-extrabold tracking-tight text-[#0B0B0B] dark:text-white ${dim.text}`}>
-            Bamako
-          </span>
-          <span className={`font-headline font-extrabold tracking-widest uppercase w-fit bg-[#FFBF00] text-[#0B0B0B] px-1.5 py-[1px] rounded dark:bg-transparent dark:text-[#FFBF00] dark:px-0 dark:py-0 ${dim.sub}`}>
-            Podcast
-          </span>
+      {/* Mode clair : logo complet seul (sans texte dupliqué) */}
+      <Image
+        src="/logo-noir.png"
+        alt="Bamako Podcast"
+        width={160}
+        height={48}
+        className={`${logoHeights[size]} w-auto object-contain transition-transform group-hover:scale-105 block dark:hidden`}
+        priority
+      />
+      {/* Mode sombre : icône + texte */}
+      <div className="hidden dark:inline-flex items-center gap-3">
+        <div className="relative rounded-lg overflow-hidden shrink-0" style={{ width: dim.width, height: dim.height }}>
+          <Image
+            src="/brand/app-icon.png"
+            alt="Bamako Podcast Symbol"
+            width={dim.width}
+            height={dim.height}
+            className="object-contain transition-transform group-hover:scale-105"
+            priority
+          />
         </div>
-      )}
+        {showText && (
+          <div className="flex flex-col leading-tight">
+            <span className={`font-headline font-extrabold tracking-tight text-white ${dim.text}`}>
+              Bamako
+            </span>
+            <span className={`font-headline font-extrabold tracking-widest uppercase w-fit text-[#FFBF00] ${dim.sub}`}>
+              Podcast
+            </span>
+          </div>
+        )}
+      </div>
     </Link>
   );
 };

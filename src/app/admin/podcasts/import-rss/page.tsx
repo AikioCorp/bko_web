@@ -225,17 +225,17 @@ export default function RssImportPage() {
       <div className="space-y-3">
         <AdminPageAccess href="/admin/podcasts"><Link
           href="/admin/podcasts"
-          className="inline-flex items-center text-xs font-semibold text-[#6B7280] dark:text-[#888888] hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors"
+          className="inline-flex items-center text-xs font-semibold text-[#6B7280] dark:text-[#888888] hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors"
         >
           <ChevronLeft className="w-4 h-4 mr-1" /> Retour aux émissions
         </Link></AdminPageAccess>
-        <div className="flex items-center gap-2 text-xs font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider">
+        <div className="flex items-center gap-2 text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider">
           <span>Assistant d'importation RSS</span>
           <span>•</span>
           <span>Étape {currentStep} sur 4</span>
         </div>
         <h1 className="text-2xl md:text-3xl font-extrabold text-[#0B0B0B] dark:text-white flex items-center gap-3">
-          <Rss className="w-7 h-7 text-[#9E6500] dark:text-[#FFBF00]" /> Importer une émission via RSS
+          <Rss className="w-7 h-7 text-[#E5A800] dark:text-[#FFBF00]" /> Importer une émission via RSS
         </h1>
         <p className="text-sm text-[#6B7280] dark:text-[#888888]">
           Connectez un flux RSS externe pour créer l'émission et importer ses épisodes en continu.
@@ -265,7 +265,7 @@ export default function RssImportPage() {
                 }`}
               >
                 <div className="flex items-center justify-between mb-0.5">
-                  <span className={`text-xs font-bold ${isActive ? "text-[#9E6500] dark:text-[#FFBF00]" : isDone ? "text-[#0B0B0B] dark:text-white" : ""}`}>
+                  <span className={`text-xs font-bold ${isActive ? "text-[#E5A800] dark:text-[#FFBF00]" : isDone ? "text-[#0B0B0B] dark:text-white" : ""}`}>
                     {s.title}
                   </span>
                   {isDone && <CheckCircle className="w-3.5 h-3.5 text-green-600 dark:text-green-400" />}
@@ -298,7 +298,7 @@ export default function RssImportPage() {
 
           <div className="space-y-3">
             <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase">
-              URL du flux RSS <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
+              URL du flux RSS <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
             </label>
             <input
               type="url"
@@ -310,7 +310,7 @@ export default function RssImportPage() {
           </div>
 
           <div className="p-4 bg-[#F8F9FA] dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl flex items-start gap-3 text-xs text-[#4B5563] dark:text-[#888888]">
-            <Info className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] shrink-0 mt-0.5" />
+            <Info className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00] shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold text-[#0B0B0B] dark:text-white mb-0.5">Format d'adresse attendu :</p>
               <p>Vous devez fournir l'adresse brute du flux RSS (ex: https://feed.podbean.com/mon-podcast/feed.xml), et non l'adresse d'une page publique Spotify ou Apple Podcasts.</p>
@@ -374,7 +374,7 @@ export default function RssImportPage() {
                     )}
                   </div>
                   <div className="flex-1 space-y-2">
-                    <span className="text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider bg-[#FFBF00]/15 dark:bg-[#FFBF00]/10 px-2 py-0.5 rounded">
+                    <span className="text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider bg-[#FFBF00]/15 dark:bg-[#FFBF00]/10 px-2 py-0.5 rounded">
                       Flux RSS Valide
                     </span>
                     <h3 className="text-xl font-bold text-[#0B0B0B] dark:text-white leading-tight">
@@ -388,7 +388,7 @@ export default function RssImportPage() {
                       <span>•</span>
                       <span>Langue : <strong className="text-[#0B0B0B] dark:text-white uppercase">{previewData.preview?.language || "FR"}</strong></span>
                       <span>•</span>
-                      <span>Épisodes : <strong className="text-[#9E6500] dark:text-[#FFBF00]">{previewData.preview?.episodesCount || 0}</strong></span>
+                      <span>Épisodes : <strong className="text-[#E5A800] dark:text-[#FFBF00]">{previewData.preview?.episodesCount || 0}</strong></span>
                     </div>
                   </div>
                 </div>
@@ -476,7 +476,7 @@ export default function RssImportPage() {
             <div className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-1.5">
-                  Nom de l'émission dans Bamako Podcast <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
+                  Nom de l'émission dans Bamako Podcast <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
                 </label>
                 <input
                   type="text"
@@ -669,7 +669,7 @@ export default function RssImportPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#6B7280] dark:text-[#757575]">Nombre d'épisodes détectés</span>
-                  <span className="font-bold text-[#9E6500] dark:text-[#FFBF00]">{previewData?.preview?.episodesCount || 0} épisodes</span>
+                  <span className="font-bold text-[#E5A800] dark:text-[#FFBF00]">{previewData?.preview?.episodesCount || 0} épisodes</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#6B7280] dark:text-[#757575]">Statut initial</span>
@@ -678,7 +678,7 @@ export default function RssImportPage() {
               </div>
 
               <div className="p-4 bg-[#F8F9FA] dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl text-xs text-[#4B5563] dark:text-[#888888] flex items-start gap-2.5">
-                <Info className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00] shrink-0 mt-0.5" />
+                <Info className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00] shrink-0 mt-0.5" />
                 <span>
                   <strong>Streaming direct :</strong> Les épisodes importés utilisent initialement les adresses distantes fournies par le flux RSS. Les fichiers ne sont pas copiés sur le serveur de stockage Cloudflare R2 de Bamako Podcast à ce stade.
                 </span>
@@ -705,7 +705,7 @@ export default function RssImportPage() {
           {/* En cours d'import avec progression réelle */}
           {isImporting && (
             <div className="py-12 flex flex-col items-center justify-center space-y-5 text-center">
-              <Loader2 className="w-10 h-10 animate-spin text-[#9E6500] dark:text-[#FFBF00]" />
+              <Loader2 className="w-10 h-10 animate-spin text-[#E5A800] dark:text-[#FFBF00]" />
               <div>
                 <h3 className="text-base font-bold text-[#0B0B0B] dark:text-white">Importation en cours...</h3>
                 <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-1">{importStage}</p>

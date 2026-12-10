@@ -57,7 +57,7 @@ export function Section({
           {subtitle && <p className="text-xs text-[#6B7280] dark:text-[#8A8A8A] mt-0.5">{subtitle}</p>}
         </div>
         {href && (
-          <Link href={href} className="text-xs font-bold text-[#9E6500] dark:text-[#FFBF00] hover:underline shrink-0">
+          <Link href={href} className="text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] hover:underline shrink-0">
             {linkLabel}
           </Link>
         )}
@@ -75,7 +75,7 @@ export function PodcastCard({ p }: { p: PodcastLite }) {
         <img src={p.cover} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
       </div>
       <div className="min-w-0">
-        <p className="text-sm font-bold text-[#0B0B0B] dark:text-white truncate group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00]">{p.name}</p>
+        <p className="text-sm font-bold text-[#0B0B0B] dark:text-white truncate group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00]">{p.name}</p>
         <p className="text-[11px] text-[#6B7280] dark:text-[#8A8A8A] truncate">
           {[p.country?.name, p.primaryLanguage?.name, p._count ? `${p._count.episodes} épisode(s)` : null].filter(Boolean).join(" • ")}
         </p>

@@ -6,7 +6,7 @@ import { fetchApi } from "@/lib/api";
 import { Radio, Search, ExternalLink, CheckCircle2, XCircle, Clock, Eye } from "lucide-react";
 
 const STATUS_BADGES: Record<string, { label: string; cls: string }> = {
-  PENDING: { label: "En attente", cls: "bg-[#FFF7DC] dark:bg-amber-500/10 text-[#9E6500] dark:text-amber-400 border-[#FFBF00]/40 dark:border-amber-500/30" },
+  PENDING: { label: "En attente", cls: "bg-[#FFF7DC] dark:bg-amber-500/10 text-[#E5A800] dark:text-amber-400 border-[#FFBF00]/40 dark:border-amber-500/30" },
   REVIEWED: { label: "En examen", cls: "bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-500/30" },
   APPROVED: { label: "Approuvée", cls: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30" },
   REJECTED: { label: "Refusée", cls: "bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 border-red-200 dark:border-red-500/30" },
@@ -48,7 +48,7 @@ export default function AdminSuggestionsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#0B0B0B] dark:text-white flex items-center gap-2.5">
-            <Radio className="w-6 h-6 text-[#9E6500] dark:text-[#FFBF00]" />
+            <Radio className="w-6 h-6 text-[#E5A800] dark:text-[#FFBF00]" />
             Suggestions d'émissions
           </h1>
           <p className="text-xs text-[#4B5563] dark:text-[#888888] mt-1">
@@ -124,7 +124,7 @@ export default function AdminSuggestionsPage() {
                         href={item.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[#9E6500] dark:text-[#FFBF00] hover:underline inline-flex items-center gap-1 font-medium"
+                        className="text-[#E5A800] dark:text-[#FFBF00] hover:underline inline-flex items-center gap-1 font-medium"
                       >
                         <ExternalLink className="w-3 h-3" />
                         <span>Lien source</span>

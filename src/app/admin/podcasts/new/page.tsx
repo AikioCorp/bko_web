@@ -204,11 +204,11 @@ export default function NewPodcastWizard() {
         <div className="space-y-3">
           <AdminPageAccess href="/admin/podcasts"><Link
             href="/admin/podcasts"
-            className="inline-flex items-center text-xs font-semibold text-[#6B7280] dark:text-[#888888] hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors"
+            className="inline-flex items-center text-xs font-semibold text-[#6B7280] dark:text-[#888888] hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors"
           >
             <ChevronLeft className="w-4 h-4 mr-1" /> Retour aux émissions
           </Link></AdminPageAccess>
-          <div className="flex items-center gap-2 text-xs font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider">
             <span>Étape 1 sur 2</span>
             <span>•</span>
             <span>Type d'émission</span>
@@ -223,7 +223,7 @@ export default function NewPodcastWizard() {
 
         {/* Note pédagogique */}
         <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-4 flex items-start gap-3.5">
-          <Info className="w-5 h-5 text-[#9E6500] dark:text-[#FFBF00] shrink-0 mt-0.5" />
+          <Info className="w-5 h-5 text-[#E5A800] dark:text-[#FFBF00] shrink-0 mt-0.5" />
           <div className="text-xs text-[#4B5563] dark:text-[#B8B8B8] leading-relaxed">
             <span className="font-bold text-[#0B0B0B] dark:text-white">Évolution flexible : </span>
             Le format choisi décrit l'émission et prépare le parcours du premier épisode. Il reste possible d'ajouter d'autres formats plus tard (par exemple ajouter une vidéo filmée à un épisode d'une émission initialement audio).
@@ -247,7 +247,7 @@ export default function NewPodcastWizard() {
                 <Headphones className="w-7 h-7" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors">
+                <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
                   Émission audio
                 </h3>
                 <span className="inline-block mt-1 text-[11px] font-semibold text-sky-700 dark:text-[#7DD3FC] bg-sky-50 dark:bg-[#15232D] px-2 py-0.5 rounded border border-sky-200 dark:border-[#1E3A4C]">
@@ -259,7 +259,7 @@ export default function NewPodcastWizard() {
               </p>
             </div>
 
-            <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00]">
+            <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00]">
               <span>Configurer ce format</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
@@ -279,7 +279,7 @@ export default function NewPodcastWizard() {
                 <Video className="w-7 h-7" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors">
+                <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
                   Émission vidéo
                 </h3>
                 <span className="inline-block mt-1 text-[11px] font-semibold text-purple-700 dark:text-[#D8B4FE] bg-purple-50 dark:bg-[#1F172E] px-2 py-0.5 rounded border border-purple-200 dark:border-[#3B2D54]">
@@ -291,7 +291,7 @@ export default function NewPodcastWizard() {
               </p>
             </div>
 
-            <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00]">
+            <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00]">
               <span>Configurer ce format</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
@@ -307,14 +307,14 @@ export default function NewPodcastWizard() {
             }`}
           >
             <div className="space-y-4">
-              <div className="w-14 h-14 rounded-xl bg-amber-50 dark:bg-[#262012] text-[#9E6500] dark:text-[#FFBF00] border border-amber-200 dark:border-[#524115] flex items-center justify-center group-hover:scale-105 transition-transform">
+              <div className="w-14 h-14 rounded-xl bg-amber-50 dark:bg-[#262012] text-[#E5A800] dark:text-[#FFBF00] border border-amber-200 dark:border-[#524115] flex items-center justify-center group-hover:scale-105 transition-transform">
                 <Sparkles className="w-7 h-7" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors">
+                <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
                   Émission audio & vidéo
                 </h3>
-                <span className="inline-block mt-1 text-[11px] font-semibold text-[#9E6500] dark:text-[#FFBF00] bg-amber-50 dark:bg-[#262012] px-2 py-0.5 rounded border border-amber-200 dark:border-[#524115]">
+                <span className="inline-block mt-1 text-[11px] font-semibold text-[#E5A800] dark:text-[#FFBF00] bg-amber-50 dark:bg-[#262012] px-2 py-0.5 rounded border border-amber-200 dark:border-[#524115]">
                   Double diffusion intégrée
                 </span>
               </div>
@@ -323,7 +323,7 @@ export default function NewPodcastWizard() {
               </p>
             </div>
 
-            <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00]">
+            <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00]">
               <span>Configurer ce format</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
@@ -334,7 +334,7 @@ export default function NewPodcastWizard() {
         {/* Entrée distincte : Flux RSS */}
         <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-[#F8F9FA] dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center text-[#9E6500] dark:text-[#FFBF00] shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-[#F8F9FA] dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center text-[#E5A800] dark:text-[#FFBF00] shrink-0">
               <Rss className="w-6 h-6" />
             </div>
             <div>
@@ -374,13 +374,13 @@ export default function NewPodcastWizard() {
       <div className="space-y-4 mb-8">
         <button
           onClick={() => setCurrentScreen("CHOICE")}
-          className="inline-flex items-center text-xs font-semibold text-[#6B7280] dark:text-[#888888] hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors"
+          className="inline-flex items-center text-xs font-semibold text-[#6B7280] dark:text-[#888888] hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors"
         >
           <ChevronLeft className="w-4 h-4 mr-1" /> Modifier le format ({formatLabels[selectedFormat]})
         </button>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider mb-1">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider mb-1">
               <span>Étape 2 sur 2</span>
               <span>•</span>
               <span>Informations générales</span>
@@ -395,7 +395,7 @@ export default function NewPodcastWizard() {
 
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] text-xs font-semibold text-[#0B0B0B] dark:text-white">
             <span className="text-[#6B7280] dark:text-[#888888]">Format :</span>
-            <span className="text-[#9E6500] dark:text-[#FFBF00]">{formatLabels[selectedFormat]}</span>
+            <span className="text-[#E5A800] dark:text-[#FFBF00]">{formatLabels[selectedFormat]}</span>
           </div>
         </div>
       </div>
@@ -423,7 +423,7 @@ export default function NewPodcastWizard() {
             <div className="space-y-5">
               <div>
                 <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
-                  Nom de l'émission <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
+                  Nom de l'émission <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
                 </label>
                 <input
                   type="text"
@@ -451,7 +451,7 @@ export default function NewPodcastWizard() {
 
               <div>
                 <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
-                  Description complète <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
+                  Description complète <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
                 </label>
                 <textarea
                   name="description"
@@ -507,7 +507,7 @@ export default function NewPodcastWizard() {
             <div className="space-y-5">
               <div>
                 <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
-                  Langues de l&apos;émission <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
+                  Langues de l&apos;émission <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
                 </label>
                 <LanguageMultiSelect
                   value={formData.languages}
@@ -548,7 +548,7 @@ export default function NewPodcastWizard() {
                         onClick={() => handleCategoryToggle(c.id)}
                         className={`flex items-center gap-2 p-3 rounded-xl border text-xs font-semibold transition-colors text-left ${
                           isSelected
-                            ? "bg-[#FFBF00]/15 border-[#FFBF00] text-[#9E6500] dark:text-[#FFBF00]"
+                            ? "bg-[#FFBF00]/15 border-[#FFBF00] text-[#E5A800] dark:text-[#FFBF00]"
                             : "bg-[#F8F9FA] dark:bg-[#0B0B0B] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:border-[#D1D5DB] dark:hover:border-[#555555]"
                         }`}
                       >
@@ -682,9 +682,9 @@ export default function NewPodcastWizard() {
         <div className="w-full lg:w-80 shrink-0 sticky top-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider flex items-center gap-1.5">
-              <Eye className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" /> Aperçu de l'émission
+              <Eye className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" /> Aperçu de l'émission
             </h3>
-            <span className="text-[10px] text-[#9E6500] dark:text-[#FFBF00] bg-[#FFBF00]/15 dark:bg-[#FFBF00]/10 px-2 py-0.5 rounded font-bold">
+            <span className="text-[10px] text-[#E5A800] dark:text-[#FFBF00] bg-[#FFBF00]/15 dark:bg-[#FFBF00]/10 px-2 py-0.5 rounded font-bold">
               En direct
             </span>
           </div>
@@ -715,7 +715,7 @@ export default function NewPodcastWizard() {
 
               {/* Titre & Slogan */}
               <div>
-                <span className="inline-block text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase mb-1">
+                <span className="inline-block text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase mb-1">
                   {formatLabels[selectedFormat]}
                 </span>
                 <h4 className="text-base font-extrabold text-[#0B0B0B] dark:text-white leading-tight">
@@ -746,7 +746,7 @@ export default function NewPodcastWizard() {
                 </div>
                 <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888]">
                   <span>Statut initial</span>
-                  <span className="text-[#9E6500] dark:text-[#FFBF00] font-semibold">Brouillon</span>
+                  <span className="text-[#E5A800] dark:text-[#FFBF00] font-semibold">Brouillon</span>
                 </div>
               </div>
             </div>

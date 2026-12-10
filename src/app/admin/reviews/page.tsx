@@ -100,7 +100,7 @@ export default function ReviewsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E5E7EB] dark:border-[#242424]">
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-[#FFBF00]/15 border border-[#FFBF00]/40 text-[#9E6500] dark:text-[#FFBF00] flex items-center justify-center">
+            <span className="w-9 h-9 rounded-xl bg-[#FFBF00]/15 border border-[#FFBF00]/40 text-[#E5A800] dark:text-[#FFBF00] flex items-center justify-center">
               <BadgeCheck className="w-5 h-5" />
             </span>
             <h1 className="text-2xl font-extrabold tracking-tight text-[#0B0B0B] dark:text-white">
@@ -137,7 +137,7 @@ export default function ReviewsPage() {
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#8E8E8E]">
             Émissions à valider
           </p>
-          <p className="mt-1.5 text-2xl font-extrabold text-[#9E6500] dark:text-[#FFBF00] tabular-nums">
+          <p className="mt-1.5 text-2xl font-extrabold text-[#E5A800] dark:text-[#FFBF00] tabular-nums">
             {podcasts.length}
           </p>
         </div>
@@ -234,7 +234,7 @@ export default function ReviewsPage() {
             return (
               <div key={section.type} className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <Icon className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" />
+                  <Icon className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00]" />
                   <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#374151] dark:text-[#D4D4D8]">
                     {section.title} ({section.items.length})
                   </h2>
@@ -270,14 +270,14 @@ export default function ReviewsPage() {
                                 className="w-16 h-16 rounded-xl object-cover shrink-0 border border-[#E5E7EB] dark:border-[#262626] bg-[#F3F4F6] dark:bg-[#1A1A1A]"
                               />
                             ) : (
-                              <div className="w-16 h-16 rounded-xl shrink-0 bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#262626] flex items-center justify-center text-[#9E6500] dark:text-[#FFBF00]">
+                              <div className="w-16 h-16 rounded-xl shrink-0 bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#262626] flex items-center justify-center text-[#E5A800] dark:text-[#FFBF00]">
                                 <Icon className="w-6 h-6" />
                               </div>
                             )}
 
                             <div className="min-w-0 flex-1 space-y-1">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="px-2 py-0.5 rounded-full bg-[#FFBF00]/15 text-[#9E6500] dark:text-[#FFBF00] text-[10px] font-bold uppercase tracking-wider">
+                                <span className="px-2 py-0.5 rounded-full bg-[#FFBF00]/15 text-[#E5A800] dark:text-[#FFBF00] text-[10px] font-bold uppercase tracking-wider">
                                   {section.type === "podcasts" ? "Émission" : "Épisode"}
                                 </span>
                                 {createdAt && (
@@ -293,7 +293,7 @@ export default function ReviewsPage() {
                               </h3>
 
                               {item.podcast?.name && (
-                                <p className="text-xs font-semibold text-[#9E6500] dark:text-[#FFBF00]">
+                                <p className="text-xs font-semibold text-[#E5A800] dark:text-[#FFBF00]">
                                   {item.podcast.name}
                                 </p>
                               )}

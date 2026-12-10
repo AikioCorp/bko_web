@@ -224,7 +224,7 @@ export default function AdminClaimsPage() {
       {/* Toast */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-white dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#333333] text-[#0B0B0B] dark:text-white px-5 py-3 rounded-xl shadow-2xl text-sm flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200">
-          <CheckCircle2 className="w-4 h-4 text-[#9E6500] dark:text-[#FFBF00]" />
+          <CheckCircle2 className="w-4 h-4 text-[#E5A800] dark:text-[#FFBF00]" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -235,11 +235,11 @@ export default function AdminClaimsPage() {
           <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#888888] mb-1.5 uppercase tracking-wider font-semibold">
             <span>Administration</span>
             <span>/</span>
-            <span className="text-[#9E6500] dark:text-[#FFBF00]">Modération</span>
+            <span className="text-[#E5A800] dark:text-[#FFBF00]">Modération</span>
           </div>
           <h1 className="text-3xl font-extrabold text-[#0B0B0B] dark:text-white tracking-tight flex items-center gap-3">
             Revendications de Podcasts
-            {isValidating && <Loader2 className="w-5 h-5 text-[#9E6500] dark:text-[#FFBF00] animate-spin inline-block" />}
+            {isValidating && <Loader2 className="w-5 h-5 text-[#E5A800] dark:text-[#FFBF00] animate-spin inline-block" />}
           </h1>
           <p className="text-sm text-[#6B7280] dark:text-[#888888] mt-1 max-w-2xl">
             Examinez et validez les demandes de propriété d&apos;auteurs et créateurs sur les émissions du catalogue. L&apos;approbation transfère la gestion complète au demandeur.
@@ -364,13 +364,13 @@ export default function AdminClaimsPage() {
       {/* Liste des revendications */}
       {isLoading ? (
         <div className="flex flex-col items-center justify-center min-h-[300px] gap-3">
-          <Loader2 className="w-8 h-8 text-[#9E6500] dark:text-[#FFBF00] animate-spin" />
+          <Loader2 className="w-8 h-8 text-[#E5A800] dark:text-[#FFBF00] animate-spin" />
           <span className="text-sm text-[#6B7280] dark:text-[#888888]">Chargement des revendications...</span>
         </div>
       ) : filteredClaims.length === 0 ? (
         <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-12 text-center max-w-xl mx-auto my-8">
           <div className="w-16 h-16 rounded-2xl bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center mx-auto mb-4 text-[#6B7280] dark:text-[#888888]">
-            <ShieldAlert className="w-8 h-8 text-[#9E6500] dark:text-[#FFBF00]" />
+            <ShieldAlert className="w-8 h-8 text-[#E5A800] dark:text-[#FFBF00]" />
           </div>
           <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white mb-1">Aucune demande trouvée</h3>
           <p className="text-sm text-[#6B7280] dark:text-[#888888]">
@@ -397,7 +397,7 @@ export default function AdminClaimsPage() {
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#9E6500] dark:text-[#FFBF00]">Podcast Ciblé</span>
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#E5A800] dark:text-[#FFBF00]">Podcast Ciblé</span>
                       {getStatusBadge(claim.status)}
                     </div>
                     <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white truncate">
@@ -409,7 +409,7 @@ export default function AdminClaimsPage() {
                       <Link
                         href={`/podcasts/${claim.podcast?.slug}`}
                         target="_blank"
-                        className="text-[#9E6500] dark:text-[#FFBF00] hover:underline flex items-center gap-0.5"
+                        className="text-[#E5A800] dark:text-[#FFBF00] hover:underline flex items-center gap-0.5"
                       >
                         Voir page publique
                         <ArrowUpRight className="w-3 h-3" />
@@ -462,7 +462,7 @@ export default function AdminClaimsPage() {
                       href={claim.proofDocumentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#9E6500] dark:text-[#FFBF00] hover:underline flex items-center gap-1 font-medium"
+                      className="text-[#E5A800] dark:text-[#FFBF00] hover:underline flex items-center gap-1 font-medium"
                     >
                       <span>Consulter la pièce justificative</span>
                       <ExternalLink className="w-3.5 h-3.5" />

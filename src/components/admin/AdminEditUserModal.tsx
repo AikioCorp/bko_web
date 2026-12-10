@@ -26,7 +26,7 @@ const ROLE_INFO_MAP: Record<string, { label: string; badgeBg: string; badgeText:
   SUPER_ADMIN: {
     label: "Super Admin",
     badgeBg: "bg-[#FFF7DC] dark:bg-[#2E2405] border border-[#FFBF00]/50 dark:border-[#FFBF00]/40",
-    badgeText: "text-[#9E6500] dark:text-[#FFBF00]",
+    badgeText: "text-[#E5A800] dark:text-[#FFBF00]",
     icon: Crown,
   },
   ADMIN: {
@@ -184,7 +184,7 @@ export function AdminEditUserModal({
         {/* Header Modal */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-[#E5E7EB] dark:border-[#222222] bg-[#F8F9FA] dark:bg-[#111111] shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FFF7DC] dark:bg-[#221A05] border border-[#FFBF00]/50 dark:border-[#FFBF00]/40 flex items-center justify-center text-[#9E6500] dark:text-[#FFBF00]">
+            <div className="w-10 h-10 rounded-xl bg-[#FFF7DC] dark:bg-[#221A05] border border-[#FFBF00]/50 dark:border-[#FFBF00]/40 flex items-center justify-center text-[#E5A800] dark:text-[#FFBF00]">
               <User className="w-5 h-5" />
             </div>
             <div>
@@ -314,7 +314,7 @@ export function AdminEditUserModal({
             <div className="space-y-2 pt-1">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-semibold text-[#4B5563] dark:text-[#AAAAAA] uppercase tracking-wider flex items-center gap-1.5">
-                  <Shield className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" />
+                  <Shield className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" />
                   Rôles RBAC attribués
                 </label>
                 <span className="text-[11px] text-[#6B7280] dark:text-[#777777]">

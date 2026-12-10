@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { AdminPageAccess } from "@/components/admin/AdminAccess";
 import { AdminAction } from "@/components/admin/AdminAccess";
 import React, { useState } from "react";
@@ -111,7 +111,7 @@ export default function CollectionsListPage() {
                 )}
               </div>
               <div className="flex flex-col justify-center">
-                <h3 className="font-semibold text-[#0B0B0B] dark:text-white group-hover:text-[#9E6500] dark:group-hover:text-[#FFBF00] transition-colors line-clamp-1">{collection.title}</h3>
+                <h3 className="font-semibold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors line-clamp-1">{collection.title}</h3>
                 <p className="text-xs text-[#4B5563] dark:text-[#888888] mt-1 line-clamp-2">{collection.description || "Aucune description"}</p>
                 <div className="mt-2 text-xs font-medium text-[#6B7280] dark:text-[#888888]">
                   {collection._count.items} {collection._count.items > 1 ? "éléments" : "élément"}
