@@ -18,7 +18,6 @@ import {
   CheckCircle2,
   Calendar,
 } from "lucide-react";
-import { Footer } from "@/components/Footer";
 
 interface LegalTab {
   name: string;
@@ -188,9 +187,6 @@ export function LegalPageLayout({
           <span>Contact DPO : privacy@bamakopodcast.studio</span>
         </div>
       </div>
-
-      {/* Footer global */}
-      <Footer />
     </div>
   );
 }

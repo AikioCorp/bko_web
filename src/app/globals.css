@@ -435,17 +435,28 @@ html.light .border-bamako-border {
 }
 
 html.light .text-\[\#B8B8B8\],
+html.light .text-\[\#B0B0B0\],
+html.light .text-\[\#BBBBBB\],
+html.light .text-\[\#AAAAAA\],
 html.light .text-\[\#A1A1AA\],
 html.light .text-\[\#9A9A9A\],
+html.light .text-\[\#999999\],
+html.light .text-\[\#909090\],
 html.light .text-\[\#8E8E8E\],
 html.light .text-\[\#8A8A8A\],
+html.light .text-\[\#888888\],
+html.light .text-\[\#808080\],
 html.light .text-\[\#A0A0A0\],
+html.light .text-\[\#C0C0C0\],
 html.light .text-\[\#D4D4D8\],
 html.light .text-\[\#D4D4D4\],
+html.light .text-\[\#D0D0D0\],
 html.light .text-\[\#CCCCCC\],
 html.light .text-\[\#CFCFCF\],
 html.light .text-\[\#C8C8C8\],
+html.light .text-\[\#E0E0E0\],
 html.light .text-\[\#E5E5E5\],
+html.light .text-\[\#F0F0F0\],
 html.light .text-gray-200,
 html.light .text-zinc-200,
 html.light .text-neutral-200,
@@ -457,6 +468,8 @@ html.light .text-bamako-gray {
 }
 
 html.light .text-\[\#757575\],
+html.light .text-\[\#777777\],
+html.light .text-\[\#7A7A7A\],
 html.light .text-\[\#71717A\],
 html.light .text-\[\#666666\],
 html.light .text-\[\#6E6E6E\],
@@ -464,7 +477,7 @@ html.light .text-gray-400,
 html.light .text-zinc-400,
 html.light .text-neutral-400,
 html.light .text-bamako-muted {
-  color: #6B7280;
+  color: #4B5563;
 }
 
 html.light .text-white,
