@@ -531,9 +531,9 @@ html.light .text-\[\#E5A800\] svg {
 }
 
 /* Preserve white/gold text on colored tiles, hero overlays, dark badges and video surfaces */
-html.light [style*="background"] .text-white,
+html.light [style*="background"] [class*="text-white"],
 html.light [style*="background"].text-white,
-html.light [class*="bg-gradient"] .text-white,
+html.light [class*="bg-gradient"] [class*="text-white"],
 html.light [class*="bg-gradient"].text-white,
 html.light [class*="bg-black"] .text-white,
 html.light [class*="bg-black"].text-white,
