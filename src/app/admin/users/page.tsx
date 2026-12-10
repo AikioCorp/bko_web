@@ -43,11 +43,13 @@ import {
   Edit3,
   User,
   UserPlus,
+  Trophy,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminEditUserModal } from "@/components/admin/AdminEditUserModal";
 import { AdminCreateUserModal } from "@/components/admin/AdminCreateUserModal";
 import { AdminPasswordModal } from "@/components/admin/AdminPasswordModal";
+import { AdminRaffleModal } from "@/components/admin/AdminRaffleModal";
 
 function classNames(...classes: (string | boolean | undefined | null)[]) {
   return classes.filter(Boolean).join(" ");
@@ -172,6 +174,7 @@ export default function UsersPage() {
 
   // Modale de création, d'édition et mot de passe
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isRaffleOpen, setIsRaffleOpen] = useState(false);
   const [userToEdit, setUserToEdit] = useState<any>(null);
   const [userToResetPassword, setUserToResetPassword] = useState<any>(null);
 
@@ -424,6 +427,14 @@ export default function UsersPage() {
               </button>
             )}
           </div>
+          <button
+            type="button"
+            onClick={() => setIsRaffleOpen(true)}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#141414] hover:bg-[#FFFBEB] dark:hover:bg-[#1F1C10] border border-[#FFBF00]/60 text-[#9E6500] dark:text-[#FFBF00] text-xs md:text-sm font-bold transition-colors shrink-0"
+          >
+            <Trophy className="w-4 h-4" />
+            Tirage au sort
+          </button>
           {canCreateUsers && (
             <button
               type="button"
@@ -1391,6 +1402,12 @@ export default function UsersPage() {
       )}
 
       {/* Modale de création utilisateur */}
+      <AdminRaffleModal
+        isOpen={isRaffleOpen}
+        onClose={() => setIsRaffleOpen(false)}
+        users={rawItems}
+      />
+
       <AdminCreateUserModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
