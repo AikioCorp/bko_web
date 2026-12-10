@@ -192,9 +192,9 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
             <Image
               src="/logo-noir.png"
               alt="Bamako Podcast"
-              width={120}
-              height={32}
-              className="h-7 w-auto object-contain block dark:hidden"
+              width={150}
+              height={36}
+              className="h-9 w-auto object-contain block dark:hidden"
               priority
             />
             <span className="hidden dark:inline-flex items-center gap-1.5 min-w-0">

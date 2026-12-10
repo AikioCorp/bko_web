@@ -49,9 +49,9 @@ export const BkoLogo: React.FC<BkoLogoProps> = ({
   }
 
   const logoHeights = {
-    sm: "h-8",
-    md: "h-10",
-    lg: "h-12",
+    sm: "h-10",
+    md: "h-12",
+    lg: "h-14",
   };
 
   return (
@@ -60,8 +60,8 @@ export const BkoLogo: React.FC<BkoLogoProps> = ({
       <Image
         src="/logo-noir.png"
         alt="Bamako Podcast"
-        width={160}
-        height={48}
+        width={220}
+        height={56}
         className={`${logoHeights[size]} w-auto object-contain transition-transform group-hover:scale-105 block dark:hidden`}
         priority
       />

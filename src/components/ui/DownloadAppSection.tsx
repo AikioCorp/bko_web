@@ -58,13 +58,12 @@ export const DownloadAppSection: React.FC = () => {
             </button>
 
             <a
-              href="https://play.google.com/store/apps/details?id=studio.bamakopodcast.app"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/downloads/bamako-podcast.apk"
+              download="bamako-podcast.apk"
               className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F3F4F6] dark:bg-[#1C1C1C] hover:bg-[#E5E7EB] dark:hover:bg-[#252525] border border-[#E5E7EB] dark:border-[#2E2E2E] hover:border-[#FFBF00]/50 text-[#0B0B0B] dark:text-white text-xs font-bold transition-all text-center"
             >
               <Download className="w-4 h-4 text-[#FFBF00]" />
-              <span>Ouvrir sur Google Play</span>
+              <span>Télécharger l'APK (.apk)</span>
             </a>
           </div>
         </div>

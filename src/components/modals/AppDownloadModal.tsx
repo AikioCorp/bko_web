@@ -141,15 +141,14 @@ export const AppDownloadModal: React.FC<AppDownloadModalProps> = ({ isOpen, onCl
             </div>
           </div>
 
-          {/* Primary CTA -> Play Store */}
+          {/* Direct APK Download Button */}
           <a
-            href="https://play.google.com/store/apps/details?id=studio.bamakopodcast.app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/downloads/bamako-podcast.apk"
+            download="bamako-podcast.apk"
             className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] text-xs font-extrabold transition-all shadow-md"
           >
             <Download className="w-4 h-4" />
-            <span>Télécharger sur Google Play (Android)</span>
+            <span>Télécharger l'APK Android Directement (.apk)</span>
           </a>
         </div>
 
