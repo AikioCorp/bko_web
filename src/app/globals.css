@@ -269,6 +269,14 @@ html.light :where([class*="hover:bg-[#0"], [class*="hover:bg-[#1"]:not([class*="
   background-color: #E5E7EB;
 }
 
+/* Universal catch-all for any dark border-[#0/1/2/3...] and divide-[#...] */
+html.light :where([class*="border-[#0"], [class*="border-[#1"], [class*="border-[#2"], [class*="border-[#3"], .border-zinc-900, .border-neutral-900, .border-black) {
+  border-color: #E2E5EA;
+}
+html.light :where([class*="divide-[#1"], [class*="divide-[#2"], [class*="divide-[#3"]) > :not([hidden]) ~ :not([hidden]) {
+  border-color: #E2E5EA;
+}
+
 html.light .bg-\[\#0B0B0B\],
 html.light .bg-\[\#09090B\],
 html.light .bg-\[\#0D0D0D\],
