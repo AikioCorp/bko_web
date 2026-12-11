@@ -11,6 +11,7 @@ import { NotificationBell } from "./NotificationBell";
 import { UserDropdown } from "./UserDropdown";
 import { useConsoleAccess } from "@/hooks/useConsoleAccess";
 import { normalizeLanguage } from "@/lib/catalog-filters";
+import { fetchApi } from "@/lib/api";
 import { buildExploreSearchUrl, saveRecentSearch } from "@/lib/search-utils";
 import { NetflixSearchPanel } from "./search/NetflixSearchPanel";
 import { AppDownloadModal } from "./modals/AppDownloadModal";
@@ -34,10 +35,50 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const searchParams = useSearchParams();
   const activeLang = normalizeLanguage(searchParams.get("lang"));
-  const languages: LanguageItem[] = [
-    { code: "ALL", name: "Tout" }, { code: "fr", name: "Français" },
-    { code: "en", name: "English" }, { code: "bm", name: "Bamanakan" },
-  ];
+  const [languages, setLanguages] = useState<LanguageItem[]>([
+    { code: "ALL", name: "Tout" },
+    { code: "fr", name: "Français" },
+    { code: "en", name: "English" },
+    { code: "bm", name: "Bamanakan" },
+  ]);
+
+  useEffect(() => {
+    let active = true;
+    fetchApi("/languages?hasContent=true")
+      .then((res: any) => {
+        if (!active) return;
+        const list = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
+        if (list.length === 0) return;
+        const labelFor = (item: any) => {
+          const c = String(item.code || "").toLowerCase();
+          if (c === "bm") return "Bamanakan";
+          if (c === "en") return "English";
+          return item.name || item.nativeName || c.toUpperCase();
+        };
+        const order = ["fr", "en", "bm", "snk", "pl", "ff"];
+        const sorted = [...list].sort((a: any, b: any) => {
+          const ia = order.indexOf(String(a.code || "").toLowerCase());
+          const ib = order.indexOf(String(b.code || "").toLowerCase());
+          return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        });
+        const items: LanguageItem[] = [
+          { code: "ALL", name: "Tout" },
+          ...sorted
+            .filter((item: any) => item?.code)
+            .map((item: any) => ({
+              code: String(item.code).toLowerCase(),
+              name: labelFor(item),
+            })),
+        ];
+        setLanguages(items);
+      })
+      .catch(() => {
+        // Garde la liste par défaut en cas d'erreur réseau
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [isAppModalOpen, setIsAppModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const { hasConsole } = useConsoleAccess();

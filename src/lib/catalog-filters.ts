@@ -5,7 +5,8 @@ export function normalizeLanguage(value: unknown): string {
   if (["fr", "fra", "fre", "français", "francais", "french"].includes(code) || code.startsWith("fr-")) return "fr";
   if (["en", "eng", "english", "anglais"].includes(code) || code.startsWith("en-")) return "en";
   if (["bm", "bam", "bambara", "bamanakan", "bamanankan"].includes(code)) return "bm";
-  if (["ff", "ful", "fula", "fulfulde", "peul", "peulh", "pulaar"].includes(code)) return "ff";
+  if (["ff", "pl", "ful", "fula", "fulfulde", "peul", "peulh", "pulaar"].includes(code)) return "ff";
+  if (["snk", "soninke", "soninké", "sooninkanxanne"].includes(code)) return "snk";
   return code;
 }
 

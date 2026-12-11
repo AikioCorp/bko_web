@@ -3,10 +3,12 @@ import { AdminPageAccess } from "@/components/admin/AdminAccess";
 import { AdminAction } from "@/components/admin/AdminAccess";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 import { adminApi } from "@/lib/api";
+import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
+import { buildLanguagePayload, extractLanguageCodes } from "@/lib/languages";
 import {
   ChevronLeft,
   ChevronRight,
@@ -29,18 +31,17 @@ import {
   Info
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
-import { buildLanguagePayload, extractLanguageCodes } from "@/lib/languages";
 import { CoverImageUploader } from "@/components/media/CoverImageUploader";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 
 type FormatChoice = "AUDIO" | "VIDEO" | "HYBRID";
 
-export default function NewPodcastWizard() {
+export default function EditPodcast() {
   const router = useRouter();
+  const params = useParams();
+  const id = params.id as string;
+  const { mutate: globalMutate } = useSWRConfig();
 
-  // Screen 2 (Choice) vs Screen 3 (Form)
-  const [currentScreen, setCurrentScreen] = useState<"CHOICE" | "FORM">("CHOICE");
   const [selectedFormat, setSelectedFormat] = useState<FormatChoice>("AUDIO");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -66,42 +67,30 @@ export default function NewPodcastWizard() {
     website: "",
   });
 
-  // Load draft from localStorage on mount
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("bko_podcast_new_draft");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.formData) {
-          const clean = { ...parsed.formData };
-          if (clean.cover?.startsWith("data:")) clean.cover = "";
-          if (clean.banner?.startsWith("data:")) clean.banner = "";
-          if (!Array.isArray(clean.languages) || clean.languages.length === 0) {
-            clean.languages = extractLanguageCodes(clean, "fr");
-          }
-          setFormData(clean);
-        }
-        if (parsed.selectedFormat) setSelectedFormat(parsed.selectedFormat);
-        if (parsed.currentScreen) setCurrentScreen(parsed.currentScreen);
-      }
-    } catch {}
-  }, []);
+  const { data: rawPodcast, isLoading: isPodcastLoading } = useSWR(id ? `/admin/podcasts/${id}` : null, (url) => adminApi(url).then(res => res.data));
 
-  // Save draft
   useEffect(() => {
-    try {
-      const clean = {
-        ...formData,
-        cover: formData.cover.startsWith("data:") ? "" : formData.cover,
-        banner: formData.banner.startsWith("data:") ? "" : formData.banner,
-      };
-      localStorage.setItem("bko_podcast_new_draft", JSON.stringify({
-        currentScreen,
-        selectedFormat,
-        formData: clean,
-      }));
-    } catch {}
-  }, [currentScreen, selectedFormat, formData]);
+    if (rawPodcast) {
+      const extractedLangs = extractLanguageCodes(rawPodcast, "fr");
+      setFormData({
+        name: rawPodcast.name || "",
+        descriptionShort: rawPodcast.shortDescription || "",
+        description: rawPodcast.description || "",
+        cover: rawPodcast.cover || "",
+        banner: rawPodcast.banner || "",
+        primaryLanguageCode: extractedLangs[0] || "fr",
+        secondaryLanguageCodes: extractedLangs.slice(1),
+        languages: extractedLangs,
+        categoryIds: rawPodcast.categories?.map((c: any) => c.categoryId) || [],
+        countryId: rawPodcast.countryId || "ML",
+        city: rawPodcast.city || "",
+        organizationId: rawPodcast.organizationId || "",
+        ownershipStatus: rawPodcast.ownershipStatus || "UNCLAIMED",
+        website: rawPodcast.website || "",
+      });
+      setSelectedFormat((rawPodcast.format || rawPodcast.defaultFormat || "AUDIO") as FormatChoice);
+    }
+  }, [rawPodcast]);
 
   // Referential data
   const { data: catData } = useSWR("/admin/categories", (url) => adminApi(url).then(res => res.data));
@@ -136,8 +125,8 @@ export default function NewPodcastWizard() {
     }));
   };
 
-  // Enregistrement (Brouillon ou avec redirection)
-  const handleSave = async (redirectTarget: "DETAILS" | "NEW_EPISODE" | "STAY") => {
+  // Enregistrement
+  const handleSave = async () => {
     if (!formData.name.trim()) {
       setError("Le nom de l'émission est obligatoire.");
       return;
@@ -169,233 +158,67 @@ export default function NewPodcastWizard() {
         ownershipStatus: formData.ownershipStatus,
         website: formData.website.trim() || undefined,
         format: selectedFormat,
-        status: "DRAFT",
       };
 
-      const res = await adminApi("/admin/podcasts", {
-        method: "POST",
+      const res = await adminApi(`/admin/podcasts/${id}`, {
+        method: "PUT",
         body: JSON.stringify(payload)
       });
 
-      if (!res.success) throw new Error(res.message || "Erreur de création de l'émission");
+      if (!res.success) throw new Error(res.message || "Erreur de modification de l'émission");
 
-      localStorage.removeItem("bko_podcast_new_draft");
-      const createdId = res.data.id || res.data.slug;
-
-      if (redirectTarget === "NEW_EPISODE") {
-        router.push(`/admin/podcasts/${createdId}/episodes/new`);
-      } else {
-        router.push(`/admin/podcasts/${createdId}`);
-      }
+      await globalMutate(`/admin/podcasts/${id}`);
+      router.push(`/admin/podcasts/${id}`);
     } catch (e: any) {
       setError(e.message || "Une erreur est survenue lors de l'enregistrement.");
       setIsSubmitting(false);
     }
   };
 
-  // ==========================================
-  // ÉCRAN 2 — CHOIX DU PARCOURS DE CRÉATION
-  // ==========================================
-  if (currentScreen === "CHOICE") {
-    return (
-      <div className="w-full py-4 pb-28 text-[#0B0B0B] dark:text-white space-y-8 animate-in fade-in">
-
-        {/* Navigation & Header */}
-        <div className="space-y-3">
-          <AdminPageAccess href="/admin/podcasts"><Link
-            href="/admin/podcasts"
-            className="inline-flex items-center text-xs font-semibold text-[#6B7280] dark:text-[#888888] hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors"
-          >
-            <ChevronLeft className="w-4 h-4 mr-1" /> Retour aux émissions
-          </Link></AdminPageAccess>
-          <div className="flex items-center gap-2 text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider">
-            <span>Étape 1 sur 2</span>
-            <span>•</span>
-            <span>Type d'émission</span>
-          </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[#0B0B0B] dark:text-white">
-            Choisir le format de votre émission
-          </h1>
-          <p className="text-sm text-[#6B7280] dark:text-[#888888] max-w-2xl">
-            Sélectionnez la structure principale de votre nouvelle émission. Le format choisi configure l'expérience par défaut de vos auditeurs et prépare la création de votre premier épisode.
-          </p>
-        </div>
-
-        {/* Note pédagogique */}
-        <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-4 flex items-start gap-3.5">
-          <Info className="w-5 h-5 text-[#E5A800] dark:text-[#FFBF00] shrink-0 mt-0.5" />
-          <div className="text-xs text-[#4B5563] dark:text-[#B8B8B8] leading-relaxed">
-            <span className="font-bold text-[#0B0B0B] dark:text-white">Évolution flexible : </span>
-            Le format choisi décrit l'émission et prépare le parcours du premier épisode. Il reste possible d'ajouter d'autres formats plus tard (par exemple ajouter une vidéo filmée à un épisode d'une émission initialement audio).
-          </div>
-        </div>
-
-        {/* Les 3 Grandes Cartes de Format */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-
-          {/* Carte 1 : Émission audio */}
-          <div
-            onClick={() => { setSelectedFormat("AUDIO"); setCurrentScreen("FORM"); }}
-            className={`cursor-pointer rounded-2xl p-6 border transition-all flex flex-col justify-between group ${
-              selectedFormat === "AUDIO"
-                ? "bg-white dark:bg-[#171717] border-[#FFBF00] ring-1 ring-[#FFBF00]"
-                : "bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#D1D5DB] dark:hover:border-[#444444] hover:bg-[#F8F9FA] dark:hover:bg-[#1C1C1C]"
-            }`}
-          >
-            <div className="space-y-4">
-              <div className="w-14 h-14 rounded-xl bg-sky-50 dark:bg-[#15232D] text-sky-700 dark:text-[#7DD3FC] border border-sky-200 dark:border-[#1E3A4C] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <Headphones className="w-7 h-7" />
-              </div>
-              <div>
-                <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
-                  Émission audio
-                </h3>
-                <span className="inline-block mt-1 text-[11px] font-semibold text-sky-700 dark:text-[#7DD3FC] bg-sky-50 dark:bg-[#15232D] px-2 py-0.5 rounded border border-sky-200 dark:border-[#1E3A4C]">
-                  Podcast vocal classique
-                </span>
-              </div>
-              <p className="text-xs text-[#6B7280] dark:text-[#888888] leading-relaxed">
-                Idéal pour les chroniques parlées, interviews en studio, débats, documentaires sonores et récits. Conçu pour une écoute nomade fluide.
-              </p>
-            </div>
-
-            <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00]">
-              <span>Configurer ce format</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </div>
-          </div>
-
-          {/* Carte 2 : Émission vidéo */}
-          <div
-            onClick={() => { setSelectedFormat("VIDEO"); setCurrentScreen("FORM"); }}
-            className={`cursor-pointer rounded-2xl p-6 border transition-all flex flex-col justify-between group ${
-              selectedFormat === "VIDEO"
-                ? "bg-white dark:bg-[#171717] border-[#FFBF00] ring-1 ring-[#FFBF00]"
-                : "bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#D1D5DB] dark:hover:border-[#444444] hover:bg-[#F8F9FA] dark:hover:bg-[#1C1C1C]"
-            }`}
-          >
-            <div className="space-y-4">
-              <div className="w-14 h-14 rounded-xl bg-purple-50 dark:bg-[#1F172E] text-purple-700 dark:text-[#D8B4FE] border border-purple-200 dark:border-[#3B2D54] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <Video className="w-7 h-7" />
-              </div>
-              <div>
-                <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
-                  Émission vidéo
-                </h3>
-                <span className="inline-block mt-1 text-[11px] font-semibold text-purple-700 dark:text-[#D8B4FE] bg-purple-50 dark:bg-[#1F172E] px-2 py-0.5 rounded border border-purple-200 dark:border-[#3B2D54]">
-                  Format visuel & talk-show
-                </span>
-              </div>
-              <p className="text-xs text-[#6B7280] dark:text-[#888888] leading-relaxed">
-                Pour les talk-shows filmés, émissions plateau, reportages vidéo et vlogs culturels. Compatible avec les fichiers vidéo directs et les liens YouTube.
-              </p>
-            </div>
-
-            <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00]">
-              <span>Configurer ce format</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </div>
-          </div>
-
-          {/* Carte 3 : Émission audio et vidéo */}
-          <div
-            onClick={() => { setSelectedFormat("HYBRID"); setCurrentScreen("FORM"); }}
-            className={`cursor-pointer rounded-2xl p-6 border transition-all flex flex-col justify-between group ${
-              selectedFormat === "HYBRID"
-                ? "bg-white dark:bg-[#171717] border-[#FFBF00] ring-1 ring-[#FFBF00]"
-                : "bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] hover:border-[#D1D5DB] dark:hover:border-[#444444] hover:bg-[#F8F9FA] dark:hover:bg-[#1C1C1C]"
-            }`}
-          >
-            <div className="space-y-4">
-              <div className="w-14 h-14 rounded-xl bg-amber-50 dark:bg-[#262012] text-[#E5A800] dark:text-[#FFBF00] border border-amber-200 dark:border-[#524115] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <Sparkles className="w-7 h-7" />
-              </div>
-              <div>
-                <h3 className="text-lg font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
-                  Émission audio & vidéo
-                </h3>
-                <span className="inline-block mt-1 text-[11px] font-semibold text-[#E5A800] dark:text-[#FFBF00] bg-amber-50 dark:bg-[#262012] px-2 py-0.5 rounded border border-amber-200 dark:border-[#524115]">
-                  Double diffusion intégrée
-                </span>
-              </div>
-              <p className="text-xs text-[#6B7280] dark:text-[#888888] leading-relaxed">
-                Le meilleur des deux mondes : chaque épisode peut offrir une version audio pour l'écoute nomade et une version vidéo filmée pour le salon et mobile.
-              </p>
-            </div>
-
-            <div className="pt-6 mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-between text-xs font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00]">
-              <span>Configurer ce format</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </div>
-          </div>
-
-        </div>
-
-        {/* Entrée distincte : Flux RSS */}
-        <div className="bg-white dark:bg-[#141414] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-[#F8F9FA] dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] flex items-center justify-center text-[#E5A800] dark:text-[#FFBF00] shrink-0">
-              <Rss className="w-6 h-6" />
-            </div>
-            <div>
-              <h4 className="text-base font-bold text-[#0B0B0B] dark:text-white">J'ai déjà un flux RSS</h4>
-              <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">
-                Vous hébergez déjà votre émission sur Acast, Anchor/Spotify for Podcasters ou un serveur dédié ? Importez-la en 4 étapes.
-              </p>
-            </div>
-          </div>
-
-          <AdminAction permission="catalog.create"><Button
-            onClick={() => router.push("/admin/podcasts/import-rss")}
-            variant="outline"
-            className="bg-[#F8F9FA] hover:bg-[#F3F4F6] dark:bg-[#1F1F1F] dark:hover:bg-[#2A2A2A] border-[#E5E7EB] dark:border-[#333333] text-[#0B0B0B] dark:text-white shrink-0 text-xs font-semibold h-10 px-5"
-          >
-            Importer via RSS
-          </Button></AdminAction>
-        </div>
-
-      </div>
-    );
-  }
-
-  // ==========================================
-  // ÉCRAN 3 — INFORMATIONS DE L’ÉMISSION
-  // ==========================================
   const formatLabels = {
     AUDIO: "Émission audio",
     VIDEO: "Émission vidéo",
     HYBRID: "Émission audio & vidéo",
   };
 
+  if (isPodcastLoading) {
+    return (
+      <div className="w-full flex flex-col items-center justify-center min-h-[50vh] text-[#9E6500] dark:text-[#FFBF00]">
+        <Loader2 className="w-8 h-8 animate-spin" />
+        <span className="mt-4 text-sm text-[#6B7280] dark:text-[#888888]">Chargement de l'émission...</span>
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full flex flex-col pb-32 text-[#0B0B0B] dark:text-white">
+    <div className="w-full flex flex-col pb-32 text-[#0B0B0B] dark:text-white animate-in fade-in duration-300">
 
       {/* Fil d'Ariane & Titre */}
       <div className="space-y-4 mb-8">
-        <button
-          onClick={() => setCurrentScreen("CHOICE")}
-          className="inline-flex items-center text-xs font-semibold text-[#6B7280] dark:text-[#888888] hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors"
+        <AdminPageAccess href={`/admin/podcasts/${id}`}><Link
+          href={`/admin/podcasts/${id}`}
+          className="inline-flex items-center text-xs font-semibold text-[#6B7280] dark:text-[#888888] hover:text-[#9E6500] dark:hover:text-[#FFBF00] transition-colors"
         >
-          <ChevronLeft className="w-4 h-4 mr-1" /> Modifier le format ({formatLabels[selectedFormat]})
-        </button>
+          <ChevronLeft className="w-4 h-4 mr-1" /> Retour à l'émission
+        </Link></AdminPageAccess>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase tracking-wider mb-1">
-              <span>Étape 2 sur 2</span>
+            <div className="flex items-center gap-2 text-xs font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase tracking-wider mb-1">
+              <span>Édition</span>
               <span>•</span>
               <span>Informations générales</span>
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-[#0B0B0B] dark:text-white">
-              Créer une nouvelle émission
+              Modifier l'émission
             </h1>
             <p className="text-sm text-[#6B7280] dark:text-[#888888] mt-1">
-              Renseignez l'identité, les visuels, la classification et le responsable de l'émission.
+              Mettez à jour l'identité, les visuels et la classification de l'émission.
             </p>
           </div>
 
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] text-xs font-semibold text-[#0B0B0B] dark:text-white">
             <span className="text-[#6B7280] dark:text-[#888888]">Format :</span>
-            <span className="text-[#E5A800] dark:text-[#FFBF00]">{formatLabels[selectedFormat]}</span>
+            <span className="text-[#9E6500] dark:text-[#FFBF00]">{formatLabels[selectedFormat]}</span>
           </div>
         </div>
       </div>
@@ -422,8 +245,8 @@ export default function NewPodcastWizard() {
 
             <div className="space-y-5">
               <div>
-                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
-                  Nom de l'émission <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
+                  Nom de l'émission <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
                 </label>
                 <input
                   type="text"
@@ -436,7 +259,7 @@ export default function NewPodcastWizard() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
                   Résumé court (Slogan / Accroche)
                 </label>
                 <input
@@ -450,8 +273,8 @@ export default function NewPodcastWizard() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
-                  Description complète <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
+                  Description complète <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
                 </label>
                 <textarea
                   name="description"
@@ -506,8 +329,8 @@ export default function NewPodcastWizard() {
 
             <div className="space-y-5">
               <div>
-                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
-                  Langues de l&apos;émission <span className="text-[#E5A800] dark:text-[#FFBF00]">*</span>
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
+                  Langues de l&apos;émission <span className="text-[#9E6500] dark:text-[#FFBF00]">*</span>
                 </label>
                 <LanguageMultiSelect
                   value={formData.languages}
@@ -517,7 +340,7 @@ export default function NewPodcastWizard() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
                   Pays d&apos;origine
                 </label>
                 <select
@@ -535,7 +358,7 @@ export default function NewPodcastWizard() {
 
               {/* Catégories */}
               <div>
-                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-3">
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-3">
                   Catégories (Sélectionnez au moins une catégorie)
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -548,7 +371,7 @@ export default function NewPodcastWizard() {
                         onClick={() => handleCategoryToggle(c.id)}
                         className={`flex items-center gap-2 p-3 rounded-xl border text-xs font-semibold transition-colors text-left ${
                           isSelected
-                            ? "bg-[#FFBF00]/15 border-[#FFBF00] text-[#E5A800] dark:text-[#FFBF00]"
+                            ? "bg-[#FFF7DC] dark:bg-[#FFBF00]/15 border-[#FFBF00] text-[#9E6500] dark:text-[#FFBF00]"
                             : "bg-[#F8F9FA] dark:bg-[#0B0B0B] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:border-[#D1D5DB] dark:hover:border-[#555555]"
                         }`}
                       >
@@ -562,7 +385,7 @@ export default function NewPodcastWizard() {
 
               {/* Ville */}
               <div>
-                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
                   Ville d'enregistrement (Optionnel)
                 </label>
                 <input
@@ -586,7 +409,7 @@ export default function NewPodcastWizard() {
 
             <div className="space-y-5">
               <div>
-                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
                   Organisation ou Créateur responsable
                 </label>
                 <select
@@ -607,7 +430,7 @@ export default function NewPodcastWizard() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                  <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
                     Statut de propriété
                   </label>
                   <select
@@ -622,7 +445,7 @@ export default function NewPodcastWizard() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
+                  <label className="block text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase mb-2">
                     Site web officiel (Optionnel)
                   </label>
                   <input
@@ -639,41 +462,25 @@ export default function NewPodcastWizard() {
           </div>
 
           {/* BARRE D'ACTIONS DU FORMULAIRE */}
-          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <AdminAction permission="catalog.create"><Button
-              type="button"
-              variant="ghost"
-              disabled={isSubmitting}
-              onClick={() => handleSave("STAY")}
-              className="text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white text-xs w-full sm:w-auto"
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-end gap-4">
+            <AdminPageAccess href={`/admin/podcasts/${id}`}><Link
+              href={`/admin/podcasts/${id}`}
+              className="px-5 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white text-xs font-semibold hover:bg-[#F3F4F6] dark:hover:bg-[#222222] transition-colors"
             >
-              <Save className="w-4 h-4 mr-2" /> Enregistrer le brouillon
+              Annuler
+            </Link></AdminPageAccess>
+            <AdminAction permission="catalog.edit"><Button
+              type="button"
+              disabled={isSubmitting || uploadingCover || uploadingBanner}
+              onClick={handleSave}
+              className="bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold text-xs h-11 px-6"
+            >
+              {isSubmitting ? (
+                <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Enregistrement...</>
+              ) : (
+                <><Save className="w-4 h-4 mr-2" /> Enregistrer les modifications</>
+              )}
             </Button></AdminAction>
-
-            <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-              <AdminAction permission="catalog.create"><Button
-                type="button"
-                variant="outline"
-                disabled={isSubmitting}
-                onClick={() => handleSave("DETAILS")}
-                className="bg-[#F8F9FA] dark:bg-[#1C1C1C] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#262626] text-xs font-semibold h-11 w-full sm:w-auto px-5"
-              >
-                Terminer sans épisode
-              </Button></AdminAction>
-
-              <AdminAction permission="catalog.create"><Button
-                type="button"
-                disabled={isSubmitting}
-                onClick={() => handleSave("NEW_EPISODE")}
-                className="bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold text-xs h-11 w-full sm:w-auto px-6"
-              >
-                {isSubmitting ? (
-                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Création en cours...</>
-                ) : (
-                  <>Continuer vers le premier épisode <ArrowRight className="w-4 h-4 ml-2" /></>
-                )}
-              </Button></AdminAction>
-            </div>
           </div>
 
         </div>
@@ -682,14 +489,14 @@ export default function NewPodcastWizard() {
         <div className="w-full lg:w-80 shrink-0 sticky top-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold text-[#6B7280] dark:text-[#888888] uppercase tracking-wider flex items-center gap-1.5">
-              <Eye className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" /> Aperçu de l'émission
+              <Eye className="w-3.5 h-3.5 text-[#9E6500] dark:text-[#FFBF00]" /> Aperçu de l'émission
             </h3>
-            <span className="text-[10px] text-[#E5A800] dark:text-[#FFBF00] bg-[#FFBF00]/15 dark:bg-[#FFBF00]/10 px-2 py-0.5 rounded font-bold">
+            <span className="text-[10px] text-[#9E6500] dark:text-[#FFBF00] bg-[#FFF7DC] dark:bg-[#FFBF00]/10 px-2 py-0.5 rounded font-bold">
               En direct
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl overflow-hidden shadow-xl">
+          <div className="bg-white dark:bg-[#171717] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-2xl overflow-hidden shadow-sm dark:shadow-xl">
             {/* Bannière ou placeholder */}
             <div className="w-full h-24 bg-[#F3F4F6] dark:bg-[#0B0B0B] relative overflow-hidden">
               {formData.banner ? (
@@ -703,11 +510,11 @@ export default function NewPodcastWizard() {
 
             <div className="p-5 space-y-4 -mt-10 relative">
               {/* Pochette avec ombre */}
-              <div className="w-20 h-20 rounded-xl bg-[#F8F9FA] dark:bg-[#0B0B0B] border-2 border-white dark:border-[#171717] overflow-hidden shadow-2xl relative">
+              <div className="w-20 h-20 rounded-xl bg-[#F8F9FA] dark:bg-[#0B0B0B] border-2 border-white dark:border-[#171717] overflow-hidden shadow-md dark:shadow-2xl relative">
                 {formData.cover ? (
                   <img src={formData.cover} alt="Pochette" className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-[#E5E7EB] dark:bg-[#222222]">
+                  <div className="w-full h-full flex items-center justify-center bg-[#F3F4F6] dark:bg-[#222222]">
                     <Radio className="w-6 h-6 text-[#9CA3AF] dark:text-[#555555]" />
                   </div>
                 )}
@@ -715,7 +522,7 @@ export default function NewPodcastWizard() {
 
               {/* Titre & Slogan */}
               <div>
-                <span className="inline-block text-[10px] font-bold text-[#E5A800] dark:text-[#FFBF00] uppercase mb-1">
+                <span className="inline-block text-[10px] font-bold text-[#9E6500] dark:text-[#FFBF00] uppercase mb-1">
                   {formatLabels[selectedFormat]}
                 </span>
                 <h4 className="text-base font-extrabold text-[#0B0B0B] dark:text-white leading-tight">
@@ -746,7 +553,7 @@ export default function NewPodcastWizard() {
                 </div>
                 <div className="flex items-center justify-between text-[#6B7280] dark:text-[#888888]">
                   <span>Statut initial</span>
-                  <span className="text-[#E5A800] dark:text-[#FFBF00] font-semibold">Brouillon</span>
+                  <span className="text-[#9E6500] dark:text-[#FFBF00] font-semibold">Brouillon</span>
                 </div>
               </div>
             </div>
