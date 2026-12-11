@@ -789,8 +789,10 @@ function HomeContent() {
       ? "Bamanankan"
       : langFilter === "en"
       ? "English"
-      : langFilter === "ff"
-      ? "Fulfulde"
+      : langFilter === "ff" || langFilter === "pl"
+      ? "Peul"
+      : langFilter === "snk"
+      ? "Soninké"
       : langFilter.toUpperCase();
   const isLangCatalogLoading = langFilter !== "ALL" && (isLoadingLangPodcasts || isLoadingLangEpisodes);
   const hasAnyLangResults =

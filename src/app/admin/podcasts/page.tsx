@@ -2,7 +2,7 @@
 import { AdminAction } from "@/components/admin/AdminAccess";
 import { extractLanguageCodes } from "@/lib/languages";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -54,6 +54,40 @@ export default function AdminPodcastsPage() {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [isBulkLoading, setIsBulkLoading] = useState(false);
+  const [filtersHydrated, setFiltersHydrated] = useState(false);
+
+  // Restore search & filters when coming back from an emission page
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem("bko-admin-podcasts-filters");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.activeTab === "string") setActiveTab(parsed.activeTab);
+        if (typeof parsed.search === "string") setSearch(parsed.search);
+        if (typeof parsed.langFilter === "string") setLangFilter(parsed.langFilter);
+        if (typeof parsed.catFilter === "string") setCatFilter(parsed.catFilter);
+        if (typeof parsed.formatFilter === "string") setFormatFilter(parsed.formatFilter);
+        if (typeof parsed.originFilter === "string") setOriginFilter(parsed.originFilter);
+        if (typeof parsed.page === "number" && parsed.page >= 1) setPage(parsed.page);
+      }
+    } catch {
+      // ignore storage errors
+    } finally {
+      setFiltersHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!filtersHydrated) return;
+    try {
+      sessionStorage.setItem(
+        "bko-admin-podcasts-filters",
+        JSON.stringify({ activeTab, search, langFilter, catFilter, formatFilter, originFilter, page })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [filtersHydrated, activeTab, search, langFilter, catFilter, formatFilter, originFilter, page]);
   const { isAuthenticated } = useAuthStore();
 
   // Referential data for filters (public endpoints)
