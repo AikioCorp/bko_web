@@ -13,6 +13,11 @@ import {
   WifiOff,
 } from "lucide-react";
 
+import {
+  DEFAULT_APP_STORE_URL,
+  DEFAULT_PLAY_STORE_URL,
+} from "@/lib/appLinks";
+
 type DetectedPlatform = "unknown" | "ios" | "android" | "desktop";
 
 interface AppDownloadClientProps {
@@ -61,9 +66,11 @@ function PlayStoreIcon({ className = "w-6 h-6" }: { className?: string }) {
 }
 
 export function AppDownloadClient({
-  appStoreUrl,
-  playStoreUrl,
+  appStoreUrl = DEFAULT_APP_STORE_URL,
+  playStoreUrl = DEFAULT_PLAY_STORE_URL,
 }: AppDownloadClientProps) {
+  const resolvedAppStoreUrl = appStoreUrl || DEFAULT_APP_STORE_URL;
+  const resolvedPlayStoreUrl = playStoreUrl || DEFAULT_PLAY_STORE_URL;
   const [platform, setPlatform] = useState<DetectedPlatform>("unknown");
   const [redirectTarget, setRedirectTarget] = useState<{
     storeName: string;
@@ -75,10 +82,10 @@ export function AppDownloadClient({
     setPlatform(detected);
 
     let target: { storeName: string; url: string } | null = null;
-    if (detected === "ios" && appStoreUrl) {
-      target = { storeName: "l'App Store", url: appStoreUrl };
-    } else if (detected === "android" && playStoreUrl) {
-      target = { storeName: "Google Play", url: playStoreUrl };
+    if (detected === "ios") {
+      target = { storeName: "l'App Store", url: resolvedAppStoreUrl };
+    } else if (detected === "android") {
+      target = { storeName: "Google Play", url: resolvedPlayStoreUrl };
     }
 
     if (!target) return;
@@ -89,7 +96,7 @@ export function AppDownloadClient({
     }, 400);
 
     return () => window.clearTimeout(timer);
-  }, [appStoreUrl, playStoreUrl]);
+  }, [resolvedAppStoreUrl, resolvedPlayStoreUrl]);
 
   const isIosRecommended = platform === "ios";
   const isAndroidRecommended = platform === "android";
@@ -163,108 +170,58 @@ export function AppDownloadClient({
           {/* Boutons App Store & Google Play */}
           <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {/* App Store */}
-            {appStoreUrl ? (
-              <a
-                href={appStoreUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`group flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 transition-all ${
-                  isIosRecommended
-                    ? "border-[#FFBF00] bg-[#FFFBEB] hover:bg-[#FEF3C7]/60 dark:bg-[#1A1A1A] dark:hover:bg-[#222222]"
-                    : "border-[#E5E7EB] bg-[#F8F9FA] hover:border-[#FFBF00] hover:bg-white dark:border-[#2A2A2A] dark:bg-[#181818] dark:hover:border-[#FFBF00]/60 dark:hover:bg-[#1F1F1F]"
-                }`}
-              >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-11 h-11 rounded-xl bg-black/[0.06] dark:bg-white/10 text-[#0B0B0B] dark:text-white flex items-center justify-center shrink-0 group-hover:bg-[#FFBF00] group-hover:text-[#0B0B0B] transition-colors">
-                    <AppleIcon className="w-6 h-6" />
-                  </div>
-                  <div className="text-left min-w-0">
-                    <span className="block text-[11px] text-[#6B7280] dark:text-[#A1A1AA] leading-tight">
-                      Télécharger sur
-                    </span>
-                    <span className="block font-headline text-base font-bold text-[#0B0B0B] dark:text-white leading-tight mt-0.5">
-                      App Store
-                    </span>
-                  </div>
+            <a
+              href={resolvedAppStoreUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`group flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 transition-all ${
+                isIosRecommended
+                  ? "border-[#FFBF00] bg-[#FFFBEB] hover:bg-[#FEF3C7]/60 dark:bg-[#1A1A1A] dark:hover:bg-[#222222]"
+                  : "border-[#E5E7EB] bg-[#F8F9FA] hover:border-[#FFBF00] hover:bg-white dark:border-[#2A2A2A] dark:bg-[#181818] dark:hover:border-[#FFBF00]/60 dark:hover:bg-[#1F1F1F]"
+              }`}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-11 h-11 rounded-xl bg-black/[0.06] dark:bg-white/10 text-[#0B0B0B] dark:text-white flex items-center justify-center shrink-0 group-hover:bg-[#FFBF00] group-hover:text-[#0B0B0B] transition-colors">
+                  <AppleIcon className="w-6 h-6" />
                 </div>
-                <ExternalLink className="w-4 h-4 text-[#6B7280] dark:text-[#757575] group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] shrink-0 transition-colors" />
-              </a>
-            ) : (
-              <div
-                aria-disabled="true"
-                className={`flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 select-none ${
-                  isIosRecommended
-                    ? "border-[#FFBF00]/50 bg-[#FFFBEB]/60 dark:border-[#FFBF00]/40 dark:bg-[#171717]"
-                    : "border-[#E5E7EB] bg-[#F8F9FA] dark:border-[#242424] dark:bg-[#161616]"
-                }`}
-              >
-                <div className="flex items-center gap-3.5 min-w-0 opacity-85 dark:opacity-75">
-                  <div className="w-11 h-11 rounded-xl bg-black/[0.05] dark:bg-white/[0.06] text-[#374151] dark:text-white/80 flex items-center justify-center shrink-0">
-                    <AppleIcon className="w-6 h-6" />
-                  </div>
-                  <div className="text-left min-w-0">
-                    <span className="block font-headline text-base font-bold text-[#0B0B0B] dark:text-white leading-tight">
-                      App Store
-                    </span>
-                    <span className="inline-flex items-center mt-1 rounded-full bg-[#FFBF00]/15 border border-[#FFBF00]/30 dark:border-[#FFBF00]/25 px-2 py-0.5 text-[10px] font-semibold text-[#E5A800] dark:text-[#FFBF00]">
-                      Bientôt disponible
-                    </span>
-                  </div>
+                <div className="text-left min-w-0">
+                  <span className="block text-[11px] text-[#6B7280] dark:text-[#A1A1AA] leading-tight">
+                    Disponible sur
+                  </span>
+                  <span className="block font-headline text-base font-bold text-[#0B0B0B] dark:text-white leading-tight mt-0.5">
+                    App Store
+                  </span>
                 </div>
               </div>
-            )}
+              <ExternalLink className="w-4 h-4 text-[#6B7280] dark:text-[#757575] group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] shrink-0 transition-colors" />
+            </a>
 
             {/* Google Play */}
-            {playStoreUrl ? (
-              <a
-                href={playStoreUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`group flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 transition-all ${
-                  isAndroidRecommended
-                    ? "border-[#FFBF00] bg-[#FFFBEB] hover:bg-[#FEF3C7]/60 dark:bg-[#1A1A1A] dark:hover:bg-[#222222]"
-                    : "border-[#E5E7EB] bg-[#F8F9FA] hover:border-[#FFBF00] hover:bg-white dark:border-[#2A2A2A] dark:bg-[#181818] dark:hover:border-[#FFBF00]/60 dark:hover:bg-[#1F1F1F]"
-                }`}
-              >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-11 h-11 rounded-xl bg-black/[0.06] dark:bg-white/10 text-[#0B0B0B] dark:text-white flex items-center justify-center shrink-0 group-hover:bg-[#FFBF00] group-hover:text-[#0B0B0B] transition-colors">
-                    <PlayStoreIcon className="w-5 h-5" />
-                  </div>
-                  <div className="text-left min-w-0">
-                    <span className="block text-[11px] text-[#6B7280] dark:text-[#A1A1AA] leading-tight">
-                      Disponible sur
-                    </span>
-                    <span className="block font-headline text-base font-bold text-[#0B0B0B] dark:text-white leading-tight mt-0.5">
-                      Google Play
-                    </span>
-                  </div>
+            <a
+              href={resolvedPlayStoreUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`group flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 transition-all ${
+                isAndroidRecommended
+                  ? "border-[#FFBF00] bg-[#FFFBEB] hover:bg-[#FEF3C7]/60 dark:bg-[#1A1A1A] dark:hover:bg-[#222222]"
+                  : "border-[#E5E7EB] bg-[#F8F9FA] hover:border-[#FFBF00] hover:bg-white dark:border-[#2A2A2A] dark:bg-[#181818] dark:hover:border-[#FFBF00]/60 dark:hover:bg-[#1F1F1F]"
+              }`}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-11 h-11 rounded-xl bg-black/[0.06] dark:bg-white/10 text-[#0B0B0B] dark:text-white flex items-center justify-center shrink-0 group-hover:bg-[#FFBF00] group-hover:text-[#0B0B0B] transition-colors">
+                  <PlayStoreIcon className="w-5 h-5" />
                 </div>
-                <ExternalLink className="w-4 h-4 text-[#6B7280] dark:text-[#757575] group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] shrink-0 transition-colors" />
-              </a>
-            ) : (
-              <div
-                aria-disabled="true"
-                className={`flex items-center justify-between gap-3 rounded-2xl border px-5 py-4 select-none ${
-                  isAndroidRecommended
-                    ? "border-[#FFBF00]/50 bg-[#FFFBEB]/60 dark:border-[#FFBF00]/40 dark:bg-[#171717]"
-                    : "border-[#E5E7EB] bg-[#F8F9FA] dark:border-[#242424] dark:bg-[#161616]"
-                }`}
-              >
-                <div className="flex items-center gap-3.5 min-w-0 opacity-85 dark:opacity-75">
-                  <div className="w-11 h-11 rounded-xl bg-black/[0.05] dark:bg-white/[0.06] text-[#374151] dark:text-white/80 flex items-center justify-center shrink-0">
-                    <PlayStoreIcon className="w-5 h-5" />
-                  </div>
-                  <div className="text-left min-w-0">
-                    <span className="block font-headline text-base font-bold text-[#0B0B0B] dark:text-white leading-tight">
-                      Google Play
-                    </span>
-                    <span className="inline-flex items-center mt-1 rounded-full bg-[#FFBF00]/15 border border-[#FFBF00]/30 dark:border-[#FFBF00]/25 px-2 py-0.5 text-[10px] font-semibold text-[#E5A800] dark:text-[#FFBF00]">
-                      Bientôt disponible
-                    </span>
-                  </div>
+                <div className="text-left min-w-0">
+                  <span className="block text-[11px] text-[#6B7280] dark:text-[#A1A1AA] leading-tight">
+                    Disponible sur
+                  </span>
+                  <span className="block font-headline text-base font-bold text-[#0B0B0B] dark:text-white leading-tight mt-0.5">
+                    Google Play
+                  </span>
                 </div>
               </div>
-            )}
+              <ExternalLink className="w-4 h-4 text-[#6B7280] dark:text-[#757575] group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] shrink-0 transition-colors" />
+            </a>
           </div>
 
           {/* Bouton principal : Écouter sur le Web */}

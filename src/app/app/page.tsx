@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo";
+import { getAppStoreUrl, getPlayStoreUrl } from "@/lib/appLinks";
 import { AppDownloadClient } from "./AppDownloadClient";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -17,28 +18,9 @@ export const metadata: Metadata = buildPageMetadata({
   ],
 });
 
-function sanitizeStoreUrl(raw?: string): string {
-  const value = (raw || "").trim();
-  if (!value) return "";
-  try {
-    const parsed = new URL(value);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-      return parsed.toString();
-    }
-    return "";
-  } catch {
-    return "";
-  }
-}
-
-const DEFAULT_PLAY_STORE_URL =
-  "https://play.google.com/store/apps/details?id=studio.bamakopodcast.app";
-
 export default function AppDownloadPage() {
-  const appStoreUrl = sanitizeStoreUrl(process.env.NEXT_PUBLIC_APP_STORE_URL);
-  const playStoreUrl =
-    sanitizeStoreUrl(process.env.NEXT_PUBLIC_PLAY_STORE_URL) ||
-    DEFAULT_PLAY_STORE_URL;
+  const appStoreUrl = getAppStoreUrl();
+  const playStoreUrl = getPlayStoreUrl();
 
   return (
     <AppDownloadClient

@@ -13,6 +13,7 @@ import {
   SITE_NAME,
   SITE_URL,
 } from "@/lib/seo";
+import { APPLE_APP_ID } from "@/lib/appLinks";
 import { AuthInitializer } from "../components/AuthInitializer";
 import { AppShell } from "../components/AppShell";
 import { GoogleAuthProvider } from "../components/GoogleAuthProvider";
@@ -26,6 +27,9 @@ export const metadata: Metadata = {
   title: SITE_DEFAULT_TITLE,
   description: SITE_DEFAULT_DESCRIPTION,
   applicationName: SITE_NAME,
+  itunes: {
+    appId: APPLE_APP_ID,
+  },
   keywords: [
     "Bamako Podcast",
     "podcast Mali",
