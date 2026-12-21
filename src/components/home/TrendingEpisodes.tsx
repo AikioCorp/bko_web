@@ -31,7 +31,7 @@ import { fetchRecommendations, RecommendedEpisode } from "@/lib/recommendations"
 import { useAuthStore } from "@/store/authStore";
 import { isLocallyHidden, useVisitorPreferencesStore } from "@/store/visitorPreferencesStore";
 import { formatShortEpisodeDate } from "@/components/public/UnifiedEpisodeCard";
-import { decodeHtmlEntities } from "@/lib/utils";
+import { decodeHtmlEntities, formatDisplayTitle } from "@/lib/utils";
 import { formatDuration, shareOrCopy } from "@/lib/playback";
 
 const FALLBACK_COVER =
@@ -66,8 +66,8 @@ function CompactTrendingRow({
 }) {
   const [copied, setCopied] = useState(false);
 
-  const title = decodeHtmlEntities(episode.title || "Épisode");
-  const podcastName = episode.podcast?.name || episode.podcast?.title || "";
+  const title = formatDisplayTitle(episode.title || "Épisode");
+  const podcastName = decodeHtmlEntities(episode.podcast?.name || episode.podcast?.title || "");
   const podcastSlug = episode.podcast?.slug || "";
   const episodeSlug = episode.slug || "";
   const episodeHref =
@@ -119,7 +119,9 @@ function CompactTrendingRow({
   return (
     <article
       className={`group flex items-center gap-3 py-2.5 px-2 -mx-2 rounded-xl transition-colors ${
-        isCurrent ? "bg-[#17150E]" : "hover:bg-[#161616]"
+        isCurrent
+          ? "bg-[#FFFBEB] dark:bg-[#17150E]"
+          : "hover:bg-[#F9FAFB] dark:hover:bg-[#161616]"
       }`}
     >
       {/* Numéro de rang façon Apple Podcasts */}
@@ -137,7 +139,7 @@ function CompactTrendingRow({
         type="button"
         onClick={onPlay}
         aria-label={`${activePlaying ? "Mettre en pause" : "Lire"} ${title}`}
-        className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-[#262626] bg-[#F3F4F6] dark:bg-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+        className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-black/5 dark:border-white/10 bg-[#F3F4F6] dark:bg-[#161616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -145,6 +147,10 @@ function CompactTrendingRow({
           alt=""
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-black/5 dark:ring-white/10"
         />
         <span
           className={`absolute inset-0 flex items-center justify-center bg-black/45 transition-opacity ${
@@ -182,10 +188,10 @@ function CompactTrendingRow({
           {shortDate && <span className="shrink-0">{shortDate}</span>}
         </div>
 
-        <h3 className="text-sm font-bold text-white leading-snug line-clamp-1 mt-0.5">
+        <h3 className="text-sm font-bold text-[#0B0B0B] dark:text-white leading-snug line-clamp-1 mt-0.5">
           <Link
             href={episodeHref}
-            className="hover:text-[#FFBF00] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-sm"
+            className="hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00] rounded-sm"
           >
             {title}
           </Link>
@@ -364,26 +370,33 @@ export function TrendingEpisodes({
       !isLocallyHidden(episode, "EPISODE", preferences) &&
       matchesLanguage(episode, language);
 
+    const pickOnePerShow = (list: any[]) => {
+      const seenEpisodeIds = new Set<string>();
+      const seenPodcastIds = new Set<string>();
+      const result: RecommendedEpisode[] = [];
+      for (const ep of list) {
+        if (!ep?.id || seenEpisodeIds.has(ep.id)) continue;
+        const showKey = String(ep.podcast?.id || ep.podcast?.slug || ep.podcastId || ep.id);
+        if (seenPodcastIds.has(showKey)) continue;
+        seenEpisodeIds.add(ep.id);
+        seenPodcastIds.add(showKey);
+        result.push(ep as RecommendedEpisode);
+        if (result.length >= 12) break;
+      }
+      return result;
+    };
+
     const remote = (data?.items || []).filter(visible);
     if (remote.length > 0) {
-      const dedup = Array.from(new Map(remote.map((ep) => [ep.id, ep] as const)).values()).slice(0, 12);
-      return { items: dedup as RecommendedEpisode[], isRealTrending: true };
+      return { items: pickOnePerShow(remote), isRealTrending: true };
     }
 
-    const fallbackUnique = Array.from(
-      new Map(
-        (fallback || [])
-          .filter(Boolean)
-          .map((item) => {
-            const episode = item.episode || item;
-            return [episode.id, episode] as const;
-          })
-      ).values()
-    )
-      .filter(visible)
-      .slice(0, 12);
+    const fallbackList = (fallback || [])
+      .filter(Boolean)
+      .map((item) => item.episode || item)
+      .filter(visible);
 
-    return { items: fallbackUnique as RecommendedEpisode[], isRealTrending: false };
+    return { items: pickOnePerShow(fallbackList), isRealTrending: false };
   }, [data?.items, excludeKey, fallback, language, preferences]);
 
   const columns = useMemo(() => {
@@ -418,7 +431,7 @@ export function TrendingEpisodes({
         <div>
           <h2
             id="trending-episodes-title"
-            className="text-xl md:text-2xl font-black text-white tracking-tight"
+            className="text-xl md:text-2xl font-black text-[#0B0B0B] dark:text-white tracking-tight"
           >
             {isRealTrending ? "Épisodes populaires" : "À découvrir maintenant"}
           </h2>
@@ -452,10 +465,9 @@ export function TrendingEpisodes({
           )}
           <Link
             href="/explore?view=episodes&sort=popular"
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#FFBF00] hover:underline shrink-0 px-1.5 py-1"
+            className="text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] hover:underline shrink-0 px-2 py-1"
           >
-            <span>Explorer</span>
-            <ChevronRight className="h-3.5 w-3.5" />
+            Voir tout
           </Link>
         </div>
       </div>
@@ -468,7 +480,7 @@ export function TrendingEpisodes({
           {columns.map((col, colIdx) => (
             <div
               key={colIdx}
-              className="snap-start shrink-0 w-[86vw] sm:w-[348px] lg:w-[368px] rounded-2xl border border-[#1E1E1E] bg-[#111111]/90 px-4 py-1.5 divide-y divide-[#1D1D1D]"
+              className="snap-start shrink-0 w-[86vw] sm:w-[348px] lg:w-[368px] rounded-2xl border border-[#E5E7EB] dark:border-[#1E1E1E] bg-white dark:bg-[#111111]/90 px-4 py-1.5 divide-y divide-[#F3F4F6] dark:divide-[#1D1D1D]"
             >
               {col.map((episode, rowIdx) => {
                 const rank = colIdx * 3 + rowIdx + 1;

@@ -66,28 +66,97 @@ export function formatPodcastSubtitle(podcast: any): string | null {
       : null;
 
   const parts: string[] = [];
-  if (authorStr) parts.push(authorStr);
-  if (lang) parts.push(lang);
+  if (authorStr) parts.push(decodeHtmlEntities(authorStr));
+  if (lang) parts.push(decodeHtmlEntities(lang));
   if (!authorStr && !lang && countStr) parts.push(countStr);
 
   return parts.length > 0 ? parts.slice(0, 2).join(" • ") : null;
 }
 
+const NAMED_HTML_ENTITIES: Record<string, string> = {
+  apos: "'",
+  quot: '"',
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  nbsp: " ",
+  rsquo: "’",
+  lsquo: "‘",
+  rdquo: "”",
+  ldquo: "“",
+  ndash: "–",
+  mdash: "—",
+  hellip: "…",
+  eacute: "é",
+  egrave: "è",
+  ecirc: "ê",
+  agrave: "à",
+  acirc: "â",
+  ccedil: "ç",
+  ocirc: "ô",
+  ugrave: "ù",
+  ucirc: "û",
+  icirc: "î",
+  iuml: "ï",
+  oelig: "œ",
+  Eacute: "É",
+  Egrave: "È",
+  Agrave: "À",
+  Ccedil: "Ç",
+};
+
 /**
- * Décode les entités HTML courantes (&apos;, &quot;, &amp;, etc.) pour un affichage propre des titres.
+ * Décode les entités HTML courantes (&apos;, &quot;, &amp;, &#39;, &#x27;, etc.)
+ * pour un affichage propre des titres, noms d'émissions et badges.
  */
 export function decodeHtmlEntities(text?: string | null): string {
   if (!text || typeof text !== "string") return text || "";
-  return text
-    .replace(/&apos;/g, "'")
-    .replace(/&#39;/g, "'")
-    .replace(/&#039;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(dec));
+
+  const decodeOnce = (input: string) =>
+    input
+      .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
+        const code = parseInt(hex, 16);
+        return Number.isFinite(code) ? String.fromCodePoint(code) : _;
+      })
+      .replace(/&#(\d+);/g, (_, dec) => {
+        const code = parseInt(dec, 10);
+        return Number.isFinite(code) ? String.fromCodePoint(code) : _;
+      })
+      .replace(/&([a-zA-Z]+);/g, (match, name) => NAMED_HTML_ENTITIES[name] ?? match);
+
+  // Deux passes pour gérer les cas double-encodés (ex. &amp;apos;)
+  const first = decodeOnce(text);
+  return first.includes("&") ? decodeOnce(first) : first;
+}
+
+/**
+ * Nettoie un titre pour l'affichage : décode les entités HTML et aère les
+ * séparateurs "|" collés (ex. "Lesson 42|Sheikh" -> "Lesson 42 | Sheikh").
+ */
+export function formatDisplayTitle(text?: string | null): string {
+  const decoded = decodeHtmlEntities(text);
+  if (!decoded) return "";
+  return decoded
+    .replace(/\s*\|\s*/g, " | ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Harmonise le ton en tutoiement sur les libellés éditoriaux de l'accueil
+ * si une donnée distante utilise encore le vouvoiement.
+ */
+export function normalizeHomeCopy(text?: string | null): string {
+  const decoded = decodeHtmlEntities(text);
+  if (!decoded) return "";
+  return decoded
+    .replace(/Du nouveau dans vos émissions/gi, "Du nouveau dans tes émissions")
+    .replace(/Les derniers épisodes des podcasts que vous suivez/gi, "Les derniers épisodes des podcasts que tu suis")
+    .replace(/Reprenez exactement là où vous vous êtes arrêté(?:e)?/gi, "Reprends exactement là où tu t'es arrêté")
+    .replace(/Parce que vous avez écouté/gi, "Parce que tu as écouté")
+    .replace(/\bPour vous\b/g, "Pour toi")
+    .replace(/\bvos émissions\b/gi, "tes émissions")
+    .replace(/\bque vous suivez\b/gi, "que tu suis");
 }
 
 

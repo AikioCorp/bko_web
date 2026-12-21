@@ -24,7 +24,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { decodeHtmlEntities } from "@/lib/utils";
+import { decodeHtmlEntities, formatDisplayTitle } from "@/lib/utils";
 import { formatDuration, shareOrCopy } from "@/lib/playback";
 import { RemoteDownloadButton } from "@/components/public/RemoteDownloadButton";
 
@@ -93,9 +93,31 @@ export function UnifiedEpisodeCard({
 
   if (!episode) return null;
 
-  const title = decodeHtmlEntities(episode.title || "Épisode");
-  const podcastName = episode.podcast?.name || episode.podcast?.title || "";
+  const title = formatDisplayTitle(episode.title || "Épisode");
+  const podcastName = decodeHtmlEntities(episode.podcast?.name || episode.podcast?.title || "");
   const podcastSlug = episode.podcast?.slug || "";
+
+  // Nettoie les badges redondants (ex. "Nouvel épisode de [Nom de l'émission]")
+  const badgeLabel = (() => {
+    if (!reason) return null;
+    const cleanReason = decodeHtmlEntities(reason).trim();
+    if (!cleanReason) return null;
+    const lowerReason = cleanReason.toLowerCase();
+    const lowerPodcast = podcastName.toLowerCase();
+    const isRedundantNewBadge =
+      lowerReason.startsWith("nouvel épisode de") ||
+      lowerReason.startsWith("nouvel episode de") ||
+      (showPodcastName && lowerPodcast.length > 2 && lowerReason.includes(lowerPodcast));
+
+    if (isRedundantNewBadge) {
+      if (!episode.publishedAt) return null;
+      const publishedMs = new Date(episode.publishedAt).getTime();
+      if (Number.isNaN(publishedMs)) return null;
+      const ageDays = (Date.now() - publishedMs) / 86400000;
+      return ageDays >= 0 && ageDays <= 7 ? "Nouveau" : null;
+    }
+    return cleanReason;
+  })();
   const episodeSlug = episode.slug || "";
   const episodeHref =
     podcastSlug && episodeSlug
@@ -161,7 +183,7 @@ export function UnifiedEpisodeCard({
         type="button"
         onClick={onPlay}
         aria-label={`${activePlaying ? "Mettre en pause" : playActionLabel} ${title}`}
-        className="relative h-[74px] w-[74px] sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-[#262626] bg-[#F3F4F6] dark:bg-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+        className="relative h-[74px] w-[74px] sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-xl border border-black/5 dark:border-white/10 bg-[#F3F4F6] dark:bg-[#161616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -169,6 +191,10 @@ export function UnifiedEpisodeCard({
           alt=""
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-black/5 dark:ring-white/10"
         />
         {activePlaying && (
           <span className="absolute inset-0 flex items-center justify-center bg-black/50">
@@ -213,9 +239,15 @@ export function UnifiedEpisodeCard({
                 </span>
               )
             )}
-            {reason && (
-              <span className="ml-auto hidden sm:inline-block shrink-0 rounded-full bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2A2A2A] px-2 py-0.5 text-[10px] font-semibold text-[#374151] dark:text-[#C8C8C8]">
-                {reason}
+            {badgeLabel && (
+              <span
+                className={`ml-auto hidden sm:inline-block shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                  badgeLabel === "Nouveau"
+                    ? "bg-[#FFBF00]/15 border border-[#FFBF00]/35 text-[#B45309] dark:text-[#FFBF00]"
+                    : "bg-[#F3F4F6] dark:bg-[#1C1C1C] border border-[#E5E7EB] dark:border-[#2A2A2A] text-[#374151] dark:text-[#C8C8C8]"
+                }`}
+              >
+                {badgeLabel}
               </span>
             )}
           </div>
@@ -300,7 +332,7 @@ export function UnifiedEpisodeCard({
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="w-60 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white dark:bg-[#141414] p-1 text-white"
+              className="w-60 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white dark:bg-[#141414] p-1 text-[#0B0B0B] dark:text-white"
             >
               {episode.id && (
                 <RemoteDownloadButton

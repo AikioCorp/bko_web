@@ -18,13 +18,19 @@ import { AddToPlaylistModal } from "@/components/modals/AddToPlaylistModal";
 import { VisitorSuggestions } from "@/components/home/VisitorSuggestions";
 import { TrendingEpisodes } from "@/components/home/TrendingEpisodes";
 import { SmartRecommendationShelves } from "@/components/home/SmartRecommendationShelves";
+import { LanguageTabsShelf, type LanguageTabGroup } from "@/components/home/LanguageTabsShelf";
 import { createVisitSeed } from "@/lib/recommendations";
 import { UnifiedEpisodeCard } from "@/components/public/UnifiedEpisodeCard";
 import { isLocallyHidden, useVisitorPreferencesStore } from "@/store/visitorPreferencesStore";
 import SuggestBanner from "@/components/ui/SuggestBanner";
 import { TrackedCard } from "@/components/home/TrackedCard";
 import { recordRecommendationInteraction } from "@/lib/playTracking";
-import { formatPodcastSubtitle, decodeHtmlEntities } from "@/lib/utils";
+import {
+  formatPodcastSubtitle,
+  decodeHtmlEntities,
+  formatDisplayTitle,
+  normalizeHomeCopy,
+} from "@/lib/utils";
 import { formatDuration } from "@/lib/playback";
 import {
   Play,
@@ -115,14 +121,16 @@ function ContinueListeningShelf({
             <Clock className="w-5 h-5 text-[#FFBF00] shrink-0" />
             <h2
               id="continue-listening-heading"
-              className="text-xl md:text-2xl font-black text-white group-hover:text-[#FFBF00] transition-colors tracking-tight"
+              className="text-xl md:text-2xl font-black text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors tracking-tight"
             >
-              {title}
+              {normalizeHomeCopy(formatDisplayTitle(title))}
             </h2>
             <ChevronRight className="w-4 h-4 text-[#757575] group-hover:text-[#FFBF00] group-hover:translate-x-0.5 transition-all" />
           </Link>
           {subtitle && (
-            <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E] mt-0.5">{subtitle}</p>
+            <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E] mt-0.5">
+              {normalizeHomeCopy(formatDisplayTitle(subtitle))}
+            </p>
           )}
         </div>
 
@@ -132,7 +140,7 @@ function ContinueListeningShelf({
               type="button"
               onClick={() => scroll("left")}
               aria-label="Faire défiler vers la gauche"
-              className="w-9 h-9 rounded-full border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#141414] hover:border-[#FFBF00]/50 hover:text-white flex items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] transition-colors"
+              className="w-9 h-9 rounded-full border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#141414] hover:border-[#FFBF00]/50 hover:text-[#0B0B0B] dark:hover:text-white flex items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -140,16 +148,16 @@ function ContinueListeningShelf({
               type="button"
               onClick={() => scroll("right")}
               aria-label="Faire défiler vers la droite"
-              className="w-9 h-9 rounded-full border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#141414] hover:border-[#FFBF00]/50 hover:text-white flex items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] transition-colors"
+              className="w-9 h-9 rounded-full border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#141414] hover:border-[#FFBF00]/50 hover:text-[#0B0B0B] dark:hover:text-white flex items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] transition-colors"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
           <Link
             href="/library?tab=history"
-            className="text-xs font-bold text-[#FFBF00] hover:underline px-2 py-1"
+            className="text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] hover:underline shrink-0 px-2 py-1"
           >
-            Historique
+            Voir tout
           </Link>
         </div>
       </div>
@@ -189,14 +197,14 @@ function ContinueListeningShelf({
           return (
             <article
               key={ep.id}
-              className="snap-start shrink-0 w-[290px] sm:w-[328px] bg-white dark:bg-[#121212] hover:bg-[#171717] rounded-2xl p-3.5 border border-[#E5E7EB] dark:border-[#222222] hover:border-[#323232] transition-colors group"
+              className="snap-start shrink-0 w-[290px] sm:w-[328px] bg-white dark:bg-[#121212] hover:bg-[#F9FAFB] dark:hover:bg-[#171717] rounded-2xl p-3.5 border border-[#E5E7EB] dark:border-[#222222] hover:border-[#D1D5DB] dark:hover:border-[#323232] transition-colors group"
             >
               <div className="flex items-center gap-3 mb-3">
                 <button
                   type="button"
                   onClick={() => handlePlay(ep, item.attribution, pos)}
-                  aria-label={`${isCurrentPlaying ? "Mettre en pause" : "Reprendre"} ${decodeHtmlEntities(ep.title)}`}
-                  className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#262626] relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+                  aria-label={`${isCurrentPlaying ? "Mettre en pause" : "Reprendre"} ${formatDisplayTitle(ep.title)}`}
+                  className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-[#F3F4F6] dark:bg-[#161616] border border-black/5 dark:border-white/10 relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -224,21 +232,21 @@ function ContinueListeningShelf({
                   {podcastSlug ? (
                     <Link
                       href={`/podcasts/${encodeURIComponent(podcastSlug)}`}
-                      className="text-[11px] font-bold text-[#FFBF00] hover:underline truncate block"
+                      className="text-[11px] font-bold text-[#E5A800] dark:text-[#FFBF00] hover:underline truncate block"
                     >
-                      {ep.podcast?.name || ep.podcast?.title || "Émission"}
+                      {decodeHtmlEntities(ep.podcast?.name || ep.podcast?.title || "Émission")}
                     </Link>
                   ) : (
-                    <p className="text-[11px] font-bold text-[#FFBF00] truncate">
-                      {ep.podcast?.name || ep.podcast?.title || "Émission"}
+                    <p className="text-[11px] font-bold text-[#E5A800] dark:text-[#FFBF00] truncate">
+                      {decodeHtmlEntities(ep.podcast?.name || ep.podcast?.title || "Émission")}
                     </p>
                   )}
-                  <h3 className="text-sm font-bold text-white line-clamp-1 leading-snug mt-0.5">
+                  <h3 className="text-sm font-bold text-[#0B0B0B] dark:text-white line-clamp-1 leading-snug mt-0.5">
                     <Link
                       href={episodeHref}
-                      className="hover:text-[#FFBF00] transition-colors"
+                      className="hover:text-[#E5A800] dark:hover:text-[#FFBF00] transition-colors"
                     >
-                      {decodeHtmlEntities(ep.title)}
+                      {formatDisplayTitle(ep.title)}
                     </Link>
                   </h3>
                   <p className="text-xs text-[#6B7280] dark:text-[#8E8E8E] mt-0.5 tabular-nums">
@@ -247,7 +255,7 @@ function ContinueListeningShelf({
                 </div>
               </div>
 
-              <div className="w-full bg-[#242424] h-1.5 rounded-full overflow-hidden">
+              <div className="w-full bg-[#E5E7EB] dark:bg-[#242424] h-1.5 rounded-full overflow-hidden">
                 <div
                   className="bg-[#FFBF00] h-full rounded-full transition-all"
                   style={{ width: `${progressPercent}%` }}
@@ -287,13 +295,15 @@ function PodcastShelfRow({ sec }: { sec: any }) {
             href={destinationUrl}
             className="group inline-flex items-center gap-1.5"
           >
-            <h2 className="text-xl md:text-2xl font-black text-white group-hover:text-[#FFBF00] transition-colors tracking-tight">
-              {sec.title}
+            <h2 className="text-xl md:text-2xl font-black text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors tracking-tight">
+              {normalizeHomeCopy(formatDisplayTitle(sec.title))}
             </h2>
             <ChevronRight className="w-5 h-5 text-[#757575] group-hover:text-[#FFBF00] group-hover:translate-x-0.5 transition-all" />
           </Link>
           {sec.subtitle && (
-            <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E] mt-0.5 max-w-2xl">{sec.subtitle}</p>
+            <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E] mt-0.5 max-w-2xl">
+              {normalizeHomeCopy(formatDisplayTitle(sec.subtitle))}
+            </p>
           )}
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -302,7 +312,7 @@ function PodcastShelfRow({ sec }: { sec: any }) {
               type="button"
               onClick={() => scroll("left")}
               aria-label="Faire défiler vers la gauche"
-              className="w-9 h-9 rounded-full border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#141414] hover:border-[#FFBF00]/50 hover:text-white flex items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] transition-colors"
+              className="w-9 h-9 rounded-full border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#141414] hover:border-[#FFBF00]/50 hover:text-[#0B0B0B] dark:hover:text-white flex items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -310,14 +320,14 @@ function PodcastShelfRow({ sec }: { sec: any }) {
               type="button"
               onClick={() => scroll("right")}
               aria-label="Faire défiler vers la droite"
-              className="w-9 h-9 rounded-full border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#141414] hover:border-[#FFBF00]/50 hover:text-white flex items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] transition-colors"
+              className="w-9 h-9 rounded-full border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#141414] hover:border-[#FFBF00]/50 hover:text-[#0B0B0B] dark:hover:text-white flex items-center justify-center text-[#6B7280] dark:text-[#9A9A9A] transition-colors"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
           <Link
             href={destinationUrl}
-            className="text-xs font-bold text-[#FFBF00] hover:underline px-2 py-1"
+            className="text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] hover:underline shrink-0 px-2 py-1"
           >
             Voir tout
           </Link>
@@ -339,6 +349,7 @@ function PodcastShelfRow({ sec }: { sec: any }) {
             pod.episodesCount ??
             pod.episodes?.length ??
             (isCollection ? pod._count?.items ?? 0 : 0);
+          const podTitle = decodeHtmlEntities(pod.title || pod.name || "Émission");
           return (
             <TrackedCard
               key={item.id || pod.id}
@@ -349,7 +360,7 @@ function PodcastShelfRow({ sec }: { sec: any }) {
               targetId={pod.id}
               position={item.position ?? 0}
               reason={item.reason}
-              className="snap-start shrink-0 w-[168px] sm:w-[196px] bg-white dark:bg-[#121212] hover:bg-[#171717] rounded-2xl p-3 border border-[#E5E7EB] dark:border-[#222222] hover:border-[#323232] transition-colors group"
+              className="snap-start shrink-0 w-[168px] sm:w-[196px] bg-white dark:bg-[#121212] hover:bg-[#FFFBEB] dark:hover:bg-[#171717] rounded-2xl p-3 border border-[#E5E7EB] dark:border-[#222222] hover:border-[#FFBF00] dark:hover:border-[#323232] transition-colors group"
             >
               <Link
                 href={targetUrl}
@@ -358,7 +369,7 @@ function PodcastShelfRow({ sec }: { sec: any }) {
                   if (!isCollection) useVisitorPreferencesStore.getState().remember(pod, "PODCAST");
                 }}
               >
-                <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#E5E7EB] dark:border-[#262626] relative mb-3">
+                <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#F3F4F6] dark:bg-[#161616] border border-black/5 dark:border-white/10 relative mb-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={
@@ -366,13 +377,17 @@ function PodcastShelfRow({ sec }: { sec: any }) {
                       pod.imageUrl ||
                       "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=300&auto=format&fit=crop"
                     }
-                    alt={pod.title || pod.name}
+                    alt={podTitle}
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-black/5 dark:ring-white/10"
+                  />
                 </div>
-                <h3 className="text-sm font-bold text-white group-hover:text-[#FFBF00] transition-colors truncate">
-                  {pod.title || pod.name}
+                <h3 className="text-sm font-bold text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors truncate">
+                  {podTitle}
                 </h3>
                 {formatPodcastSubtitle(pod) && (
                   <p className="text-xs text-[#6B7280] dark:text-[#8E8E8E] truncate mt-0.5">
@@ -434,7 +449,7 @@ function HomeContent() {
       }
       try {
         const nowLiked = await toggleLike(episodeId);
-        showToast(nowLiked ? "Épisode ajouté à vos favoris" : "Épisode retiré de vos favoris");
+        showToast(nowLiked ? "Épisode ajouté à tes favoris" : "Épisode retiré de tes favoris");
       } catch {
         showToast("Erreur lors de la mise à jour des favoris");
       }
@@ -755,13 +770,155 @@ function HomeContent() {
     .map((item: any) => item?.episode?.podcast || item?.podcast)
     .filter((pod: any) => pod && (pod.id || pod.slug) && visiblePodcast(pod));
 
-  const dynamicSections = (data.sections || []).filter(
+  const rawDynamicSections = (data.sections || []).filter(
     (sec: any) =>
       sec.slug !== "for-you" &&
       sec.slug !== "continue-listening" &&
       sec.items &&
       sec.items.length > 0
   );
+
+  // Détection et regroupement des sections par langue dans un seul bloc à onglets
+  const LANGUAGE_RULES: Array<{ code: string; label: string; order: number; patterns: RegExp[] }> = [
+    { code: "bm", label: "Bamanankan", order: 1, patterns: [/\bbamanankan\b/i, /\bbambara\b/i, /(^|[-_])(bm|bam)([-_]|$)/i] },
+    { code: "fr", label: "Français", order: 2, patterns: [/\bfran[çc]ais\b/i, /(^|[-_])fr([-_]|$)/i] },
+    { code: "ff", label: "Peul", order: 3, patterns: [/\bpeul\b/i, /\bfulfulde\b/i, /\bpulaar\b/i, /(^|[-_])(ff|pl|ful)([-_]|$)/i] },
+    { code: "snk", label: "Soninké", order: 4, patterns: [/\bsonink[ée]\b/i, /(^|[-_])snk([-_]|$)/i] },
+    { code: "en", label: "English", order: 5, patterns: [/\benglish\b/i, /\banglais\b/i, /(^|[-_])en([-_]|$)/i] },
+    { code: "ses", label: "Songhaï", order: 6, patterns: [/\bsongha[ïi]\b/i, /(^|[-_])ses([-_]|$)/i] },
+    { code: "tmh", label: "Tamasheq", order: 7, patterns: [/\btamasheq\b/i, /(^|[-_])tmh([-_]|$)/i] },
+    { code: "ar", label: "Arabe", order: 8, patterns: [/\barabe\b/i, /\barabic\b/i, /(^|[-_])ar([-_]|$)/i] },
+  ];
+
+  const detectLanguageSection = (sec: any): { code: string; label: string; order: number } | null => {
+    const slug = String(sec.slug || "").toLowerCase();
+    const title = decodeHtmlEntities(String(sec.title || "")).trim();
+    const looksLikeLangSection =
+      slug.includes("lang") ||
+      /^s[ée]lection\s+en\s+/i.test(title) ||
+      /^(bamanankan|bambara|peul|fulfulde|english|anglais|sonink[ée]|fran[çc]ais|songha[ïi]|tamasheq|arabe)$/i.test(title) ||
+      /^en\s+(bamanankan|bambara|peul|fulfulde|english|anglais|sonink[ée]|fran[çc]ais|songha[ïi]|tamasheq|arabe)$/i.test(title);
+
+    if (!looksLikeLangSection) return null;
+
+    for (const rule of LANGUAGE_RULES) {
+      if (rule.patterns.some((rx) => rx.test(title) || rx.test(slug))) {
+        return { code: rule.code, label: rule.label, order: rule.order };
+      }
+    }
+    return null;
+  };
+
+  const languageGroupMap = new Map<string, LanguageTabGroup & { order: number }>();
+  const nonLanguageSections: any[] = [];
+
+  for (const sec of rawDynamicSections) {
+    const langMatch = detectLanguageSection(sec);
+    if (langMatch) {
+      const existing = languageGroupMap.get(langMatch.code);
+      const secType: "EPISODE_ROW" | "PODCAST_ROW" =
+        sec.type === "PODCAST_ROW" || sec.type === "COLLECTION_ROW" ? "PODCAST_ROW" : "EPISODE_ROW";
+      const seeAllHref =
+        sec.discoveryContext?.targetUrl?.startsWith("/discovery")
+          ? sec.discoveryContext.targetUrl
+          : `/explore?lang=${encodeURIComponent(langMatch.code)}`;
+
+      if (!existing) {
+        languageGroupMap.set(langMatch.code, {
+          code: langMatch.code,
+          label: langMatch.label,
+          order: langMatch.order,
+          sectionId: sec.id,
+          sectionSlug: sec.slug || `lang-${langMatch.code}`,
+          type: secType,
+          seeAllHref,
+          items: [...(sec.items || [])],
+        });
+      } else if (existing.type === secType) {
+        existing.items.push(...(sec.items || []));
+      }
+    } else {
+      nonLanguageSections.push(sec);
+    }
+  }
+
+  const languageGroups: LanguageTabGroup[] = Array.from(languageGroupMap.values())
+    .sort((a, b) => a.order - b.order)
+    .map(({ order: _order, ...group }) => group);
+
+  // Déduplication entre rangées d'émissions (>50% d'émissions identiques -> on n'en garde qu'une)
+  const getShowIds = (sec: any): Set<string> =>
+    new Set(
+      (sec.items || [])
+        .map((it: any) => {
+          const pod = it?.podcast || it?.collection || it;
+          return pod?.id || pod?.slug ? String(pod.id || pod.slug) : "";
+        })
+        .filter(Boolean)
+    );
+
+  const retainedShowSets: Set<string>[] = [];
+  const dedupedNonLangSections: any[] = [];
+
+  for (const sec of nonLanguageSections) {
+    if (sec.type === "PODCAST_ROW" || sec.type === "COLLECTION_ROW") {
+      const currentIds = getShowIds(sec);
+      if (currentIds.size === 0) continue;
+
+      const isDuplicateShowRow = retainedShowSets.some((prevSet) => {
+        let overlap = 0;
+        currentIds.forEach((id) => {
+          if (prevSet.has(id)) overlap += 1;
+        });
+        const ratio = overlap / Math.min(currentIds.size, prevSet.size);
+        return ratio > 0.5;
+      });
+
+      if (isDuplicateShowRow) continue;
+      retainedShowSets.push(currentIds);
+      dedupedNonLangSections.push(sec);
+    } else {
+      dedupedNonLangSections.push(sec);
+    }
+  }
+
+  // Plafonner à 2 sections éditoriales fortes max (ex. "Du nouveau dans tes émissions" + "Nouvelles émissions")
+  // pour garder une page d'accueil aérée (~8-10 sections au total).
+  const isFollowedNewSection = (sec: any) => {
+    const key = `${sec.slug || ""} ${sec.title || ""}`.toLowerCase();
+    return (
+      key.includes("du nouveau") ||
+      key.includes("following") ||
+      key.includes("followed") ||
+      key.includes("abonn") ||
+      key.includes("suiv")
+    );
+  };
+
+  const isNewShowsSection = (sec: any) => {
+    const key = `${sec.slug || ""} ${sec.title || ""}`.toLowerCase();
+    return (
+      (sec.type === "PODCAST_ROW" || sec.type === "COLLECTION_ROW") &&
+      (key.includes("nouvelles") || key.includes("new") || key.includes("voix"))
+    );
+  };
+
+  const prioritizedSections: any[] = [];
+  const seenSectionIds = new Set<string>();
+  const pushSection = (sec: any | undefined) => {
+    if (!sec || seenSectionIds.has(sec.id)) return;
+    seenSectionIds.add(sec.id);
+    prioritizedSections.push(sec);
+  };
+
+  pushSection(dedupedNonLangSections.find(isFollowedNewSection));
+  pushSection(dedupedNonLangSections.find(isNewShowsSection));
+  for (const sec of dedupedNonLangSections) {
+    if (prioritizedSections.length >= 2) break;
+    pushSection(sec);
+  }
+
+  const dynamicSections = prioritizedSections.slice(0, 2);
 
   // Déduplication du flux continu par rapport aux blocs supérieurs Pour toi & Tendances
   const dedupedFeedItems = Array.from(
@@ -871,7 +1028,7 @@ function HomeContent() {
         {resumeItems.length > 0 && (
           <ContinueListeningShelf
             title={continueSection?.title || "Reprendre l'écoute"}
-            subtitle={continueSection?.subtitle || "Reprenez exactement là où vous vous êtes arrêté"}
+            subtitle={continueSection?.subtitle || "Reprends exactement là où tu t'es arrêté"}
             items={resumeItems}
             handlePlay={handlePlay}
             currentEpisode={currentEpisode}
@@ -903,7 +1060,7 @@ function HomeContent() {
               className={`shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-colors ${
                 selectedCategory === "all"
                   ? "bg-[#FFBF00] text-[#0B0B0B]"
-                  : "bg-[#141414] hover:bg-[#1C1C1C] text-[#C8C8C8] hover:text-white border border-[#242424]"
+                  : "bg-white dark:bg-[#141414] hover:bg-[#F3F4F6] dark:hover:bg-[#1C1C1C] text-[#374151] dark:text-[#C8C8C8] hover:text-[#0B0B0B] dark:hover:text-white border border-[#E5E7EB] dark:border-[#242424]"
               }`}
             >
               <span>Tout</span>
@@ -923,11 +1080,11 @@ function HomeContent() {
                   className={`shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors ${
                     isActive
                       ? "bg-[#FFBF00] text-[#0B0B0B] font-bold"
-                      : "bg-[#141414] hover:bg-[#1C1C1C] text-[#C8C8C8] hover:text-white border border-[#242424]"
+                      : "bg-white dark:bg-[#141414] hover:bg-[#F3F4F6] dark:hover:bg-[#1C1C1C] text-[#374151] dark:text-[#C8C8C8] hover:text-[#0B0B0B] dark:hover:text-white border border-[#E5E7EB] dark:border-[#242424]"
                   }`}
                 >
                   {getCategoryIcon(cat.name)}
-                  <span>{cat.name}</span>
+                  <span>{decodeHtmlEntities(cat.name)}</span>
                 </button>
               );
             })}
@@ -972,12 +1129,13 @@ function HomeContent() {
           onDisplayedIdsChange={handleTrendingIds}
         />
 
-        {/* 6b. Rangées dynamiques intelligentes (Parce que tu as écouté…, Les auditeurs écoutent aussi…, Selon le moment) */}
+        {/* 6b. Rangées dynamiques intelligentes (max 2 rangées pour garder l'accueil aéré) */}
         <SmartRecommendationShelves
           language={langFilter}
           selectedCategory={selectedCategory}
           visitSeed={visitSeed}
           excludeIds={[...forYouIds, ...trendingIds]}
+          maxShelves={2}
           onPlay={handlePlay}
           currentId={currentEpisode?.id}
           isPlaying={isPlaying}
@@ -989,7 +1147,7 @@ function HomeContent() {
           onFeedback={handleFeedback}
         />
 
-        {/* 7. Sections éditoriales & moteur de recommandation */}
+        {/* 7. Sections éditoriales sélectionnées (max 2 : ex. Du nouveau dans tes émissions + Nouvelles émissions) */}
         {dynamicSections.length > 0 ? (
           <div className="space-y-12">
             {dynamicSections.map((sec: any) => {
@@ -1001,8 +1159,29 @@ function HomeContent() {
                 const filteredSectionItems = (sec.items || []).filter(
                   (it: any) => it.episode && !topEpisodeIds.has(it.episode.id)
                 );
-                const itemsToRender =
-                  filteredSectionItems.length > 0 ? filteredSectionItems : sec.items;
+                const rawPool =
+                  filteredSectionItems.length > 0 ? filteredSectionItems : sec.items || [];
+
+                // Max 1 épisode par émission dans les rangées de découverte (ou max 2 pour les abonnements si peu d'émissions)
+                const isFollowed = isFollowedNewSection(sec);
+                const perShowLimit = isFollowed ? 2 : 1;
+                const showCounts = new Map<string, number>();
+                const firstPass: any[] = [];
+                const secondPass: any[] = [];
+                for (const item of rawPool) {
+                  const ep = item?.episode;
+                  if (!ep?.id) continue;
+                  const showKey = String(ep.podcast?.id || ep.podcast?.slug || ep.podcastId || ep.id);
+                  const count = showCounts.get(showKey) || 0;
+                  if (count === 0) {
+                    showCounts.set(showKey, 1);
+                    firstPass.push(item);
+                  } else if (count < perShowLimit) {
+                    showCounts.set(showKey, count + 1);
+                    secondPass.push(item);
+                  }
+                }
+                const itemsToRender = [...firstPass, ...secondPass].slice(0, 6);
 
                 return (
                   <section key={sec.id} className="space-y-4">
@@ -1012,27 +1191,27 @@ function HomeContent() {
                           href={destinationUrl}
                           className="group inline-flex items-center gap-1.5"
                         >
-                          <h2 className="text-xl md:text-2xl font-black text-white group-hover:text-[#FFBF00] transition-colors tracking-tight">
-                            {sec.title}
+                          <h2 className="text-xl md:text-2xl font-black text-[#0B0B0B] dark:text-white group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors tracking-tight">
+                            {normalizeHomeCopy(formatDisplayTitle(sec.title))}
                           </h2>
                           <ChevronRight className="w-5 h-5 text-[#757575] group-hover:text-[#FFBF00] group-hover:translate-x-0.5 transition-all" />
                         </Link>
                         {sec.subtitle && (
                           <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E] mt-0.5 max-w-2xl">
-                            {sec.subtitle}
+                            {normalizeHomeCopy(formatDisplayTitle(sec.subtitle))}
                           </p>
                         )}
                       </div>
                       <Link
                         href={destinationUrl}
-                        className="text-xs font-bold text-[#FFBF00] hover:underline shrink-0 px-1.5 py-1"
+                        className="text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] hover:underline shrink-0 px-2 py-1"
                       >
                         Voir tout
                       </Link>
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
-                      {itemsToRender.slice(0, 8).map((item: any) => {
+                      {itemsToRender.map((item: any) => {
                         const ep = item.episode;
                         if (!ep) return null;
 
@@ -1085,7 +1264,7 @@ function HomeContent() {
             <section className="space-y-4">
               <div className="flex items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
                 <div>
-                  <h2 className="text-xl md:text-2xl font-black text-white tracking-tight">
+                  <h2 className="text-xl md:text-2xl font-black text-[#0B0B0B] dark:text-white tracking-tight">
                     Fraîchement publiés
                   </h2>
                   <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E] mt-0.5">
@@ -1096,7 +1275,7 @@ function HomeContent() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
                 {latestEpisodes
                   .filter((ep: any) => !topEpisodeIds.has(ep.id))
-                  .slice(0, 8)
+                  .slice(0, 6)
                   .map((ep: any) => (
                     <UnifiedEpisodeCard
                       key={ep.id}
@@ -1122,15 +1301,31 @@ function HomeContent() {
           )
         )}
 
+        {/* 7b. Bloc unique « Écouter par langue » à onglets */}
+        {langFilter === "ALL" && languageGroups.length > 0 && (
+          <LanguageTabsShelf
+            groups={languageGroups}
+            currentEpisode={currentEpisode}
+            isPlaying={isPlaying}
+            isLiked={isLiked}
+            onPlay={handlePlay}
+            onToggleLike={handleToggleLike}
+            onSave={handleSaveEpisode}
+            onAddToQueue={handleAddToQueue}
+            onShareFeedback={showToast}
+            onFeedback={handleFeedback}
+          />
+        )}
+
         {/* 8. Flux Continu d'Épisodes */}
         <section className="space-y-4 pt-6 border-t border-[#E5E7EB] dark:border-[#1F1F1F]">
           <div className="flex items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
             <div>
-              <h2 className="text-xl md:text-2xl font-black text-white tracking-tight">
+              <h2 className="text-xl md:text-2xl font-black text-[#0B0B0B] dark:text-white tracking-tight">
                 {selectedCategory === "all" ? "Plus d'épisodes" : `Épisodes · ${selectedCategory}`}
               </h2>
               <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E] mt-0.5">
-                Parcourez le reste du catalogue sans interruption
+                Parcours le reste du catalogue sans interruption
               </p>
             </div>
             <Link
@@ -1140,9 +1335,9 @@ function HomeContent() {
                 if (langFilter !== "ALL") p.set("lang", langFilter);
                 return `/explore?${p.toString()}`;
               })()}
-              className="text-xs font-bold text-[#FFBF00] hover:underline shrink-0 px-1.5 py-1"
+              className="text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] hover:underline shrink-0 px-2 py-1"
             >
-              Tout explorer
+              Voir tout
             </Link>
           </div>
 
@@ -1237,15 +1432,15 @@ function HomeContent() {
 
           <div className="bg-white dark:bg-[#121212] border border-[#E5E7EB] dark:border-[#222222] rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="flex items-start sm:items-center gap-4">
-              <div className="w-12 h-12 shrink-0 rounded-xl bg-[#1B170A] border border-[#FFBF00]/40 text-[#FFBF00] flex items-center justify-center">
+              <div className="w-12 h-12 shrink-0 rounded-xl bg-[#FFFBEB] dark:bg-[#1B170A] border border-[#FFBF00]/40 text-[#E5A800] dark:text-[#FFBF00] flex items-center justify-center">
                 <Mic className="w-6 h-6" />
               </div>
               <div>
-                <h2 className="text-lg md:text-xl font-black text-white tracking-tight">
-                  Vous animez un podcast ?
+                <h2 className="text-lg md:text-xl font-black text-[#0B0B0B] dark:text-white tracking-tight">
+                  Tu animes un podcast ?
                 </h2>
                 <p className="text-[#6B7280] dark:text-[#9A9A9A] text-sm mt-1 max-w-xl">
-                  Importez votre flux RSS ou votre chaîne YouTube sans frais et diffusez votre émission sur le web et l&apos;application.
+                  Importe ton flux RSS ou ta chaîne YouTube sans frais et diffuse ton émission sur le web et l&apos;application.
                 </p>
               </div>
             </div>

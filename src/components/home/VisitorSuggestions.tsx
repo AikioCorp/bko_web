@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
-import { SlidersHorizontal, ChevronRight, X } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
 import { matchesLanguage } from "@/lib/catalog-filters";
 import { useAuthStore } from "@/store/authStore";
 import { fetchRecommendations, forYouPath } from "@/lib/recommendations";
@@ -95,10 +95,16 @@ export function VisitorSuggestions({
     );
 
     const picked = remote.length ? remote : matching.length ? matching : fallback;
-    // Déduplication stricte par ID
+    // Déduplication stricte par ID et max 1 épisode par émission
     const dedup = new Map<string, { episode: any; attribution?: any }>();
+    const seenShows = new Set<string>();
     for (const item of picked) {
-      if (!dedup.has(item.episode.id)) dedup.set(item.episode.id, item);
+      const showKey = String(
+        item.episode.podcast?.id || item.episode.podcast?.slug || item.episode.podcastId || item.episode.id
+      );
+      if (dedup.has(item.episode.id) || seenShows.has(showKey)) continue;
+      dedup.set(item.episode.id, item);
+      seenShows.add(showKey);
       if (dedup.size >= 6) break;
     }
     return Array.from(dedup.values());
@@ -119,7 +125,7 @@ export function VisitorSuggestions({
         <div>
           <h2
             id="visitor-suggestions-title"
-            className="text-xl md:text-2xl font-black text-white tracking-tight"
+            className="text-xl md:text-2xl font-black text-[#0B0B0B] dark:text-white tracking-tight"
           >
             Pour toi
           </h2>
@@ -150,10 +156,9 @@ export function VisitorSuggestions({
           )}
           <Link
             href="/explore?view=episodes"
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#FFBF00] hover:underline px-1.5 py-1"
+            className="text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] hover:underline shrink-0 px-2 py-1"
           >
-            <span>Tout voir</span>
-            <ChevronRight className="h-3.5 w-3.5" />
+            Voir tout
           </Link>
         </div>
       </div>
@@ -162,7 +167,7 @@ export function VisitorSuggestions({
       {topicsOpen && categories.length > 0 && (
         <div className="relative rounded-2xl border border-[#E5E7EB] dark:border-[#262626] bg-white dark:bg-[#121212] p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-bold text-white">Choisis tes thèmes favoris</p>
+            <p className="text-sm font-bold text-[#0B0B0B] dark:text-white">Choisis tes thèmes favoris</p>
             <button
               type="button"
               onClick={() => setTopicsOpen(false)}

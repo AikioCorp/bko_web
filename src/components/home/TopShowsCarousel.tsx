@@ -3,7 +3,7 @@
 import React, { useRef } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { formatPodcastSubtitle } from "@/lib/utils";
+import { decodeHtmlEntities, formatPodcastSubtitle } from "@/lib/utils";
 import { useVisitorPreferencesStore } from "@/store/visitorPreferencesStore";
 
 const FALLBACK_SHOW_COVER =
@@ -104,6 +104,8 @@ export function TopShowsCarousel({
             pod._count?.episodes ?? pod.episodesCount ?? pod.episodes?.length ?? 0;
           const sub = formatPodcastSubtitle(pod);
 
+          const podTitle = decodeHtmlEntities(pod.name || pod.title || "Émission");
+
           return (
             <Link
               key={pod.id || pod.slug}
@@ -111,29 +113,23 @@ export function TopShowsCarousel({
               onClick={() => useVisitorPreferencesStore.getState().remember(pod, "PODCAST")}
               className="group snap-start shrink-0 w-[168px] sm:w-[188px] rounded-2xl border border-[#E5E7EB] dark:border-[#222222] bg-white dark:bg-[#121212] p-3 transition-colors hover:border-[#FFBF00] dark:hover:border-[#323232] hover:bg-[#FFFBEB] dark:hover:bg-[#171717] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
             >
-              <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-[#262626] bg-[#F3F4F6] dark:bg-[#1A1A1A] mb-3">
+              <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-black/5 dark:border-white/10 bg-[#F3F4F6] dark:bg-[#161616] mb-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={pod.cover || pod.imageUrl || FALLBACK_SHOW_COVER}
-                  alt={pod.name || pod.title}
+                  alt={podTitle}
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
                 <span
-                  aria-label={`Numéro ${rank}`}
-                  className={`absolute left-2 top-2 flex h-7 min-w-[28px] items-center justify-center rounded-lg px-1.5 text-xs font-black tabular-nums border ${
-                    rank <= 3
-                      ? "bg-[#FFBF00] text-[#0B0B0B] border-[#FFBF00]"
-                      : "bg-[#0B0B0B]/85 text-white border-[#333333]"
-                  }`}
-                >
-                  {rank}
-                </span>
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-black/5 dark:ring-white/10"
+                />
               </div>
 
               <div className="flex items-start gap-2.5 min-w-0">
                 <span
-                  aria-hidden="true"
+                  aria-label={`Numéro ${rank}`}
                   className={`text-xl font-black leading-none tabular-nums shrink-0 pt-0.5 ${
                     rank <= 3 ? "text-[#E5A800] dark:text-[#FFBF00]" : "text-[#9CA3AF] dark:text-[#6E6E6E]"
                   }`}
@@ -142,7 +138,7 @@ export function TopShowsCarousel({
                 </span>
                 <div className="min-w-0 flex-1">
                   <h3 className="text-sm font-bold text-[#0B0B0B] dark:text-white truncate group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors">
-                    {pod.name || pod.title}
+                    {podTitle}
                   </h3>
                   <p className="mt-0.5 text-xs text-[#6B7280] dark:text-[#8E8E8E] truncate">
                     {sub || (epCount > 0 ? `${epCount} épisode${epCount > 1 ? "s" : ""}` : "Émission")}

@@ -3,8 +3,9 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import useSWR from "swr";
-import { ChevronRight, Clock, Headphones, Sparkles, Users } from "lucide-react";
+import { Clock, Headphones, Sparkles, Users } from "lucide-react";
 import { matchesCategory, matchesLanguage } from "@/lib/catalog-filters";
+import { formatDisplayTitle, normalizeHomeCopy } from "@/lib/utils";
 import {
   fetchRecommendationShelves,
   shelvesPath,
@@ -36,6 +37,7 @@ export function SmartRecommendationShelves({
   selectedCategory = "all",
   visitSeed,
   excludeIds = [],
+  maxShelves = 2,
   onPlay,
   currentId,
   isPlaying = false,
@@ -50,6 +52,7 @@ export function SmartRecommendationShelves({
   selectedCategory?: string;
   visitSeed?: string;
   excludeIds?: string[];
+  maxShelves?: number;
   onPlay: (episode: any, attribution?: any) => void;
   currentId?: string;
   isPlaying?: boolean;
@@ -99,20 +102,32 @@ export function SmartRecommendationShelves({
           return true;
         });
 
-        // Privilégier les épisodes non déjà affichés plus haut ou dans une rangée précédente
+        // Privilégier les épisodes non déjà affichés et limiter à 1 épisode max par émission
         const fresh = filtered.filter(
           (ep) => !excluded.has(ep.id) && !seenAcrossShelves.has(ep.id)
         );
-        const picked = (fresh.length >= 2 ? fresh : filtered).slice(0, 6);
+        const pool = fresh.length >= 2 ? fresh : filtered;
+        const picked: typeof pool = [];
+        const seenShows = new Set<string>();
+        for (const ep of pool) {
+          const showKey = String(ep.podcast?.id || ep.podcast?.slug || ep.id);
+          if (seenShows.has(showKey)) continue;
+          seenShows.add(showKey);
+          picked.push(ep);
+          if (picked.length >= 6) break;
+        }
         picked.forEach((ep) => seenAcrossShelves.add(ep.id));
 
         return {
           ...shelf,
+          title: normalizeHomeCopy(formatDisplayTitle(shelf.title)),
+          subtitle: shelf.subtitle ? normalizeHomeCopy(formatDisplayTitle(shelf.subtitle)) : null,
           items: picked,
         };
       })
-      .filter((shelf) => shelf.items.length > 0);
-  }, [shelves, excludeKey, language, selectedCategory, preferences]);
+      .filter((shelf) => shelf.items.length > 0)
+      .slice(0, maxShelves);
+  }, [shelves, excludeKey, language, selectedCategory, preferences, maxShelves]);
 
   if (visibleShelves.length === 0) return null;
 
@@ -130,7 +145,7 @@ export function SmartRecommendationShelves({
                 <ShelfIcon shelf={shelf} />
                 <h2
                   id={`smart-shelf-${shelf.id}`}
-                  className="text-xl md:text-2xl font-black text-white tracking-tight truncate"
+                  className="text-xl md:text-2xl font-black text-[#0B0B0B] dark:text-white tracking-tight truncate"
                 >
                   {shelf.title}
                 </h2>
@@ -143,10 +158,9 @@ export function SmartRecommendationShelves({
             </div>
             <Link
               href="/explore?view=episodes"
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#FFBF00] hover:underline shrink-0 px-1.5 py-1"
+              className="text-xs font-bold text-[#E5A800] dark:text-[#FFBF00] hover:underline shrink-0 px-2 py-1"
             >
-              <span>Explorer</span>
-              <ChevronRight className="h-3.5 w-3.5" />
+              Voir tout
             </Link>
           </div>
 

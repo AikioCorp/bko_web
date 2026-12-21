@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { decodeHtmlEntities } from "@/lib/utils";
 import { useVisitorPreferencesStore } from "@/store/visitorPreferencesStore";
 
 const FALLBACK_SHOW_COVER =
@@ -38,7 +39,7 @@ export function QuickAccessShowsGrid({
     <section aria-label="Accès rapide aux émissions" className="space-y-2.5">
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
         {shortcuts.map((pod) => {
-          const title = pod.name || pod.title || "Émission";
+          const title = decodeHtmlEntities(pod.name || pod.title || "Émission");
           const targetUrl = `/podcasts/${encodeURIComponent(pod.slug || pod.id)}`;
           const cover = pod.cover || pod.imageUrl || FALLBACK_SHOW_COVER;
 
@@ -49,13 +50,17 @@ export function QuickAccessShowsGrid({
               onClick={() => useVisitorPreferencesStore.getState().remember(pod, "PODCAST")}
               className="group flex items-center gap-3 overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-[#222222] bg-white dark:bg-[#141414] pr-3 transition-all hover:border-[#FFBF00] dark:hover:border-[#343434] hover:bg-[#FFFBEB] dark:hover:bg-[#1C1C1C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
             >
-              <div className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden bg-[#F3F4F6] dark:bg-[#1A1A1A]">
+              <div className="relative h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden bg-[#F3F4F6] dark:bg-[#161616]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={cover}
                   alt={title}
                   loading="eager"
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/5 dark:ring-white/10"
                 />
               </div>
 

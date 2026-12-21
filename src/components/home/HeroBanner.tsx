@@ -4,28 +4,50 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Play, Pause, Share2, ChevronLeft, ChevronRight, Check, ArrowUpRight } from "lucide-react";
 import { formatDuration, shareOrCopy } from "@/lib/playback";
+import { decodeHtmlEntities, formatDisplayTitle } from "@/lib/utils";
 
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=1200&auto=format&fit=crop";
 
 function cleanText(input?: string | null, max = 180) {
   if (!input) return "";
-  let t = input
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&#39;|&#x27;|&apos;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, "&")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/https?:\/\/\S+/g, "")
-    .replace(/[-_=]{4,}/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  let t = formatDisplayTitle(
+    input
+      .replace(/<[^>]+>/g, " ")
+      .replace(/https?:\/\/\S+/g, "")
+      .replace(/[-_=]{4,}/g, " ")
+  );
   if (t.length > max) {
     t = t.slice(0, max).replace(/\s+\S*$/, "") + "…";
   }
   return t;
+}
+
+/**
+ * Score éditorial pour privilégier un épisode phare avec titre lisible et visuel propre
+ * dans le Hero (évite de mettre un "Lesson 42" en vedette si d'autres contenus phares existent).
+ */
+function heroSlidePriority(slide: HeroSlideData): number {
+  if (slide.kind === "resume") return 100;
+  const ep = slide.episode;
+  const rawTitle = formatDisplayTitle(ep?.title || "");
+  let score = 50;
+
+  // Pénaliser les séries de cours/leçons numérotées en tête du Hero
+  if (/\b(lesson|leçon|lecon|cours|part|partie|chapitre|dars)\s*#?\d+/i.test(rawTitle)) {
+    score -= 30;
+  }
+  // Pénaliser les titres surchargés de séparateurs "|"
+  const pipeCount = (rawTitle.match(/\|/g) || []).length;
+  if (pipeCount >= 2) score -= 12;
+  else if (pipeCount === 1) score -= 4;
+
+  // Bonus pour une pochette réelle et une description lisible
+  if (ep?.effectiveCover || ep?.cover || ep?.podcast?.cover) score += 10;
+  if (rawTitle.length >= 12 && rawTitle.length <= 90) score += 6;
+  if (typeof ep?.description === "string" && ep.description.trim().length > 30) score += 4;
+
+  return score;
 }
 
 export type HeroSlideData = {
@@ -46,10 +68,15 @@ export function HeroBanner({
   currentId?: string;
   isPlaying?: boolean;
 }) {
-  const slides = useMemo(
-    () => (rawSlides || []).filter((s) => s && s.episode).slice(0, 6),
-    [rawSlides]
-  );
+  const slides = useMemo(() => {
+    const valid = (rawSlides || []).filter((s) => s && s.episode);
+    // Trier pour privilégier les contenus phares propres, tout en gardant un ordre stable
+    const ranked = valid
+      .map((s, idx) => ({ s, idx, score: heroSlidePriority(s) }))
+      .sort((a, b) => (b.score !== a.score ? b.score - a.score : a.idx - b.idx))
+      .map((entry) => entry.s);
+    return ranked.slice(0, 6);
+  }, [rawSlides]);
 
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -75,8 +102,9 @@ export function HeroBanner({
   const slide = slides[index] || slides[0];
   const ep = slide.episode;
   const cover = ep.effectiveCover || ep.cover || ep.podcast?.cover || FALLBACK_IMG;
-  const category = ep.podcast?.categories?.[0]?.category?.name || ep.category?.name;
-  const lang = ep.podcast?.primaryLanguage?.name;
+  const category = decodeHtmlEntities(ep.podcast?.categories?.[0]?.category?.name || ep.category?.name);
+  const lang = decodeHtmlEntities(ep.podcast?.primaryLanguage?.name);
+  const podcastName = decodeHtmlEntities(ep.podcast?.name || ep.podcast?.title || "");
   const durationLabel =
     typeof ep.durationSeconds === "number" && ep.durationSeconds > 0
       ? formatDuration(ep.durationSeconds)
@@ -134,7 +162,7 @@ export function HeroBanner({
             {/* Métadonnées compactes */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="inline-flex items-center rounded-full bg-[#FFBF00] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0B0B0B]">
-                {slide.label}
+                {decodeHtmlEntities(slide.label)}
               </span>
               {category && (
                 <span className="rounded-full border border-[#E5E7EB] dark:border-[#2B2B2B] bg-[#F3F4F6] dark:bg-[#1A1A1A] px-2.5 py-0.5 text-[11px] font-medium text-[#374151] dark:text-[#D4D4D4]">
@@ -153,12 +181,12 @@ export function HeroBanner({
 
             {/* Nom de l'émission + Titre */}
             <div className="space-y-1">
-              {podcastHref && ep.podcast?.name && ep.podcast.name.toUpperCase() !== "BAMAKO PODCAST" && (
+              {podcastHref && podcastName && podcastName.toUpperCase() !== "BAMAKO PODCAST" && (
                 <Link
                   href={podcastHref}
                   className="inline-block text-xs font-bold uppercase tracking-wider text-[#E5A800] dark:text-[#FFBF00] hover:underline truncate max-w-full"
                 >
-                  {ep.podcast.name}
+                  {podcastName}
                 </Link>
               )}
               <h1 className="text-xl sm:text-2xl lg:text-[28px] font-black leading-tight tracking-tight text-[#0B0B0B] dark:text-white line-clamp-2 font-headline">
@@ -173,7 +201,7 @@ export function HeroBanner({
 
             {/* Description courte */}
             <p className="max-w-2xl text-sm leading-relaxed text-[#4B5563] dark:text-[#B8B8B8] line-clamp-2">
-              {desc || "Écoutez cet épisode en intégralité sur Bamako Podcast."}
+              {desc || "Écoute cet épisode en intégralité sur Bamako Podcast."}
             </p>
 
             {/* Actions compactes + pagination */}
@@ -263,7 +291,7 @@ export function HeroBanner({
               type="button"
               onClick={() => onPlay(ep)}
               aria-label={active ? "Mettre en pause" : `Écouter ${title}`}
-              className="group/art relative h-[220px] w-[220px] overflow-hidden rounded-2xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white dark:bg-[#161616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
+              className="group/art relative h-[220px] w-[220px] overflow-hidden rounded-2xl border border-black/5 dark:border-white/10 bg-[#F3F4F6] dark:bg-[#161616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFBF00]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
