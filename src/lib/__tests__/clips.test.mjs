@@ -2,12 +2,21 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildYoutubeClipEmbedUrl,
+  clearLocalSeenClips,
   extractYoutubeVideoId,
   formatClipDuration,
+  formatClipFeedCounter,
   formatCompactCount,
+  formatHomeClipsBadge,
   getClipDestinationHref,
+  getLocalSeenClipIds,
+  markLocalClipSeen,
+  MAX_EXCLUDE_CLIP_IDS,
+  MAX_LOCAL_SEEN_CLIPS,
   normalizeClipsListResponse,
   resolveClipThumbnail,
+  SEEN_CLIPS_STORAGE_KEY,
+  selectExcludeClipIds,
 } from "../clips-helpers.ts";
 
 test("extractYoutubeVideoId gère shorts, watch, youtu.be et ID brut", () => {
@@ -94,7 +103,84 @@ test("getClipDestinationHref et normalizeClipsListResponse gèrent tous les cas"
   assert.equal(wrapped.items.length, 1);
   assert.equal(wrapped.nextCursor, "cur_2");
   assert.equal(wrapped.total, 12);
+  assert.equal(wrapped.totalAvailable, 12);
+  assert.equal(wrapped.unseenTotal, 12);
+
+  const extended = normalizeClipsListResponse({
+    items: [{ id: "c1" }],
+    nextCursor: "cur_3",
+    total: 42,
+    totalAvailable: 134,
+    unseenTotal: 42,
+  });
+  assert.equal(extended.total, 42);
+  assert.equal(extended.totalAvailable, 134);
+  assert.equal(extended.unseenTotal, 42);
 
   const empty = normalizeClipsListResponse(null);
-  assert.deepEqual(empty, { items: [], nextCursor: null, total: 0 });
+  assert.deepEqual(empty, {
+    items: [],
+    nextCursor: null,
+    total: 0,
+    totalAvailable: 0,
+    unseenTotal: 0,
+  });
+});
+
+test("helpers localStorage des clips vus (plafond 500, déduplication, vidage)", () => {
+  const map = new Map();
+  const mockStorage = {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v)),
+    removeItem: (k) => map.delete(k),
+  };
+
+  assert.deepEqual(getLocalSeenClipIds(mockStorage), []);
+
+  markLocalClipSeen("c1", mockStorage);
+  markLocalClipSeen("c2", mockStorage);
+  markLocalClipSeen("c1", mockStorage);
+  assert.deepEqual(getLocalSeenClipIds(mockStorage), ["c2", "c1"]);
+  assert.equal(map.has(SEEN_CLIPS_STORAGE_KEY), true);
+
+  // Vérifie le plafonnement à 500 IDs
+  const seed = Array.from({ length: 520 }, (_, i) => `clip-${i}`);
+  mockStorage.setItem(SEEN_CLIPS_STORAGE_KEY, JSON.stringify(seed));
+  const afterMark = markLocalClipSeen("clip-new", mockStorage);
+  assert.equal(afterMark.length, MAX_LOCAL_SEEN_CLIPS);
+  assert.equal(afterMark[afterMark.length - 1], "clip-new");
+  assert.equal(afterMark[0], "clip-21");
+
+  // Vérifie le plafonnement excludeIds à 150 + conservation du startId
+  const excluded = selectExcludeClipIds(afterMark, { keepId: "clip-new" });
+  assert.equal(excluded.length, MAX_EXCLUDE_CLIP_IDS);
+  assert.equal(excluded.includes("clip-new"), false);
+
+  clearLocalSeenClips(mockStorage);
+  assert.deepEqual(getLocalSeenClipIds(mockStorage), []);
+});
+
+test("formatClipFeedCounter et formatHomeClipsBadge calculent les vrais compteurs", () => {
+  assert.equal(formatClipFeedCounter(0, 134, 15), "1 / 134");
+  assert.equal(formatClipFeedCounter(14, 134, 15), "15 / 134");
+  assert.equal(formatClipFeedCounter(0, 10, 15), "1 / 15");
+  assert.equal(formatClipFeedCounter(0, 0, 0), "");
+
+  assert.equal(
+    formatHomeClipsBadge({ total: 134, totalAvailable: 134, unseenTotal: 134 }),
+    "134 clips"
+  );
+  assert.equal(
+    formatHomeClipsBadge({ total: 12, totalAvailable: 134, unseenTotal: 12 }),
+    "12 nouveaux"
+  );
+  assert.equal(
+    formatHomeClipsBadge({ total: 1, totalAvailable: 134, unseenTotal: 1 }),
+    "1 nouveau"
+  );
+  assert.equal(
+    formatHomeClipsBadge({ total: 134, totalAvailable: 134, unseenTotal: 0 }),
+    "134 clips"
+  );
+  assert.equal(formatHomeClipsBadge({ total: 0, totalAvailable: 0, unseenTotal: 0 }), null);
 });

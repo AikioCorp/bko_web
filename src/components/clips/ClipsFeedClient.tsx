@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Check,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clapperboard,
@@ -14,6 +15,7 @@ import {
   Pause,
   Play,
   Radio,
+  RotateCcw,
   Share2,
   UserCheck,
   UserPlus,
@@ -22,13 +24,18 @@ import {
 } from "lucide-react";
 import {
   buildYoutubeClipEmbedUrl,
+  clearSeenClips,
   fetchClipById,
   fetchClips,
   formatClipDuration,
+  formatClipFeedCounter,
   formatCompactCount,
   getClipDestinationHref,
+  getLocalSeenClipIds,
+  markLocalClipSeen,
   recordClipView,
   resolveClipThumbnail,
+  selectExcludeClipIds,
   toggleClipLike,
   type ClipDTO,
 } from "@/lib/clips";
@@ -45,6 +52,7 @@ interface ClipSlideProps {
   clip: ClipDTO;
   isActive: boolean;
   muted: boolean;
+  progressLabel?: string;
   onToggleMute: () => void;
   onToggleLike: (clip: ClipDTO) => void;
   onToggleFollow: (podcastId: string) => void;
@@ -59,6 +67,7 @@ function ClipSlide({
   clip,
   isActive,
   muted,
+  progressLabel,
   onToggleMute,
   onToggleLike,
   onToggleFollow,
@@ -183,6 +192,11 @@ function ClipSlide({
               <span>Clip</span>
               {durationLabel && <span className="text-white/75 tabular-nums">· {durationLabel}</span>}
             </span>
+            {progressLabel && (
+              <span className="md:hidden inline-flex items-center rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[11px] font-bold text-white/90 tabular-nums">
+                {progressLabel}
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-2">
@@ -342,8 +356,11 @@ export function ClipsFeedClient() {
 
   const [clips, setClips] = useState<ClipDTO[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalAvailable, setTotalAvailable] = useState(0);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [isResettingSeen, setIsResettingSeen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [muted, setMuted] = useState(false);
   const [copiedClipId, setCopiedClipId] = useState<string | null>(null);
@@ -354,6 +371,11 @@ export function ClipsFeedClient() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewedIdsRef = useRef<Set<string>>(new Set());
   const didScrollToStartRef = useRef(false);
+  const sessionFilterRef = useRef<{ excludeSeen: boolean; excludeIds: string[] }>({
+    excludeSeen: false,
+    excludeIds: [],
+  });
+  const initialStartIdRef = useRef<string | null>(startId);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -365,33 +387,59 @@ export function ClipsFeedClient() {
     pauseGlobalPlayer();
   }, [pauseGlobalPlayer]);
 
-  // Chargement initial + résolution de ?start=<id>
+  // Chargement initial + filtrage des déjà vus + résolution de ?start=<id>
   useEffect(() => {
+    if (authLoading) return;
     let cancelled = false;
 
     async function loadInitial() {
       setIsInitialLoading(true);
-      const res = await fetchClips({ limit: 15 });
+      didScrollToStartRef.current = false;
+
+      const requestedStartId = initialStartIdRef.current;
+      const excludeSeen = isAuthenticated;
+      const excludeIds = isAuthenticated
+        ? []
+        : selectExcludeClipIds(getLocalSeenClipIds(), { keepId: requestedStartId });
+
+      sessionFilterRef.current = { excludeSeen, excludeIds };
+
+      const res = await fetchClips({
+        limit: 15,
+        excludeSeen,
+        excludeIds,
+      });
       if (cancelled) return;
 
       let list = res.items || [];
       let initialIdx = 0;
+      let prependedStart = false;
 
-      if (startId) {
-        const foundIdx = list.findIndex((c) => c.id === startId);
+      if (requestedStartId) {
+        const foundIdx = list.findIndex((c) => c.id === requestedStartId);
         if (foundIdx >= 0) {
           initialIdx = foundIdx;
         } else {
-          const single = await fetchClipById(startId);
+          const single = await fetchClipById(requestedStartId);
           if (!cancelled && single) {
             list = [single, ...list.filter((c) => c.id !== single.id)];
             initialIdx = 0;
+            prependedStart = true;
           }
         }
       }
 
+      const baseTotal = res.unseenTotal ?? res.total;
+      const resolvedTotal = Math.max(
+        baseTotal + (prependedStart ? 1 : 0),
+        list.length
+      );
+      const resolvedAvailable = Math.max(res.totalAvailable ?? res.total, list.length);
+
       setClips(list);
       setNextCursor(res.nextCursor);
+      setTotalCount(resolvedTotal);
+      setTotalAvailable(resolvedAvailable);
       setActiveIndex(initialIdx);
       setIsInitialLoading(false);
     }
@@ -400,7 +448,7 @@ export function ClipsFeedClient() {
     return () => {
       cancelled = true;
     };
-  }, [startId]);
+  }, [authLoading, isAuthenticated]);
 
   // Scroll initial vers le clip ?start= si présent et différent de 0
   useEffect(() => {
@@ -439,45 +487,91 @@ export function ClipsFeedClient() {
     };
   }, [isAuthenticated]);
 
-  // Enregistrement de la vue une seule fois par clip actif
+  // Enregistrement de la vue + marquage « vu » après 3 secondes sur le clip actif
   const activeClip = clips[activeIndex] || null;
   useEffect(() => {
-    if (!activeClip?.id) return;
+    const clipId = activeClip?.id;
+    if (!clipId) return;
     pauseGlobalPlayer();
 
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
-      if (url.searchParams.get("start") !== activeClip.id) {
-        url.searchParams.set("start", activeClip.id);
+      if (url.searchParams.get("start") !== clipId) {
+        url.searchParams.set("start", clipId);
         window.history.replaceState({}, "", url.toString());
       }
     }
 
-    if (viewedIdsRef.current.has(activeClip.id)) return;
-    viewedIdsRef.current.add(activeClip.id);
+    if (viewedIdsRef.current.has(clipId)) return;
 
-    recordClipView(activeClip.id).then((res) => {
-      if (res && typeof res.viewsCount === "number") {
-        setClips((prev) =>
-          prev.map((c) => (c.id === activeClip.id ? { ...c, viewsCount: res.viewsCount } : c))
-        );
-      }
-    });
+    const timer = window.setTimeout(() => {
+      if (viewedIdsRef.current.has(clipId)) return;
+      viewedIdsRef.current.add(clipId);
+      markLocalClipSeen(clipId);
+
+      recordClipView(clipId).then((res) => {
+        if (res && typeof res.viewsCount === "number") {
+          setClips((prev) =>
+            prev.map((c) => (c.id === clipId ? { ...c, viewsCount: res.viewsCount } : c))
+          );
+        }
+      });
+    }, 3000);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
   }, [activeClip?.id, pauseGlobalPlayer]);
 
-  // Chargement infini quand on approche de la fin
+  // Chargement infini quand on approche de la fin (en conservant le filtre de session)
   const loadMore = useCallback(async () => {
     if (!nextCursor || isLoadingMore) return;
     setIsLoadingMore(true);
-    const res = await fetchClips({ limit: 15, cursor: nextCursor });
+    const { excludeSeen, excludeIds } = sessionFilterRef.current;
+    const res = await fetchClips({
+      limit: 15,
+      cursor: nextCursor,
+      excludeSeen,
+      excludeIds,
+    });
     setClips((prev) => {
       const seen = new Set(prev.map((c) => c.id));
       const added = res.items.filter((c) => !seen.has(c.id));
       return [...prev, ...added];
     });
+    if (res.unseenTotal > 0 || res.total > 0) {
+      setTotalCount((prev) => Math.max(prev, res.unseenTotal ?? res.total));
+    }
+    if (res.totalAvailable > 0 || res.total > 0) {
+      setTotalAvailable((prev) => Math.max(prev, res.totalAvailable ?? res.total));
+    }
     setNextCursor(res.nextCursor);
     setIsLoadingMore(false);
   }, [isLoadingMore, nextCursor]);
+
+  const handleReviewAllClips = useCallback(async () => {
+    if (isResettingSeen) return;
+    setIsResettingSeen(true);
+    try {
+      await clearSeenClips({ isAuthenticated });
+      viewedIdsRef.current.clear();
+      sessionFilterRef.current = { excludeSeen: false, excludeIds: [] };
+      initialStartIdRef.current = null;
+      didScrollToStartRef.current = false;
+
+      const res = await fetchClips({ limit: 15 });
+      const list = res.items || [];
+      const resolvedTotal = Math.max(res.totalAvailable ?? res.total, list.length);
+
+      setClips(list);
+      setNextCursor(res.nextCursor);
+      setTotalCount(resolvedTotal);
+      setTotalAvailable(resolvedTotal);
+      setActiveIndex(0);
+    } finally {
+      setIsResettingSeen(false);
+    }
+  }, [isAuthenticated, isResettingSeen]);
 
   useEffect(() => {
     if (clips.length > 0 && activeIndex >= clips.length - 3 && nextCursor && !isLoadingMore) {
@@ -691,9 +785,8 @@ export function ClipsFeedClient() {
   const canGoNext = activeIndex < clips.length - 1;
 
   const progressLabel = useMemo(() => {
-    if (clips.length === 0) return "";
-    return `${activeIndex + 1} / ${clips.length}`;
-  }, [activeIndex, clips.length]);
+    return formatClipFeedCounter(activeIndex, totalCount, clips.length);
+  }, [activeIndex, totalCount, clips.length]);
 
   if (isInitialLoading) {
     return (
@@ -703,6 +796,47 @@ export function ClipsFeedClient() {
           <p className="text-sm font-medium text-[#6B7280] dark:text-[#9A9A9A]">
             Chargement des clips…
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (clips.length === 0 && totalAvailable > 0) {
+    return (
+      <div className="flex min-h-[calc(100vh-140px)] w-full items-center justify-center bg-[#F8F9FA] dark:bg-[#0B0B0B] px-4 py-12">
+        <div className="max-w-md w-full rounded-3xl border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#121212] p-8 text-center space-y-5 shadow-sm">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFFBEB] dark:bg-[#1C180B] border border-[#FFBF00]/40 text-[#E5A800] dark:text-[#FFBF00]">
+            <CheckCircle2 className="h-8 w-8" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="text-2xl font-black text-[#0B0B0B] dark:text-white tracking-tight">
+              Tu as tout vu !
+            </h1>
+            <p className="text-sm text-[#6B7280] dark:text-[#9A9A9A] leading-relaxed">
+              Tu as regardé {totalAvailable > 1 ? `les ${totalAvailable} clips disponibles` : "le clip disponible"}.
+            </p>
+          </div>
+          <div className="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+            <button
+              type="button"
+              disabled={isResettingSeen}
+              onClick={handleReviewAllClips}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-extrabold text-xs sm:text-sm px-6 py-2.5 shadow-sm transition-colors disabled:opacity-60"
+            >
+              {isResettingSeen ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RotateCcw className="h-4 w-4" />
+              )}
+              <span>Revoir les clips</span>
+            </button>
+            <Link
+              href="/"
+              className="w-full sm:w-auto rounded-full border border-[#E5E7EB] dark:border-[#2B2B2B] bg-[#F8F9FA] dark:bg-[#181818] text-[#0B0B0B] dark:text-white font-bold text-xs sm:text-sm px-5 py-2.5 hover:border-[#FFBF00] transition-colors"
+            >
+              Retour à l&apos;accueil
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -756,6 +890,7 @@ export function ClipsFeedClient() {
             clip={clip}
             isActive={idx === activeIndex}
             muted={muted}
+            progressLabel={progressLabel}
             onToggleMute={() => setMuted((v) => !v)}
             onToggleLike={handleToggleLike}
             onToggleFollow={handleToggleFollow}

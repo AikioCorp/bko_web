@@ -41,7 +41,13 @@ export interface ClipsListResponse {
   items: ClipDTO[];
   nextCursor: string | null;
   total: number;
+  totalAvailable: number;
+  unseenTotal: number;
 }
+
+export const SEEN_CLIPS_STORAGE_KEY = "bko_seen_clip_ids";
+export const MAX_LOCAL_SEEN_CLIPS = 500;
+export const MAX_EXCLUDE_CLIP_IDS = 150;
 
 export interface ClipUploadUrlResponse {
   uploadUrl: string;
@@ -191,16 +197,173 @@ export function unwrapClipPayload<T>(raw: any): T {
 export function normalizeClipsListResponse(raw: any): ClipsListResponse {
   const payload = unwrapClipPayload<any>(raw);
   if (!payload || typeof payload !== "object") {
-    return { items: [], nextCursor: null, total: 0 };
+    return { items: [], nextCursor: null, total: 0, totalAvailable: 0, unseenTotal: 0 };
   }
   const items = Array.isArray(payload.items)
     ? payload.items
     : Array.isArray(payload)
     ? payload
     : [];
+  const total = typeof payload.total === "number" && Number.isFinite(payload.total)
+    ? Math.max(0, Math.floor(payload.total))
+    : items.length;
+  const totalAvailable =
+    typeof payload.totalAvailable === "number" && Number.isFinite(payload.totalAvailable)
+      ? Math.max(0, Math.floor(payload.totalAvailable))
+      : total;
+  const unseenTotal =
+    typeof payload.unseenTotal === "number" && Number.isFinite(payload.unseenTotal)
+      ? Math.max(0, Math.floor(payload.unseenTotal))
+      : total;
   return {
     items: items as ClipDTO[],
     nextCursor: typeof payload.nextCursor === "string" && payload.nextCursor ? payload.nextCursor : null,
-    total: typeof payload.total === "number" ? payload.total : items.length,
+    total,
+    totalAvailable,
+    unseenTotal,
   };
+}
+
+type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+function resolveStorage(storage?: Partial<StorageLike> | null): Partial<StorageLike> | null {
+  if (storage !== undefined) return storage;
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Retourne la liste des IDs de clips déjà vus stockés localement (dédupliquée, du plus ancien au plus récent).
+ */
+export function getLocalSeenClipIds(storage?: Partial<StorageLike> | null): string[] {
+  const store = resolveStorage(storage);
+  if (!store?.getItem) return [];
+  try {
+    const raw = store.getItem(SEEN_CLIPS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set<string>();
+    const ids: string[] = [];
+    for (const item of parsed) {
+      if (typeof item === "string") {
+        const trimmed = item.trim();
+        if (trimmed && !seen.has(trimmed)) {
+          seen.add(trimmed);
+          ids.push(trimmed);
+        }
+      }
+    }
+    return ids.slice(-MAX_LOCAL_SEEN_CLIPS);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Enregistre un clip comme vu en localStorage (plafonné aux 500 derniers IDs).
+ */
+export function markLocalClipSeen(
+  id: string,
+  storage?: Partial<StorageLike> | null
+): string[] {
+  const trimmed = (id || "").trim();
+  const current = getLocalSeenClipIds(storage);
+  if (!trimmed) return current;
+
+  const next = [...current.filter((existing) => existing !== trimmed), trimmed].slice(
+    -MAX_LOCAL_SEEN_CLIPS
+  );
+
+  const store = resolveStorage(storage);
+  if (store?.setItem) {
+    try {
+      store.setItem(SEEN_CLIPS_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore quota or privacy mode errors
+    }
+  }
+  return next;
+}
+
+/**
+ * Efface l'historique local des clips vus.
+ */
+export function clearLocalSeenClips(storage?: Partial<StorageLike> | null): void {
+  const store = resolveStorage(storage);
+  if (!store?.removeItem) return;
+  try {
+    store.removeItem(SEEN_CLIPS_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+/**
+ * Sélectionne au maximum les 150 derniers IDs à envoyer dans `excludeIds` (en conservant un éventuel `startId`).
+ */
+export function selectExcludeClipIds(
+  ids: string[],
+  options?: { keepId?: string | null; max?: number }
+): string[] {
+  const max = options?.max ?? MAX_EXCLUDE_CLIP_IDS;
+  const keepId = options?.keepId?.trim() || null;
+  const seen = new Set<string>();
+  const clean: string[] = [];
+  for (const raw of ids) {
+    const id = typeof raw === "string" ? raw.trim() : "";
+    if (!id || id === keepId || seen.has(id)) continue;
+    seen.add(id);
+    clean.push(id);
+  }
+  return clean.slice(-max);
+}
+
+/**
+ * Formate le compteur réel de progression du flux (ex. "1 / 134").
+ */
+export function formatClipFeedCounter(
+  activeIndex: number,
+  totalCount: number,
+  loadedCount: number
+): string {
+  const denominator = Math.max(
+    Number.isFinite(totalCount) ? Math.floor(totalCount) : 0,
+    Number.isFinite(loadedCount) ? Math.floor(loadedCount) : 0
+  );
+  if (denominator <= 0) return "";
+  const current = Math.min(denominator, Math.max(1, Math.floor(activeIndex) + 1));
+  return `${current} / ${denominator}`;
+}
+
+/**
+ * Libellé discret du badge compteur pour la rangée Clips sur l'accueil.
+ */
+export function formatHomeClipsBadge(meta?: {
+  total?: number;
+  totalAvailable?: number;
+  unseenTotal?: number;
+} | null): string | null {
+  if (!meta) return null;
+  const totalAvailable =
+    typeof meta.totalAvailable === "number" && meta.totalAvailable >= 0
+      ? Math.floor(meta.totalAvailable)
+      : typeof meta.total === "number" && meta.total >= 0
+      ? Math.floor(meta.total)
+      : 0;
+  const unseenTotal =
+    typeof meta.unseenTotal === "number" && meta.unseenTotal >= 0
+      ? Math.floor(meta.unseenTotal)
+      : totalAvailable;
+
+  if (unseenTotal > 0 && totalAvailable > unseenTotal) {
+    return `${formatCompactCount(unseenTotal)} nouveau${unseenTotal > 1 ? "x" : ""}`;
+  }
+  const count = unseenTotal > 0 ? unseenTotal : totalAvailable;
+  if (count <= 0) return null;
+  return `${formatCompactCount(count)} clip${count > 1 ? "s" : ""}`;
 }

@@ -1,6 +1,8 @@
 import { fetchApi } from "@/lib/api";
 import {
+  clearLocalSeenClips,
   normalizeClipsListResponse,
+  selectExcludeClipIds,
   unwrapClipPayload,
   type ClipDTO,
   type ClipsListResponse,
@@ -19,18 +21,27 @@ export async function fetchClips(params: {
   limit?: number;
   cursor?: string | null;
   podcastId?: string | null;
+  excludeSeen?: boolean;
+  excludeIds?: string[];
 } = {}): Promise<ClipsListResponse> {
   const qs = new URLSearchParams();
   if (params.limit) qs.set("limit", String(params.limit));
   if (params.cursor) qs.set("cursor", params.cursor);
   if (params.podcastId) qs.set("podcastId", params.podcastId);
+  if (params.excludeSeen) qs.set("excludeSeen", "true");
+  if (params.excludeIds && params.excludeIds.length > 0) {
+    const cappedIds = selectExcludeClipIds(params.excludeIds);
+    if (cappedIds.length > 0) {
+      qs.set("excludeIds", cappedIds.join(","));
+    }
+  }
   const query = qs.toString();
 
   try {
     const res = await fetchApi<ClipsListResponse>(`/clips${query ? `?${query}` : ""}`);
     return normalizeClipsListResponse(res);
   } catch {
-    return { items: [], nextCursor: null, total: 0 };
+    return { items: [], nextCursor: null, total: 0, totalAvailable: 0, unseenTotal: 0 };
   }
 }
 
@@ -45,18 +56,49 @@ export async function fetchClipById(id: string): Promise<ClipDTO | null> {
   }
 }
 
-export async function recordClipView(id: string): Promise<{ viewsCount: number } | null> {
+export async function recordClipView(
+  id: string
+): Promise<{ viewsCount: number; seen?: boolean } | null> {
   try {
-    const res = await fetchApi<{ viewsCount: number }>(`/clips/${encodeURIComponent(id)}/view`, {
-      method: "POST",
-    });
+    const res = await fetchApi<{ viewsCount: number; seen?: boolean }>(
+      `/clips/${encodeURIComponent(id)}/view`,
+      {
+        method: "POST",
+      }
+    );
     const payload = unwrapClipPayload<any>(res);
     if (payload && typeof payload.viewsCount === "number") {
-      return { viewsCount: payload.viewsCount };
+      return {
+        viewsCount: payload.viewsCount,
+        ...(typeof payload.seen === "boolean" ? { seen: payload.seen } : {}),
+      };
     }
     return null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Réinitialise l'historique des clips vus (localStorage + API si connecté).
+ */
+export async function clearSeenClips(options?: {
+  isAuthenticated?: boolean;
+}): Promise<{ cleared: number }> {
+  clearLocalSeenClips();
+  if (options?.isAuthenticated === false) {
+    return { cleared: 0 };
+  }
+  try {
+    const res = await fetchApi<{ cleared?: number }>("/clips/seen", {
+      method: "DELETE",
+    });
+    const payload = unwrapClipPayload<any>(res);
+    return {
+      cleared: typeof payload?.cleared === "number" ? payload.cleared : 0,
+    };
+  } catch {
+    return { cleared: 0 };
   }
 }
 

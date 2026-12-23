@@ -8,24 +8,57 @@ import {
   fetchClips,
   formatClipDuration,
   formatCompactCount,
+  formatHomeClipsBadge,
+  getLocalSeenClipIds,
   resolveClipThumbnail,
+  selectExcludeClipIds,
   type ClipDTO,
+  type ClipsListResponse,
 } from "@/lib/clips";
 import { decodeHtmlEntities } from "@/lib/utils";
+import { useAuthStore } from "@/store/authStore";
 
 const FALLBACK_CLIP_COVER =
   "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=400&auto=format&fit=crop";
 
+async function fetchHomeClips(
+  limit: number,
+  isAuthenticated: boolean
+): Promise<ClipsListResponse> {
+  const excludeSeen = isAuthenticated;
+  const excludeIds = isAuthenticated ? [] : selectExcludeClipIds(getLocalSeenClipIds());
+
+  const primary = await fetchClips({ limit, excludeSeen, excludeIds });
+  if (primary.items.length > 0 || primary.totalAvailable === 0) {
+    return primary;
+  }
+
+  // Fallback sur tous les clips si tout a déjà été vu afin que la rangée reste vivante
+  const fallback = await fetchClips({ limit });
+  return {
+    ...fallback,
+    totalAvailable: Math.max(primary.totalAvailable, fallback.totalAvailable),
+    unseenTotal: primary.unseenTotal,
+  };
+}
+
 export function ClipsHomeShelf({ limit = 12 }: { limit?: number }) {
   const shelfRef = useRef<HTMLDivElement | null>(null);
+  const { isAuthenticated, isLoading: authLoading } = useAuthStore();
 
-  const { data } = useSWR(["home-clips", limit], () => fetchClips({ limit }), {
-    revalidateOnFocus: false,
-    shouldRetryOnError: false,
-  });
+  const { data } = useSWR(
+    authLoading ? null : ["home-clips", limit, isAuthenticated],
+    () => fetchHomeClips(limit, isAuthenticated),
+    {
+      revalidateOnFocus: false,
+      shouldRetryOnError: false,
+    }
+  );
 
   const items: ClipDTO[] = data?.items || [];
   if (items.length === 0) return null;
+
+  const badgeLabel = formatHomeClipsBadge(data);
 
   const scroll = (direction: "left" | "right") => {
     if (!shelfRef.current) return;
@@ -40,16 +73,23 @@ export function ClipsHomeShelf({ limit = 12 }: { limit?: number }) {
     <section aria-labelledby="home-clips-heading" className="space-y-4">
       <div className="flex items-end justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#222222] pb-3">
         <div>
-          <Link href="/clips" className="group inline-flex items-center gap-2">
-            <Clapperboard className="h-5 w-5 text-[#E5A800] dark:text-[#FFBF00] shrink-0" />
-            <h2
-              id="home-clips-heading"
-              className="text-xl md:text-2xl font-black text-[#0B0B0B] dark:text-white tracking-tight group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors"
-            >
-              Clips
-            </h2>
-            <ChevronRight className="h-5 w-5 text-[#6B7280] dark:text-[#757575] group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] group-hover:translate-x-0.5 transition-all" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link href="/clips" className="group inline-flex items-center gap-2">
+              <Clapperboard className="h-5 w-5 text-[#E5A800] dark:text-[#FFBF00] shrink-0" />
+              <h2
+                id="home-clips-heading"
+                className="text-xl md:text-2xl font-black text-[#0B0B0B] dark:text-white tracking-tight group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] transition-colors"
+              >
+                Clips
+              </h2>
+              <ChevronRight className="h-5 w-5 text-[#6B7280] dark:text-[#757575] group-hover:text-[#E5A800] dark:group-hover:text-[#FFBF00] group-hover:translate-x-0.5 transition-all" />
+            </Link>
+            {badgeLabel && (
+              <span className="inline-flex items-center rounded-full bg-[#FFFBEB] dark:bg-[#1C180B] border border-[#FFBF00]/35 px-2.5 py-0.5 text-[11px] font-bold text-[#B48200] dark:text-[#FFBF00] tabular-nums">
+                {badgeLabel}
+              </span>
+            )}
+          </div>
           <p className="mt-0.5 text-xs sm:text-sm text-[#6B7280] dark:text-[#8E8E8E]">
             Les meilleurs moments en vidéo courte
           </p>
