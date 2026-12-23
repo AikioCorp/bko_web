@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -28,7 +28,6 @@ import {
   fetchClipById,
   fetchClips,
   formatClipDuration,
-  formatClipFeedCounter,
   formatCompactCount,
   getClipDestinationHref,
   getLocalSeenClipIds,
@@ -52,7 +51,6 @@ interface ClipSlideProps {
   clip: ClipDTO;
   isActive: boolean;
   muted: boolean;
-  progressLabel?: string;
   onToggleMute: () => void;
   onToggleLike: (clip: ClipDTO) => void;
   onToggleFollow: (podcastId: string) => void;
@@ -67,7 +65,6 @@ function ClipSlide({
   clip,
   isActive,
   muted,
-  progressLabel,
   onToggleMute,
   onToggleLike,
   onToggleFollow,
@@ -192,11 +189,6 @@ function ClipSlide({
               <span>Clip</span>
               {durationLabel && <span className="text-white/75 tabular-nums">· {durationLabel}</span>}
             </span>
-            {progressLabel && (
-              <span className="md:hidden inline-flex items-center rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[11px] font-bold text-white/90 tabular-nums">
-                {progressLabel}
-              </span>
-            )}
           </div>
 
           <div className="flex items-center gap-2">
@@ -356,7 +348,6 @@ export function ClipsFeedClient() {
 
   const [clips, setClips] = useState<ClipDTO[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [totalCount, setTotalCount] = useState(0);
   const [totalAvailable, setTotalAvailable] = useState(0);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -413,7 +404,6 @@ export function ClipsFeedClient() {
 
       let list = res.items || [];
       let initialIdx = 0;
-      let prependedStart = false;
 
       if (requestedStartId) {
         const foundIdx = list.findIndex((c) => c.id === requestedStartId);
@@ -424,21 +414,14 @@ export function ClipsFeedClient() {
           if (!cancelled && single) {
             list = [single, ...list.filter((c) => c.id !== single.id)];
             initialIdx = 0;
-            prependedStart = true;
           }
         }
       }
 
-      const baseTotal = res.unseenTotal ?? res.total;
-      const resolvedTotal = Math.max(
-        baseTotal + (prependedStart ? 1 : 0),
-        list.length
-      );
       const resolvedAvailable = Math.max(res.totalAvailable ?? res.total, list.length);
 
       setClips(list);
       setNextCursor(res.nextCursor);
-      setTotalCount(resolvedTotal);
       setTotalAvailable(resolvedAvailable);
       setActiveIndex(initialIdx);
       setIsInitialLoading(false);
@@ -539,9 +522,6 @@ export function ClipsFeedClient() {
       const added = res.items.filter((c) => !seen.has(c.id));
       return [...prev, ...added];
     });
-    if (res.unseenTotal > 0 || res.total > 0) {
-      setTotalCount((prev) => Math.max(prev, res.unseenTotal ?? res.total));
-    }
     if (res.totalAvailable > 0 || res.total > 0) {
       setTotalAvailable((prev) => Math.max(prev, res.totalAvailable ?? res.total));
     }
@@ -565,7 +545,6 @@ export function ClipsFeedClient() {
 
       setClips(list);
       setNextCursor(res.nextCursor);
-      setTotalCount(resolvedTotal);
       setTotalAvailable(resolvedTotal);
       setActiveIndex(0);
     } finally {
@@ -784,10 +763,6 @@ export function ClipsFeedClient() {
   const canGoPrev = activeIndex > 0;
   const canGoNext = activeIndex < clips.length - 1;
 
-  const progressLabel = useMemo(() => {
-    return formatClipFeedCounter(activeIndex, totalCount, clips.length);
-  }, [activeIndex, totalCount, clips.length]);
-
   if (isInitialLoading) {
     return (
       <div className="flex h-[calc(100vh-110px)] w-full items-center justify-center bg-[#F8F9FA] dark:bg-[#0B0B0B]">
@@ -813,7 +788,7 @@ export function ClipsFeedClient() {
               Tu as tout vu !
             </h1>
             <p className="text-sm text-[#6B7280] dark:text-[#9A9A9A] leading-relaxed">
-              Tu as regardé {totalAvailable > 1 ? `les ${totalAvailable} clips disponibles` : "le clip disponible"}.
+              Tu as regardé tous les clips disponibles.
             </p>
           </div>
           <div className="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2.5">
@@ -890,7 +865,6 @@ export function ClipsFeedClient() {
             clip={clip}
             isActive={idx === activeIndex}
             muted={muted}
-            progressLabel={progressLabel}
             onToggleMute={() => setMuted((v) => !v)}
             onToggleLike={handleToggleLike}
             onToggleFollow={handleToggleFollow}
@@ -914,10 +888,6 @@ export function ClipsFeedClient() {
         >
           <ChevronUp className="h-5 w-5" />
         </button>
-
-        <span className="rounded-full bg-white/90 dark:bg-[#161616]/90 border border-[#E5E7EB] dark:border-[#262626] px-2.5 py-1 text-[11px] font-bold text-[#4B5563] dark:text-[#A0A0A0] tabular-nums">
-          {progressLabel}
-        </span>
 
         <button
           type="button"
