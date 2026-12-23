@@ -1,14 +1,15 @@
 import { redirect } from "next/navigation";
 import { buildExploreSearchUrl } from "@/lib/search-utils";
 
-export default function SearchPage({
+export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const rawQ = Array.isArray(searchParams.q) ? searchParams.q[0] : searchParams.q || "";
-  const rawLang = Array.isArray(searchParams.lang) ? searchParams.lang[0] : searchParams.lang;
-  const rawView = Array.isArray(searchParams.view) ? searchParams.view[0] : searchParams.view;
+  const { q, lang, view } = await searchParams;
+  const rawQ = Array.isArray(q) ? q[0] : q || "";
+  const rawLang = Array.isArray(lang) ? lang[0] : lang;
+  const rawView = Array.isArray(view) ? view[0] : view;
 
   redirect(
     buildExploreSearchUrl({

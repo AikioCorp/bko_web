@@ -12,9 +12,9 @@ const fallback = buildPageMetadata({
 });
 
 export async function generateMetadata({ searchParams }: {
-  searchParams: { start?: string | string[] };
+  searchParams: Promise<{ start?: string | string[] }>;
 }): Promise<Metadata> {
-  const id = searchParams.start;
+  const { start: id } = await searchParams;
   if (typeof id !== "string" || !/^[\w-]{1,128}$/.test(id)) return fallback;
   try {
     const response = await fetch(`${API_SERVER_URL}/clips/${id}`, {

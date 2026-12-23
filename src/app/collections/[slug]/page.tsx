@@ -23,10 +23,11 @@ async function getCollectionData(slug: string) {
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const collection = await getCollectionData(params.slug);
-  const path = `/collections/${encodeURIComponent(params.slug)}`;
+  const { slug } = await params;
+  const collection = await getCollectionData(slug);
+  const path = `/collections/${encodeURIComponent(slug)}`;
 
   if (!collection?.title) {
     return buildPageMetadata({
@@ -49,8 +50,9 @@ export async function generateMetadata({
   });
 }
 
-export default async function CollectionDetailPage({ params }: { params: { slug: string } }) {
-  const collection = await getCollectionData(params.slug);
+export default async function CollectionDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const collection = await getCollectionData(slug);
 
   if (!collection) {
     return (

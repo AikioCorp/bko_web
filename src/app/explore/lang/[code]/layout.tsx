@@ -12,9 +12,10 @@ interface LanguageSeo {
 export async function generateMetadata({
   params,
 }: {
-  params: { code: string };
+  params: Promise<{ code: string }>;
 }): Promise<Metadata> {
-  const code = decodeURIComponent(params.code || "");
+  const { code: rawCode } = await params;
+  const code = decodeURIComponent(rawCode || "");
   const { data: language } = await fetchPublicApiJson<LanguageSeo>(
     `/languages/${encodeURIComponent(code)}`,
     { timeoutMs: 3000, revalidate: 600 }

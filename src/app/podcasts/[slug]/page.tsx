@@ -21,10 +21,11 @@ const getPodcastForSeo = cache(async (slug: string): Promise<SeoPodcastData | nu
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const podcast = await getPodcastForSeo(params.slug);
-  const path = `/podcasts/${encodeURIComponent(params.slug)}`;
+  const { slug } = await params;
+  const podcast = await getPodcastForSeo(slug);
+  const path = `/podcasts/${encodeURIComponent(slug)}`;
 
   if (!podcast) {
     return buildPageMetadata({
@@ -56,9 +57,10 @@ export async function generateMetadata({
 export default async function PodcastPage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
-  const podcast = await getPodcastForSeo(params.slug);
+  const { slug } = await params;
+  const podcast = await getPodcastForSeo(slug);
 
   return (
     <>
