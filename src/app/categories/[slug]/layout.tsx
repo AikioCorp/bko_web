@@ -11,14 +11,15 @@ interface CategorySeo {
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
+  const { slug } = await params;
   const { data: category } = await fetchPublicApiJson<CategorySeo>(
-    `/categories/${encodeURIComponent(params.slug)}`,
+    `/categories/${encodeURIComponent(slug)}`,
     { timeoutMs: 3000, revalidate: 600 }
   );
 
-  const path = `/categories/${encodeURIComponent(params.slug)}`;
+  const path = `/categories/${encodeURIComponent(slug)}`;
   if (!category?.name) {
     return buildPageMetadata({
       title: "Catégorie",

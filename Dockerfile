@@ -1,5 +1,5 @@
 # ==============================================================================
-# Dockerfile Multi-stage pour bko_web (Next.js 14 - Mode Standalone)
+# Dockerfile Multi-stage pour bko_web (Next.js 15 - Mode Standalone)
 # ==============================================================================
 
 # Stage 1: Dépendances

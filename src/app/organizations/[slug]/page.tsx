@@ -21,10 +21,11 @@ async function getOrgData(slug: string) {
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const org = await getOrgData(params.slug);
-  const path = `/organizations/${encodeURIComponent(params.slug)}`;
+  const { slug } = await params;
+  const org = await getOrgData(slug);
+  const path = `/organizations/${encodeURIComponent(slug)}`;
 
   if (!org?.name) {
     return buildPageMetadata({
@@ -47,8 +48,9 @@ export async function generateMetadata({
   });
 }
 
-export default async function OrganizationDetailPage({ params }: { params: { slug: string } }) {
-  const org = await getOrgData(params.slug);
+export default async function OrganizationDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const org = await getOrgData(slug);
 
   if (!org) {
     return (

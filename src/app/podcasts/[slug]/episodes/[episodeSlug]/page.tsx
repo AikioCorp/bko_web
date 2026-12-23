@@ -23,10 +23,11 @@ const getEpisodeForSeo = cache(
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string; episodeSlug: string };
+  params: Promise<{ slug: string; episodeSlug: string }>;
 }): Promise<Metadata> {
-  const episode = await getEpisodeForSeo(params.slug, params.episodeSlug);
-  const path = `/podcasts/${encodeURIComponent(params.slug)}/episodes/${encodeURIComponent(params.episodeSlug)}`;
+  const { slug, episodeSlug } = await params;
+  const episode = await getEpisodeForSeo(slug, episodeSlug);
+  const path = `/podcasts/${encodeURIComponent(slug)}/episodes/${encodeURIComponent(episodeSlug)}`;
 
   if (!episode) {
     return buildPageMetadata({
@@ -63,14 +64,15 @@ export async function generateMetadata({
 export default async function EpisodePage({
   params,
 }: {
-  params: { slug: string; episodeSlug: string };
+  params: Promise<{ slug: string; episodeSlug: string }>;
 }) {
-  const episode = await getEpisodeForSeo(params.slug, params.episodeSlug);
+  const { slug, episodeSlug } = await params;
+  const episode = await getEpisodeForSeo(slug, episodeSlug);
 
   return (
     <>
       {episode ? (
-        <JsonLd data={buildPodcastEpisodeJsonLd(episode, params.slug)} />
+        <JsonLd data={buildPodcastEpisodeJsonLd(episode, slug)} />
       ) : null}
       <EpisodeDetailClient />
     </>
