@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import {
   buildYoutubeClipEmbedUrl,
+  cleanClipTitle,
   clearSeenClips,
   fetchClipById,
   fetchClips,
@@ -31,6 +32,7 @@ import {
   getClipDestinationHref,
   getLocalSeenClipIds,
   hasSeenClipsOnboarding,
+  interleaveClipsByPodcast,
   markClipsOnboardingSeen,
   markLocalClipSeen,
   recordClipView,
@@ -58,7 +60,10 @@ interface HeartBurst {
 interface ClipSlideProps {
   clip: ClipDTO;
   isActive: boolean;
+  isPaused: boolean;
+  shouldPreloadVideo: boolean;
   muted: boolean;
+  onTogglePaused: () => void;
   onToggleMute: () => void;
   onToggleLike: (clip: ClipDTO) => void;
   onDoubleTapLike: (clip: ClipDTO) => void;
@@ -74,7 +79,10 @@ interface ClipSlideProps {
 function ClipSlide({
   clip,
   isActive,
+  isPaused,
+  shouldPreloadVideo,
   muted,
+  onTogglePaused,
   onToggleMute,
   onToggleLike,
   onDoubleTapLike,
@@ -92,21 +100,18 @@ function ClipSlide({
   const lastTapTimeRef = useRef<number>(0);
   const nextHeartIdRef = useRef<number>(1);
 
-  const [isPaused, setIsPaused] = useState(false);
   const [hearts, setHearts] = useState<HeartBurst[]>([]);
 
   const isYoutube = clip.sourceType === "YOUTUBE_SHORT" && Boolean(clip.youtubeVideoId);
   const thumb = resolveClipThumbnail(clip) || FALLBACK_SHOW_COVER;
-  const title = decodeHtmlEntities(clip.title || "Clip vidéo");
-  const description = clip.description ? decodeHtmlEntities(clip.description) : "";
+  const title = cleanClipTitle(decodeHtmlEntities(clip.title || "Clip vidéo")) || "Clip vidéo";
   const showName = clip.podcast?.name ? decodeHtmlEntities(clip.podcast.name) : null;
   const durationLabel = formatClipDuration(clip.durationSeconds);
   const destinationHref = getClipDestinationHref(clip);
   const commentsCount = typeof clip.commentsCount === "number" ? clip.commentsCount : 0;
 
-  // Réinitialise l'état pause à chaque changement de clip ou perte d'activité
+  // Annule un éventuel clic en attente au changement de clip ou perte d'activité
   useEffect(() => {
-    setIsPaused(false);
     if (singleClickTimerRef.current !== null) {
       window.clearTimeout(singleClickTimerRef.current);
       singleClickTimerRef.current = null;
@@ -142,16 +147,8 @@ function ClipSlide({
 
   const toggleVideoPlay = useCallback(() => {
     if (isYoutube) return;
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) {
-      setIsPaused(false);
-      video.play().catch(() => {});
-    } else {
-      setIsPaused(true);
-      video.pause();
-    }
-  }, [isYoutube]);
+    onTogglePaused();
+  }, [isYoutube, onTogglePaused]);
 
   const spawnHeartAt = useCallback((clientX: number, clientY: number) => {
     const surface = mediaSurfaceRef.current;
@@ -228,6 +225,7 @@ function ClipSlide({
               ref={videoRef}
               src={clip.videoUrl}
               poster={thumb}
+              preload={isActive || shouldPreloadVideo ? "auto" : "metadata"}
               playsInline
               loop
               autoPlay={isActive}
@@ -266,14 +264,14 @@ function ClipSlide({
           </div>
         ))}
 
-        {/* Dégradés haut & bas pour lisibilité des contrôles */}
+        {/* Dégradés haut & bas légers pour lisibilité des contrôles */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/70 via-black/25 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/60 via-black/20 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/95 via-black/60 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/75 via-black/30 to-transparent"
         />
 
         {/* Barre haute : durée + bouton discret Son / Muet en haut à droite */}
@@ -301,7 +299,7 @@ function ClipSlide({
 
         {/* Colonne d'actions à droite façon TikTok : Avatar + Suivre · J'aime · Commentaires · Partager */}
         <div
-          className="absolute right-3 bottom-28 sm:bottom-24 z-20 flex flex-col items-center gap-4"
+          className="absolute right-3 bottom-20 sm:bottom-16 z-20 flex flex-col items-center gap-4"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Avatar de l'émission + badge + jaune Suivre */}
@@ -391,56 +389,49 @@ function ClipSlide({
           </button>
         </div>
 
-        {/* Zone infos & CTA principal en bas */}
+        {/* Bloc minimaliste compact tout en bas à gauche */}
         <div
-          className="absolute inset-x-0 bottom-0 z-20 p-4 pr-16 sm:pr-20 space-y-3"
+          className="absolute inset-x-0 bottom-0 z-20 px-3.5 pb-3.5 pt-2 pr-16 sm:pr-20 space-y-1.5"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Nom de l'émission */}
           {clip.podcast && (
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0">
               <Link
                 href={`/podcasts/${encodeURIComponent(clip.podcast.slug)}`}
-                className="text-sm font-extrabold text-white hover:text-[#FFBF00] transition-colors truncate drop-shadow"
+                className="text-xs font-extrabold text-white/95 hover:text-[#FFBF00] transition-colors truncate drop-shadow"
               >
                 {showName}
               </Link>
               {isFollowingPodcast && (
-                <span className="shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold text-white/90">
+                <span className="shrink-0 rounded-full bg-white/15 backdrop-blur-sm px-1.5 py-0.5 text-[10px] font-semibold text-white/90">
                   Suivi
                 </span>
               )}
             </div>
           )}
 
-          {/* Titre & description courte */}
-          <div className="space-y-1">
-            <h2 className="text-base font-extrabold text-white leading-snug line-clamp-2 drop-shadow">
-              {title}
-            </h2>
-            {description && (
-              <p className="text-xs text-white/80 line-clamp-2 leading-relaxed">
-                {description}
-              </p>
-            )}
-          </div>
+          {/* Titre propre (max 2 lignes) */}
+          <h2 className="text-sm font-bold text-white leading-snug line-clamp-2 drop-shadow">
+            {title}
+          </h2>
 
-          {/* Bouton jaune principal : Écouter l'épisode ou Voir l'émission */}
+          {/* Bouton d'action compact et discret */}
           {clip.episode ? (
             <button
               type="button"
               onClick={() => onOpenEpisode(clip)}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-extrabold text-xs sm:text-sm px-4 py-2.5 shadow-lg transition-colors"
+              className="mt-0.5 inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold text-xs px-3.5 py-1.5 shadow-md transition-colors"
             >
-              <Headphones className="h-4 w-4 shrink-0" />
+              <Headphones className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">Écouter l&apos;épisode</span>
             </button>
           ) : destinationHref ? (
             <Link
               href={destinationHref}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-extrabold text-xs sm:text-sm px-4 py-2.5 shadow-lg transition-colors"
+              className="mt-0.5 inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold text-xs px-3.5 py-1.5 shadow-md transition-colors"
             >
-              <Radio className="h-4 w-4 shrink-0" />
+              <Radio className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">Voir l&apos;émission</span>
             </Link>
           ) : null}
@@ -466,6 +457,7 @@ export function ClipsFeedClient() {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isResettingSeen, setIsResettingSeen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isActivePaused, setIsActivePaused] = useState(false);
   const [muted, setMuted] = useState(false);
   const [copiedClipId, setCopiedClipId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -473,9 +465,11 @@ export function ClipsFeedClient() {
   const [followBusyIds, setFollowBusyIds] = useState<Set<string>>(new Set());
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [isDesktopPointer, setIsDesktopPointer] = useState(false);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewedIdsRef = useRef<Set<string>>(new Set());
+  const preloadedThumbsRef = useRef<Set<string>>(new Set());
   const didScrollToStartRef = useRef(false);
   const sessionFilterRef = useRef<{ excludeSeen: boolean; excludeIds: string[] }>({
     excludeSeen: false,
@@ -493,12 +487,29 @@ export function ClipsFeedClient() {
     pauseGlobalPlayer();
   }, [pauseGlobalPlayer]);
 
-  // Affiche le tuto animé uniquement à la 1ère visite sur /clips
+  // Détecte ordinateur (souris + écran >= md) vs mobile/tactile et affiche le tuto à la 1ère visite
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(pointer: fine) and (min-width: 768px)");
+    const updatePointer = () => setIsDesktopPointer(mq.matches);
+    updatePointer();
+
     if (!hasSeenClipsOnboarding()) {
       setShowOnboarding(true);
     }
+
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", updatePointer);
+      return () => mq.removeEventListener("change", updatePointer);
+    }
+    mq.addListener(updatePointer);
+    return () => mq.removeListener(updatePointer);
   }, []);
+
+  // Réinitialise l'état pause à chaque changement de clip actif
+  useEffect(() => {
+    setIsActivePaused(false);
+  }, [activeIndex]);
 
   const dismissOnboarding = useCallback(() => {
     setShowOnboarding((prev) => {
@@ -537,14 +548,20 @@ export function ClipsFeedClient() {
 
       if (requestedStartId) {
         const foundIdx = list.findIndex((c) => c.id === requestedStartId);
-        if (foundIdx >= 0) {
-          initialIdx = foundIdx;
-        } else {
+        if (foundIdx < 0) {
           const single = await fetchClipById(requestedStartId);
           if (!cancelled && single) {
             list = [single, ...list.filter((c) => c.id !== single.id)];
-            initialIdx = 0;
           }
+        }
+      }
+
+      // Filet de sécurité : alternance round-robin par émission (en gardant ?start= en premier si demandé)
+      list = interleaveClipsByPodcast(list, { pinnedFirstId: requestedStartId });
+      if (requestedStartId) {
+        const pinnedIdx = list.findIndex((c) => c.id === requestedStartId);
+        if (pinnedIdx >= 0) {
+          initialIdx = pinnedIdx;
         }
       }
 
@@ -650,7 +667,11 @@ export function ClipsFeedClient() {
     setClips((prev) => {
       const seen = new Set(prev.map((c) => c.id));
       const added = res.items.filter((c) => !seen.has(c.id));
-      return [...prev, ...added];
+      const lastPodcastId = prev[prev.length - 1]?.podcast?.id ?? null;
+      const interleavedAdded = interleaveClipsByPodcast(added, {
+        previousPodcastId: lastPodcastId,
+      });
+      return [...prev, ...interleavedAdded];
     });
     if (res.totalAvailable > 0 || res.total > 0) {
       setTotalAvailable((prev) => Math.max(prev, res.totalAvailable ?? res.total));
@@ -670,7 +691,7 @@ export function ClipsFeedClient() {
       didScrollToStartRef.current = false;
 
       const res = await fetchClips({ limit: 15 });
-      const list = res.items || [];
+      const list = interleaveClipsByPodcast(res.items || []);
       const resolvedTotal = Math.max(res.totalAvailable ?? res.total, list.length);
 
       setClips(list);
@@ -682,11 +703,27 @@ export function ClipsFeedClient() {
     }
   }, [isAuthenticated, isResettingSeen]);
 
+  // Préchargement anticipé de la page suivante dès qu'il reste moins de 8 clips devant l'utilisateur
   useEffect(() => {
-    if (clips.length > 0 && activeIndex >= clips.length - 3 && nextCursor && !isLoadingMore) {
+    const remainingAhead = clips.length - 1 - activeIndex;
+    if (clips.length > 0 && remainingAhead < 8 && nextCursor && !isLoadingMore) {
       loadMore();
     }
   }, [activeIndex, clips.length, nextCursor, isLoadingMore, loadMore]);
+
+  // Préchargement en arrière-plan des miniatures des 5 clips suivants
+  useEffect(() => {
+    if (typeof window === "undefined" || clips.length === 0) return;
+    const end = Math.min(clips.length - 1, activeIndex + 5);
+    for (let i = activeIndex + 1; i <= end; i++) {
+      const thumbUrl = resolveClipThumbnail(clips[i]);
+      if (thumbUrl && !preloadedThumbsRef.current.has(thumbUrl)) {
+        preloadedThumbsRef.current.add(thumbUrl);
+        const img = new window.Image();
+        img.src = thumbUrl;
+      }
+    }
+  }, [activeIndex, clips]);
 
   // Détection du slide actif au scroll
   const handleScroll = useCallback(() => {
@@ -714,24 +751,33 @@ export function ClipsFeedClient() {
     [clips.length, dismissOnboarding]
   );
 
-  // Navigation clavier Haut / Bas + M (muet)
+  // Navigation clavier : Flèches Haut / Bas, Espace (Pause/Lecture), M (muet)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
-      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (commentsOpen) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select" || target?.isContentEditable) {
+        return;
+      }
       if (e.key === "ArrowDown" || e.key === "j") {
         e.preventDefault();
         scrollToIndex(activeIndex + 1);
       } else if (e.key === "ArrowUp" || e.key === "k") {
         e.preventDefault();
         scrollToIndex(activeIndex - 1);
+      } else if (e.key === " " || e.code === "Space") {
+        e.preventDefault();
+        dismissOnboarding();
+        setIsActivePaused((v) => !v);
       } else if (e.key.toLowerCase() === "m") {
+        dismissOnboarding();
         setMuted((v) => !v);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeIndex, scrollToIndex]);
+  }, [activeIndex, commentsOpen, dismissOnboarding, scrollToIndex]);
 
   const executeLike = useCallback(
     async (clipId: string) => {
@@ -1037,7 +1083,10 @@ export function ClipsFeedClient() {
               key={clip.id}
               clip={clip}
               isActive={idx === activeIndex}
+              isPaused={idx === activeIndex ? isActivePaused : false}
+              shouldPreloadVideo={idx > activeIndex && idx <= activeIndex + 2}
               muted={muted}
+              onTogglePaused={() => setIsActivePaused((v) => !v)}
               onToggleMute={() => setMuted((v) => !v)}
               onToggleLike={handleToggleLike}
               onDoubleTapLike={handleDoubleTapLike}
@@ -1079,7 +1128,7 @@ export function ClipsFeedClient() {
           </button>
         </div>
 
-        {/* Superposition d'aide animée à la 1ère visite (1 seule fois) */}
+        {/* Superposition d'aide à la 1ère visite (adaptée ordinateur vs mobile) */}
         {showOnboarding && (
           <div
             role="dialog"
@@ -1090,25 +1139,68 @@ export function ClipsFeedClient() {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xs rounded-3xl border border-white/15 bg-black/80 backdrop-blur-xl px-6 py-6 text-center text-white shadow-2xl space-y-5"
+              className="w-full max-w-xs rounded-3xl border border-white/15 bg-black/85 backdrop-blur-xl px-6 py-6 text-center text-white shadow-2xl space-y-5"
             >
-              {/* Animation douce d'un doigt / flèche qui glisse vers le haut */}
-              <div className="mx-auto flex h-16 w-16 flex-col items-center justify-center rounded-full bg-white/10 border border-white/15">
-                <div className="flex flex-col items-center animate-bko-swipe-up text-[#FFBF00]">
-                  <ChevronUp className="h-6 w-6 -mb-2.5" />
-                  <ChevronUp className="h-6 w-6 opacity-75" />
-                </div>
-              </div>
+              {isDesktopPointer ? (
+                <>
+                  <div className="space-y-1">
+                    <p className="text-sm font-extrabold text-white">
+                      Naviguer dans les clips
+                    </p>
+                    <p className="text-xs text-white/65">
+                      Tes raccourcis sur ordinateur
+                    </p>
+                  </div>
 
-              <div className="space-y-2.5">
-                <p className="text-sm font-extrabold leading-snug text-white">
-                  Glisse vers le haut pour voir le clip suivant
-                </p>
-                <div className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/90">
-                  <Heart className="h-3.5 w-3.5 fill-[#FF2D55] text-[#FF2D55]" />
-                  <span>Double-clique pour aimer</span>
-                </div>
-              </div>
+                  <ul className="space-y-2.5 text-left text-xs text-white/90">
+                    <li className="flex items-center justify-between gap-3 rounded-xl bg-white/10 px-3 py-2">
+                      <span className="font-semibold text-white">Clip suivant / précédent</span>
+                      <span className="shrink-0 rounded-md bg-white/15 px-2 py-0.5 font-mono text-[11px] font-bold text-[#FFBF00]">
+                        Molette / ↑ ↓
+                      </span>
+                    </li>
+                    <li className="flex items-center justify-between gap-3 rounded-xl bg-white/10 px-3 py-2">
+                      <span className="font-semibold text-white">Aimer un clip</span>
+                      <span className="shrink-0 inline-flex items-center gap-1 rounded-md bg-white/15 px-2 py-0.5 text-[11px] font-bold text-white">
+                        <Heart className="h-3 w-3 fill-[#FF2D55] text-[#FF2D55]" />
+                        <span>À droite</span>
+                      </span>
+                    </li>
+                    <li className="flex items-center justify-between gap-3 rounded-xl bg-white/10 px-3 py-2">
+                      <span className="font-semibold text-white">Pause / Lecture</span>
+                      <span className="shrink-0 rounded-md bg-white/15 px-2 py-0.5 font-mono text-[11px] font-bold text-[#FFBF00]">
+                        Espace
+                      </span>
+                    </li>
+                    <li className="flex items-center justify-between gap-3 rounded-xl bg-white/10 px-3 py-2">
+                      <span className="font-semibold text-white">Couper / remettre le son</span>
+                      <span className="shrink-0 rounded-md bg-white/15 px-2 py-0.5 font-mono text-[11px] font-bold text-[#FFBF00]">
+                        M
+                      </span>
+                    </li>
+                  </ul>
+                </>
+              ) : (
+                <>
+                  {/* Animation douce de flèches qui glissent vers le haut */}
+                  <div className="mx-auto flex h-16 w-16 flex-col items-center justify-center rounded-full bg-white/10 border border-white/15">
+                    <div className="flex flex-col items-center animate-bko-swipe-up text-[#FFBF00]">
+                      <ChevronUp className="h-6 w-6 -mb-2.5" />
+                      <ChevronUp className="h-6 w-6 opacity-75" />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <p className="text-sm font-extrabold leading-snug text-white">
+                      Glisse vers le haut pour voir le clip suivant
+                    </p>
+                    <div className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/90">
+                      <Heart className="h-3.5 w-3.5 fill-[#FF2D55] text-[#FF2D55]" />
+                      <span>Touche ❤️ pour aimer</span>
+                    </div>
+                  </div>
+                </>
+              )}
 
               <button
                 type="button"

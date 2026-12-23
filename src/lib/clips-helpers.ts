@@ -164,6 +164,116 @@ export function buildYoutubeClipEmbedUrl(youtubeVideoId: string, muted: boolean)
 }
 
 /**
+ * Nettoie un titre de clip en retirant les tags #shorts / #short en fin de titre.
+ */
+export function cleanClipTitle(title?: string | null): string {
+  const raw = (title || "").trim();
+  if (!raw) return "";
+  const cleaned = raw
+    .replace(/(?:\s*[-–—|•·]*\s*#shorts?\b)+\s*$/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return cleaned || raw;
+}
+
+/**
+ * Réordonne une liste de clips en round-robin par émission afin d'éviter
+ * d'enchaîner deux clips de la même émission lorsque plusieurs émissions sont disponibles.
+ */
+export function interleaveClipsByPodcast<
+  T extends Pick<ClipDTO, "id"> & { podcast?: { id: string } | null }
+>(
+  clips: T[],
+  options?: { pinnedFirstId?: string | null; previousPodcastId?: string | null }
+): T[] {
+  if (!Array.isArray(clips) || clips.length <= 1) {
+    return Array.isArray(clips) ? [...clips] : [];
+  }
+
+  const pinnedFirstId = options?.pinnedFirstId?.trim() || null;
+  let pinnedClip: T | null = null;
+  const working: T[] = [];
+
+  for (const clip of clips) {
+    if (pinnedFirstId && !pinnedClip && clip.id === pinnedFirstId) {
+      pinnedClip = clip;
+    } else {
+      working.push(clip);
+    }
+  }
+
+  const queues = new Map<string, T[]>();
+  for (const clip of working) {
+    const key = clip.podcast?.id ? String(clip.podcast.id) : "__no_podcast__";
+    const bucket = queues.get(key);
+    if (bucket) {
+      bucket.push(clip);
+    } else {
+      queues.set(key, [clip]);
+    }
+  }
+
+  const result: T[] = [];
+  let lastKey: string | null = pinnedClip
+    ? pinnedClip.podcast?.id
+      ? String(pinnedClip.podcast.id)
+      : "__no_podcast__"
+    : options?.previousPodcastId
+    ? String(options.previousPodcastId)
+    : null;
+
+  if (pinnedClip) {
+    result.push(pinnedClip);
+  }
+
+  const keys = Array.from(queues.keys());
+  let remaining = working.length;
+
+  while (remaining > 0) {
+    let pickedKey: string | null = null;
+
+    // 1er passage : choisir la prochaine émission disponible différente de la précédente
+    for (const key of keys) {
+      const bucket = queues.get(key);
+      if (bucket && bucket.length > 0 && key !== lastKey) {
+        pickedKey = key;
+        break;
+      }
+    }
+
+    // 2e passage : s'il ne reste qu'une seule émission, on la prend
+    if (!pickedKey) {
+      for (const key of keys) {
+        const bucket = queues.get(key);
+        if (bucket && bucket.length > 0) {
+          pickedKey = key;
+          break;
+        }
+      }
+    }
+
+    if (!pickedKey) break;
+
+    const bucket = queues.get(pickedKey)!;
+    const nextClip = bucket.shift()!;
+    result.push(nextClip);
+    lastKey = pickedKey;
+    remaining--;
+
+    // Déplace la clé utilisée en fin de liste pour garantir un vrai tour de rôle (round-robin)
+    const idx = keys.indexOf(pickedKey);
+    if (idx >= 0) {
+      keys.splice(idx, 1);
+      if (bucket.length > 0) {
+        keys.push(pickedKey);
+      }
+    }
+  }
+
+  return result;
+}
+
+/**
  * Résout la miniature d'un clip (miniature dédiée, vignette YouTube, pochette épisode ou émission).
  */
 export function resolveClipThumbnail(clip: Partial<ClipDTO> | null | undefined): string | null {

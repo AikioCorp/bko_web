@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildYoutubeClipEmbedUrl,
+  cleanClipTitle,
   clearLocalSeenClips,
   CLIPS_ONBOARDING_STORAGE_KEY,
   extractYoutubeVideoId,
@@ -14,6 +15,7 @@ import {
   getLocalSeenClipIds,
   hasSeenClipsOnboarding,
   insertClipComment,
+  interleaveClipsByPodcast,
   markClipsOnboardingSeen,
   markLocalClipSeen,
   MAX_EXCLUDE_CLIP_IDS,
@@ -313,4 +315,67 @@ test("normalizeClipCommentsResponse et mutations immuables (ajout, réponse, lik
   const afterDeleteRoot = removeClipComment(afterDeleteReply, "cm-3");
   assert.equal(afterDeleteRoot.length, 1);
   assert.equal(afterDeleteRoot[0].id, "cm-1");
+});
+
+test("cleanClipTitle retire les tags #shorts / #short en fin de titre", () => {
+  assert.equal(
+    cleanClipTitle("Sankara et Compaoré : amis ou rivaux dès 1983 ? #shorts"),
+    "Sankara et Compaoré : amis ou rivaux dès 1983 ?"
+  );
+  assert.equal(cleanClipTitle("Extrait exclusif - #Shorts #short"), "Extrait exclusif");
+  assert.equal(cleanClipTitle("Titre normal sans tag"), "Titre normal sans tag");
+  assert.equal(cleanClipTitle("  #shorts  "), "#shorts");
+  assert.equal(cleanClipTitle(""), "");
+  assert.equal(cleanClipTitle(null), "");
+});
+
+test("interleaveClipsByPodcast alterne les émissions en round-robin sans perte", () => {
+  const input = [
+    { id: "a1", podcast: { id: "pod-a" } },
+    { id: "a2", podcast: { id: "pod-a" } },
+    { id: "a3", podcast: { id: "pod-a" } },
+    { id: "b1", podcast: { id: "pod-b" } },
+    { id: "b2", podcast: { id: "pod-b" } },
+    { id: "c1", podcast: { id: "pod-c" } },
+  ];
+
+  const result = interleaveClipsByPodcast(input);
+  assert.deepEqual(
+    result.map((c) => c.id),
+    ["a1", "b1", "c1", "a2", "b2", "a3"]
+  );
+
+  // Vérifie qu'aucun couple consécutif ne partage la même émission tant que d'autres existent
+  for (let i = 1; i < result.length; i++) {
+    assert.notEqual(result[i].podcast?.id, result[i - 1].podcast?.id);
+  }
+
+  // Respect de previousPodcastId à la frontière de pagination
+  const nextPage = interleaveClipsByPodcast(
+    [
+      { id: "a4", podcast: { id: "pod-a" } },
+      { id: "b3", podcast: { id: "pod-b" } },
+    ],
+    { previousPodcastId: "pod-a" }
+  );
+  assert.deepEqual(
+    nextPage.map((c) => c.id),
+    ["b3", "a4"]
+  );
+
+  // Respect de pinnedFirstId (?start=<id>)
+  const withPinned = interleaveClipsByPodcast(input, { pinnedFirstId: "b2" });
+  assert.equal(withPinned[0].id, "b2");
+  assert.equal(withPinned.length, input.length);
+  assert.notEqual(withPinned[1].podcast?.id, "pod-b");
+
+  // Cas d'une seule émission : ordre conservé sans crash
+  const singleShow = [
+    { id: "x1", podcast: { id: "pod-x" } },
+    { id: "x2", podcast: { id: "pod-x" } },
+  ];
+  assert.deepEqual(
+    interleaveClipsByPodcast(singleShow).map((c) => c.id),
+    ["x1", "x2"]
+  );
 });
