@@ -36,6 +36,7 @@ import {
   interleaveClipsByPodcast,
   markClipsOnboardingSeen,
   markLocalClipSeen,
+  parseYoutubePlayerMessage,
   recordClipView,
   resolveClipThumbnail,
   selectExcludeClipIds,
@@ -52,6 +53,13 @@ import { useAuthActions } from "@/hooks/useAuthActions";
 const FALLBACK_SHOW_COVER =
   "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=300&auto=format&fit=crop";
 
+const YT_ORIGIN = "https://www.youtube.com";
+// Délai pendant lequel la miniature reste par-dessus le lecteur après le début de lecture,
+// le temps que l'interface YouTube (titre, bouton pause, logo) disparaisse : mesuré ~3,5 à 4,5 s.
+const REVEAL_HOLD_MS = 3800;
+// Si la lecture ne démarre pas dans ce délai, on suppose que le navigateur bloque le son.
+const AUTOPLAY_FALLBACK_MS = 2500;
+
 interface HeartBurst {
   id: number;
   x: number;
@@ -63,7 +71,9 @@ interface ClipSlideProps {
   isActive: boolean;
   isPaused: boolean;
   shouldPreloadVideo: boolean;
+  mountPlayer: boolean;
   muted: boolean;
+  onAutoplayBlocked: () => void;
   onTogglePaused: () => void;
   onToggleMute: () => void;
   onToggleLike: (clip: ClipDTO) => void;
@@ -82,7 +92,9 @@ function ClipSlide({
   isActive,
   isPaused,
   shouldPreloadVideo,
+  mountPlayer,
   muted,
+  onAutoplayBlocked,
   onTogglePaused,
   onToggleMute,
   onToggleLike,
@@ -150,18 +162,164 @@ function ClipSlide({
     }
   }, [isActive, isPaused, isYoutube, muted]);
 
-  const sendYoutubeCommand = useCallback((func: "playVideo" | "pauseVideo") => {
+  // ── Lecteur YouTube piloté par l'API (aucun rechargement de l'iframe) ──
+  const [ytLoaded, setYtLoaded] = useState(false);
+  const [ytState, setYtState] = useState<number>(-2);
+  const [revealed, setRevealed] = useState(false);
+  const [activationNonce, setActivationNonce] = useState(0);
+  const ytStateRef = useRef<number>(-2);
+  const activatedRef = useRef(false);
+  const preparedRef = useRef(false);
+  const loopGuardRef = useRef(0);
+  const isActiveRef = useRef(isActive);
+  const isPausedRef = useRef(isPaused);
+  const mutedRef = useRef(muted);
+  isActiveRef.current = isActive;
+  isPausedRef.current = isPaused;
+  mutedRef.current = muted;
+
+  const postYoutube = useCallback((func: string, args: unknown[] = []) => {
     iframeRef.current?.contentWindow?.postMessage(
-      JSON.stringify({ event: "command", func, args: [] }),
-      "https://www.youtube.com"
+      JSON.stringify({ event: "command", func, args }),
+      YT_ORIGIN
     );
   }, []);
 
-  // Applique l'état pause/lecture au lecteur YouTube (jamais d'icône ici)
+  const handleIframeLoad = useCallback(() => {
+    setYtLoaded(true);
+    // Abonnement aux événements du lecteur (répété car l'iframe peut être lente à répondre)
+    const listen = () =>
+      iframeRef.current?.contentWindow?.postMessage(
+        JSON.stringify({ event: "listening", id: 1, channel: "widget" }),
+        YT_ORIGIN
+      );
+    listen();
+    window.setTimeout(listen, 300);
+    window.setTimeout(listen, 1000);
+  }, []);
+
+  // Le lecteur n'est monté que pour le clip actif et le suivant : on remet tout à zéro au démontage
   useEffect(() => {
-    if (!isYoutube || !isActive) return;
-    sendYoutubeCommand(isPaused ? "pauseVideo" : "playVideo");
-  }, [isYoutube, isActive, isPaused, sendYoutubeCommand]);
+    if (mountPlayer) return;
+    activatedRef.current = false;
+    preparedRef.current = false;
+    ytStateRef.current = -2;
+    setYtLoaded(false);
+    setYtState(-2);
+    setRevealed(false);
+  }, [mountPlayer]);
+
+  // Écoute de l'état réel du lecteur
+  useEffect(() => {
+    if (!isYoutube || !mountPlayer) return;
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== iframeRef.current?.contentWindow) return;
+      const msg = parseYoutubePlayerMessage(e.data);
+      if (!msg) return;
+
+      if (typeof msg.state === "number" && msg.state !== ytStateRef.current) {
+        ytStateRef.current = msg.state;
+        setYtState(msg.state);
+        if (msg.state === 0) {
+          // Fin de lecture : boucle gérée ici, miniature par-dessus le temps du redémarrage
+          postYoutube("seekTo", [0, true]);
+          postYoutube("playVideo");
+          if (isActiveRef.current) {
+            setRevealed(false);
+            setActivationNonce((n) => n + 1);
+          }
+        }
+      }
+
+      // Boucle propre : on revient à 0 juste avant la fin pour éviter l'écran de fin YouTube
+      if (
+        typeof msg.currentTime === "number" &&
+        typeof msg.duration === "number" &&
+        msg.duration > 1 &&
+        msg.currentTime >= msg.duration - 0.3 &&
+        Date.now() - loopGuardRef.current > 1500
+      ) {
+        loopGuardRef.current = Date.now();
+        postYoutube("seekTo", [0, true]);
+        // Le saut fait réapparaître l'interface YouTube : miniature par-dessus le temps qu'elle s'efface
+        if (isActiveRef.current) {
+          setRevealed(false);
+          setActivationNonce((n) => n + 1);
+        }
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [isYoutube, mountPlayer, postYoutube]);
+
+  // Activation / désactivation du clip : retour à 0, son selon le réglage, sans recharger
+  useEffect(() => {
+    if (!isYoutube || !mountPlayer || !ytLoaded) return;
+
+    if (!isActive) {
+      // Clip suivant préparé : muet, il joue caché sous sa miniature
+      activatedRef.current = false;
+      postYoutube("mute");
+      return;
+    }
+    if (activatedRef.current) return;
+    activatedRef.current = true;
+
+    setRevealed(false);
+    // Pas de seekTo ici : un saut de lecture fait réapparaître l'interface YouTube.
+    // Un clip préparé est déjà en pause à 0 ; un clip à froid vient de démarrer à 0.
+    if (mutedRef.current) postYoutube("mute");
+    else postYoutube("unMute");
+    if (isPausedRef.current) postYoutube("pauseVideo");
+    else postYoutube("playVideo");
+    setActivationNonce((n) => n + 1);
+
+    // Filet de sécurité : lecture bloquée (souvent à cause du son) → on relance en muet
+    const timer = window.setTimeout(() => {
+      if (!isActiveRef.current || isPausedRef.current) return;
+      if (ytStateRef.current === 1) return;
+      if (!mutedRef.current) {
+        postYoutube("mute");
+        onAutoplayBlocked();
+      }
+      postYoutube("playVideo");
+    }, AUTOPLAY_FALLBACK_MS);
+    return () => window.clearTimeout(timer);
+  }, [isYoutube, mountPlayer, ytLoaded, isActive, postYoutube, onAutoplayBlocked]);
+
+  // Clip suivant : dès qu'il démarre (caché), on le remet à 0 en pause, prêt à partir sans saut.
+  // L'interface YouTube qui s'affiche à ce moment disparaît pendant que le clip actif est regardé.
+  useEffect(() => {
+    if (!isYoutube || !mountPlayer || isActive || !ytLoaded || ytState !== 1) return;
+    if (preparedRef.current) return;
+    preparedRef.current = true;
+    postYoutube("seekTo", [0, true]);
+    postYoutube("pauseVideo");
+  }, [isYoutube, mountPlayer, isActive, ytLoaded, ytState, postYoutube]);
+
+  // Son : commande API, jamais de rechargement
+  useEffect(() => {
+    if (!isYoutube || !isActive || !ytLoaded || !activatedRef.current) return;
+    postYoutube(muted ? "mute" : "unMute");
+  }, [isYoutube, isActive, ytLoaded, muted, postYoutube]);
+
+  // Pause / lecture voulue par l'utilisateur
+  useEffect(() => {
+    if (!isYoutube || !isActive || !ytLoaded || !activatedRef.current) return;
+    postYoutube(isPaused ? "pauseVideo" : "playVideo");
+  }, [isYoutube, isActive, ytLoaded, isPaused, postYoutube]);
+
+  // La miniature se retire seulement quand la lecture tourne depuis REVEAL_HOLD_MS
+  useEffect(() => {
+    if (!isYoutube || !isActive || !ytLoaded) return;
+    if (ytState === 1) {
+      const timer = window.setTimeout(() => setRevealed(true), REVEAL_HOLD_MS);
+      return () => window.clearTimeout(timer);
+    }
+    if (ytState === -1 || ytState === 5 || ytState === 0) {
+      setRevealed(false);
+    }
+  }, [isYoutube, isActive, ytLoaded, ytState, activationNonce]);
 
   useEffect(() => {
     return () => {
@@ -238,40 +396,43 @@ function ClipSlide({
       >
         {/* Média vidéo */}
         {isYoutube && clip.youtubeVideoId ? (
-          isActive ? (
-            <div className="relative h-full w-full" onClick={handleVideoSurfaceClick}>
+          <div
+            className="relative h-full w-full bg-black"
+            onClick={isActive ? handleVideoSurfaceClick : undefined}
+          >
+            {mountPlayer && (
               <iframe
                 ref={iframeRef}
-                key={`${clip.id}-${muted ? "muted" : "sound"}`}
-                src={buildYoutubeClipEmbedUrl(clip.youtubeVideoId, muted)}
+                key={clip.id}
+                src={buildYoutubeClipEmbedUrl(clip.youtubeVideoId, true)}
                 title={title}
-                className="h-full w-full border-0 pointer-events-none"
+                className="absolute inset-0 h-full w-full border-0 pointer-events-none"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                onLoad={() => {
-                  if (isPaused) window.setTimeout(() => sendYoutubeCommand("pauseVideo"), 600);
-                }}
+                onLoad={handleIframeLoad}
               />
-              <div className="absolute inset-0 cursor-pointer" aria-hidden="true" />
-              {flashIcon && (
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black/65 backdrop-blur-md text-white border border-white/25 shadow-xl animate-in fade-in zoom-in-95">
-                    {flashIcon === "pause" ? (
-                      <Pause className="h-7 w-7 fill-current stroke-none" />
-                    ) : (
-                      <Play className="h-7 w-7 fill-current stroke-none ml-1" />
-                    )}
-                  </span>
-                </div>
-              )}
-            </div>
-          ) : (
-            /* eslint-disable-next-line @next/next/no-img-element */
+            )}
+            {/* Miniature par-dessus le lecteur tant que la lecture n'est pas stable : jamais d'écran noir */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={thumb}
               alt={title}
-              className="h-full w-full object-cover"
+              className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+                isActive && revealed ? "opacity-0" : "opacity-100"
+              }`}
             />
-          )
+            {isActive && <div className="absolute inset-0 cursor-pointer" aria-hidden="true" />}
+            {flashIcon && (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black/65 backdrop-blur-md text-white border border-white/25 shadow-xl animate-in fade-in zoom-in-95">
+                  {flashIcon === "pause" ? (
+                    <Pause className="h-7 w-7 fill-current stroke-none" />
+                  ) : (
+                    <Play className="h-7 w-7 fill-current stroke-none ml-1" />
+                  )}
+                </span>
+              </div>
+            )}
+          </div>
         ) : clip.videoUrl ? (
           <div className="relative h-full w-full" onClick={handleVideoSurfaceClick}>
             <video
@@ -517,7 +678,7 @@ export function ClipsFeedClient() {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isResettingSeen, setIsResettingSeen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isActivePaused, setIsActivePaused] = useState(false);
+  const [pausedClipId, setPausedClipId] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [copiedClipId, setCopiedClipId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -526,11 +687,22 @@ export function ClipsFeedClient() {
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [isDesktopPointer, setIsDesktopPointer] = useState(false);
+  const activeClipId = clips[activeIndex]?.id ?? null;
+  // La pause est liée à l'id du clip : en changeant de clip, le nouveau part toujours en lecture
+  const isActivePaused = activeClipId !== null && pausedClipId === activeClipId;
+  const togglePausedFor = useCallback(
+    (clipId: string | null) => setPausedClipId((cur) => (clipId && cur !== clipId ? clipId : null)),
+    []
+  );
+  const handleAutoplayBlocked = useCallback(() => setMuted(true), []);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewedIdsRef = useRef<Set<string>>(new Set());
   const preloadedThumbsRef = useRef<Set<string>>(new Set());
   const didScrollToStartRef = useRef(false);
+  // Pendant un défilement lancé par un bouton/clavier, on ignore le calcul d'index du scroll
+  // (sinon l'index repasse brièvement sur l'ancien clip et recharge les lecteurs)
+  const programmaticScrollUntilRef = useRef(0);
   const sessionFilterRef = useRef<{ excludeSeen: boolean; excludeIds: string[] }>({
     excludeSeen: false,
     excludeIds: [],
@@ -565,11 +737,6 @@ export function ClipsFeedClient() {
     mq.addListener(updatePointer);
     return () => mq.removeListener(updatePointer);
   }, []);
-
-  // Réinitialise l'état pause à chaque changement de clip actif
-  useEffect(() => {
-    setIsActivePaused(false);
-  }, [activeIndex]);
 
   const dismissOnboarding = useCallback(() => {
     setShowOnboarding((prev) => {
@@ -788,6 +955,7 @@ export function ClipsFeedClient() {
   // Détection du slide actif au scroll
   const handleScroll = useCallback(() => {
     dismissOnboarding();
+    if (Date.now() < programmaticScrollUntilRef.current) return;
     const el = containerRef.current;
     if (!el || el.clientHeight === 0) return;
     const idx = Math.round(el.scrollTop / el.clientHeight);
@@ -802,6 +970,7 @@ export function ClipsFeedClient() {
       const clamped = Math.max(0, Math.min(clips.length - 1, index));
       const el = containerRef.current;
       if (!el) return;
+      programmaticScrollUntilRef.current = Date.now() + 800;
       el.scrollTo({
         top: clamped * el.clientHeight,
         behavior: "smooth",
@@ -829,7 +998,7 @@ export function ClipsFeedClient() {
       } else if (e.key === " " || e.code === "Space") {
         e.preventDefault();
         dismissOnboarding();
-        setIsActivePaused((v) => !v);
+        togglePausedFor(activeClipId);
       } else if (e.key.toLowerCase() === "m") {
         dismissOnboarding();
         setMuted((v) => !v);
@@ -837,7 +1006,7 @@ export function ClipsFeedClient() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeIndex, commentsOpen, dismissOnboarding, scrollToIndex]);
+  }, [activeIndex, activeClipId, commentsOpen, dismissOnboarding, scrollToIndex, togglePausedFor]);
 
   const executeLike = useCallback(
     async (clipId: string) => {
@@ -1164,8 +1333,10 @@ export function ClipsFeedClient() {
               isActive={idx === activeIndex}
               isPaused={idx === activeIndex ? isActivePaused : false}
               shouldPreloadVideo={idx > activeIndex && idx <= activeIndex + 2}
+              mountPlayer={idx === activeIndex || idx === activeIndex + 1}
               muted={muted}
-              onTogglePaused={() => setIsActivePaused((v) => !v)}
+              onAutoplayBlocked={handleAutoplayBlocked}
+              onTogglePaused={() => togglePausedFor(clip.id)}
               onToggleMute={() => setMuted((v) => !v)}
               onToggleLike={handleToggleLike}
               onDoubleTapLike={handleDoubleTapLike}
@@ -1218,7 +1389,7 @@ export function ClipsFeedClient() {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xs rounded-3xl border border-white/15 bg-black/85 backdrop-blur-xl px-6 py-6 text-center text-white shadow-2xl space-y-5"
+              className="clips-onboarding-card w-full max-w-xs rounded-3xl border border-white/15 bg-black/85 backdrop-blur-xl px-6 py-6 text-center text-white shadow-2xl space-y-5"
             >
               {isDesktopPointer ? (
                 <>

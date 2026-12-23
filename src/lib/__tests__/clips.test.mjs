@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildYoutubeClipEmbedUrl,
+  parseYoutubePlayerMessage,
   cleanClipTitle,
   clearLocalSeenClips,
   CLIPS_ONBOARDING_STORAGE_KEY,
@@ -43,11 +44,11 @@ test("extractYoutubeVideoId gère shorts, watch, youtu.be et ID brut", () => {
 test("buildYoutubeClipEmbedUrl construit une URL d'intégration valide", () => {
   assert.equal(
     buildYoutubeClipEmbedUrl("abcDEF12345", true),
-    "https://www.youtube.com/embed/abcDEF12345?autoplay=1&mute=1&playsinline=1&loop=1&playlist=abcDEF12345&rel=0&modestbranding=1&controls=0&fs=0&iv_load_policy=3&disablekb=1&enablejsapi=1"
+    "https://www.youtube.com/embed/abcDEF12345?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&controls=0&fs=0&iv_load_policy=3&disablekb=1&enablejsapi=1"
   );
   assert.equal(
     buildYoutubeClipEmbedUrl("abcDEF12345", false),
-    "https://www.youtube.com/embed/abcDEF12345?autoplay=1&mute=0&playsinline=1&loop=1&playlist=abcDEF12345&rel=0&modestbranding=1&controls=0&fs=0&iv_load_policy=3&disablekb=1&enablejsapi=1"
+    "https://www.youtube.com/embed/abcDEF12345?autoplay=1&mute=0&playsinline=1&rel=0&modestbranding=1&controls=0&fs=0&iv_load_policy=3&disablekb=1&enablejsapi=1"
   );
 });
 
@@ -378,4 +379,14 @@ test("interleaveClipsByPodcast alterne les émissions en round-robin sans perte"
     interleaveClipsByPodcast(singleShow).map((c) => c.id),
     ["x1", "x2"]
   );
+});
+
+test("parseYoutubePlayerMessage lit les états du lecteur", () => {
+  assert.deepEqual(parseYoutubePlayerMessage('{"event":"onStateChange","info":1}'), { state: 1 });
+  assert.deepEqual(
+    parseYoutubePlayerMessage({ event: "infoDelivery", info: { playerState: 0, currentTime: 12.5, duration: 13 } }),
+    { state: 0, currentTime: 12.5, duration: 13 }
+  );
+  assert.equal(parseYoutubePlayerMessage("pas du json"), null);
+  assert.equal(parseYoutubePlayerMessage('{"event":"onReady"}'), null);
 });

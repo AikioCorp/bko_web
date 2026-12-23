@@ -161,7 +161,42 @@ export function extractYoutubeVideoId(input?: string | null): string | null {
  */
 export function buildYoutubeClipEmbedUrl(youtubeVideoId: string, muted: boolean): string {
   const id = encodeURIComponent(youtubeVideoId);
-  return `https://www.youtube.com/embed/${id}?autoplay=1&mute=${muted ? 1 : 0}&playsinline=1&loop=1&playlist=${id}&rel=0&modestbranding=1&controls=0&fs=0&iv_load_policy=3&disablekb=1&enablejsapi=1`;
+  return `https://www.youtube.com/embed/${id}?autoplay=1&mute=${muted ? 1 : 0}&playsinline=1&rel=0&modestbranding=1&controls=0&fs=0&iv_load_policy=3&disablekb=1&enablejsapi=1`;
+}
+
+export interface YoutubePlayerMessage {
+  /** -1 non démarré, 0 terminé, 1 lecture, 2 pause, 3 mise en mémoire, 5 prêt */
+  state?: number;
+  currentTime?: number;
+  duration?: number;
+}
+
+/**
+ * Lit un message postMessage envoyé par l'iframe YouTube (API enablejsapi).
+ * Retourne null si le message n'est pas un état de lecteur exploitable.
+ */
+export function parseYoutubePlayerMessage(raw: unknown): YoutubePlayerMessage | null {
+  let data: any = raw;
+  if (typeof raw === "string") {
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
+  if (!data || typeof data !== "object") return null;
+
+  const out: YoutubePlayerMessage = {};
+  if (data.event === "onStateChange" && typeof data.info === "number") {
+    out.state = data.info;
+  } else if (data.event === "infoDelivery" && data.info && typeof data.info === "object") {
+    if (typeof data.info.playerState === "number") out.state = data.info.playerState;
+    if (typeof data.info.currentTime === "number") out.currentTime = data.info.currentTime;
+    if (typeof data.info.duration === "number") out.duration = data.info.duration;
+  } else {
+    return null;
+  }
+  return Object.keys(out).length > 0 ? out : null;
 }
 
 /**
