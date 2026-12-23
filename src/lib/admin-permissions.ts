@@ -12,7 +12,7 @@ export const ADMIN_PAGES: [string, string][] = [
   ["/admin/dashboard", "dashboard.view"], ["/admin/analytics", "dashboard.view"],
   ["/admin/reviews", "reviews.view"], ["/admin/markets", "markets.view"],
   ["/admin/support", "support.view"], ["/admin/podcasts", "catalog.view"],
-  ["/admin/episodes", "catalog.view"], ["/admin/editorial", "catalog.view"],
+  ["/admin/episodes", "catalog.view"], ["/admin/clips", "catalog.view"], ["/admin/editorial", "catalog.view"],
   ["/admin/collections", "catalog.view"], ["/admin/categories", "catalog.view"],
   ["/admin/creators", "users.view"], ["/admin/users", "users.view"],
   ["/admin/reports", "moderation.view"], ["/admin/claims", "claims.view"],

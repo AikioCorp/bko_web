@@ -13,6 +13,7 @@ import { usePlayerStore } from "@/store/playerStore";
 import { HeroBanner } from "@/components/home/HeroBanner";
 import { QuickAccessShowsGrid } from "@/components/home/QuickAccessShowsGrid";
 import { TopShowsCarousel } from "@/components/home/TopShowsCarousel";
+import { ClipsHomeShelf } from "@/components/home/ClipsHomeShelf";
 import { AppDownloadModal } from "@/components/modals/AppDownloadModal";
 import { AddToPlaylistModal } from "@/components/modals/AddToPlaylistModal";
 import { VisitorSuggestions } from "@/components/home/VisitorSuggestions";
@@ -1093,6 +1094,9 @@ function HomeContent() {
 
         {/* 4. Carrousel Top Émissions numéroté (1, 2, 3…) */}
         <TopShowsCarousel shows={topShowsList} />
+
+        {/* 4b. Rangée Clips (vidéos courtes 9:16) */}
+        <ClipsHomeShelf />
 
         {/* 5. Sélection Pour toi (cartes uniformisées + personnalisation discrète) */}
         <VisitorSuggestions

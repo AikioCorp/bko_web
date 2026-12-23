@@ -25,6 +25,7 @@ import {
   Rss,
   Sparkles,
   Calendar,
+  Clapperboard,
 } from "lucide-react";
 import { fetchApi } from "@/lib/api";
 import { NotificationBell } from "@/components/NotificationBell";
@@ -41,6 +42,7 @@ function getBreadcrumbLabel(pathname: string | null): string {
   if (/^\/studio\/podcasts\/[^/]+\/youtube$/.test(pathname)) return "Chaîne YouTube";
   if (/^\/studio\/podcasts\/[^/]+$/.test(pathname)) return "Gestion d'émission";
   if (pathname === "/studio/episodes") return "Mes épisodes";
+  if (pathname === "/creator/clips") return "Mes clips";
   if (pathname === "/studio/episodes/new") return "Nouvel épisode";
   if (/^\/studio\/episodes\/[^/]+\/edit$/.test(pathname)) return "Édition d'épisode";
   if (/^\/studio\/episodes\/[^/]+\/transcript$/.test(pathname)) return "Transcription";
@@ -102,6 +104,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
     { name: "Vue d'ensemble", href: "/studio", icon: LayoutDashboard, exact: true },
     { name: "Mes Podcasts", href: "/studio/podcasts", icon: Radio },
     { name: "Mes Épisodes", href: "/studio/episodes", icon: Headphones },
+    { name: "Clips", href: "/creator/clips", icon: Clapperboard },
     { name: "Statistiques", href: "/studio/analytics", icon: BarChart3 },
   ];
 

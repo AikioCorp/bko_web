@@ -1,0 +1,814 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Clapperboard,
+  Headphones,
+  Heart,
+  Loader2,
+  Pause,
+  Play,
+  Radio,
+  Share2,
+  UserCheck,
+  UserPlus,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import {
+  buildYoutubeClipEmbedUrl,
+  fetchClipById,
+  fetchClips,
+  formatClipDuration,
+  formatCompactCount,
+  getClipDestinationHref,
+  recordClipView,
+  resolveClipThumbnail,
+  toggleClipLike,
+  type ClipDTO,
+} from "@/lib/clips";
+import { fetchApi } from "@/lib/api";
+import { decodeHtmlEntities } from "@/lib/utils";
+import { useAuthStore } from "@/store/authStore";
+import { usePlayerStore, type PlayerEpisode } from "@/store/playerStore";
+import { useAuthActions } from "@/hooks/useAuthActions";
+
+const FALLBACK_SHOW_COVER =
+  "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=300&auto=format&fit=crop";
+
+interface ClipSlideProps {
+  clip: ClipDTO;
+  isActive: boolean;
+  muted: boolean;
+  onToggleMute: () => void;
+  onToggleLike: (clip: ClipDTO) => void;
+  onToggleFollow: (podcastId: string) => void;
+  isFollowingPodcast: boolean;
+  isFollowBusy: boolean;
+  onShare: (clip: ClipDTO) => void;
+  onOpenEpisode: (clip: ClipDTO) => void;
+  copiedClipId: string | null;
+}
+
+function ClipSlide({
+  clip,
+  isActive,
+  muted,
+  onToggleMute,
+  onToggleLike,
+  onToggleFollow,
+  isFollowingPodcast,
+  isFollowBusy,
+  onShare,
+  onOpenEpisode,
+  copiedClipId,
+}: ClipSlideProps) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const isYoutube = clip.sourceType === "YOUTUBE_SHORT" && Boolean(clip.youtubeVideoId);
+  const thumb = resolveClipThumbnail(clip) || FALLBACK_SHOW_COVER;
+  const title = decodeHtmlEntities(clip.title || "Clip vidéo");
+  const description = clip.description ? decodeHtmlEntities(clip.description) : "";
+  const showName = clip.podcast?.name ? decodeHtmlEntities(clip.podcast.name) : null;
+  const durationLabel = formatClipDuration(clip.durationSeconds);
+  const destinationHref = getClipDestinationHref(clip);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || isYoutube) return;
+
+    video.muted = muted;
+    if (isActive && !isPaused) {
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {});
+      }
+    } else {
+      video.pause();
+      if (!isActive) {
+        video.currentTime = 0;
+        setIsPaused(false);
+      }
+    }
+  }, [isActive, isPaused, isYoutube, muted]);
+
+  const handleToggleVideoPlay = () => {
+    if (isYoutube) return;
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      setIsPaused(false);
+      video.play().catch(() => {});
+    } else {
+      setIsPaused(true);
+      video.pause();
+    }
+  };
+
+  return (
+    <div className="relative flex h-full w-full items-center justify-center snap-start snap-always py-2 sm:py-4">
+      <div className="relative h-full w-full sm:w-auto sm:aspect-[9/16] sm:max-h-[calc(100vh-140px)] sm:rounded-[28px] overflow-hidden bg-black sm:border sm:border-black/15 dark:sm:border-white/10 shadow-2xl">
+        {/* Média vidéo */}
+        {isYoutube && clip.youtubeVideoId ? (
+          isActive ? (
+            <iframe
+              key={`${clip.id}-${muted ? "muted" : "sound"}`}
+              src={buildYoutubeClipEmbedUrl(clip.youtubeVideoId, muted)}
+              title={title}
+              className="h-full w-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
+          ) : (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={thumb}
+              alt={title}
+              className="h-full w-full object-cover"
+            />
+          )
+        ) : clip.videoUrl ? (
+          <div className="relative h-full w-full" onClick={handleToggleVideoPlay}>
+            <video
+              ref={videoRef}
+              src={clip.videoUrl}
+              poster={thumb}
+              playsInline
+              loop
+              autoPlay={isActive}
+              muted={muted}
+              className="h-full w-full object-cover cursor-pointer"
+            />
+            {isPaused && (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/30">
+                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black/65 backdrop-blur-md text-white border border-white/25">
+                  <Play className="h-7 w-7 fill-current stroke-none ml-1" />
+                </span>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="relative h-full w-full">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={thumb} alt={title} className="h-full w-full object-cover opacity-80" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="rounded-full bg-black/70 px-4 py-2 text-xs font-semibold text-white">
+                Vidéo indisponible
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Dégradés haut & bas pour lisibilité des contrôles */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/70 via-black/25 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/95 via-black/60 to-transparent"
+        />
+
+        {/* Barre haute : durée + contrôle son / pause */}
+        <div className="absolute top-3.5 inset-x-3.5 flex items-center justify-between gap-2 z-20">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-3 py-1 text-[11px] font-bold text-white">
+              <Clapperboard className="h-3.5 w-3.5 text-[#FFBF00]" />
+              <span>Clip</span>
+              {durationLabel && <span className="text-white/75 tabular-nums">· {durationLabel}</span>}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {!isYoutube && clip.videoUrl && (
+              <button
+                type="button"
+                onClick={handleToggleVideoPlay}
+                aria-label={isPaused ? "Reprendre la lecture" : "Mettre en pause"}
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white hover:bg-black/80 transition-colors"
+              >
+                {isPaused ? <Play className="h-4 w-4 ml-0.5" /> : <Pause className="h-4 w-4" />}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onToggleMute}
+              aria-label={muted ? "Activer le son" : "Couper le son"}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white hover:bg-black/80 transition-colors"
+            >
+              {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4 text-[#FFBF00]" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Colonne d'actions à droite */}
+        <div className="absolute right-3 bottom-28 sm:bottom-24 z-20 flex flex-col items-center gap-4">
+          <button
+            type="button"
+            onClick={() => onToggleLike(clip)}
+            aria-label={clip.liked ? "Retirer le J'aime" : "Aimer ce clip"}
+            aria-pressed={clip.liked}
+            className="group flex flex-col items-center gap-1 text-white"
+          >
+            <span
+              className={`flex h-12 w-12 items-center justify-center rounded-full backdrop-blur-md border transition-all ${
+                clip.liked
+                  ? "bg-[#FFBF00] border-[#FFBF00] text-[#0B0B0B] scale-105"
+                  : "bg-black/55 border-white/20 text-white hover:bg-black/75"
+              }`}
+            >
+              <Heart className={`h-5 w-5 ${clip.liked ? "fill-current" : ""}`} />
+            </span>
+            <span className="text-[11px] font-bold tabular-nums drop-shadow">
+              {formatCompactCount(clip.likesCount)}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onShare(clip)}
+            aria-label="Partager ce clip"
+            className="group flex flex-col items-center gap-1 text-white"
+          >
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-white hover:bg-black/75 transition-colors">
+              {copiedClipId === clip.id ? (
+                <Check className="h-5 w-5 text-[#FFBF00]" />
+              ) : (
+                <Share2 className="h-5 w-5" />
+              )}
+            </span>
+            <span className="text-[11px] font-bold drop-shadow">
+              {copiedClipId === clip.id ? "Copié" : "Partager"}
+            </span>
+          </button>
+        </div>
+
+        {/* Zone infos & CTA principal en bas */}
+        <div className="absolute inset-x-0 bottom-0 z-20 p-4 pr-16 sm:pr-20 space-y-3">
+          {/* Émission + bouton Suivre */}
+          {clip.podcast && (
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Link
+                href={`/podcasts/${encodeURIComponent(clip.podcast.slug)}`}
+                className="flex items-center gap-2.5 min-w-0 group"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={clip.podcast.cover || FALLBACK_SHOW_COVER}
+                  alt={showName || "Émission"}
+                  className="h-9 w-9 rounded-full object-cover border border-white/25 shrink-0"
+                />
+                <span className="text-sm font-extrabold text-white group-hover:text-[#FFBF00] transition-colors truncate">
+                  {showName}
+                </span>
+              </Link>
+
+              <button
+                type="button"
+                disabled={isFollowBusy}
+                onClick={() => onToggleFollow(clip.podcast!.id)}
+                className={`shrink-0 inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-extrabold transition-colors ${
+                  isFollowingPodcast
+                    ? "bg-white/20 text-white border border-white/30 hover:bg-white/30"
+                    : "bg-white text-[#0B0B0B] hover:bg-[#FFBF00]"
+                }`}
+              >
+                {isFollowingPodcast ? (
+                  <>
+                    <UserCheck className="h-3.5 w-3.5" />
+                    <span>Suivi</span>
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="h-3.5 w-3.5" />
+                    <span>Suivre</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+
+          {/* Titre & description courte */}
+          <div className="space-y-1">
+            <h2 className="text-base font-extrabold text-white leading-snug line-clamp-2 drop-shadow">
+              {title}
+            </h2>
+            {description && (
+              <p className="text-xs text-white/80 line-clamp-2 leading-relaxed">
+                {description}
+              </p>
+            )}
+          </div>
+
+          {/* Bouton jaune principal : Écouter l'épisode ou Voir l'émission */}
+          {clip.episode ? (
+            <button
+              type="button"
+              onClick={() => onOpenEpisode(clip)}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-extrabold text-xs sm:text-sm px-4 py-2.5 shadow-lg transition-colors"
+            >
+              <Headphones className="h-4 w-4 shrink-0" />
+              <span className="truncate">Écouter l&apos;épisode</span>
+            </button>
+          ) : destinationHref ? (
+            <Link
+              href={destinationHref}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-extrabold text-xs sm:text-sm px-4 py-2.5 shadow-lg transition-colors"
+            >
+              <Radio className="h-4 w-4 shrink-0" />
+              <span className="truncate">Voir l&apos;émission</span>
+            </Link>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ClipsFeedClient() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const startId = searchParams.get("start");
+
+  const { isAuthenticated, isLoading: authLoading } = useAuthStore();
+  const pauseGlobalPlayer = usePlayerStore((s) => s.pause);
+  const playEpisode = usePlayerStore((s) => s.playEpisode);
+
+  const [clips, setClips] = useState<ClipDTO[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const [copiedClipId, setCopiedClipId] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [followedPodcastIds, setFollowedPodcastIds] = useState<Set<string>>(new Set());
+  const [followBusyIds, setFollowBusyIds] = useState<Set<string>>(new Set());
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const viewedIdsRef = useRef<Set<string>>(new Set());
+  const didScrollToStartRef = useRef(false);
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2600);
+  }, []);
+
+  // Met en pause le lecteur audio global dès l'ouverture du flux Clips
+  useEffect(() => {
+    pauseGlobalPlayer();
+  }, [pauseGlobalPlayer]);
+
+  // Chargement initial + résolution de ?start=<id>
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadInitial() {
+      setIsInitialLoading(true);
+      const res = await fetchClips({ limit: 15 });
+      if (cancelled) return;
+
+      let list = res.items || [];
+      let initialIdx = 0;
+
+      if (startId) {
+        const foundIdx = list.findIndex((c) => c.id === startId);
+        if (foundIdx >= 0) {
+          initialIdx = foundIdx;
+        } else {
+          const single = await fetchClipById(startId);
+          if (!cancelled && single) {
+            list = [single, ...list.filter((c) => c.id !== single.id)];
+            initialIdx = 0;
+          }
+        }
+      }
+
+      setClips(list);
+      setNextCursor(res.nextCursor);
+      setActiveIndex(initialIdx);
+      setIsInitialLoading(false);
+    }
+
+    loadInitial();
+    return () => {
+      cancelled = true;
+    };
+  }, [startId]);
+
+  // Scroll initial vers le clip ?start= si présent et différent de 0
+  useEffect(() => {
+    if (isInitialLoading || didScrollToStartRef.current || activeIndex <= 0) return;
+    const container = containerRef.current;
+    if (!container) return;
+    didScrollToStartRef.current = true;
+    const target = container.children[activeIndex] as HTMLElement | undefined;
+    if (target) {
+      target.scrollIntoView({ behavior: "auto" });
+    }
+  }, [isInitialLoading, activeIndex]);
+
+  // Chargement des émissions suivies par l'utilisateur connecté
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setFollowedPodcastIds(new Set());
+      return;
+    }
+    let active = true;
+    fetchApi<any>("/me/following")
+      .then((res) => {
+        if (!active) return;
+        const raw = res?.data;
+        const list = Array.isArray(raw) ? raw : Array.isArray(raw?.items) ? raw.items : [];
+        const ids = new Set<string>();
+        for (const item of list) {
+          const pid = item?.podcastId || item?.podcast?.id || item?.id;
+          if (pid) ids.add(String(pid));
+        }
+        setFollowedPodcastIds(ids);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated]);
+
+  // Enregistrement de la vue une seule fois par clip actif
+  const activeClip = clips[activeIndex] || null;
+  useEffect(() => {
+    if (!activeClip?.id) return;
+    pauseGlobalPlayer();
+
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("start") !== activeClip.id) {
+        url.searchParams.set("start", activeClip.id);
+        window.history.replaceState({}, "", url.toString());
+      }
+    }
+
+    if (viewedIdsRef.current.has(activeClip.id)) return;
+    viewedIdsRef.current.add(activeClip.id);
+
+    recordClipView(activeClip.id).then((res) => {
+      if (res && typeof res.viewsCount === "number") {
+        setClips((prev) =>
+          prev.map((c) => (c.id === activeClip.id ? { ...c, viewsCount: res.viewsCount } : c))
+        );
+      }
+    });
+  }, [activeClip?.id, pauseGlobalPlayer]);
+
+  // Chargement infini quand on approche de la fin
+  const loadMore = useCallback(async () => {
+    if (!nextCursor || isLoadingMore) return;
+    setIsLoadingMore(true);
+    const res = await fetchClips({ limit: 15, cursor: nextCursor });
+    setClips((prev) => {
+      const seen = new Set(prev.map((c) => c.id));
+      const added = res.items.filter((c) => !seen.has(c.id));
+      return [...prev, ...added];
+    });
+    setNextCursor(res.nextCursor);
+    setIsLoadingMore(false);
+  }, [isLoadingMore, nextCursor]);
+
+  useEffect(() => {
+    if (clips.length > 0 && activeIndex >= clips.length - 3 && nextCursor && !isLoadingMore) {
+      loadMore();
+    }
+  }, [activeIndex, clips.length, nextCursor, isLoadingMore, loadMore]);
+
+  // Détection du slide actif au scroll
+  const handleScroll = useCallback(() => {
+    const el = containerRef.current;
+    if (!el || el.clientHeight === 0) return;
+    const idx = Math.round(el.scrollTop / el.clientHeight);
+    if (idx >= 0 && idx < clips.length && idx !== activeIndex) {
+      setActiveIndex(idx);
+    }
+  }, [activeIndex, clips.length]);
+
+  const scrollToIndex = useCallback(
+    (index: number) => {
+      const clamped = Math.max(0, Math.min(clips.length - 1, index));
+      const el = containerRef.current;
+      if (!el) return;
+      el.scrollTo({
+        top: clamped * el.clientHeight,
+        behavior: "smooth",
+      });
+      setActiveIndex(clamped);
+    },
+    [clips.length]
+  );
+
+  // Navigation clavier Haut / Bas + M (muet)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.key === "ArrowDown" || e.key === "j") {
+        e.preventDefault();
+        scrollToIndex(activeIndex + 1);
+      } else if (e.key === "ArrowUp" || e.key === "k") {
+        e.preventDefault();
+        scrollToIndex(activeIndex - 1);
+      } else if (e.key.toLowerCase() === "m") {
+        setMuted((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeIndex, scrollToIndex]);
+
+  const executeLike = useCallback(
+    async (clipId: string) => {
+      const target = clips.find((c) => c.id === clipId);
+      if (!target) return;
+
+      const optimisticLiked = !target.liked;
+      const optimisticCount = Math.max(0, target.likesCount + (optimisticLiked ? 1 : -1));
+      setClips((prev) =>
+        prev.map((c) =>
+          c.id === clipId ? { ...c, liked: optimisticLiked, likesCount: optimisticCount } : c
+        )
+      );
+
+      try {
+        const res = await toggleClipLike(clipId);
+        setClips((prev) =>
+          prev.map((c) =>
+            c.id === clipId ? { ...c, liked: res.liked, likesCount: res.likesCount } : c
+          )
+        );
+      } catch {
+        setClips((prev) =>
+          prev.map((c) =>
+            c.id === clipId ? { ...c, liked: target.liked, likesCount: target.likesCount } : c
+          )
+        );
+        showToast("Impossible de mettre à jour ton J'aime");
+      }
+    },
+    [clips, showToast]
+  );
+
+  const executeFollow = useCallback(
+    async (podcastId: string) => {
+      if (followBusyIds.has(podcastId)) return;
+      const currentlyFollowing = followedPodcastIds.has(podcastId);
+      const next = !currentlyFollowing;
+
+      setFollowBusyIds((prev) => new Set(prev).add(podcastId));
+      setFollowedPodcastIds((prev) => {
+        const copy = new Set(prev);
+        if (next) copy.add(podcastId);
+        else copy.delete(podcastId);
+        return copy;
+      });
+
+      try {
+        await fetchApi(`/podcasts/${encodeURIComponent(podcastId)}/follow`, {
+          method: next ? "POST" : "DELETE",
+        });
+        showToast(next ? "Tu suis maintenant cette émission" : "Abonnement retiré");
+      } catch {
+        setFollowedPodcastIds((prev) => {
+          const copy = new Set(prev);
+          if (currentlyFollowing) copy.add(podcastId);
+          else copy.delete(podcastId);
+          return copy;
+        });
+        showToast("Impossible de mettre à jour ton abonnement");
+      } finally {
+        setFollowBusyIds((prev) => {
+          const copy = new Set(prev);
+          copy.delete(podcastId);
+          return copy;
+        });
+      }
+    },
+    [followBusyIds, followedPodcastIds, showToast]
+  );
+
+  const promptAuth = useAuthActions(
+    "clips",
+    {
+      like: (clipId: string) => executeLike(clipId),
+      follow: (podcastId: string) => executeFollow(podcastId),
+    },
+    !authLoading && !isInitialLoading
+  );
+
+  const handleToggleLike = useCallback(
+    (clip: ClipDTO) => {
+      if (!isAuthenticated) {
+        promptAuth("like", [clip.id], "aimer ce clip");
+        return;
+      }
+      executeLike(clip.id);
+    },
+    [executeLike, isAuthenticated, promptAuth]
+  );
+
+  const handleToggleFollow = useCallback(
+    (podcastId: string) => {
+      if (!isAuthenticated) {
+        promptAuth("follow", [podcastId], "suivre cette émission");
+        return;
+      }
+      executeFollow(podcastId);
+    },
+    [executeFollow, isAuthenticated, promptAuth]
+  );
+
+  const handleShare = useCallback(
+    async (clip: ClipDTO) => {
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      const shareUrl = `${origin}/clips?start=${encodeURIComponent(clip.id)}`;
+
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+        }
+        setCopiedClipId(clip.id);
+        showToast("Lien du clip copié");
+        setTimeout(() => {
+          setCopiedClipId((curr) => (curr === clip.id ? null : curr));
+        }, 2000);
+      } catch {
+        showToast("Copie le lien depuis la barre d'adresse");
+      }
+    },
+    [showToast]
+  );
+
+  const handleOpenEpisode = useCallback(
+    (clip: ClipDTO) => {
+      const destination = getClipDestinationHref(clip);
+      if (clip.episode?.audioUrl && clip.podcast) {
+        const playerEp: PlayerEpisode = {
+          id: clip.episode.id,
+          slug: clip.episode.slug,
+          title: clip.episode.title,
+          cover: clip.episode.cover || clip.podcast.cover || null,
+          durationSeconds: clip.episode.durationSeconds || 0,
+          podcast: {
+            id: clip.podcast.id,
+            slug: clip.podcast.slug,
+            name: clip.podcast.name,
+            cover: clip.podcast.cover || FALLBACK_SHOW_COVER,
+          },
+          mediaSources: [
+            {
+              id: `clip-audio-${clip.episode.id}`,
+              type: "AUDIO",
+              sourceType: "EXTERNAL",
+              playbackMode: "NATIVE",
+              externalUrl: clip.episode.audioUrl,
+              durationSeconds: clip.episode.durationSeconds || null,
+              isPrimaryAudio: true,
+            },
+          ],
+        };
+        playEpisode(playerEp, "AUDIO", 0);
+      }
+      if (destination) {
+        router.push(destination);
+      }
+    },
+    [playEpisode, router]
+  );
+
+  const canGoPrev = activeIndex > 0;
+  const canGoNext = activeIndex < clips.length - 1;
+
+  const progressLabel = useMemo(() => {
+    if (clips.length === 0) return "";
+    return `${activeIndex + 1} / ${clips.length}`;
+  }, [activeIndex, clips.length]);
+
+  if (isInitialLoading) {
+    return (
+      <div className="flex h-[calc(100vh-110px)] w-full items-center justify-center bg-[#F8F9FA] dark:bg-[#0B0B0B]">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-[#FFBF00]" />
+          <p className="text-sm font-medium text-[#6B7280] dark:text-[#9A9A9A]">
+            Chargement des clips…
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (clips.length === 0) {
+    return (
+      <div className="flex min-h-[calc(100vh-140px)] w-full items-center justify-center bg-[#F8F9FA] dark:bg-[#0B0B0B] px-4 py-12">
+        <div className="max-w-md w-full rounded-3xl border border-[#E5E7EB] dark:border-[#242424] bg-white dark:bg-[#121212] p-8 text-center space-y-4">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFFBEB] dark:bg-[#1C180B] border border-[#FFBF00]/40 text-[#E5A800] dark:text-[#FFBF00]">
+            <Clapperboard className="h-7 w-7" />
+          </div>
+          <div className="space-y-1.5">
+            <h1 className="text-xl font-black text-[#0B0B0B] dark:text-white tracking-tight">
+              Aucun clip publié pour l&apos;instant
+            </h1>
+            <p className="text-sm text-[#6B7280] dark:text-[#9A9A9A] leading-relaxed">
+              Les meilleurs moments vidéo de tes émissions préférées arrivent très vite ici.
+            </p>
+          </div>
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+            <Link
+              href="/"
+              className="rounded-full bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-extrabold text-xs px-5 py-2.5 transition-colors"
+            >
+              Retour à l&apos;accueil
+            </Link>
+            <Link
+              href="/explore"
+              className="rounded-full border border-[#E5E7EB] dark:border-[#2B2B2B] bg-[#F8F9FA] dark:bg-[#181818] text-[#0B0B0B] dark:text-white font-bold text-xs px-5 py-2.5 hover:border-[#FFBF00] transition-colors"
+            >
+              Explorer les podcasts
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative h-[calc(100vh-64px)] lg:h-[calc(100vh-64px)] w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] overflow-hidden">
+      {/* Flux vertical snap */}
+      <div
+        ref={containerRef}
+        onScroll={handleScroll}
+        className="h-full w-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
+      >
+        {clips.map((clip, idx) => (
+          <ClipSlide
+            key={clip.id}
+            clip={clip}
+            isActive={idx === activeIndex}
+            muted={muted}
+            onToggleMute={() => setMuted((v) => !v)}
+            onToggleLike={handleToggleLike}
+            onToggleFollow={handleToggleFollow}
+            isFollowingPodcast={Boolean(clip.podcast?.id && followedPodcastIds.has(clip.podcast.id))}
+            isFollowBusy={Boolean(clip.podcast?.id && followBusyIds.has(clip.podcast.id))}
+            onShare={handleShare}
+            onOpenEpisode={handleOpenEpisode}
+            copiedClipId={copiedClipId}
+          />
+        ))}
+      </div>
+
+      {/* Boutons Précédent / Suivant sur desktop */}
+      <div className="hidden md:flex fixed right-8 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-3">
+        <button
+          type="button"
+          disabled={!canGoPrev}
+          onClick={() => scrollToIndex(activeIndex - 1)}
+          aria-label="Clip précédent"
+          className="flex h-12 w-12 items-center justify-center rounded-full border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white/95 dark:bg-[#161616]/95 text-[#0B0B0B] dark:text-white shadow-lg transition-all hover:border-[#FFBF00] hover:text-[#E5A800] dark:hover:text-[#FFBF00] disabled:opacity-35 disabled:cursor-not-allowed"
+        >
+          <ChevronUp className="h-5 w-5" />
+        </button>
+
+        <span className="rounded-full bg-white/90 dark:bg-[#161616]/90 border border-[#E5E7EB] dark:border-[#262626] px-2.5 py-1 text-[11px] font-bold text-[#4B5563] dark:text-[#A0A0A0] tabular-nums">
+          {progressLabel}
+        </span>
+
+        <button
+          type="button"
+          disabled={!canGoNext && !nextCursor}
+          onClick={() => scrollToIndex(activeIndex + 1)}
+          aria-label="Clip suivant"
+          className="flex h-12 w-12 items-center justify-center rounded-full border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white/95 dark:bg-[#161616]/95 text-[#0B0B0B] dark:text-white shadow-lg transition-all hover:border-[#FFBF00] hover:text-[#E5A800] dark:hover:text-[#FFBF00] disabled:opacity-35 disabled:cursor-not-allowed"
+        >
+          {isLoadingMore && !canGoNext ? (
+            <Loader2 className="h-4 w-4 animate-spin text-[#FFBF00]" />
+          ) : (
+            <ChevronDown className="h-5 w-5" />
+          )}
+        </button>
+      </div>
+
+      {/* Toast discret */}
+      {toast && (
+        <div
+          role="status"
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-full bg-[#141414] border border-white/15 px-4 py-2 text-xs font-semibold text-white shadow-xl"
+        >
+          <Check className="h-4 w-4 text-[#FFBF00] shrink-0" />
+          <span>{toast}</span>
+        </div>
+      )}
+    </div>
+  );
+}

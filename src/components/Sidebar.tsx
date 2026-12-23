@@ -17,6 +17,7 @@ import {
   Mic,
   Crown,
   MessageCircle,
+  Clapperboard,
 } from "lucide-react";
 import { useConsoleAccess } from "@/hooks/useConsoleAccess";
 import { AppDownloadModal } from "./modals/AppDownloadModal";
@@ -54,6 +55,7 @@ export const Sidebar: React.FC = () => {
   // 4 destinations clés alignées sur le mobile (Apple Podcasts / Bko_app)
   const primaryNavItems = [
     { label: "Accueil", href: "/", icon: Home, exact: true },
+    { label: "Clips", href: "/clips", icon: Clapperboard, exact: false },
     { label: "Explorer", href: "/explore", icon: Compass, exact: false },
     { label: "Bibliothèque", href: "/library", icon: Bookmark, exact: false },
     { label: "Profil", href: "/profile", icon: User, exact: false },

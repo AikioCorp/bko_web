@@ -1,0 +1,147 @@
+import { fetchApi } from "@/lib/api";
+import {
+  normalizeClipsListResponse,
+  unwrapClipPayload,
+  type ClipDTO,
+  type ClipsListResponse,
+  type ClipUploadUrlResponse,
+  type CreateClipInput,
+  type UpdateClipInput,
+} from "./clips-helpers";
+
+export * from "./clips-helpers";
+
+/**
+ * Récupère la liste publique des clips.
+ * Résilient : renvoie une liste vide en cas de 404 ou d'erreur réseau pour ne jamais casser l'accueil.
+ */
+export async function fetchClips(params: {
+  limit?: number;
+  cursor?: string | null;
+  podcastId?: string | null;
+} = {}): Promise<ClipsListResponse> {
+  const qs = new URLSearchParams();
+  if (params.limit) qs.set("limit", String(params.limit));
+  if (params.cursor) qs.set("cursor", params.cursor);
+  if (params.podcastId) qs.set("podcastId", params.podcastId);
+  const query = qs.toString();
+
+  try {
+    const res = await fetchApi<ClipsListResponse>(`/clips${query ? `?${query}` : ""}`);
+    return normalizeClipsListResponse(res);
+  } catch {
+    return { items: [], nextCursor: null, total: 0 };
+  }
+}
+
+export async function fetchClipById(id: string): Promise<ClipDTO | null> {
+  try {
+    const res = await fetchApi<{ clip?: ClipDTO } | ClipDTO>(`/clips/${encodeURIComponent(id)}`);
+    const payload = unwrapClipPayload<any>(res);
+    if (!payload) return null;
+    return (payload.clip || payload) as ClipDTO;
+  } catch {
+    return null;
+  }
+}
+
+export async function recordClipView(id: string): Promise<{ viewsCount: number } | null> {
+  try {
+    const res = await fetchApi<{ viewsCount: number }>(`/clips/${encodeURIComponent(id)}/view`, {
+      method: "POST",
+    });
+    const payload = unwrapClipPayload<any>(res);
+    if (payload && typeof payload.viewsCount === "number") {
+      return { viewsCount: payload.viewsCount };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function toggleClipLike(id: string): Promise<{ liked: boolean; likesCount: number }> {
+  const res = await fetchApi<{ liked: boolean; likesCount: number }>(
+    `/clips/${encodeURIComponent(id)}/like`,
+    { method: "POST" }
+  );
+  const payload = unwrapClipPayload<any>(res);
+  return {
+    liked: Boolean(payload?.liked),
+    likesCount: typeof payload?.likesCount === "number" ? payload.likesCount : 0,
+  };
+}
+
+// --- API Admin & Créateur ---
+
+type ManageScope = "admin" | "creator";
+
+function scopeBasePath(scope: ManageScope): string {
+  return scope === "admin" ? "/admin/clips" : "/creator/clips";
+}
+
+export async function fetchManagedClips(
+  scope: ManageScope,
+  params: { limit?: number; cursor?: string | null; status?: string; search?: string } = {}
+): Promise<ClipsListResponse> {
+  const qs = new URLSearchParams();
+  if (params.limit) qs.set("limit", String(params.limit));
+  if (params.cursor) qs.set("cursor", params.cursor);
+  if (params.status && params.status !== "ALL") qs.set("status", params.status);
+  if (params.search?.trim()) {
+    qs.set("q", params.search.trim());
+    qs.set("search", params.search.trim());
+  }
+  const query = qs.toString();
+
+  const res = await fetchApi<ClipsListResponse>(`${scopeBasePath(scope)}${query ? `?${query}` : ""}`);
+  return normalizeClipsListResponse(res);
+}
+
+export async function createManagedClip(scope: ManageScope, input: CreateClipInput): Promise<ClipDTO> {
+  const res = await fetchApi<{ clip?: ClipDTO } | ClipDTO>(scopeBasePath(scope), {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+  const payload = unwrapClipPayload<any>(res);
+  return (payload?.clip || payload) as ClipDTO;
+}
+
+export async function updateManagedClip(
+  scope: ManageScope,
+  id: string,
+  input: UpdateClipInput
+): Promise<ClipDTO> {
+  const res = await fetchApi<{ clip?: ClipDTO } | ClipDTO>(
+    `${scopeBasePath(scope)}/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }
+  );
+  const payload = unwrapClipPayload<any>(res);
+  return (payload?.clip || payload) as ClipDTO;
+}
+
+export async function deleteManagedClip(scope: ManageScope, id: string): Promise<void> {
+  await fetchApi(`${scopeBasePath(scope)}/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+}
+
+export async function requestClipUploadUrl(
+  scope: ManageScope,
+  params: { filename: string; contentType: string; sizeBytes?: number; kind?: "video" | "thumbnail" }
+): Promise<ClipUploadUrlResponse> {
+  const res = await fetchApi<ClipUploadUrlResponse>(`${scopeBasePath(scope)}/upload-url`, {
+    method: "POST",
+    body: JSON.stringify({
+      kind: params.kind ?? (params.contentType.startsWith("image/") ? "thumbnail" : "video"),
+      mimeType: params.contentType,
+      contentType: params.contentType,
+      filename: params.filename,
+      ...(params.sizeBytes ? { sizeBytes: params.sizeBytes } : {}),
+    }),
+  });
+  return unwrapClipPayload<ClipUploadUrlResponse>(res);
+}

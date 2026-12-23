@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Compass, Folder, CircleUserRound } from "lucide-react";
+import { Home, Compass, Folder, CircleUserRound, Clapperboard } from "lucide-react";
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
 import { Footer } from "./Footer";
@@ -61,9 +61,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     window.scrollTo(0, 0);
   }, [pathname]);
   
-  if (pathname.startsWith("/admin") || pathname.startsWith("/studio")) {
+  if (pathname.startsWith("/admin") || pathname.startsWith("/studio") || pathname.startsWith("/creator")) {
     return <>{children}</>;
   }
+
+  const isClipsPage = pathname === "/clips" || pathname.startsWith("/clips/");
 
   // Otherwise, use the standard public App Shell with music player
   return (
@@ -98,11 +100,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Suspense fallback={null}><Header onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)} /></Suspense>
           </div>
 
-          <div data-app-scroll ref={scrollRef} className="flex-1 overflow-y-auto relative scrollbar-thin scrollbar-thumb-[#262626] scrollbar-track-transparent print:overflow-visible print:h-auto">
-            <main className="min-h-full pb-44 lg:pb-28 print:min-h-0 print:pb-0">
+          <div
+            data-app-scroll
+            ref={scrollRef}
+            className={`flex-1 relative scrollbar-thin scrollbar-thumb-[#262626] scrollbar-track-transparent print:overflow-visible print:h-auto ${
+              isClipsPage ? "overflow-hidden" : "overflow-y-auto"
+            }`}
+          >
+            <main className={isClipsPage ? "h-full" : "min-h-full pb-44 lg:pb-28 print:min-h-0 print:pb-0"}>
               {children}
             </main>
-            <Footer />
+            {!isClipsPage && <Footer />}
           </div>
         </div>
       </div>
@@ -111,6 +119,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {(() => {
         const navItems = [
           { label: "Accueil", href: "/", icon: Home, active: pathname === "/" },
+          {
+            label: "Clips",
+            href: "/clips",
+            icon: Clapperboard,
+            active: pathname === "/clips" || pathname.startsWith("/clips/"),
+          },
           {
             label: "Explorer",
             href: "/explore",
@@ -138,11 +152,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="lg:hidden fixed bottom-[calc(12px+env(safe-area-inset-bottom))] inset-x-3 z-40 mx-auto max-w-[560px] select-none print:hidden"
           >
             <div className="h-[68px] rounded-[34px] bg-white/95 dark:bg-[#121212]/95 backdrop-blur-xl border border-[#E5E7EB] dark:border-[#FFBF00]/20 p-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.45)]">
-              <div className="relative grid grid-cols-4 h-full">
+              <div className="relative grid grid-cols-5 h-full">
                 {selectedIndex >= 0 && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-0 w-1/4 rounded-[28px] bg-[#FFBF00] transition-transform duration-300 ease-out"
+                    className="pointer-events-none absolute inset-y-0 left-0 w-1/5 rounded-[28px] bg-[#FFBF00] transition-transform duration-300 ease-out"
                     style={{ transform: `translateX(${selectedIndex * 100}%)` }}
                   />
                 )}

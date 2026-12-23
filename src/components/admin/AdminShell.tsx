@@ -9,7 +9,7 @@ import {
   Library, Tags, ShieldAlert, BadgeCheck, FileDown, 
   BarChart3, Settings, Database, Activity, Shield, 
   ChevronLeft, ChevronRight, LogOut, ArrowLeft, CreditCard,
-  Loader2, Megaphone, Crown, Video, Radio
+  Loader2, Megaphone, Crown, Video, Radio, Clapperboard
 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import useSWR from "swr";
@@ -62,6 +62,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
         { name: "Émissions", href: "/admin/podcasts", icon: Podcast },
         { name: "Connecter YouTube", href: "/admin/podcasts/import-youtube", icon: Video },
         { name: "Épisodes", href: "/admin/episodes", icon: Mic2 },
+        { name: "Clips", href: "/admin/clips", icon: Clapperboard },
         { name: "Créateurs", href: "/admin/creators", icon: UserCog },
         { name: "Utilisateurs", href: "/admin/users", icon: Users },
         { name: "Tarifs Studio", href: "/admin/tarifs", icon: CreditCard },
