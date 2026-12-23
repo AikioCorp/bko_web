@@ -36,13 +36,18 @@ import {
 import { Button } from "@/components/ui/button";
 import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
 import { buildLanguagePayload, extractLanguageCodes } from "@/lib/languages";
-import dynamic from "next/dynamic";
-
-const ReactPlayer = dynamic(() => import("react-player"), { ssr: false });
+import {
+  ACCEPT_BY_KIND,
+  MediaProcessingError,
+  readMediaDuration,
+  uploadEpisodeFile,
+  validateMediaFile,
+  waitForEpisodeMedia,
+} from "@/lib/adminEpisodeMedia";
 
 type EpisodeFormat = "AUDIO" | "VIDEO";
 type SourceMethod = "FILE" | "LINK";
-type SourceStatus = "IDLE" | "UPLOADING" | "CHECKING" | "PROCESSING" | "READY" | "ERROR";
+type SourceStatus = "IDLE" | "CHECKING" | "READY" | "ERROR";
 
 interface MediaSourceState {
   method: SourceMethod;
@@ -50,12 +55,67 @@ interface MediaSourceState {
   url: string;
   name: string;
   sizeBytes: number;
+  /** Durée lue dans le média ; 0 tant qu'elle n'est pas connue. */
   durationSeconds: number;
-  progress: number;
   status: SourceStatus;
   errorMessage: string | null;
-  assetUrl?: string;
   youtubeId?: string;
+}
+
+const emptySource = (method: SourceMethod): MediaSourceState => ({
+  method,
+  file: null,
+  url: "",
+  name: "",
+  sizeBytes: 0,
+  durationSeconds: 0,
+  status: "IDLE",
+  errorMessage: null,
+});
+
+/** Vérifie un fichier choisi sur l'appareil et lit sa durée. L'envoi a lieu à l'enregistrement. */
+async function checkFile(kind: EpisodeFormat, file: File): Promise<Partial<MediaSourceState>> {
+  const invalid = validateMediaFile(kind, file);
+  if (invalid) return { status: "ERROR", errorMessage: invalid };
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const duration = await readMediaDuration(kind, objectUrl);
+    return { status: "READY", durationSeconds: duration ?? 0 };
+  } catch {
+    // Une vidéo que ce navigateur ne lit pas (certains MOV) reste envoyable : le serveur l'analysera.
+    if (kind === "VIDEO") return { status: "READY" };
+    // L'API accepte un faux MP3 et le publierait sans durée : on l'arrête ici.
+    return { status: "ERROR", errorMessage: "Ce fichier audio est illisible ou corrompu. Choisissez-en un autre." };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+/** Vérifie réellement un lien : YouTube via l'API pour la vidéo, lecture directe pour l'audio. */
+async function checkLink(kind: EpisodeFormat, url: string): Promise<Partial<MediaSourceState> & { title?: string }> {
+  try {
+    if (kind === "VIDEO") {
+      const { data } = await adminApi("/admin/media/youtube/preview", { method: "POST", body: JSON.stringify({ url }) });
+      if (data.embeddable === false) return { status: "ERROR", errorMessage: data.reason || "Cette vidéo ne peut pas être lue ici." };
+      return {
+        status: "READY",
+        name: data.title || `Vidéo YouTube (${data.videoId})`,
+        youtubeId: data.videoId,
+        title: data.title || undefined,
+      };
+    }
+    if (!/^https?:\/\//i.test(url)) {
+      return { status: "ERROR", errorMessage: "Adresse URL non valide. Veuillez indiquer une URL absolue commençant par https://." };
+    }
+    if (/(youtube\.com|youtu\.be|spotify\.com)/i.test(url)) {
+      return { status: "ERROR", errorMessage: "Une page YouTube ou Spotify ne constitue pas une adresse audio directe (MP3/M4A/WAV requis)." };
+    }
+    const duration = await readMediaDuration(kind, url);
+    return { status: "READY", name: url.split("/").pop() || "Flux média distant", durationSeconds: duration ?? 0 };
+  } catch (err: any) {
+    const hint = kind === "VIDEO" ? " Pour une vidéo hors YouTube, importez le fichier." : "";
+    return { status: "ERROR", errorMessage: `${err.message || "Vérification impossible."}${hint}` };
+  }
 }
 
 export default function NewEpisodeWizard() {
@@ -78,31 +138,15 @@ export default function NewEpisodeWizard() {
   const [selectedFormat, setSelectedFormat] = useState<EpisodeFormat>("AUDIO");
 
   // Step 2: Primary Source
-  const [primarySource, setPrimarySource] = useState<MediaSourceState>({
-    method: "FILE",
-    file: null,
-    url: "",
-    name: "",
-    sizeBytes: 0,
-    durationSeconds: 0,
-    progress: 0,
-    status: "IDLE",
-    errorMessage: null,
-  });
+  const [primarySource, setPrimarySource] = useState<MediaSourceState>(emptySource("FILE"));
 
   // Secondary Source (cross-media option: video if audio, audio if video)
   const [hasSecondarySource, setHasSecondarySource] = useState(false);
-  const [secondarySource, setSecondarySource] = useState<MediaSourceState>({
-    method: "LINK",
-    file: null,
-    url: "",
-    name: "",
-    sizeBytes: 0,
-    durationSeconds: 0,
-    progress: 0,
-    status: "IDLE",
-    errorMessage: null,
-  });
+  const [secondarySource, setSecondarySource] = useState<MediaSourceState>(emptySource("LINK"));
+  const secondaryFormat: EpisodeFormat = selectedFormat === "AUDIO" ? "VIDEO" : "AUDIO";
+
+  // Une vérification terminée après que la source a changé ne doit pas l'écraser.
+  const checkIds = useRef({ primary: 0, secondary: 0 });
 
   // Step 3: Information
   const [title, setTitle] = useState("");
@@ -123,6 +167,29 @@ export default function NewEpisodeWizard() {
   const [scheduleTime, setScheduleTime] = useState("18:00");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [globalError, setGlobalError] = useState<string | null>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+  const [submitStep, setSubmitStep] = useState("");
+  // Progression réelle de l'envoi en cours, null hors envoi
+  const [uploadPercent, setUploadPercent] = useState<number | null>(null);
+  const uploadAbort = useRef<AbortController | null>(null);
+
+  // Ce qui est déjà enregistré côté serveur : une nouvelle tentative reprend où la précédente a échoué,
+  // sans recréer l'épisode ni renvoyer un fichier déjà reçu.
+  const [draftId, setDraftId] = useState<string | null>(null);
+  const sentSources = useRef<Partial<Record<EpisodeFormat, { media: File | string; uploadId?: string }>>>({});
+
+  useEffect(() => {
+    if (globalError) errorRef.current?.scrollIntoView({ block: "center" });
+  }, [globalError]);
+
+  // Quitter la page interrompt l'envoi : on prévient avant une fermeture, on annule lors d'une navigation.
+  useEffect(() => {
+    if (!isSubmitting) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isSubmitting]);
+  useEffect(() => () => uploadAbort.current?.abort(), []);
 
   // Inherit podcast attributes once loaded
   useEffect(() => {
@@ -135,114 +202,54 @@ export default function NewEpisodeWizard() {
     }
   }, [podcast]);
 
-  // Handle Primary File Drop / Select
-  const handlePrimaryFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const maxAudioBytes = 250 * 1024 * 1024;
-    const maxVideoBytes = 2000 * 1024 * 1024;
-    const isAudio = selectedFormat === "AUDIO";
-    const maxAllowed = isAudio ? maxAudioBytes : maxVideoBytes;
-
-    if (file.size > maxAllowed) {
-      setPrimarySource(prev => ({
-        ...prev,
-        status: "ERROR",
-        errorMessage: `Le fichier dépasse la limite autorisée de ${isAudio ? "250 Mo" : "2 Go"}.`,
-      }));
-      return;
-    }
-
-    setPrimarySource({
-      method: "FILE",
-      file,
-      url: "",
-      name: file.name,
-      sizeBytes: file.size,
-      durationSeconds: 0,
-      progress: 10,
-      status: "UPLOADING",
-      errorMessage: null,
-    });
-
-    // Simulated progress to provide immediate visual feedback before completion
-    let fakeProgress = 10;
-    const timer = setInterval(() => {
-      fakeProgress += 20;
-      if (fakeProgress >= 100) {
-        clearInterval(timer);
-        setPrimarySource(prev => ({
-          ...prev,
-          progress: 100,
-          status: "READY",
-          assetUrl: URL.createObjectURL(file),
-          durationSeconds: isAudio ? 1845 : 2410,
-        }));
-      } else {
-        setPrimarySource(prev => ({ ...prev, progress: fakeProgress }));
-      }
-    }, 250);
+  const resetPrimarySource = (method: SourceMethod) => {
+    checkIds.current.primary++;
+    setPrimarySource(emptySource(method));
   };
 
-  // Handle Link Verification
+  const resetSecondarySource = () => {
+    checkIds.current.secondary++;
+    setSecondarySource(emptySource("LINK"));
+  };
+
+  // Une source audio ne convient pas à un épisode vidéo, et inversement.
+  const handleFormatChange = (format: EpisodeFormat) => {
+    if (format === selectedFormat) return;
+    setSelectedFormat(format);
+    resetPrimarySource("FILE");
+    resetSecondarySource();
+    setHasSecondarySource(false);
+  };
+
+  const handlePrimaryFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // permet de choisir à nouveau le même fichier après une erreur
+    if (!file) return;
+
+    const checkId = ++checkIds.current.primary;
+    setPrimarySource({ ...emptySource("FILE"), file, name: file.name, sizeBytes: file.size, status: "CHECKING" });
+    const result = await checkFile(selectedFormat, file);
+    if (checkId === checkIds.current.primary) setPrimarySource(prev => ({ ...prev, ...result }));
+  };
+
   const handleVerifyPrimaryLink = async () => {
-    if (!primarySource.url.trim()) return;
-    setPrimarySource(prev => ({
-      ...prev,
-      status: "CHECKING",
-      errorMessage: null,
-    }));
-
     const url = primarySource.url.trim();
+    if (!url) return;
+    const checkId = ++checkIds.current.primary;
+    setPrimarySource({ ...emptySource("LINK"), url, status: "CHECKING" });
+    const { title: foundTitle, ...result } = await checkLink(selectedFormat, url);
+    if (checkId !== checkIds.current.primary) return;
+    setPrimarySource(prev => ({ ...prev, ...result }));
+    if (foundTitle) setTitle(prev => prev || foundTitle);
+  };
 
-    // Check YouTube
-    if (selectedFormat === "VIDEO") {
-      const ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
-      if (ytMatch) {
-        setTimeout(() => {
-          setPrimarySource(prev => ({
-            ...prev,
-            status: "READY",
-            name: `Vidéo YouTube (${ytMatch[1]})`,
-            youtubeId: ytMatch[1],
-            durationSeconds: 1540,
-          }));
-          if (!title) setTitle("Épisode importé depuis YouTube");
-        }, 600);
-        return;
-      }
-    } else {
-      // Audio: Warn if YouTube or Spotify provided as direct audio
-      if (url.includes("youtube.com") || url.includes("youtu.be") || url.includes("spotify.com")) {
-        setPrimarySource(prev => ({
-          ...prev,
-          status: "ERROR",
-          errorMessage: "Une page YouTube ou Spotify ne constitue pas une adresse audio directe (MP3/M4A/WAV requis).",
-        }));
-        return;
-      }
-    }
-
-    // Direct stream link simulation
-    setTimeout(() => {
-      if (!url.startsWith("http")) {
-        setPrimarySource(prev => ({
-          ...prev,
-          status: "ERROR",
-          errorMessage: "Adresse URL non valide. Veuillez indiquer une URL absolue commençant par https://.",
-        }));
-        return;
-      }
-
-      setPrimarySource(prev => ({
-        ...prev,
-        status: "READY",
-        name: url.split("/").pop() || "Flux média distant",
-        assetUrl: url,
-        durationSeconds: 2100,
-      }));
-    }, 700);
+  const handleVerifySecondaryLink = async () => {
+    const url = secondarySource.url.trim();
+    if (!url) return;
+    const checkId = ++checkIds.current.secondary;
+    setSecondarySource({ ...emptySource("LINK"), url, status: "CHECKING" });
+    const { title: _title, ...result } = await checkLink(secondaryFormat, url);
+    if (checkId === checkIds.current.secondary) setSecondarySource(prev => ({ ...prev, ...result }));
   };
 
   // Checklist computation for Publication
@@ -251,8 +258,7 @@ export default function NewEpisodeWizard() {
     { label: "Description renseignée", valid: !!description.trim() },
     { label: "Émission parente rattachée", valid: !!podcast },
     { label: "Langue de diffusion définie", valid: selectedLanguages.length > 0 },
-    { label: "Au moins une source média utilisable", valid: primarySource.status === "READY" || secondarySource.status === "READY" },
-    { label: "Traitement de la source terminé", valid: primarySource.status === "READY" },
+    { label: "Au moins une source média utilisable", valid: primarySource.status === "READY" },
     { label: "Émission autorisée à publier", valid: podcast?.status !== "SUSPENDED" && podcast?.status !== "ARCHIVED" },
   ];
   const allChecksPass = checklist.every(c => c.valid);
@@ -274,54 +280,116 @@ export default function NewEpisodeWizard() {
     }
   };
 
+  /** Rattache une source à l'épisode. Renvoie false si le serveur n'a pas fini de traiter le fichier. */
+  const attachSource = async (episodeId: string, kind: EpisodeFormat, source: MediaSourceState, signal: AbortSignal) => {
+    const media = source.file ?? source.url;
+    let sent = sentSources.current[kind];
+
+    if (sent?.media !== media) {
+      if (source.file) {
+        setSubmitStep("Envoi du fichier");
+        setUploadPercent(0);
+        const uploadId = await uploadEpisodeFile(episodeId, kind, source.file, setUploadPercent, signal)
+          .finally(() => setUploadPercent(null));
+        sent = { media, uploadId };
+      } else {
+        setSubmitStep("Vérification du lien...");
+        await adminApi(`/admin/episodes/${episodeId}/${kind === "VIDEO" ? "youtube" : "audio/url"}`, {
+          method: "POST",
+          body: JSON.stringify({ url: source.url }),
+        });
+        sent = { media };
+      }
+      sentSources.current[kind] = sent;
+    }
+
+    if (!sent?.uploadId) return true;
+    setSubmitStep("Analyse du fichier par le serveur...");
+    try {
+      return await waitForEpisodeMedia(episodeId, sent.uploadId);
+    } catch (err) {
+      if (err instanceof MediaProcessingError) delete sentSources.current[kind];
+      throw err;
+    }
+  };
+
   // Final Action Handler
   const handleFinalSubmit = async () => {
+    setGlobalError(null);
+    if (primarySource.status !== "READY") {
+      setGlobalError("Ajoutez la source principale de l'épisode avant de l'enregistrer.");
+      return;
+    }
+    if (hasSecondarySource && secondarySource.status !== "READY") {
+      setGlobalError("Validez la version complémentaire, ou retirez-la, avant d'enregistrer l'épisode.");
+      return;
+    }
     if (!allChecksPass && publishAction !== "DRAFT") {
       setGlobalError("Veuillez remplir tous les critères requis de la checklist avant de publier.");
       return;
     }
+    // Bamako est à GMT+0 toute l'année.
+    const publishAt = `${scheduleDate}T${scheduleTime}:00Z`;
+    if (publishAction === "SCHEDULE" && !(new Date(publishAt).getTime() > Date.now() + 60_000)) {
+      setGlobalError("Choisissez une date et une heure de sortie dans le futur.");
+      return;
+    }
 
+    const controller = new AbortController();
+    uploadAbort.current = controller;
     setIsSubmitting(true);
-    setGlobalError(null);
 
     try {
-      // Create episode payload
-      const payload: any = {
+      const payload = {
         title: title.trim(),
-        summary: summary.trim() || undefined,
+        summary: summary.trim(),
         description: description.trim(),
         cover: useCustomCover && cover ? cover.trim() : podcast?.cover,
         ...buildLanguagePayload(selectedLanguages, "fr"),
-        seasonNumber: seasonNumber !== "" ? Number(seasonNumber) : undefined,
-        episodeNumber: episodeNumber !== "" ? Number(episodeNumber) : undefined,
+        seasonNumber: seasonNumber !== "" ? Number(seasonNumber) : null,
+        episodeNumber: episodeNumber !== "" ? Number(episodeNumber) : null,
         episodeType,
         explicit: isExplicit,
-        format: selectedFormat,
-        status: publishAction === "NOW" ? "PUBLISHED" : publishAction === "SCHEDULE" ? "SCHEDULED" : "DRAFT",
       };
 
-      if (publishAction === "SCHEDULE") {
-        payload.scheduledAt = `${scheduleDate}T${scheduleTime}:00Z`;
+      // L'API crée toujours un brouillon ; les sources puis la publication ont leurs propres routes.
+      setSubmitStep("Enregistrement de l'épisode...");
+      let episodeId = draftId;
+      if (!episodeId) {
+        const res = await adminApi(`/admin/podcasts/${podcastId}/episodes`, {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        episodeId = res.data.id as string;
+        setDraftId(episodeId);
+      }
+      // La saison n'est prise en compte que par la modification.
+      if (draftId || payload.seasonNumber !== null) {
+        await adminApi(`/admin/episodes/${episodeId}`, { method: "PATCH", body: JSON.stringify(payload) });
       }
 
-      const res = await adminApi(`/admin/podcasts/${podcastId}/episodes`, {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
+      // Version rattachée lors d'une tentative précédente, puis retirée du formulaire.
+      const stale = sentSources.current[secondaryFormat];
+      if (stale && !hasSecondarySource && !(secondaryFormat === "VIDEO" && stale.uploadId)) {
+        await adminApi(`/admin/episodes/${episodeId}/${secondaryFormat === "VIDEO" ? "youtube" : "audio"}`, { method: "DELETE" });
+        delete sentSources.current[secondaryFormat];
+      }
 
-      if (!res.success) throw new Error(res.message || "Erreur de création de l'épisode.");
+      let mediaReady = await attachSource(episodeId, selectedFormat, primarySource, controller.signal);
+      if (hasSecondarySource) {
+        mediaReady = (await attachSource(episodeId, secondaryFormat, secondarySource, controller.signal)) && mediaReady;
+      }
+      if (controller.signal.aborted) throw new Error("Envoi annulé.");
 
-      const newEpId = res.data.id;
-
-      // Attach YouTube source if present
-      if (primarySource.youtubeId) {
-        await adminApi(`/admin/episodes/${newEpId}/sources/youtube`, {
+      if (publishAction !== "DRAFT") {
+        if (!mediaReady) {
+          throw new Error("Le fichier a bien été reçu, mais le serveur n'a pas fini de le traiter. Réessayez la publication dans quelques minutes.");
+        }
+        setSubmitStep("Publication...");
+        await adminApi(`/admin/episodes/${episodeId}/publish`, {
           method: "POST",
-          body: JSON.stringify({
-            url: primarySource.url,
-            durationSeconds: primarySource.durationSeconds || 1800,
-          }),
-        }).catch(() => {});
+          body: JSON.stringify(publishAction === "SCHEDULE" ? { mode: "schedule", publishAt } : { mode: "now" }),
+        });
       }
 
       router.push(`/admin/podcasts/${podcastId}`);
@@ -377,7 +445,7 @@ export default function NewEpisodeWizard() {
                     setCurrentStep(s.step as any);
                   }
                 }}
-                disabled={s.step > currentStep + 1}
+                disabled={isSubmitting || s.step > currentStep + 1}
                 className={`p-3 rounded-xl text-left border transition-all ${
                   isActive
                     ? "bg-[#FFFBEB] dark:bg-[#222222] border-[#FFBF00] text-[#0B0B0B] dark:text-white"
@@ -400,9 +468,17 @@ export default function NewEpisodeWizard() {
       </div>
 
       {globalError && (
-        <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-700 dark:text-red-400 p-4 rounded-xl flex items-start gap-3">
+        <div ref={errorRef} role="alert" className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-700 dark:text-red-400 p-4 rounded-xl flex items-start gap-3">
           <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-          <p className="text-sm font-medium">{globalError}</p>
+          <div className="text-sm font-medium space-y-1">
+            <p>{globalError}</p>
+            {draftId && (
+              <p className="font-normal">
+                L&apos;épisode est conservé en brouillon : vous pouvez réessayer ici ou{" "}
+                <Link href={`/admin/episodes/${draftId}`} className="underline">ouvrir sa fiche</Link>.
+              </p>
+            )}
+          </div>
         </div>
       )}
 
@@ -421,7 +497,7 @@ export default function NewEpisodeWizard() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Carte Épisode audio */}
             <div
-              onClick={() => setSelectedFormat("AUDIO")}
+              onClick={() => handleFormatChange("AUDIO")}
               className={`cursor-pointer rounded-2xl p-6 border transition-all flex flex-col justify-between group ${
                 selectedFormat === "AUDIO"
                   ? "bg-white dark:bg-[#171717] border-[#FFBF00] ring-1 ring-[#FFBF00]"
@@ -455,7 +531,7 @@ export default function NewEpisodeWizard() {
 
             {/* Carte Épisode vidéo */}
             <div
-              onClick={() => setSelectedFormat("VIDEO")}
+              onClick={() => handleFormatChange("VIDEO")}
               className={`cursor-pointer rounded-2xl p-6 border transition-all flex flex-col justify-between group ${
                 selectedFormat === "VIDEO"
                   ? "bg-white dark:bg-[#171717] border-[#FFBF00] ring-1 ring-[#FFBF00]"
@@ -510,7 +586,7 @@ export default function NewEpisodeWizard() {
                 Source principale de l'épisode ({selectedFormat === "AUDIO" ? "Audio" : "Vidéo"})
               </h2>
               <p className="text-xs text-[#6B7280] dark:text-[#888888] mt-0.5">
-                Importez votre fichier sur le stockage Cloudflare R2 ou fournissez une URL compatible.
+                Importez votre fichier sur le stockage Cloudflare R2 ou fournissez un lien compatible.
               </p>
             </div>
             <Button
@@ -528,7 +604,7 @@ export default function NewEpisodeWizard() {
             <div className="flex items-center gap-3 border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-4">
               <button
                 type="button"
-                onClick={() => setPrimarySource(prev => ({ ...prev, method: "FILE" }))}
+                onClick={() => primarySource.method !== "FILE" && resetPrimarySource("FILE")}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
                   primarySource.method === "FILE"
                     ? "bg-[#FFBF00] text-[#0B0B0B]"
@@ -539,7 +615,7 @@ export default function NewEpisodeWizard() {
               </button>
               <button
                 type="button"
-                onClick={() => setPrimarySource(prev => ({ ...prev, method: "LINK" }))}
+                onClick={() => primarySource.method !== "LINK" && resetPrimarySource("LINK")}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
                   primarySource.method === "LINK"
                     ? "bg-[#FFBF00] text-[#0B0B0B]"
@@ -567,7 +643,7 @@ export default function NewEpisodeWizard() {
                   </p>
                   <input
                     type="file"
-                    accept={selectedFormat === "AUDIO" ? "audio/mpeg,audio/mp4,audio/x-m4a,audio/wav" : "video/mp4,video/quicktime"}
+                    accept={ACCEPT_BY_KIND[selectedFormat]}
                     onChange={handlePrimaryFileSelect}
                     className="hidden"
                   />
@@ -575,7 +651,7 @@ export default function NewEpisodeWizard() {
 
                 <div className="flex items-center justify-between text-[11px] text-[#6B7280] dark:text-[#757575] px-1">
                   <span>Stockage sécurisé Cloudflare R2 (Bamako Podcast)</span>
-                  <span>Transcodage automatique HLS</span>
+                  <span>Envoi au moment de l&apos;enregistrement</span>
                 </div>
               </div>
             )}
@@ -585,13 +661,16 @@ export default function NewEpisodeWizard() {
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-2">
-                    {selectedFormat === "AUDIO" ? "URL directe du fichier audio" : "Lien YouTube ou URL directe de la vidéo"}
+                    {selectedFormat === "AUDIO" ? "URL directe du fichier audio" : "Lien YouTube de la vidéo"}
                   </label>
                   <div className="flex flex-col sm:flex-row gap-3">
                     <input
                       type="url"
                       value={primarySource.url}
-                      onChange={(e) => setPrimarySource(prev => ({ ...prev, url: e.target.value }))}
+                      onChange={(e) => {
+                        resetPrimarySource("LINK");
+                        setPrimarySource(prev => ({ ...prev, url: e.target.value }));
+                      }}
                       placeholder={selectedFormat === "AUDIO" ? "https://domaine.com/episode.mp3" : "https://www.youtube.com/watch?v=..."}
                       className="flex-1 bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3.5 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white placeholder-[#9CA3AF] dark:placeholder-[#555555]"
                     />
@@ -655,19 +734,14 @@ export default function NewEpisodeWizard() {
 
                   {/* Badge d'état & Actions */}
                   <div className="flex items-center gap-2 self-end sm:self-center">
-                    {primarySource.status === "UPLOADING" && (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-500/20">
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" /> Envoi ({primarySource.progress}%)
-                      </span>
-                    )}
                     {primarySource.status === "CHECKING" && (
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20">
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" /> Vérification du lien...
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" /> Vérification...
                       </span>
                     )}
                     {primarySource.status === "READY" && (
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-green-50 dark:bg-green-500/10 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-500/20">
-                        <CheckCircle className="w-3.5 h-3.5" /> Source prête
+                        <CheckCircle className="w-3.5 h-3.5" /> {primarySource.file ? "Fichier prêt à envoyer" : "Lien vérifié"}
                       </span>
                     )}
                     {primarySource.status === "ERROR" && (
@@ -679,17 +753,7 @@ export default function NewEpisodeWizard() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() => setPrimarySource({
-                        method: "FILE",
-                        file: null,
-                        url: "",
-                        name: "",
-                        sizeBytes: 0,
-                        durationSeconds: 0,
-                        progress: 0,
-                        status: "IDLE",
-                        errorMessage: null,
-                      })}
+                      onClick={() => resetPrimarySource(primarySource.method)}
                       className="text-xs text-[#6B7280] dark:text-[#888888] hover:text-[#0B0B0B] dark:hover:text-white"
                     >
                       Remplacer
@@ -921,7 +985,7 @@ export default function NewEpisodeWizard() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => { setHasSecondarySource(false); setSecondarySource(prev => ({ ...prev, status: "IDLE", url: "" })); }}
+                    onClick={() => { setHasSecondarySource(false); resetSecondarySource(); }}
                     className="text-xs text-red-600 dark:text-red-400 hover:underline"
                   >
                     Retirer cette version
@@ -932,8 +996,11 @@ export default function NewEpisodeWizard() {
                   <input
                     type="url"
                     value={secondarySource.url}
-                    onChange={(e) => setSecondarySource(prev => ({ ...prev, url: e.target.value }))}
-                    placeholder={selectedFormat === "AUDIO" ? "Lien YouTube ou URL vidéo directe..." : "URL audio MP3/M4A directe..."}
+                    onChange={(e) => {
+                      resetSecondarySource();
+                      setSecondarySource(prev => ({ ...prev, url: e.target.value }));
+                    }}
+                    placeholder={selectedFormat === "AUDIO" ? "Lien YouTube..." : "URL audio MP3/M4A directe..."}
                     className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm text-[#0B0B0B] dark:text-white focus:border-[#FFBF00] outline-none"
                   />
                   <div className="mt-2 flex items-center justify-between">
@@ -943,13 +1010,19 @@ export default function NewEpisodeWizard() {
                     <Button
                       size="sm"
                       type="button"
-                      onClick={() => setSecondarySource(prev => ({ ...prev, status: "READY", name: "Version rattachée" }))}
-                      disabled={!secondarySource.url.trim()}
+                      onClick={handleVerifySecondaryLink}
+                      disabled={!secondarySource.url.trim() || secondarySource.status === "CHECKING"}
                       className="bg-[#F3F4F6] hover:bg-[#E5E7EB] dark:bg-[#2A2A2A] dark:hover:bg-[#333333] text-[#0B0B0B] dark:text-white border border-[#E5E7EB] dark:border-transparent text-xs h-8"
                     >
-                      Valider la source
+                      {secondarySource.status === "CHECKING" ? "Vérification..." : "Valider la source"}
                     </Button>
                   </div>
+                  {secondarySource.status === "READY" && (
+                    <p className="mt-2 text-xs text-green-700 dark:text-green-400">Lien vérifié : {secondarySource.name}</p>
+                  )}
+                  {secondarySource.errorMessage && (
+                    <p className="mt-2 text-xs text-red-700 dark:text-red-400">{secondarySource.errorMessage}</p>
+                  )}
                 </div>
               </div>
             )}
@@ -1196,7 +1269,7 @@ export default function NewEpisodeWizard() {
                   className="w-full bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold text-xs h-12 rounded-xl"
                 >
                   {isSubmitting ? (
-                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Traitement en cours...</>
+                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {submitStep}{uploadPercent !== null && ` (${uploadPercent} %)`}</>
                   ) : publishAction === "NOW" ? (
                     "Publier maintenant"
                   ) : publishAction === "SCHEDULE" ? (
@@ -1205,6 +1278,20 @@ export default function NewEpisodeWizard() {
                     "Enregistrer le brouillon"
                   )}
                 </Button></AdminAction>
+                {uploadPercent !== null && (
+                  <div className="space-y-2">
+                    <div className="h-2 bg-[#E5E7EB] dark:bg-[#2A2A2A] rounded-full overflow-hidden">
+                      <div className="h-full bg-[#FFBF00] transition-all" style={{ width: `${uploadPercent}%` }} />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => uploadAbort.current?.abort()}
+                      className="text-xs text-red-600 dark:text-red-400 hover:underline"
+                    >
+                      Annuler l&apos;envoi
+                    </button>
+                  </div>
+                )}
               </div>
 
             </div>
@@ -1214,6 +1301,7 @@ export default function NewEpisodeWizard() {
           <div className="flex items-center justify-start pt-4">
             <Button
               variant="outline"
+              disabled={isSubmitting}
               onClick={() => setCurrentStep(3)}
               className="bg-white dark:bg-[#171717] border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white hover:bg-[#F3F4F6] dark:hover:bg-[#222222] text-xs h-11 px-5"
             >
