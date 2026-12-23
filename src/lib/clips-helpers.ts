@@ -29,6 +29,7 @@ export interface ClipDTO {
   durationSeconds?: number | null;
   viewsCount: number;
   likesCount: number;
+  commentsCount?: number;
   liked: boolean;
   isFeatured: boolean;
   status?: ClipStatus;
@@ -46,8 +47,37 @@ export interface ClipsListResponse {
 }
 
 export const SEEN_CLIPS_STORAGE_KEY = "bko_seen_clip_ids";
+export const CLIPS_ONBOARDING_STORAGE_KEY = "bko_clips_onboarding_seen_v1";
 export const MAX_LOCAL_SEEN_CLIPS = 500;
 export const MAX_EXCLUDE_CLIP_IDS = 150;
+
+export const QUICK_COMMENT_EMOJIS = ["🔥", "❤️", "👏", "😂", "🙌"] as const;
+
+export interface ClipCommentAuthor {
+  id: string;
+  name: string;
+  avatar?: string | null;
+}
+
+export interface ClipCommentDTO {
+  id: string;
+  clipId: string;
+  parentId: string | null;
+  content: string;
+  likesCount: number;
+  liked: boolean;
+  repliesCount: number;
+  replies: ClipCommentDTO[];
+  canDelete: boolean;
+  createdAt: string;
+  author: ClipCommentAuthor;
+}
+
+export interface ClipCommentsListResponse {
+  items: ClipCommentDTO[];
+  nextCursor: string | null;
+  total: number;
+}
 
 export interface ClipUploadUrlResponse {
   uploadUrl: string;
@@ -366,4 +396,195 @@ export function formatHomeClipsBadge(meta?: {
   const count = unseenTotal > 0 ? unseenTotal : totalAvailable;
   if (count <= 0) return null;
   return `${formatCompactCount(count)} clip${count > 1 ? "s" : ""}`;
+}
+
+/**
+ * Indique si l'utilisateur a déjà vu le tuto animé de 1ère visite sur /clips.
+ */
+export function hasSeenClipsOnboarding(storage?: Partial<StorageLike> | null): boolean {
+  const store = resolveStorage(storage);
+  if (!store?.getItem) return false;
+  try {
+    return store.getItem(CLIPS_ONBOARDING_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Marque le tuto animé de 1ère visite sur /clips comme vu.
+ */
+export function markClipsOnboardingSeen(storage?: Partial<StorageLike> | null): void {
+  const store = resolveStorage(storage);
+  if (!store?.setItem) return;
+  try {
+    store.setItem(CLIPS_ONBOARDING_STORAGE_KEY, "1");
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+/**
+ * Formate une date ISO de commentaire en date relative courte en français (ex: "il y a 5 min").
+ */
+export function formatRelativeCommentTime(
+  isoDate?: string | null,
+  nowInput?: Date | number
+): string {
+  if (!isoDate) return "";
+  const timestamp = Date.parse(isoDate);
+  if (!Number.isFinite(timestamp)) return "";
+  const now =
+    typeof nowInput === "number"
+      ? nowInput
+      : nowInput instanceof Date
+      ? nowInput.getTime()
+      : Date.now();
+  const diffSec = Math.max(0, Math.floor((now - timestamp) / 1000));
+
+  if (diffSec < 45) return "À l'instant";
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `il y a ${diffMin} min`;
+  const diffHours = Math.floor(diffMin / 60);
+  if (diffHours < 24) return `il y a ${diffHours} h`;
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays < 7) return `il y a ${diffDays} j`;
+  const diffWeeks = Math.floor(diffDays / 7);
+  if (diffWeeks < 5) return `il y a ${diffWeeks} sem`;
+  const diffMonths = Math.floor(diffDays / 30);
+  if (diffMonths < 12) return `il y a ${diffMonths} mois`;
+  const diffYears = Math.floor(diffDays / 365);
+  return `il y a ${diffYears} an${diffYears > 1 ? "s" : ""}`;
+}
+
+export function normalizeClipComment(raw: any): ClipCommentDTO | null {
+  if (!raw || typeof raw !== "object" || !raw.id) return null;
+  const repliesRaw = Array.isArray(raw.replies) ? raw.replies : [];
+  const replies = repliesRaw
+    .map((reply: any) => normalizeClipComment(reply))
+    .filter((reply: ClipCommentDTO | null): reply is ClipCommentDTO => Boolean(reply));
+
+  const authorRaw = raw.author && typeof raw.author === "object" ? raw.author : {};
+  const authorName =
+    typeof authorRaw.name === "string" && authorRaw.name.trim()
+      ? authorRaw.name.trim()
+      : "Auditeur";
+
+  return {
+    id: String(raw.id),
+    clipId: String(raw.clipId ?? ""),
+    parentId: raw.parentId ? String(raw.parentId) : null,
+    content: typeof raw.content === "string" ? raw.content : "",
+    likesCount:
+      typeof raw.likesCount === "number" && Number.isFinite(raw.likesCount)
+        ? Math.max(0, Math.floor(raw.likesCount))
+        : 0,
+    liked: Boolean(raw.liked),
+    repliesCount:
+      typeof raw.repliesCount === "number" && Number.isFinite(raw.repliesCount)
+        ? Math.max(replies.length, Math.floor(raw.repliesCount))
+        : replies.length,
+    replies,
+    canDelete: Boolean(raw.canDelete),
+    createdAt: typeof raw.createdAt === "string" ? raw.createdAt : new Date().toISOString(),
+    author: {
+      id: String(authorRaw.id ?? ""),
+      name: authorName,
+      avatar: typeof authorRaw.avatar === "string" && authorRaw.avatar ? authorRaw.avatar : null,
+    },
+  };
+}
+
+export function normalizeClipCommentsResponse(raw: any): ClipCommentsListResponse {
+  const payload = unwrapClipPayload<any>(raw);
+  if (!payload || typeof payload !== "object") {
+    return { items: [], nextCursor: null, total: 0 };
+  }
+  const rawItems = Array.isArray(payload.items)
+    ? payload.items
+    : Array.isArray(payload)
+    ? payload
+    : [];
+  const items = rawItems
+    .map((item: any) => normalizeClipComment(item))
+    .filter((item: ClipCommentDTO | null): item is ClipCommentDTO => Boolean(item));
+  const total =
+    typeof payload.total === "number" && Number.isFinite(payload.total)
+      ? Math.max(0, Math.floor(payload.total))
+      : items.length;
+  return {
+    items,
+    nextCursor:
+      typeof payload.nextCursor === "string" && payload.nextCursor ? payload.nextCursor : null,
+    total,
+  };
+}
+
+/**
+ * Insère un nouveau commentaire racine ou une réponse dans l'arbre des commentaires.
+ */
+export function insertClipComment(
+  comments: ClipCommentDTO[],
+  comment: ClipCommentDTO
+): ClipCommentDTO[] {
+  if (!comment.parentId) {
+    if (comments.some((c) => c.id === comment.id)) return comments;
+    return [comment, ...comments];
+  }
+  return comments.map((item) => {
+    if (item.id !== comment.parentId) return item;
+    if (item.replies.some((r) => r.id === comment.id)) return item;
+    return {
+      ...item,
+      repliesCount: item.repliesCount + 1,
+      replies: [...item.replies, comment],
+    };
+  });
+}
+
+/**
+ * Supprime un commentaire racine ou une réponse dans l'arbre des commentaires.
+ */
+export function removeClipComment(
+  comments: ClipCommentDTO[],
+  commentId: string
+): ClipCommentDTO[] {
+  const withoutRoot = comments.filter((item) => item.id !== commentId);
+  if (withoutRoot.length !== comments.length) {
+    return withoutRoot;
+  }
+  return comments.map((item) => {
+    if (!item.replies.some((r) => r.id === commentId)) return item;
+    const nextReplies = item.replies.filter((r) => r.id !== commentId);
+    return {
+      ...item,
+      repliesCount: Math.max(nextReplies.length, item.repliesCount - 1),
+      replies: nextReplies,
+    };
+  });
+}
+
+/**
+ * Met à jour l'état J'aime d'un commentaire racine ou d'une réponse.
+ */
+export function updateClipCommentLike(
+  comments: ClipCommentDTO[],
+  commentId: string,
+  liked: boolean,
+  likesCount: number
+): ClipCommentDTO[] {
+  return comments.map((item) => {
+    if (item.id === commentId) {
+      return { ...item, liked, likesCount: Math.max(0, Math.floor(likesCount)) };
+    }
+    if (!item.replies.some((r) => r.id === commentId)) return item;
+    return {
+      ...item,
+      replies: item.replies.map((reply) =>
+        reply.id === commentId
+          ? { ...reply, liked, likesCount: Math.max(0, Math.floor(likesCount)) }
+          : reply
+      ),
+    };
+  });
 }

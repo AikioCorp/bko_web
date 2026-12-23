@@ -3,20 +3,29 @@ import assert from "node:assert/strict";
 import {
   buildYoutubeClipEmbedUrl,
   clearLocalSeenClips,
+  CLIPS_ONBOARDING_STORAGE_KEY,
   extractYoutubeVideoId,
   formatClipDuration,
   formatClipFeedCounter,
   formatCompactCount,
   formatHomeClipsBadge,
+  formatRelativeCommentTime,
   getClipDestinationHref,
   getLocalSeenClipIds,
+  hasSeenClipsOnboarding,
+  insertClipComment,
+  markClipsOnboardingSeen,
   markLocalClipSeen,
   MAX_EXCLUDE_CLIP_IDS,
   MAX_LOCAL_SEEN_CLIPS,
+  normalizeClipCommentsResponse,
   normalizeClipsListResponse,
+  QUICK_COMMENT_EMOJIS,
+  removeClipComment,
   resolveClipThumbnail,
   SEEN_CLIPS_STORAGE_KEY,
   selectExcludeClipIds,
+  updateClipCommentLike,
 } from "../clips-helpers.ts";
 
 test("extractYoutubeVideoId gère shorts, watch, youtu.be et ID brut", () => {
@@ -183,4 +192,125 @@ test("formatClipFeedCounter et formatHomeClipsBadge calculent les vrais compteur
     "134 clips"
   );
   assert.equal(formatHomeClipsBadge({ total: 0, totalAvailable: 0, unseenTotal: 0 }), null);
+});
+
+test("helpers tuto 1ère visite /clips (localStorage)", () => {
+  const map = new Map();
+  const mockStorage = {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v)),
+    removeItem: (k) => map.delete(k),
+  };
+
+  assert.equal(hasSeenClipsOnboarding(mockStorage), false);
+  markClipsOnboardingSeen(mockStorage);
+  assert.equal(hasSeenClipsOnboarding(mockStorage), true);
+  assert.equal(map.get(CLIPS_ONBOARDING_STORAGE_KEY), "1");
+});
+
+test("formatRelativeCommentTime formate les dates relatives en français", () => {
+  const now = Date.parse("2026-12-23T12:00:00.000Z");
+  assert.equal(formatRelativeCommentTime("2026-12-23T11:59:40.000Z", now), "À l'instant");
+  assert.equal(formatRelativeCommentTime("2026-12-23T11:55:00.000Z", now), "il y a 5 min");
+  assert.equal(formatRelativeCommentTime("2026-12-23T10:00:00.000Z", now), "il y a 2 h");
+  assert.equal(formatRelativeCommentTime("2026-12-20T12:00:00.000Z", now), "il y a 3 j");
+  assert.equal(formatRelativeCommentTime("2026-12-09T12:00:00.000Z", now), "il y a 2 sem");
+  assert.equal(formatRelativeCommentTime("2026-09-20T12:00:00.000Z", now), "il y a 3 mois");
+  assert.equal(formatRelativeCommentTime("2024-12-20T12:00:00.000Z", now), "il y a 2 ans");
+  assert.equal(formatRelativeCommentTime("", now), "");
+  assert.equal(QUICK_COMMENT_EMOJIS.length, 5);
+});
+
+test("normalizeClipCommentsResponse et mutations immuables (ajout, réponse, like, suppression)", () => {
+  const normalized = normalizeClipCommentsResponse({
+    success: true,
+    data: {
+      items: [
+        {
+          id: "cm-1",
+          clipId: "clip-1",
+          parentId: null,
+          content: "Super extrait !",
+          likesCount: 3,
+          liked: false,
+          repliesCount: 1,
+          canDelete: true,
+          createdAt: "2026-12-23T11:50:00.000Z",
+          author: { id: "u1", name: "Aminata", avatar: null },
+          replies: [
+            {
+              id: "cm-2",
+              clipId: "clip-1",
+              parentId: "cm-1",
+              content: "Tellement vrai 🔥",
+              likesCount: 1,
+              liked: true,
+              repliesCount: 0,
+              replies: [],
+              canDelete: false,
+              createdAt: "2026-12-23T11:52:00.000Z",
+              author: { id: "u2", name: "Moussa", avatar: "https://cdn.example/m.jpg" },
+            },
+          ],
+        },
+      ],
+      nextCursor: "cur_next",
+      total: 2,
+    },
+  });
+
+  assert.equal(normalized.items.length, 1);
+  assert.equal(normalized.nextCursor, "cur_next");
+  assert.equal(normalized.total, 2);
+  assert.equal(normalized.items[0].replies.length, 1);
+
+  // Ajout d'un commentaire racine
+  const afterRoot = insertClipComment(normalized.items, {
+    id: "cm-3",
+    clipId: "clip-1",
+    parentId: null,
+    content: "Nouveau commentaire",
+    likesCount: 0,
+    liked: false,
+    repliesCount: 0,
+    replies: [],
+    canDelete: true,
+    createdAt: "2026-12-23T11:58:00.000Z",
+    author: { id: "u3", name: "Salika", avatar: null },
+  });
+  assert.equal(afterRoot.length, 2);
+  assert.equal(afterRoot[0].id, "cm-3");
+
+  // Ajout d'une réponse
+  const afterReply = insertClipComment(afterRoot, {
+    id: "cm-4",
+    clipId: "clip-1",
+    parentId: "cm-1",
+    content: "Merci !",
+    likesCount: 0,
+    liked: false,
+    repliesCount: 0,
+    replies: [],
+    canDelete: true,
+    createdAt: "2026-12-23T11:59:00.000Z",
+    author: { id: "u3", name: "Salika", avatar: null },
+  });
+  const parent = afterReply.find((c) => c.id === "cm-1");
+  assert.equal(parent?.replies.length, 2);
+  assert.equal(parent?.repliesCount, 2);
+
+  // Toggle like sur une réponse
+  const afterLike = updateClipCommentLike(afterReply, "cm-4", true, 1);
+  const likedReply = afterLike.find((c) => c.id === "cm-1")?.replies.find((r) => r.id === "cm-4");
+  assert.equal(likedReply?.liked, true);
+  assert.equal(likedReply?.likesCount, 1);
+
+  // Suppression d'une réponse puis d'un commentaire racine
+  const afterDeleteReply = removeClipComment(afterLike, "cm-4");
+  assert.equal(afterDeleteReply.find((c) => c.id === "cm-1")?.replies.length, 1);
+  assert.equal(afterDeleteReply.find((c) => c.id === "cm-1")?.repliesCount, 1);
+
+  const afterDeleteRoot = removeClipComment(afterDeleteReply, "cm-3");
+  assert.equal(afterDeleteRoot.length, 1);
+  assert.equal(afterDeleteRoot[0].id, "cm-1");
 });

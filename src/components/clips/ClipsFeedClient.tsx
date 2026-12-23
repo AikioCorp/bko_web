@@ -12,13 +12,12 @@ import {
   Headphones,
   Heart,
   Loader2,
-  Pause,
+  MessageCircle,
   Play,
+  Plus,
   Radio,
   RotateCcw,
   Share2,
-  UserCheck,
-  UserPlus,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -31,6 +30,8 @@ import {
   formatCompactCount,
   getClipDestinationHref,
   getLocalSeenClipIds,
+  hasSeenClipsOnboarding,
+  markClipsOnboardingSeen,
   markLocalClipSeen,
   recordClipView,
   resolveClipThumbnail,
@@ -38,6 +39,7 @@ import {
   toggleClipLike,
   type ClipDTO,
 } from "@/lib/clips";
+import { ClipCommentsDrawer } from "@/components/clips/ClipCommentsDrawer";
 import { fetchApi } from "@/lib/api";
 import { decodeHtmlEntities } from "@/lib/utils";
 import { useAuthStore } from "@/store/authStore";
@@ -47,12 +49,20 @@ import { useAuthActions } from "@/hooks/useAuthActions";
 const FALLBACK_SHOW_COVER =
   "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=300&auto=format&fit=crop";
 
+interface HeartBurst {
+  id: number;
+  x: number;
+  y: number;
+}
+
 interface ClipSlideProps {
   clip: ClipDTO;
   isActive: boolean;
   muted: boolean;
   onToggleMute: () => void;
   onToggleLike: (clip: ClipDTO) => void;
+  onDoubleTapLike: (clip: ClipDTO) => void;
+  onOpenComments: (clip: ClipDTO) => void;
   onToggleFollow: (podcastId: string) => void;
   isFollowingPodcast: boolean;
   isFollowBusy: boolean;
@@ -67,6 +77,8 @@ function ClipSlide({
   muted,
   onToggleMute,
   onToggleLike,
+  onDoubleTapLike,
+  onOpenComments,
   onToggleFollow,
   isFollowingPodcast,
   isFollowBusy,
@@ -75,7 +87,13 @@ function ClipSlide({
   copiedClipId,
 }: ClipSlideProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const mediaSurfaceRef = useRef<HTMLDivElement | null>(null);
+  const singleClickTimerRef = useRef<number | null>(null);
+  const lastTapTimeRef = useRef<number>(0);
+  const nextHeartIdRef = useRef<number>(1);
+
   const [isPaused, setIsPaused] = useState(false);
+  const [hearts, setHearts] = useState<HeartBurst[]>([]);
 
   const isYoutube = clip.sourceType === "YOUTUBE_SHORT" && Boolean(clip.youtubeVideoId);
   const thumb = resolveClipThumbnail(clip) || FALLBACK_SHOW_COVER;
@@ -84,6 +102,25 @@ function ClipSlide({
   const showName = clip.podcast?.name ? decodeHtmlEntities(clip.podcast.name) : null;
   const durationLabel = formatClipDuration(clip.durationSeconds);
   const destinationHref = getClipDestinationHref(clip);
+  const commentsCount = typeof clip.commentsCount === "number" ? clip.commentsCount : 0;
+
+  // Réinitialise l'état pause à chaque changement de clip ou perte d'activité
+  useEffect(() => {
+    setIsPaused(false);
+    if (singleClickTimerRef.current !== null) {
+      window.clearTimeout(singleClickTimerRef.current);
+      singleClickTimerRef.current = null;
+    }
+  }, [isActive, clip.id]);
+
+  // Nettoyage du timer au démontage
+  useEffect(() => {
+    return () => {
+      if (singleClickTimerRef.current !== null) {
+        window.clearTimeout(singleClickTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -99,12 +136,11 @@ function ClipSlide({
       video.pause();
       if (!isActive) {
         video.currentTime = 0;
-        setIsPaused(false);
       }
     }
   }, [isActive, isPaused, isYoutube, muted]);
 
-  const handleToggleVideoPlay = () => {
+  const toggleVideoPlay = useCallback(() => {
     if (isYoutube) return;
     const video = videoRef.current;
     if (!video) return;
@@ -115,11 +151,58 @@ function ClipSlide({
       setIsPaused(true);
       video.pause();
     }
-  };
+  }, [isYoutube]);
+
+  const spawnHeartAt = useCallback((clientX: number, clientY: number) => {
+    const surface = mediaSurfaceRef.current;
+    if (!surface) return;
+    const rect = surface.getBoundingClientRect();
+    const x = Math.max(24, Math.min(rect.width - 24, clientX - rect.left));
+    const y = Math.max(24, Math.min(rect.height - 24, clientY - rect.top));
+    const id = nextHeartIdRef.current++;
+
+    setHearts((prev) => [...prev, { id, x, y }]);
+    window.setTimeout(() => {
+      setHearts((prev) => prev.filter((item) => item.id !== id));
+    }, 860);
+  }, []);
+
+  const handleVideoSurfaceClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (isYoutube) return;
+      const now = Date.now();
+      const elapsed = now - lastTapTimeRef.current;
+
+      if (elapsed > 0 && elapsed < 240) {
+        // Double-clic / double-tap détecté : annule la pause simple et déclenche le cœur
+        lastTapTimeRef.current = 0;
+        if (singleClickTimerRef.current !== null) {
+          window.clearTimeout(singleClickTimerRef.current);
+          singleClickTimerRef.current = null;
+        }
+        spawnHeartAt(e.clientX, e.clientY);
+        onDoubleTapLike(clip);
+        return;
+      }
+
+      lastTapTimeRef.current = now;
+      if (singleClickTimerRef.current !== null) {
+        window.clearTimeout(singleClickTimerRef.current);
+      }
+      singleClickTimerRef.current = window.setTimeout(() => {
+        singleClickTimerRef.current = null;
+        toggleVideoPlay();
+      }, 220);
+    },
+    [clip, isYoutube, onDoubleTapLike, spawnHeartAt, toggleVideoPlay]
+  );
 
   return (
     <div className="relative flex h-full w-full items-center justify-center snap-start snap-always py-2 sm:py-4">
-      <div className="relative h-full w-full sm:w-auto sm:aspect-[9/16] sm:max-h-[calc(100vh-140px)] sm:rounded-[28px] overflow-hidden bg-black sm:border sm:border-black/15 dark:sm:border-white/10 shadow-2xl">
+      <div
+        ref={mediaSurfaceRef}
+        className="relative h-full w-full sm:w-auto sm:aspect-[9/16] sm:max-h-[calc(100vh-140px)] sm:rounded-[28px] overflow-hidden bg-black sm:border sm:border-black/15 dark:sm:border-white/10 shadow-2xl select-none"
+      >
         {/* Média vidéo */}
         {isYoutube && clip.youtubeVideoId ? (
           isActive ? (
@@ -140,7 +223,7 @@ function ClipSlide({
             />
           )
         ) : clip.videoUrl ? (
-          <div className="relative h-full w-full" onClick={handleToggleVideoPlay}>
+          <div className="relative h-full w-full" onClick={handleVideoSurfaceClick}>
             <video
               ref={videoRef}
               src={clip.videoUrl}
@@ -151,9 +234,9 @@ function ClipSlide({
               muted={muted}
               className="h-full w-full object-cover cursor-pointer"
             />
-            {isPaused && (
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/30">
-                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black/65 backdrop-blur-md text-white border border-white/25">
+            {isActive && isPaused && (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25">
+                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black/65 backdrop-blur-md text-white border border-white/25 shadow-xl">
                   <Play className="h-7 w-7 fill-current stroke-none ml-1" />
                 </span>
               </div>
@@ -171,6 +254,18 @@ function ClipSlide({
           </div>
         )}
 
+        {/* Cœurs animés au double-clic / double-tap */}
+        {hearts.map((heart) => (
+          <div
+            key={heart.id}
+            aria-hidden="true"
+            style={{ left: `${heart.x}px`, top: `${heart.y}px` }}
+            className="pointer-events-none absolute z-30 animate-bko-heart-pop"
+          >
+            <Heart className="h-24 w-24 fill-[#FF2D55] text-[#FFBF00] stroke-[1.5] drop-shadow-[0_10px_24px_rgba(255,45,85,0.65)]" />
+          </div>
+        ))}
+
         {/* Dégradés haut & bas pour lisibilité des contrôles */}
         <div
           aria-hidden="true"
@@ -181,8 +276,11 @@ function ClipSlide({
           className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/95 via-black/60 to-transparent"
         />
 
-        {/* Barre haute : durée + contrôle son / pause */}
-        <div className="absolute top-3.5 inset-x-3.5 flex items-center justify-between gap-2 z-20">
+        {/* Barre haute : durée + bouton discret Son / Muet en haut à droite */}
+        <div
+          className="absolute top-3.5 inset-x-3.5 flex items-center justify-between gap-2 z-20"
+          onClick={(e) => e.stopPropagation()}
+        >
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-3 py-1 text-[11px] font-bold text-white">
               <Clapperboard className="h-3.5 w-3.5 text-[#FFBF00]" />
@@ -191,30 +289,52 @@ function ClipSlide({
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            {!isYoutube && clip.videoUrl && (
-              <button
-                type="button"
-                onClick={handleToggleVideoPlay}
-                aria-label={isPaused ? "Reprendre la lecture" : "Mettre en pause"}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white hover:bg-black/80 transition-colors"
-              >
-                {isPaused ? <Play className="h-4 w-4 ml-0.5" /> : <Pause className="h-4 w-4" />}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onToggleMute}
-              aria-label={muted ? "Activer le son" : "Couper le son"}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white hover:bg-black/80 transition-colors"
-            >
-              {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4 text-[#FFBF00]" />}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onToggleMute}
+            aria-label={muted ? "Activer le son" : "Couper le son"}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white hover:bg-black/80 transition-colors"
+          >
+            {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4 text-[#FFBF00]" />}
+          </button>
         </div>
 
-        {/* Colonne d'actions à droite */}
-        <div className="absolute right-3 bottom-28 sm:bottom-24 z-20 flex flex-col items-center gap-4">
+        {/* Colonne d'actions à droite façon TikTok : Avatar + Suivre · J'aime · Commentaires · Partager */}
+        <div
+          className="absolute right-3 bottom-28 sm:bottom-24 z-20 flex flex-col items-center gap-4"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Avatar de l'émission + badge + jaune Suivre */}
+          {clip.podcast && (
+            <div className="relative mb-1 flex flex-col items-center">
+              <Link
+                href={`/podcasts/${encodeURIComponent(clip.podcast.slug)}`}
+                aria-label={showName ? `Voir l'émission ${showName}` : "Voir l'émission"}
+                className="block rounded-full p-[2px] bg-white/90 shadow-lg hover:scale-105 transition-transform"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={clip.podcast.cover || FALLBACK_SHOW_COVER}
+                  alt={showName || "Émission"}
+                  className="h-11 w-11 rounded-full object-cover bg-black"
+                />
+              </Link>
+              {!isFollowingPodcast && (
+                <button
+                  type="button"
+                  disabled={isFollowBusy}
+                  onClick={() => onToggleFollow(clip.podcast!.id)}
+                  aria-label={showName ? `Suivre ${showName}` : "Suivre cette émission"}
+                  title="Suivre l'émission"
+                  className="absolute -bottom-2 left-1/2 -translate-x-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] border-2 border-black shadow-md transition-transform hover:scale-110 disabled:opacity-60"
+                >
+                  <Plus className="h-3 w-3 stroke-[3]" />
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* J'aime */}
           <button
             type="button"
             onClick={() => onToggleLike(clip)}
@@ -236,6 +356,22 @@ function ClipSlide({
             </span>
           </button>
 
+          {/* Commentaires */}
+          <button
+            type="button"
+            onClick={() => onOpenComments(clip)}
+            aria-label="Ouvrir les commentaires"
+            className="group flex flex-col items-center gap-1 text-white"
+          >
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-white hover:bg-black/75 transition-colors">
+              <MessageCircle className="h-5 w-5" />
+            </span>
+            <span className="text-[11px] font-bold tabular-nums drop-shadow">
+              {formatCompactCount(commentsCount)}
+            </span>
+          </button>
+
+          {/* Partager */}
           <button
             type="button"
             onClick={() => onShare(clip)}
@@ -256,47 +392,24 @@ function ClipSlide({
         </div>
 
         {/* Zone infos & CTA principal en bas */}
-        <div className="absolute inset-x-0 bottom-0 z-20 p-4 pr-16 sm:pr-20 space-y-3">
-          {/* Émission + bouton Suivre */}
+        <div
+          className="absolute inset-x-0 bottom-0 z-20 p-4 pr-16 sm:pr-20 space-y-3"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Nom de l'émission */}
           {clip.podcast && (
-            <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
               <Link
                 href={`/podcasts/${encodeURIComponent(clip.podcast.slug)}`}
-                className="flex items-center gap-2.5 min-w-0 group"
+                className="text-sm font-extrabold text-white hover:text-[#FFBF00] transition-colors truncate drop-shadow"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={clip.podcast.cover || FALLBACK_SHOW_COVER}
-                  alt={showName || "Émission"}
-                  className="h-9 w-9 rounded-full object-cover border border-white/25 shrink-0"
-                />
-                <span className="text-sm font-extrabold text-white group-hover:text-[#FFBF00] transition-colors truncate">
-                  {showName}
-                </span>
+                {showName}
               </Link>
-
-              <button
-                type="button"
-                disabled={isFollowBusy}
-                onClick={() => onToggleFollow(clip.podcast!.id)}
-                className={`shrink-0 inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-extrabold transition-colors ${
-                  isFollowingPodcast
-                    ? "bg-white/20 text-white border border-white/30 hover:bg-white/30"
-                    : "bg-white text-[#0B0B0B] hover:bg-[#FFBF00]"
-                }`}
-              >
-                {isFollowingPodcast ? (
-                  <>
-                    <UserCheck className="h-3.5 w-3.5" />
-                    <span>Suivi</span>
-                  </>
-                ) : (
-                  <>
-                    <UserPlus className="h-3.5 w-3.5" />
-                    <span>Suivre</span>
-                  </>
-                )}
-              </button>
+              {isFollowingPodcast && (
+                <span className="shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold text-white/90">
+                  Suivi
+                </span>
+              )}
             </div>
           )}
 
@@ -358,6 +471,8 @@ export function ClipsFeedClient() {
   const [toast, setToast] = useState<string | null>(null);
   const [followedPodcastIds, setFollowedPodcastIds] = useState<Set<string>>(new Set());
   const [followBusyIds, setFollowBusyIds] = useState<Set<string>>(new Set());
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewedIdsRef = useRef<Set<string>>(new Set());
@@ -377,6 +492,21 @@ export function ClipsFeedClient() {
   useEffect(() => {
     pauseGlobalPlayer();
   }, [pauseGlobalPlayer]);
+
+  // Affiche le tuto animé uniquement à la 1ère visite sur /clips
+  useEffect(() => {
+    if (!hasSeenClipsOnboarding()) {
+      setShowOnboarding(true);
+    }
+  }, []);
+
+  const dismissOnboarding = useCallback(() => {
+    setShowOnboarding((prev) => {
+      if (!prev) return false;
+      markClipsOnboardingSeen();
+      return false;
+    });
+  }, []);
 
   // Chargement initial + filtrage des déjà vus + résolution de ?start=<id>
   useEffect(() => {
@@ -560,16 +690,18 @@ export function ClipsFeedClient() {
 
   // Détection du slide actif au scroll
   const handleScroll = useCallback(() => {
+    dismissOnboarding();
     const el = containerRef.current;
     if (!el || el.clientHeight === 0) return;
     const idx = Math.round(el.scrollTop / el.clientHeight);
     if (idx >= 0 && idx < clips.length && idx !== activeIndex) {
       setActiveIndex(idx);
     }
-  }, [activeIndex, clips.length]);
+  }, [activeIndex, clips.length, dismissOnboarding]);
 
   const scrollToIndex = useCallback(
     (index: number) => {
+      dismissOnboarding();
       const clamped = Math.max(0, Math.min(clips.length - 1, index));
       const el = containerRef.current;
       if (!el) return;
@@ -579,7 +711,7 @@ export function ClipsFeedClient() {
       });
       setActiveIndex(clamped);
     },
-    [clips.length]
+    [clips.length, dismissOnboarding]
   );
 
   // Navigation clavier Haut / Bas + M (muet)
@@ -676,6 +808,7 @@ export function ClipsFeedClient() {
     {
       like: (clipId: string) => executeLike(clipId),
       follow: (podcastId: string) => executeFollow(podcastId),
+      comment: () => setCommentsOpen(true),
     },
     !authLoading && !isInitialLoading
   );
@@ -689,6 +822,42 @@ export function ClipsFeedClient() {
       executeLike(clip.id);
     },
     [executeLike, isAuthenticated, promptAuth]
+  );
+
+  // Double-tap / double-clic TikTok : aime si pas encore aimé, ne retire jamais le J'aime si déjà aimé
+  const handleDoubleTapLike = useCallback(
+    (clip: ClipDTO) => {
+      dismissOnboarding();
+      if (!isAuthenticated) {
+        promptAuth("like", [clip.id], "aimer ce clip");
+        return;
+      }
+      if (!clip.liked) {
+        executeLike(clip.id);
+      }
+    },
+    [dismissOnboarding, executeLike, isAuthenticated, promptAuth]
+  );
+
+  const handleOpenComments = useCallback(
+    (_clip: ClipDTO) => {
+      dismissOnboarding();
+      setCommentsOpen(true);
+    },
+    [dismissOnboarding]
+  );
+
+  const handleCommentsCountChange = useCallback((clipId: string, nextCount: number) => {
+    setClips((prev) =>
+      prev.map((c) => (c.id === clipId ? { ...c, commentsCount: Math.max(0, nextCount) } : c))
+    );
+  }, []);
+
+  const handleRequireCommentAuth = useCallback(
+    (reason: string) => {
+      promptAuth("comment", [], reason);
+    },
+    [promptAuth]
   );
 
   const handleToggleFollow = useCallback(
@@ -852,57 +1021,116 @@ export function ClipsFeedClient() {
   }
 
   return (
-    <div className="relative h-[calc(100vh-64px)] lg:h-[calc(100vh-64px)] w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] overflow-hidden">
-      {/* Flux vertical snap */}
-      <div
-        ref={containerRef}
-        onScroll={handleScroll}
-        className="h-full w-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
-      >
-        {clips.map((clip, idx) => (
-          <ClipSlide
-            key={clip.id}
-            clip={clip}
-            isActive={idx === activeIndex}
-            muted={muted}
-            onToggleMute={() => setMuted((v) => !v)}
-            onToggleLike={handleToggleLike}
-            onToggleFollow={handleToggleFollow}
-            isFollowingPodcast={Boolean(clip.podcast?.id && followedPodcastIds.has(clip.podcast.id))}
-            isFollowBusy={Boolean(clip.podcast?.id && followBusyIds.has(clip.podcast.id))}
-            onShare={handleShare}
-            onOpenEpisode={handleOpenEpisode}
-            copiedClipId={copiedClipId}
-          />
-        ))}
+    <div className="relative flex h-[calc(100vh-64px)] lg:h-[calc(100vh-64px)] w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] overflow-hidden">
+      {/* Scène principale du flux vertical */}
+      <div className="relative flex-1 min-w-0 h-full overflow-hidden">
+        {/* Flux vertical snap */}
+        <div
+          ref={containerRef}
+          onScroll={handleScroll}
+          onWheel={dismissOnboarding}
+          onTouchMove={dismissOnboarding}
+          className="h-full w-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
+        >
+          {clips.map((clip, idx) => (
+            <ClipSlide
+              key={clip.id}
+              clip={clip}
+              isActive={idx === activeIndex}
+              muted={muted}
+              onToggleMute={() => setMuted((v) => !v)}
+              onToggleLike={handleToggleLike}
+              onDoubleTapLike={handleDoubleTapLike}
+              onOpenComments={handleOpenComments}
+              onToggleFollow={handleToggleFollow}
+              isFollowingPodcast={Boolean(clip.podcast?.id && followedPodcastIds.has(clip.podcast.id))}
+              isFollowBusy={Boolean(clip.podcast?.id && followBusyIds.has(clip.podcast.id))}
+              onShare={handleShare}
+              onOpenEpisode={handleOpenEpisode}
+              copiedClipId={copiedClipId}
+            />
+          ))}
+        </div>
+
+        {/* Boutons Précédent / Suivant sur desktop */}
+        <div className="hidden md:flex absolute right-6 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-3">
+          <button
+            type="button"
+            disabled={!canGoPrev}
+            onClick={() => scrollToIndex(activeIndex - 1)}
+            aria-label="Clip précédent"
+            className="flex h-12 w-12 items-center justify-center rounded-full border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white/95 dark:bg-[#161616]/95 text-[#0B0B0B] dark:text-white shadow-lg transition-all hover:border-[#FFBF00] hover:text-[#E5A800] dark:hover:text-[#FFBF00] disabled:opacity-35 disabled:cursor-not-allowed"
+          >
+            <ChevronUp className="h-5 w-5" />
+          </button>
+
+          <button
+            type="button"
+            disabled={!canGoNext && !nextCursor}
+            onClick={() => scrollToIndex(activeIndex + 1)}
+            aria-label="Clip suivant"
+            className="flex h-12 w-12 items-center justify-center rounded-full border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white/95 dark:bg-[#161616]/95 text-[#0B0B0B] dark:text-white shadow-lg transition-all hover:border-[#FFBF00] hover:text-[#E5A800] dark:hover:text-[#FFBF00] disabled:opacity-35 disabled:cursor-not-allowed"
+          >
+            {isLoadingMore && !canGoNext ? (
+              <Loader2 className="h-4 w-4 animate-spin text-[#FFBF00]" />
+            ) : (
+              <ChevronDown className="h-5 w-5" />
+            )}
+          </button>
+        </div>
+
+        {/* Superposition d'aide animée à la 1ère visite (1 seule fois) */}
+        {showOnboarding && (
+          <div
+            role="dialog"
+            aria-label="Astuces de navigation Clips"
+            onClick={dismissOnboarding}
+            onTouchStart={dismissOnboarding}
+            className="absolute inset-0 z-40 flex items-center justify-center bg-black/55 backdrop-blur-[2px] px-5 animate-fade-in"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-xs rounded-3xl border border-white/15 bg-black/80 backdrop-blur-xl px-6 py-6 text-center text-white shadow-2xl space-y-5"
+            >
+              {/* Animation douce d'un doigt / flèche qui glisse vers le haut */}
+              <div className="mx-auto flex h-16 w-16 flex-col items-center justify-center rounded-full bg-white/10 border border-white/15">
+                <div className="flex flex-col items-center animate-bko-swipe-up text-[#FFBF00]">
+                  <ChevronUp className="h-6 w-6 -mb-2.5" />
+                  <ChevronUp className="h-6 w-6 opacity-75" />
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                <p className="text-sm font-extrabold leading-snug text-white">
+                  Glisse vers le haut pour voir le clip suivant
+                </p>
+                <div className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/90">
+                  <Heart className="h-3.5 w-3.5 fill-[#FF2D55] text-[#FF2D55]" />
+                  <span>Double-clique pour aimer</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={dismissOnboarding}
+                className="w-full rounded-full bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-extrabold text-xs px-5 py-2.5 transition-colors"
+              >
+                Compris
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Boutons Précédent / Suivant sur desktop */}
-      <div className="hidden md:flex fixed right-8 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-3">
-        <button
-          type="button"
-          disabled={!canGoPrev}
-          onClick={() => scrollToIndex(activeIndex - 1)}
-          aria-label="Clip précédent"
-          className="flex h-12 w-12 items-center justify-center rounded-full border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white/95 dark:bg-[#161616]/95 text-[#0B0B0B] dark:text-white shadow-lg transition-all hover:border-[#FFBF00] hover:text-[#E5A800] dark:hover:text-[#FFBF00] disabled:opacity-35 disabled:cursor-not-allowed"
-        >
-          <ChevronUp className="h-5 w-5" />
-        </button>
-
-        <button
-          type="button"
-          disabled={!canGoNext && !nextCursor}
-          onClick={() => scrollToIndex(activeIndex + 1)}
-          aria-label="Clip suivant"
-          className="flex h-12 w-12 items-center justify-center rounded-full border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white/95 dark:bg-[#161616]/95 text-[#0B0B0B] dark:text-white shadow-lg transition-all hover:border-[#FFBF00] hover:text-[#E5A800] dark:hover:text-[#FFBF00] disabled:opacity-35 disabled:cursor-not-allowed"
-        >
-          {isLoadingMore && !canGoNext ? (
-            <Loader2 className="h-4 w-4 animate-spin text-[#FFBF00]" />
-          ) : (
-            <ChevronDown className="h-5 w-5" />
-          )}
-        </button>
-      </div>
+      {/* Tiroir / Panneau latéral Commentaires TikTok */}
+      <ClipCommentsDrawer
+        clip={activeClip}
+        open={commentsOpen}
+        onClose={() => setCommentsOpen(false)}
+        onCommentsCountChange={handleCommentsCountChange}
+        onRequireAuth={handleRequireCommentAuth}
+        onShowToast={showToast}
+      />
 
       {/* Toast discret */}
       {toast && (

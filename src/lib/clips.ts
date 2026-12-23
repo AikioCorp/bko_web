@@ -1,9 +1,13 @@
 import { fetchApi } from "@/lib/api";
 import {
   clearLocalSeenClips,
+  normalizeClipComment,
+  normalizeClipCommentsResponse,
   normalizeClipsListResponse,
   selectExcludeClipIds,
   unwrapClipPayload,
+  type ClipCommentDTO,
+  type ClipCommentsListResponse,
   type ClipDTO,
   type ClipsListResponse,
   type ClipUploadUrlResponse,
@@ -111,6 +115,90 @@ export async function toggleClipLike(id: string): Promise<{ liked: boolean; like
   return {
     liked: Boolean(payload?.liked),
     likesCount: typeof payload?.likesCount === "number" ? payload.likesCount : 0,
+  };
+}
+
+// --- API Commentaires Clips ---
+
+export async function fetchClipComments(
+  clipId: string,
+  params: { limit?: number; cursor?: string | null } = {}
+): Promise<ClipCommentsListResponse> {
+  const qs = new URLSearchParams();
+  qs.set("limit", String(params.limit ?? 20));
+  if (params.cursor) qs.set("cursor", params.cursor);
+
+  try {
+    const res = await fetchApi<ClipCommentsListResponse>(
+      `/clips/${encodeURIComponent(clipId)}/comments?${qs.toString()}`
+    );
+    return normalizeClipCommentsResponse(res);
+  } catch {
+    return { items: [], nextCursor: null, total: 0 };
+  }
+}
+
+export async function createClipComment(
+  clipId: string,
+  input: { content: string; parentId?: string | null }
+): Promise<{ comment: ClipCommentDTO; commentsCount: number }> {
+  const body: { content: string; parentId?: string } = {
+    content: input.content.trim(),
+  };
+  if (input.parentId) {
+    body.parentId = input.parentId;
+  }
+  const res = await fetchApi<{ comment: ClipCommentDTO; commentsCount: number }>(
+    `/clips/${encodeURIComponent(clipId)}/comments`,
+    {
+      method: "POST",
+      body: JSON.stringify(body),
+    }
+  );
+  const payload = unwrapClipPayload<any>(res);
+  const normalized = normalizeClipComment(payload?.comment);
+  if (!normalized) {
+    throw new Error("Réponse commentaire invalide");
+  }
+  return {
+    comment: normalized,
+    commentsCount:
+      typeof payload?.commentsCount === "number" && Number.isFinite(payload.commentsCount)
+        ? Math.max(0, Math.floor(payload.commentsCount))
+        : 0,
+  };
+}
+
+export async function toggleClipCommentLike(
+  clipId: string,
+  commentId: string
+): Promise<{ liked: boolean; likesCount: number }> {
+  const res = await fetchApi<{ liked: boolean; likesCount: number }>(
+    `/clips/${encodeURIComponent(clipId)}/comments/${encodeURIComponent(commentId)}/like`,
+    { method: "POST" }
+  );
+  const payload = unwrapClipPayload<any>(res);
+  return {
+    liked: Boolean(payload?.liked),
+    likesCount: typeof payload?.likesCount === "number" ? Math.max(0, payload.likesCount) : 0,
+  };
+}
+
+export async function deleteClipComment(
+  clipId: string,
+  commentId: string
+): Promise<{ deleted: boolean; commentsCount: number }> {
+  const res = await fetchApi<{ deleted: boolean; commentsCount: number }>(
+    `/clips/${encodeURIComponent(clipId)}/comments/${encodeURIComponent(commentId)}`,
+    { method: "DELETE" }
+  );
+  const payload = unwrapClipPayload<any>(res);
+  return {
+    deleted: Boolean(payload?.deleted ?? true),
+    commentsCount:
+      typeof payload?.commentsCount === "number" && Number.isFinite(payload.commentsCount)
+        ? Math.max(0, Math.floor(payload.commentsCount))
+        : 0,
   };
 }
 
