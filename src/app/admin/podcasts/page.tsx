@@ -32,8 +32,23 @@ import {
   Eye,
   ShieldCheck,
   Building2,
-  UserCheck
+  UserCheck,
+  RefreshCw,
+  Link2,
+  Clapperboard,
+  Youtube
 } from "lucide-react";
+import { MergeSuggestionsPanel } from "@/components/admin/MergeSuggestionsPanel";
+import { PodcastLinksModal } from "@/components/admin/PodcastLinksModal";
+import {
+  SOURCE_LABELS,
+  resolveSource,
+  resolveSyncStatus,
+  resolveClipsCount,
+  resolveEpisodesCount,
+  timeAgoFr,
+  type CatalogSource,
+} from "@/lib/catalog-sources";
 import { Button } from "@/components/ui/button";
 import useSWR from "swr";
 import { adminApi } from "@/lib/api";
@@ -50,6 +65,9 @@ export default function AdminPodcastsPage() {
   const [catFilter, setCatFilter] = useState("");
   const [formatFilter, setFormatFilter] = useState("");
   const [originFilter, setOriginFilter] = useState("");
+  const [sourceFilter, setSourceFilter] = useState("");
+  const [syncingIds, setSyncingIds] = useState<Set<string>>(new Set());
+  const [linksPodcast, setLinksPodcast] = useState<{ id: string; name: string } | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
@@ -68,6 +86,7 @@ export default function AdminPodcastsPage() {
         if (typeof parsed.catFilter === "string") setCatFilter(parsed.catFilter);
         if (typeof parsed.formatFilter === "string") setFormatFilter(parsed.formatFilter);
         if (typeof parsed.originFilter === "string") setOriginFilter(parsed.originFilter);
+        if (typeof parsed.sourceFilter === "string") setSourceFilter(parsed.sourceFilter);
         if (typeof parsed.page === "number" && parsed.page >= 1) setPage(parsed.page);
       }
     } catch {
@@ -82,12 +101,12 @@ export default function AdminPodcastsPage() {
     try {
       sessionStorage.setItem(
         "bko-admin-podcasts-filters",
-        JSON.stringify({ activeTab, search, langFilter, catFilter, formatFilter, originFilter, page })
+        JSON.stringify({ activeTab, search, langFilter, catFilter, formatFilter, originFilter, sourceFilter, page })
       );
     } catch {
       // ignore storage errors
     }
-  }, [filtersHydrated, activeTab, search, langFilter, catFilter, formatFilter, originFilter, page]);
+  }, [filtersHydrated, activeTab, search, langFilter, catFilter, formatFilter, originFilter, sourceFilter, page]);
   const { isAuthenticated } = useAuthStore();
 
   // Referential data for filters (public endpoints)
@@ -98,20 +117,22 @@ export default function AdminPodcastsPage() {
   // Real API Fetch with all filters
   const statusParam = activeTab !== "ALL" ? activeTab : "";
   const { data, isLoading: loading, mutate } = useSWR(
-    isAuthenticated ? ["/admin/catalog", statusParam, search, page, limit, langFilter, catFilter, formatFilter, originFilter] : null,
-    ([url, s, q, p, l, lang, cat, fmt, origin]) => {
+    isAuthenticated ? ["/admin/catalog", statusParam, search, page, limit, langFilter, catFilter, formatFilter, originFilter, sourceFilter] : null,
+    ([url, s, q, p, l, lang, cat, fmt, origin, src]) => {
       let query = `${url}?status=${s}&search=${q}&page=${p}&limit=${l}`;
       if (lang) query += `&languageCode=${lang}`;
       if (cat) query += `&categoryId=${cat}`;
       if (fmt) query += `&format=${fmt}`;
       if (origin) query += `&countryId=${origin}`;
+      if (src) query += `&source=${src}`;
       return adminApi(query).then(res => res.data);
     }
   );
 
   const rawPodcasts = data?.items || [];
-  // Client-side fallback filter for format if backend returns mixed
+  // Client-side fallback filters (format / source) si le backend renvoie du mixte
   const displayedPodcasts = rawPodcasts.filter((p: any) => {
+    if (sourceFilter && resolveSource(p).source !== sourceFilter) return false;
     if (!formatFilter) return true;
     const itemFormat = (p.format || p.defaultFormat || "AUDIO").toUpperCase();
     if (formatFilter === "AUDIO") return itemFormat === "AUDIO";
@@ -121,10 +142,28 @@ export default function AdminPodcastsPage() {
   });
 
   const totalItems = data?.pagination?.total ?? data?.total ?? displayedPodcasts.length;
-  const counts = data?.counts || { ALL: 0, PENDING: 0, PUBLISHED: 0, DRAFT: 0, SUSPENDED: 0, ARCHIVED: 0 };
+  // Compteurs d'onglets GLOBAUX : ceux du backend, sinon un total par statut (jamais la taille de la page).
+  const backendCounts = data?.counts;
+  const { data: fallbackCounts } = useSWR(
+    isAuthenticated && data && !backendCounts ? ["/admin/catalog-counts", sourceFilter] : null,
+    async ([url, src]: [string, string]) => {
+      const statuses = ["", "PUBLISHED", "DRAFT", "PENDING", "SUSPENDED", "ARCHIVED"];
+      const totals = await Promise.all(
+        statuses.map((st) =>
+          adminApi(`/admin/catalog?status=${st}&page=1&limit=1${src ? `&source=${src}` : ""}`)
+            .then((r: any) => r.data?.pagination?.total ?? 0)
+            .catch(() => 0)
+        )
+      );
+      return { ALL: totals[0], PUBLISHED: totals[1], DRAFT: totals[2], PENDING: totals[3], SUSPENDED: totals[4], ARCHIVED: totals[5] };
+    },
+    { revalidateOnFocus: false }
+  );
+  const counts = backendCounts || fallbackCounts || { ALL: totalItems, PENDING: 0, PUBLISHED: 0, DRAFT: 0, SUSPENDED: 0, ARCHIVED: 0 };
+  const sourceCounts = data?.sourceCounts as Record<string, number> | undefined;
 
   const TABS = [
-    { id: "ALL", label: "Toutes les émissions", count: counts.ALL || displayedPodcasts.length },
+    { id: "ALL", label: "Toutes les émissions", count: counts.ALL ?? 0 },
     { id: "PUBLISHED", label: "Publiées", count: counts.PUBLISHED || 0 },
     { id: "DRAFT", label: "Brouillons", count: counts.DRAFT || 0 },
     { id: "PENDING", label: "À valider", count: counts.PENDING || 0 },
@@ -137,7 +176,7 @@ export default function AdminPodcastsPage() {
   // Reset page when tab, search or filters change
   React.useEffect(() => {
     setPage(1);
-  }, [activeTab, search, limit, langFilter, catFilter, formatFilter, originFilter]);
+  }, [activeTab, search, limit, langFilter, catFilter, formatFilter, originFilter, sourceFilter]);
 
   const toggleSelectAll = () => {
     if (selectedIds.size === displayedPodcasts.length) {
@@ -224,6 +263,29 @@ export default function AdminPodcastsPage() {
     }
   };
 
+  const handleSync = async (id: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setSyncingIds((prev) => new Set(prev).add(id));
+    try {
+      await adminApi(`/admin/podcasts/${id}/sync`, { method: "POST" });
+      await mutate();
+    } catch (err: any) {
+      alert(err.message || "Synchronisation impossible.");
+    } finally {
+      setSyncingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+    }
+  };
+
+  const handleBulkSync = async () => {
+    const ids = Array.from(selectedIds);
+    await Promise.all(ids.map((id) => handleSync(id)));
+    setSelectedIds(new Set());
+  };
+
   const handleRowClick = (id: string, slug?: string) => {
     router.push(`/admin/podcasts/${slug || id}`);
   };
@@ -283,6 +345,52 @@ export default function AdminPodcastsPage() {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-50 dark:bg-[#15232D] text-sky-700 dark:text-[#7DD3FC] border border-sky-200 dark:border-[#1E3A4C]">
         <Headphones className="w-3.5 h-3.5" /> Audio
+      </span>
+    );
+  };
+
+  const SourceBadge = ({ podcast }: { podcast: any }) => {
+    const { source } = resolveSource(podcast);
+    const base = "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border";
+    if (source === "BOTH") {
+      return (
+        <span className={`${base} bg-[#FFF7DC] dark:bg-[#262012] text-[#E5A800] dark:text-[#FFBF00] border-[#FFBF00]/40`}>
+          <Rss className="w-3 h-3" />+<Youtube className="w-3 h-3" /> {SOURCE_LABELS.BOTH}
+        </span>
+      );
+    }
+    if (source === "YOUTUBE") {
+      return (
+        <span className={`${base} bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 border-red-200 dark:border-red-500/20`}>
+          <Youtube className="w-3 h-3" /> {SOURCE_LABELS.YOUTUBE}
+        </span>
+      );
+    }
+    if (source === "RSS") {
+      return (
+        <span className={`${base} bg-orange-50 dark:bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-500/20`}>
+          <Rss className="w-3 h-3" /> {SOURCE_LABELS.RSS}
+        </span>
+      );
+    }
+    return (
+      <span className={`${base} bg-[#F3F4F6] dark:bg-[#2A2A2A] text-[#4B5563] dark:text-[#B8B8B8] border-[#E5E7EB] dark:border-[#3A3A3A]`}>
+        {SOURCE_LABELS.MANUAL}
+      </span>
+    );
+  };
+
+  const SyncBadge = ({ podcast }: { podcast: any }) => {
+    const { source } = resolveSource(podcast);
+    if (source === "MANUAL") return <span className="text-[11px] text-[#9CA3AF] dark:text-[#555555]">—</span>;
+    const sync = resolveSyncStatus(podcast);
+    const dot =
+      sync.status === "OK" ? "bg-emerald-500" : sync.status === "ERROR" ? "bg-red-500" : sync.status === "RUNNING" ? "bg-[#FFBF00] animate-pulse" : "bg-[#6B7280]";
+    const label = sync.status === "ERROR" ? "Erreur" : sync.status === "RUNNING" ? "En cours" : sync.status === "NEVER" ? "Jamais" : timeAgoFr(sync.at);
+    return (
+      <span className="inline-flex items-center gap-1.5 text-[11px] text-[#4B5563] dark:text-[#B8B8B8]" title={sync.error || ""}>
+        <span className={`w-2 h-2 rounded-full ${dot}`} />
+        {label}
       </span>
     );
   };
@@ -353,6 +461,8 @@ export default function AdminPodcastsPage() {
         </div>
       </div>
 
+      <MergeSuggestionsPanel onMerged={() => mutate()} />
+
       {/* Tabs par Statut */}
       <div className="flex items-center gap-2 border-b border-[#E5E7EB] dark:border-[#2A2A2A] overflow-x-auto no-scrollbar">
         {TABS.map((tab) => {
@@ -389,6 +499,24 @@ export default function AdminPodcastsPage() {
 
         {/* Filtres Sélecteurs */}
         <div className="flex flex-wrap items-center gap-2">
+          {/* Source */}
+          <div className="relative">
+            <select
+              value={sourceFilter}
+              onChange={(e) => setSourceFilter(e.target.value)}
+              aria-label="Filtrer par source"
+              className="bg-white dark:bg-[#171717] hover:bg-[#F3F4F6] dark:hover:bg-[#262626] border border-[#E5E7EB] dark:border-[#2A2A2A] text-[#0B0B0B] dark:text-white text-xs h-9 pl-3 pr-8 rounded-md outline-none appearance-none cursor-pointer focus:border-[#FFBF00]"
+            >
+              <option value="">Toutes les sources</option>
+              {(["RSS", "YOUTUBE", "BOTH", "MANUAL"] as CatalogSource[]).map((k) => (
+                <option key={k} value={k}>
+                  {SOURCE_LABELS[k]}{sourceCounts && typeof sourceCounts[k] === "number" ? ` (${sourceCounts[k]})` : ""}
+                </option>
+              ))}
+            </select>
+            <ChevronRight className="w-3 h-3 text-[#6B7280] dark:text-[#757575] absolute right-3 top-1/2 -translate-y-1/2 rotate-90 pointer-events-none" />
+          </div>
+
           {/* Format */}
           <div className="relative">
             <select
@@ -449,7 +577,7 @@ export default function AdminPodcastsPage() {
             <ChevronRight className="w-3 h-3 text-[#6B7280] dark:text-[#757575] absolute right-3 top-1/2 -translate-y-1/2 rotate-90 pointer-events-none" />
           </div>
 
-          {(search || langFilter || catFilter || formatFilter || originFilter) && (
+          {(search || langFilter || catFilter || formatFilter || originFilter || sourceFilter) && (
             <Button
               variant="ghost"
               size="sm"
@@ -459,6 +587,7 @@ export default function AdminPodcastsPage() {
                 setCatFilter("");
                 setFormatFilter("");
                 setOriginFilter("");
+                setSourceFilter("");
               }}
               className="text-xs text-[#6B7280] dark:text-[#757575] hover:text-[#0B0B0B] dark:hover:text-white h-9"
             >
@@ -481,6 +610,20 @@ export default function AdminPodcastsPage() {
               className="h-8 bg-white dark:bg-[#2A2A2A] hover:bg-[#F3F4F6] dark:hover:bg-[#333333] text-[#0B0B0B] dark:text-white text-xs font-medium border border-[#E5E7EB] dark:border-[#333333]"
             >
               Publier
+            </Button></AdminAction>
+            <AdminAction permission="catalog.edit"><Button
+              size="sm"
+              onClick={() => handleBulkAction({ status: "DRAFT" })}
+              className="h-8 bg-white dark:bg-[#2A2A2A] hover:bg-[#F3F4F6] dark:hover:bg-[#333333] text-[#0B0B0B] dark:text-white text-xs font-medium border border-[#E5E7EB] dark:border-[#333333]"
+            >
+              Brouillon
+            </Button></AdminAction>
+            <AdminAction permission="catalog.edit"><Button
+              size="sm"
+              onClick={handleBulkSync}
+              className="h-8 bg-white dark:bg-[#2A2A2A] hover:bg-[#F3F4F6] dark:hover:bg-[#333333] text-[#0B0B0B] dark:text-white text-xs font-medium border border-[#E5E7EB] dark:border-[#333333]"
+            >
+              <RefreshCw className="w-3 h-3 mr-1" /> Synchroniser
             </Button></AdminAction>
             <AdminAction permission="catalog.edit"><Button
               size="sm"
@@ -527,16 +670,19 @@ export default function AdminPodcastsPage() {
                 </th>
                 <th className="p-4">Émission</th>
                 <th className="p-4">Responsable</th>
+                <th className="p-4">Source</th>
                 <th className="p-4">Format</th>
                 <th className="p-4">Statut</th>
+                <th className="p-4">Synchro</th>
                 <th className="p-4 text-center">Épisodes</th>
+                <th className="p-4 text-center">Clips</th>
                 <th className="p-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5E7EB] dark:divide-[#2A2A2A]">
               {displayedPodcasts.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="p-16 text-center text-[#6B7280] dark:text-[#757575]">
+                  <td colSpan={10} className="p-16 text-center text-[#6B7280] dark:text-[#757575]">
                     {loading ? (
                       <div className="flex flex-col items-center justify-center gap-3">
                         <Loader2 className="w-7 h-7 animate-spin text-[#E5A800] dark:text-[#FFBF00]" />
@@ -593,13 +739,25 @@ export default function AdminPodcastsPage() {
                         <ResponsableDisplay podcast={p} />
                       </td>
                       <td className="p-4">
+                        <SourceBadge podcast={p} />
+                      </td>
+                      <td className="p-4">
                         <FormatBadge podcast={p} />
                       </td>
                       <td className="p-4">
                         <StatusBadge status={p.status} />
                       </td>
+                      <td className="p-4">
+                        <SyncBadge podcast={p} />
+                      </td>
                       <td className="p-4 text-sm font-bold text-center text-[#4B5563] dark:text-[#B8B8B8]">
-                        {p._count?.episodes || p.episodesCount || 0}
+                        {resolveEpisodesCount(p)}
+                      </td>
+                      <td className="p-4 text-center">
+                        <span className="inline-flex items-center gap-1 text-sm font-bold text-[#4B5563] dark:text-[#B8B8B8]">
+                          <Clapperboard className="w-3.5 h-3.5 text-[#E5A800] dark:text-[#FFBF00]" />
+                          {resolveClipsCount(p)}
+                        </span>
                       </td>
                       <td className="p-4 text-right">
                         <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
@@ -620,6 +778,27 @@ export default function AdminPodcastsPage() {
                             title="Modifier les informations"
                           >
                             <Edit2 className="w-3.5 h-3.5 mr-1" /> Modifier
+                          </Button></AdminAction>
+                          {resolveSource(p).source !== "MANUAL" && (
+                            <AdminAction permission="catalog.edit"><Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={syncingIds.has(p.id)}
+                              className="h-8 px-2 text-xs text-[#4B5563] dark:text-[#B8B8B8] hover:text-[#E5A800] dark:hover:text-[#FFBF00] hover:bg-[#E5E7EB] dark:hover:bg-[#2A2A2A]"
+                              onClick={(e) => handleSync(p.id, e)}
+                              title="Forcer une synchronisation"
+                            >
+                              <RefreshCw className={`w-3.5 h-3.5 mr-1 ${syncingIds.has(p.id) ? "animate-spin" : ""}`} /> Synchro
+                            </Button></AdminAction>
+                          )}
+                          <AdminAction permission="catalog.edit"><Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-8 px-2 text-xs text-[#4B5563] dark:text-[#B8B8B8] hover:text-[#E5A800] dark:hover:text-[#FFBF00] hover:bg-[#E5E7EB] dark:hover:bg-[#2A2A2A]"
+                            onClick={() => setLinksPodcast({ id: p.id, name: p.name })}
+                            title="Lier audio/vidéo et Clips"
+                          >
+                            <Link2 className="w-3.5 h-3.5 mr-1" /> Liens
                           </Button></AdminAction>
                           <AdminAction permission="catalog.delete"><Button
                             size="sm"
@@ -660,9 +839,10 @@ export default function AdminPodcastsPage() {
                     <StatusBadge status={p.status} />
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <SourceBadge podcast={p} />
                     <FormatBadge podcast={p} />
                     <span className="text-xs text-[#6B7280] dark:text-[#757575]">
-                      {p._count?.episodes || p.episodesCount || 0} épisode(s)
+                      {resolveEpisodesCount(p)} épisode(s) · {resolveClipsCount(p)} clip(s)
                     </span>
                   </div>
                   <div className="mt-1.5">
@@ -733,6 +913,8 @@ export default function AdminPodcastsPage() {
         </div>
 
       </div>
+
+      {linksPodcast && <PodcastLinksModal podcast={linksPodcast} onClose={() => setLinksPodcast(null)} />}
     </div>
   );
 }

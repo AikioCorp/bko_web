@@ -10,7 +10,9 @@ import { useParams, useRouter } from "next/navigation";
 import { Play, Pause, Share2, Bookmark, BookmarkCheck, ListMusic, Crown, Lock, Heart, Check, ChevronDown } from "lucide-react";
 import { studioApi } from "@/lib/studioApi";
 import { formatClock, formatDate, formatDuration, shareOrCopy, toPlayerEpisode } from "@/lib/playback";
-import { usePlayerStore } from "../../../../../store/playerStore";
+import { Danger } from "iconsax-react";
+import { PlaybackModeSwitch } from "@/components/player/PlaybackModeSwitch";
+import { preferredMode, rememberMode, usePlayerStore } from "../../../../../store/playerStore";
 import { useAuthStore } from "../../../../../store/authStore";
 import { useLikesStore } from "../../../../../store/likesStore";
 import { ReportButton } from "@/components/public/ReportButton";
@@ -56,7 +58,9 @@ export default function EpisodePage() {
   const router = useRouter();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const authLoading = useAuthStore((s) => s.isLoading);
-  const { currentEpisode, isPlaying, playEpisode, togglePlay, seek, addToQueue } = usePlayerStore();
+  const [preference, setPreference] = useState<"AUDIO" | "VIDEO">();
+  useEffect(() => setPreference(preferredMode()), []);
+  const { currentEpisode, isPlaying, playEpisode, togglePlay, seek, addToQueue, mode, setMode } = usePlayerStore();
   const { isLiked: isGloballyLiked, isLoaded: likesLoaded, loadLikes, toggleLike: toggleGlobalLike } = useLikesStore();
 
   const [ep, setEp] = useState<Episode | null>(null);
@@ -107,7 +111,16 @@ export default function EpisodePage() {
     save: () => saved ? undefined : toggleSave(), like: () => ep && isGloballyLiked(ep.id) ? undefined : toggleLike(),
   }, status === "ready" && !authLoading && (!isAuthenticated || likesLoaded));
 
-  if (status === "loading") return <div className="max-w-3xl mx-auto px-4 py-20 text-center text-sm text-gray-500">Chargement…</div>;
+  if (status === "loading") return (
+    <div role="status" aria-label="Chargement de l’épisode" className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-10 motion-safe:animate-pulse sm:flex-row">
+      <div className="aspect-square w-44 rounded-2xl bg-[var(--bg-surface-elevated)]" />
+      <div className="flex-1 space-y-4">
+        <div className="h-4 w-1/3 rounded bg-[var(--bg-surface-elevated)]" />
+        <div className="h-9 w-5/6 rounded bg-[var(--bg-surface-elevated)]" />
+        <div className="h-11 w-2/3 rounded-full bg-[var(--bg-surface-elevated)]" />
+      </div>
+    </div>
+  );
   if (status === "notfound")
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-3">
@@ -119,8 +132,8 @@ export default function EpisodePage() {
   if (status === "error" || !ep)
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-3">
-        <p className="text-sm text-red-300">Impossible de charger cet épisode.</p>
-        <button onClick={load} className="bg-[#262626] text-white text-sm font-bold px-4 py-2 rounded-lg">Réessayer</button>
+        <Danger size={48} color="currentColor" className="mx-auto text-[var(--text-secondary)]" /><p role="alert" className="text-sm text-[var(--text-primary)]">Impossible de charger cet épisode.</p>
+        <button onClick={load} className="bg-bamako-gold text-bamako-black text-sm font-bold px-4 py-2 rounded-lg focus-visible:outline-bamako-gold">Réessayer</button>
       </div>
     );
 
@@ -128,20 +141,19 @@ export default function EpisodePage() {
   const playable = ep.mediaSources.length > 0;
 
 
-  const start = (targetModeOrMs?: "AUDIO" | "VIDEO" | number, explicitMs = 0) => {
-    const targetMode = typeof targetModeOrMs === "string" ? targetModeOrMs : undefined;
-    const atMs = typeof targetModeOrMs === "number" ? targetModeOrMs : explicitMs;
-    const resume = ep.viewer?.progress && !ep.viewer.progress.completed ? ep.viewer.progress.positionSeconds : 0;
-    const currentMode = usePlayerStore.getState().mode;
-    if (isCurrent && (!targetMode || targetMode === currentMode)) {
-      if (atMs > 0) seek(atMs / 1000);
-      else togglePlay();
+  const desired = preference ?? ep.defaultMode;
+  const selected = isCurrent ? mode : ep.mediaSources.some(s => s.type === desired)
+    ? desired : ep.mediaSources.some(s => s.type === "AUDIO") ? "AUDIO" : "VIDEO";
+
+  const start = (atMs?: number) => {
+    if (isCurrent) {
+      if (atMs !== undefined) seek(atMs / 1000);
+      if (atMs === undefined || !isPlaying) togglePlay();
       return;
     }
-    const finalMode = targetMode || ep.defaultMode || "AUDIO";
-    playEpisode(toPlayerEpisode(ep, ep.podcast), finalMode, atMs > 0 ? atMs / 1000 : resume);
+    const resume = ep.viewer?.progress && !ep.viewer.progress.completed ? ep.viewer.progress.positionSeconds : 0;
+    playEpisode(toPlayerEpisode(ep, ep.podcast), selected, atMs !== undefined ? atMs / 1000 : resume);
   };
-
   const toggleSave = async () => {
     if (!isAuthenticated) return promptAuth("save", [], "enregistrer cet épisode");
     const next = !saved;
@@ -215,40 +227,16 @@ export default function EpisodePage() {
           <div className="flex flex-wrap items-center gap-3 pt-1">
             {hasAccess ? (
               <>
-                {ep.mediaSources.some((s) => s.type === "AUDIO") && (
-                  <button
-                    onClick={() => start("AUDIO")}
-                    disabled={!playable}
-                    className="inline-flex items-center gap-2 bg-[#FFBF00] text-[#0B0B0B] text-sm font-bold px-5 py-2.5 rounded-full disabled:opacity-40 hover:bg-[#E5AB00] transition-colors"
-                  >
-                    {isCurrent && isPlaying && usePlayerStore.getState().mode === "AUDIO" ? (
-                      <Pause className="w-4 h-4 fill-current stroke-none" />
-                    ) : (
-                      <Play className="w-4 h-4 fill-current stroke-none" />
-                    )}
-                    {isCurrent && isPlaying && usePlayerStore.getState().mode === "AUDIO"
-                      ? "Pause"
-                      : ep.viewer?.progress && !ep.viewer.progress.completed && ep.viewer.progress.positionSeconds > 10
-                      ? "Reprendre l'audio"
-                      : "Écouter"}
-                  </button>
-                )}
-                {ep.mediaSources.some((s) => s.type === "VIDEO") && (
-                  <button
-                    onClick={() => start("VIDEO")}
-                    disabled={!playable}
-                    className="inline-flex items-center gap-2 bg-[#F3F4F6] dark:bg-[#1A1A1A] border border-[#FFBF00] text-white text-sm font-bold px-5 py-2.5 rounded-full disabled:opacity-40 hover:bg-[#262626] transition-colors"
-                  >
-                    {isCurrent && isPlaying && usePlayerStore.getState().mode === "VIDEO" ? (
-                      <Pause className="w-4 h-4 text-[#FFBF00]" />
-                    ) : (
-                      <Play className="w-4 h-4 text-[#FFBF00]" />
-                    )}
-                    {isCurrent && isPlaying && usePlayerStore.getState().mode === "VIDEO"
-                      ? "Pause vidéo"
-                      : "Regarder"}
-                  </button>
-                )}
+                <PlaybackModeSwitch mode={selected} sources={ep.mediaSources} onChange={next => {
+                  setPreference(next);
+                  if (isCurrent) setMode(next);
+                  else rememberMode(next);
+                }} />
+                <button type="button" disabled={!playable} onClick={() => start()}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-bamako-gold px-5 text-sm font-bold text-bamako-black focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-bamako-gold disabled:opacity-60">
+                  {isCurrent && isPlaying ? <Pause size={16} /> : <Play size={16} />}
+                  {isCurrent && isPlaying ? "Pause" : selected === "VIDEO" ? "Regarder" : "Écouter"}
+                </button>
               </>
             ) : (
               <a

@@ -1,0 +1,30 @@
+﻿.stage :global(.snap-start) > div {
+  box-shadow: none;
+}
+
+.stage :global(.snap-start) [class~="text-white"],
+.stage :global(.snap-start) [class*="text-white/"],
+.stage :global(.snap-start) button[aria-label] > span:global(.drop-shadow) {
+  color: theme("colors.white") !important;
+}
+
+.stage :global(.snap-start) [class*="bg-black/55"] {
+  background: color-mix(in srgb, theme("colors.bamako-black") 80%, transparent) !important;
+}
+
+.stage :global(.snap-start) :global(.bg-gradient-to-t) {
+  background: linear-gradient(to top, theme("colors.bamako-black"), transparent);
+}
+
+.stage :is(button, a):focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage *, .stage *::before, .stage *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

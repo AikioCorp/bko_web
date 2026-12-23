@@ -15,6 +15,7 @@ export interface ClipEpisodeSummary {
   title: string;
   durationSeconds?: number | null;
   audioUrl?: string | null;
+  youtubeVideoId?: string | null;
   cover?: string | null;
 }
 

@@ -42,6 +42,7 @@ import { RemoteDownloadButton } from "@/components/public/RemoteDownloadButton";
 import { AddToPlaylistModal } from "@/components/modals/AddToPlaylistModal";
 import { ClaimPodcastModal } from "@/components/modals/ClaimPodcastModal";
 import { PodcastRating } from "@/components/PodcastRating";
+import { PodcastClipsRail } from "@/components/public/PodcastClipsRail";
 import { ShieldCheck } from "lucide-react";
 
 type Episode = {
@@ -109,7 +110,7 @@ export default function PodcastPage() {
   const router = useRouter();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const authLoading = useAuthStore((s) => s.isLoading);
-  const { currentEpisode, isPlaying, playEpisode, togglePlay, addToQueue } = usePlayerStore();
+  const { currentEpisode, isPlaying, playEpisode, togglePlay, addToQueue, mode: playerMode } = usePlayerStore();
 
   const [podcast, setPodcast] = useState<Podcast | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "notfound" | "error">("loading");
@@ -193,7 +194,7 @@ export default function PodcastPage() {
     }
   };
 
-  const play = (ep: Episode) => {
+  const play = (ep: Episode, mode?: "AUDIO" | "VIDEO") => {
     if (!podcast) return;
     const isPremiumEp = Boolean(ep.isPremium || podcast.isPremium);
     const hasAccess = !isPremiumEp || Boolean(podcast.viewer?.hasActiveSubscription || podcast.viewer?.purchasedEpisodeIds?.includes(ep.id));
@@ -201,10 +202,14 @@ export default function PodcastPage() {
       router.push(`/podcasts/${podcast.slug}/episodes/${ep.slug}`);
       return;
     }
-    if (currentEpisode?.id === ep.id) return togglePlay();
+    if (currentEpisode?.id === ep.id) {
+      // Même épisode : on bascule Audio ↔ Vidéo au même moment de lecture.
+      if (mode && usePlayerStore.getState().mode !== mode) return usePlayerStore.getState().setMode(mode);
+      return togglePlay();
+    }
     const prog = podcast.viewer?.progress[ep.id];
     const startAt = prog && !prog.completed ? prog.positionSeconds : 0;
-    playEpisode(toPlayerEpisode(ep, podcast), ep.defaultMode, startAt);
+    playEpisode(toPlayerEpisode(ep, podcast), mode || ep.defaultMode, startAt);
   };
 
   const sortedEpisodes = useMemo(() => {
@@ -465,6 +470,9 @@ export default function PodcastPage() {
         </div>
       </header>
 
+      {/* CLIPS DE L'ÉMISSION */}
+      <PodcastClipsRail podcastId={podcast.id} />
+
       {/* LISTE DES ÉPISODES */}
       <section className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#202020] pb-4">
@@ -508,6 +516,7 @@ export default function PodcastPage() {
               const durationText = formatDuration(ep.durationSeconds);
               const dateText = formatDate(ep.publishedAt);
               const hasVideo = ep.mediaSources.some((s: any) => s.type === "VIDEO");
+              const hasAudio = ep.mediaSources.some((s: any) => s.type === "AUDIO") || !hasVideo;
 
               return (
                 <div
@@ -553,13 +562,14 @@ export default function PodcastPage() {
                         </span>
                       )}
 
-                      {hasVideo ? (
-                        <span className="px-2 py-0.5 rounded-full bg-[#202020] text-[#6B7280] dark:text-[#A0A0A0] text-[10px] font-bold flex items-center gap-1">
-                          <Video className="w-3 h-3 text-[#FFBF00]" /> Vidéo
-                        </span>
-                      ) : (
+                      {hasAudio && (
                         <span className="px-2 py-0.5 rounded-full bg-[#202020] text-[#6B7280] dark:text-[#A0A0A0] text-[10px] font-bold flex items-center gap-1">
                           <Headphones className="w-3 h-3 text-[#FFBF00]" /> Audio
+                        </span>
+                      )}
+                      {hasVideo && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#202020] text-[#6B7280] dark:text-[#A0A0A0] text-[10px] font-bold flex items-center gap-1">
+                          <Video className="w-3 h-3 text-[#FFBF00]" /> Vidéo
                         </span>
                       )}
 
@@ -637,6 +647,22 @@ export default function PodcastPage() {
 
                   {/* Actions d'épisode */}
                   <div className="flex items-center gap-1 shrink-0 self-center">
+                    {hasAudio && hasVideo && (
+                      <div className="hidden sm:flex items-center rounded-full bg-[#0B0B0B] border border-[#2A2A2A] p-0.5 mr-1" role="group" aria-label="Choisir Audio ou Vidéo">
+                        {(["AUDIO", "VIDEO"] as const).map((m) => (
+                          <button
+                            key={m}
+                            onClick={() => play(ep, m)}
+                            aria-pressed={isCurrent && playerMode === m}
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition-colors cursor-pointer ${
+                              isCurrent && playerMode === m ? "bg-[#FFBF00] text-[#0B0B0B]" : "text-[#B8B8B8] hover:text-white"
+                            }`}
+                          >
+                            {m === "AUDIO" ? "Audio" : "Vidéo"}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     <button
                       onClick={() => play(ep)}
                       disabled={!playable}

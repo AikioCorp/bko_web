@@ -1,5 +1,6 @@
 "use client";
 
+import { SleepTimer } from "./SleepTimer";
 import { useAuthActions } from "@/hooks/useAuthActions";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -931,6 +932,7 @@ export const PersistentPlayer = () => {
                   </span>
                 )}
               </button>
+              <SleepTimer />
             </div>
 
           </div>

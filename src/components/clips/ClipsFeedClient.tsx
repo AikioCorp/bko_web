@@ -416,6 +416,13 @@ function ClipSlide({
             {title}
           </h2>
 
+          {/* Titre de l'épisode complet auquel le clip est lié */}
+          {clip.episode?.title && (
+            <p className="text-[11px] text-white/80 leading-snug line-clamp-1 drop-shadow">
+              Épisode complet : <span className="font-semibold text-white">{clip.episode.title}</span>
+            </p>
+          )}
+
           {/* Bouton d'action compact et discret */}
           {clip.episode ? (
             <button
@@ -941,7 +948,7 @@ export function ClipsFeedClient() {
   const handleOpenEpisode = useCallback(
     (clip: ClipDTO) => {
       const destination = getClipDestinationHref(clip);
-      if (clip.episode?.audioUrl && clip.podcast) {
+      if ((clip.episode?.audioUrl || clip.episode?.youtubeVideoId) && clip.podcast) {
         const playerEp: PlayerEpisode = {
           id: clip.episode.id,
           slug: clip.episode.slug,
@@ -955,18 +962,37 @@ export function ClipsFeedClient() {
             cover: clip.podcast.cover || FALLBACK_SHOW_COVER,
           },
           mediaSources: [
-            {
-              id: `clip-audio-${clip.episode.id}`,
-              type: "AUDIO",
-              sourceType: "EXTERNAL",
-              playbackMode: "NATIVE",
-              externalUrl: clip.episode.audioUrl,
-              durationSeconds: clip.episode.durationSeconds || null,
-              isPrimaryAudio: true,
-            },
+            ...(clip.episode.audioUrl
+              ? [
+                  {
+                    id: `clip-audio-${clip.episode.id}`,
+                    type: "AUDIO" as const,
+                    sourceType: "EXTERNAL" as const,
+                    playbackMode: "NATIVE" as const,
+                    externalUrl: clip.episode.audioUrl,
+                    durationSeconds: clip.episode.durationSeconds || null,
+                    isPrimaryAudio: true,
+                  },
+                ]
+              : []),
+            ...(clip.episode.youtubeVideoId
+              ? [
+                  {
+                    id: `clip-video-${clip.episode.id}`,
+                    type: "VIDEO" as const,
+                    sourceType: "EXTERNAL" as const,
+                    provider: "YOUTUBE",
+                    playbackMode: "EMBED" as const,
+                    externalUrl: `https://www.youtube.com/watch?v=${clip.episode.youtubeVideoId}`,
+                    embedUrl: `https://www.youtube.com/embed/${clip.episode.youtubeVideoId}`,
+                    durationSeconds: clip.episode.durationSeconds || null,
+                    isPrimaryVideo: true,
+                  },
+                ]
+              : []),
           ],
         };
-        playEpisode(playerEp, "AUDIO", 0);
+        playEpisode(playerEp, clip.episode.audioUrl ? "AUDIO" : "VIDEO", 0);
       }
       if (destination) {
         router.push(destination);

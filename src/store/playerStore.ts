@@ -76,6 +76,20 @@ interface PlayerState {
   setAutoPlayUpNext: (enabled: boolean) => void;
 }
 
+const MODE_KEY = "bko.playback.mode";
+
+export function preferredMode(fallback?: "AUDIO" | "VIDEO") {
+  try {
+    const value = localStorage.getItem(MODE_KEY);
+    if (value === "AUDIO" || value === "VIDEO") return value;
+  } catch { /* Le stockage peut être désactivé. */ }
+  return fallback;
+}
+
+export function rememberMode(mode: "AUDIO" | "VIDEO") {
+  try { localStorage.setItem(MODE_KEY, mode); } catch { /* Navigation privée. */ }
+}
+
 function pickSource(episode: PlayerEpisode, mode: "AUDIO" | "VIDEO"): PlayerMediaSource | null {
   if (mode === "AUDIO") {
     return episode.mediaSources.find((s) => s.isPrimaryAudio) || episode.mediaSources.find((s) => s.type === "AUDIO") || null;
@@ -105,7 +119,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     useVisitorPreferencesStore.getState().remember(episode, "EPISODE");
     const hasAudio = episode.mediaSources.some((s) => s.type === "AUDIO");
     const hasVideo = episode.mediaSources.some((s) => s.type === "VIDEO");
-    const targetMode = requestedMode || (hasAudio ? "AUDIO" : hasVideo ? "VIDEO" : "AUDIO");
+    const targetMode = requestedMode || preferredMode() || (hasAudio ? "AUDIO" : hasVideo ? "VIDEO" : "AUDIO");
     let selectedSource = pickSource(episode, targetMode);
     let finalMode = targetMode;
 
@@ -170,6 +184,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     if (!currentEpisode) return;
     const selectedSource = pickSource(currentEpisode, mode);
     if (!selectedSource) return;
+    rememberMode(mode);
     set((state) => ({
       mode,
       activeSource: selectedSource,
