@@ -13,6 +13,7 @@ import {
   Heart,
   Loader2,
   MessageCircle,
+  Pause,
   Play,
   Plus,
   Radio,
@@ -95,12 +96,16 @@ function ClipSlide({
   copiedClipId,
 }: ClipSlideProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const flashTimerRef = useRef<number | null>(null);
   const mediaSurfaceRef = useRef<HTMLDivElement | null>(null);
   const singleClickTimerRef = useRef<number | null>(null);
   const lastTapTimeRef = useRef<number>(0);
   const nextHeartIdRef = useRef<number>(1);
 
   const [hearts, setHearts] = useState<HeartBurst[]>([]);
+  // Icône brève (YouTube) après un clic volontaire : "pause" | "play" | null
+  const [flashIcon, setFlashIcon] = useState<"pause" | "play" | null>(null);
 
   const isYoutube = clip.sourceType === "YOUTUBE_SHORT" && Boolean(clip.youtubeVideoId);
   const thumb = resolveClipThumbnail(clip) || FALLBACK_SHOW_COVER;
@@ -145,10 +150,42 @@ function ClipSlide({
     }
   }, [isActive, isPaused, isYoutube, muted]);
 
+  const sendYoutubeCommand = useCallback((func: "playVideo" | "pauseVideo") => {
+    iframeRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: "command", func, args: [] }),
+      "https://www.youtube.com"
+    );
+  }, []);
+
+  // Applique l'état pause/lecture au lecteur YouTube (jamais d'icône ici)
+  useEffect(() => {
+    if (!isYoutube || !isActive) return;
+    sendYoutubeCommand(isPaused ? "pauseVideo" : "playVideo");
+  }, [isYoutube, isActive, isPaused, sendYoutubeCommand]);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+    };
+  }, []);
+
+  // Pas d'icône résiduelle au changement de clip
+  useEffect(() => {
+    setFlashIcon(null);
+  }, [isActive, clip.id]);
+
   const toggleVideoPlay = useCallback(() => {
-    if (isYoutube) return;
+    if (isYoutube) {
+      // L'icône montre le NOUVEL état, ~1 s seulement
+      setFlashIcon(isPaused ? "play" : "pause");
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+      flashTimerRef.current = window.setTimeout(() => {
+        flashTimerRef.current = null;
+        setFlashIcon(null);
+      }, 1000);
+    }
     onTogglePaused();
-  }, [isYoutube, onTogglePaused]);
+  }, [isYoutube, isPaused, onTogglePaused]);
 
   const spawnHeartAt = useCallback((clientX: number, clientY: number) => {
     const surface = mediaSurfaceRef.current;
@@ -166,7 +203,6 @@ function ClipSlide({
 
   const handleVideoSurfaceClick = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
-      if (isYoutube) return;
       const now = Date.now();
       const elapsed = now - lastTapTimeRef.current;
 
@@ -191,7 +227,7 @@ function ClipSlide({
         toggleVideoPlay();
       }, 220);
     },
-    [clip, isYoutube, onDoubleTapLike, spawnHeartAt, toggleVideoPlay]
+    [clip, onDoubleTapLike, spawnHeartAt, toggleVideoPlay]
   );
 
   return (
@@ -203,14 +239,31 @@ function ClipSlide({
         {/* Média vidéo */}
         {isYoutube && clip.youtubeVideoId ? (
           isActive ? (
-            <iframe
-              key={`${clip.id}-${muted ? "muted" : "sound"}`}
-              src={buildYoutubeClipEmbedUrl(clip.youtubeVideoId, muted)}
-              title={title}
-              className="h-full w-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-            />
+            <div className="relative h-full w-full" onClick={handleVideoSurfaceClick}>
+              <iframe
+                ref={iframeRef}
+                key={`${clip.id}-${muted ? "muted" : "sound"}`}
+                src={buildYoutubeClipEmbedUrl(clip.youtubeVideoId, muted)}
+                title={title}
+                className="h-full w-full border-0 pointer-events-none"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                onLoad={() => {
+                  if (isPaused) window.setTimeout(() => sendYoutubeCommand("pauseVideo"), 600);
+                }}
+              />
+              <div className="absolute inset-0 cursor-pointer" aria-hidden="true" />
+              {flashIcon && (
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black/65 backdrop-blur-md text-white border border-white/25 shadow-xl animate-in fade-in zoom-in-95">
+                    {flashIcon === "pause" ? (
+                      <Pause className="h-7 w-7 fill-current stroke-none" />
+                    ) : (
+                      <Play className="h-7 w-7 fill-current stroke-none ml-1" />
+                    )}
+                  </span>
+                </div>
+              )}
+            </div>
           ) : (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img

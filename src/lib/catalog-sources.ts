@@ -21,6 +21,23 @@ export function resolveSource(p: any): { source: CatalogSource; hasRss: boolean;
   return { source, hasRss, hasYoutube };
 }
 
+/** Format affiché : dérivé des sources (RSS = audio, YouTube = vidéo) ; manuel = format déclaré. */
+export function resolveFormat(p: any): { audio: boolean; video: boolean; format: "AUDIO" | "VIDEO" | "HYBRID" } {
+  const { source, hasRss, hasYoutube } = resolveSource(p);
+  let audio: boolean;
+  let video: boolean;
+  if (source === "MANUAL") {
+    const fmt = String(p?.format || p?.defaultFormat || "AUDIO").toUpperCase();
+    const both = fmt === "HYBRID" || fmt === "BOTH" || fmt === "AUDIO_VIDEO";
+    video = fmt === "VIDEO" || both;
+    audio = fmt !== "VIDEO";
+  } else {
+    audio = hasRss;
+    video = hasYoutube;
+  }
+  return { audio, video, format: audio && video ? "HYBRID" : video ? "VIDEO" : "AUDIO" };
+}
+
 export function resolveSyncStatus(p: any): { status: SyncStatus; at: string | null; error?: string | null } {
   const raw = String(p?.syncStatus ?? p?.rssFeed?.lastStatus ?? "").toUpperCase();
   const at: string | null = p?.lastSyncAt ?? p?.rssFeed?.lastFetchedAt ?? p?.youtubeChannel?.lastSyncedAt ?? null;

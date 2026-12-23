@@ -161,7 +161,7 @@ export function extractYoutubeVideoId(input?: string | null): string | null {
  */
 export function buildYoutubeClipEmbedUrl(youtubeVideoId: string, muted: boolean): string {
   const id = encodeURIComponent(youtubeVideoId);
-  return `https://www.youtube.com/embed/${id}?autoplay=1&mute=${muted ? 1 : 0}&playsinline=1&loop=1&playlist=${id}&rel=0&modestbranding=1`;
+  return `https://www.youtube.com/embed/${id}?autoplay=1&mute=${muted ? 1 : 0}&playsinline=1&loop=1&playlist=${id}&rel=0&modestbranding=1&controls=0&fs=0&iv_load_policy=3&disablekb=1&enablejsapi=1`;
 }
 
 /**

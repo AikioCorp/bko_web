@@ -43,6 +43,7 @@ import { PodcastLinksModal } from "@/components/admin/PodcastLinksModal";
 import {
   SOURCE_LABELS,
   resolveSource,
+  resolveFormat,
   resolveSyncStatus,
   resolveClipsCount,
   resolveEpisodesCount,
@@ -122,7 +123,6 @@ export default function AdminPodcastsPage() {
       let query = `${url}?status=${s}&search=${q}&page=${p}&limit=${l}`;
       if (lang) query += `&languageCode=${lang}`;
       if (cat) query += `&categoryId=${cat}`;
-      if (fmt) query += `&format=${fmt}`;
       if (origin) query += `&countryId=${origin}`;
       if (src) query += `&source=${src}`;
       return adminApi(query).then(res => res.data);
@@ -134,11 +134,7 @@ export default function AdminPodcastsPage() {
   const displayedPodcasts = rawPodcasts.filter((p: any) => {
     if (sourceFilter && resolveSource(p).source !== sourceFilter) return false;
     if (!formatFilter) return true;
-    const itemFormat = (p.format || p.defaultFormat || "AUDIO").toUpperCase();
-    if (formatFilter === "AUDIO") return itemFormat === "AUDIO";
-    if (formatFilter === "VIDEO") return itemFormat === "VIDEO";
-    if (formatFilter === "HYBRID") return itemFormat === "HYBRID" || itemFormat === "BOTH" || itemFormat === "AUDIO_VIDEO";
-    return true;
+    return resolveFormat(p).format === formatFilter;
   });
 
   const totalItems = data?.pagination?.total ?? data?.total ?? displayedPodcasts.length;
@@ -327,7 +323,7 @@ export default function AdminPodcastsPage() {
   };
 
   const FormatBadge = ({ podcast }: { podcast: any }) => {
-    const fmt = (podcast.format || podcast.defaultFormat || "AUDIO").toUpperCase();
+    const fmt = resolveFormat(podcast).format;
     if (fmt === "VIDEO") {
       return (
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-50 dark:bg-[#1F172E] text-purple-700 dark:text-[#D8B4FE] border border-purple-200 dark:border-[#3B2D54]">
@@ -335,7 +331,7 @@ export default function AdminPodcastsPage() {
         </span>
       );
     }
-    if (fmt === "HYBRID" || fmt === "BOTH" || fmt === "AUDIO_VIDEO") {
+    if (fmt === "HYBRID") {
       return (
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#FFF7DC] dark:bg-[#262012] text-[#E5A800] dark:text-[#FFBF00] border border-[#FFBF00]/40 dark:border-[#524115]">
           <Headphones className="w-3 h-3" />+<Video className="w-3 h-3" /> Audio & Vidéo

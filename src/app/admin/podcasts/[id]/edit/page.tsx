@@ -9,6 +9,7 @@ import useSWR, { useSWRConfig } from "swr";
 import { adminApi } from "@/lib/api";
 import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
 import { buildLanguagePayload, extractLanguageCodes } from "@/lib/languages";
+import { resolveFormat } from "@/lib/catalog-sources";
 import {
   ChevronLeft,
   ChevronRight,
@@ -88,7 +89,7 @@ export default function EditPodcast() {
         ownershipStatus: rawPodcast.ownershipStatus || "UNCLAIMED",
         website: rawPodcast.website || "",
       });
-      setSelectedFormat((rawPodcast.format || rawPodcast.defaultFormat || "AUDIO") as FormatChoice);
+      setSelectedFormat(resolveFormat(rawPodcast).format as FormatChoice);
     }
   }, [rawPodcast]);
 

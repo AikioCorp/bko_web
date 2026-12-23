@@ -43,11 +43,11 @@ test("extractYoutubeVideoId gère shorts, watch, youtu.be et ID brut", () => {
 test("buildYoutubeClipEmbedUrl construit une URL d'intégration valide", () => {
   assert.equal(
     buildYoutubeClipEmbedUrl("abcDEF12345", true),
-    "https://www.youtube.com/embed/abcDEF12345?autoplay=1&mute=1&playsinline=1&loop=1&playlist=abcDEF12345&rel=0&modestbranding=1"
+    "https://www.youtube.com/embed/abcDEF12345?autoplay=1&mute=1&playsinline=1&loop=1&playlist=abcDEF12345&rel=0&modestbranding=1&controls=0&fs=0&iv_load_policy=3&disablekb=1&enablejsapi=1"
   );
   assert.equal(
     buildYoutubeClipEmbedUrl("abcDEF12345", false),
-    "https://www.youtube.com/embed/abcDEF12345?autoplay=1&mute=0&playsinline=1&loop=1&playlist=abcDEF12345&rel=0&modestbranding=1"
+    "https://www.youtube.com/embed/abcDEF12345?autoplay=1&mute=0&playsinline=1&loop=1&playlist=abcDEF12345&rel=0&modestbranding=1&controls=0&fs=0&iv_load_policy=3&disablekb=1&enablejsapi=1"
   );
 });
 
