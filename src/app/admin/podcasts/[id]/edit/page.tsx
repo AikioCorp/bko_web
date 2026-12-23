@@ -9,6 +9,7 @@ import useSWR, { useSWRConfig } from "swr";
 import { adminApi } from "@/lib/api";
 import { LanguageMultiSelect } from "@/components/ui/LanguageMultiSelect";
 import { buildLanguagePayload, extractLanguageCodes } from "@/lib/languages";
+import { countryDisplayName, countryOptionLabel } from "@/lib/countries";
 import { resolveFormat } from "@/lib/catalog-sources";
 import {
   ChevronLeft,
@@ -61,7 +62,7 @@ export default function EditPodcast() {
     secondaryLanguageCodes: [] as string[],
     languages: ["fr"] as string[],
     categoryIds: [] as string[],
-    countryId: "ML",
+    countryId: "",
     city: "",
     organizationId: "",
     ownershipStatus: "UNCLAIMED",
@@ -83,7 +84,7 @@ export default function EditPodcast() {
         secondaryLanguageCodes: extractedLangs.slice(1),
         languages: extractedLangs,
         categoryIds: rawPodcast.categories?.map((c: any) => c.categoryId) || [],
-        countryId: rawPodcast.countryId || "ML",
+        countryId: rawPodcast.countryId || "",
         city: rawPodcast.city || "",
         organizationId: rawPodcast.organizationId || "",
         ownershipStatus: rawPodcast.ownershipStatus || "UNCLAIMED",
@@ -140,6 +141,10 @@ export default function EditPodcast() {
       setError("La pochette de l'émission est obligatoire.");
       return;
     }
+    if (!formData.countryId) {
+      setError("Choisissez le pays d'origine de l'émission.");
+      return;
+    }
 
     setIsSubmitting(true);
     setError(null);
@@ -153,7 +158,7 @@ export default function EditPodcast() {
         banner: formData.banner.trim() || undefined,
         ...buildLanguagePayload(formData.languages, "fr"),
         categoryIds: formData.categoryIds,
-        countryId: formData.countryId || "ML",
+        countryId: formData.countryId,
         city: formData.city.trim() || undefined,
         organizationId: formData.organizationId || undefined,
         ownershipStatus: formData.ownershipStatus,
@@ -350,9 +355,12 @@ export default function EditPodcast() {
                   onChange={handleChange}
                   className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm focus:border-[#FFBF00] outline-none text-[#0B0B0B] dark:text-white appearance-none"
                 >
-                  {countries.length === 0 && <option value="ML">Mali</option>}
+                  <option value="">Choisir un pays…</option>
+                  {formData.countryId && !countries.some((c: any) => c.id === formData.countryId) && (
+                    <option value={formData.countryId}>{countryDisplayName(rawPodcast?.country, formData.countryId)}</option>
+                  )}
                   {countries.map((c: any) => (
-                    <option key={c.id} value={c.id}>{c.flagEmoji ? `${c.flagEmoji} ` : ""}{c.name}</option>
+                    <option key={c.id} value={c.id}>{countryOptionLabel(c)}</option>
                   ))}
                 </select>
               </div>

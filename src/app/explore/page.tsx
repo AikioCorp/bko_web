@@ -27,6 +27,7 @@ import { CreatorCalloutSlot, PromoteCalloutSlot } from "@/components/explore/Cal
 import { ExploreCategoryTiles } from "@/components/explore/ExploreCategoryTiles";
 import { AdvertiserInquiryModal } from "@/components/modals/AdvertiserInquiryModal";
 import { AddToPlaylistModal } from "@/components/modals/AddToPlaylistModal";
+import { countryDisplayName } from "@/lib/countries";
 
 const fetcher = (url: string) => fetchApi(url);
 
@@ -699,7 +700,7 @@ function ExploreMain() {
             {/* Pastille Pays */}
             {selectedCountry && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#E5E7EB] dark:border-[#2A2A2A] text-white text-[11px] font-medium">
-                <span>Pays: {countriesList.find((c: any) => c.code === selectedCountry)?.name || selectedCountry}</span>
+                <span>Pays: {countryDisplayName(countriesList.find((c: any) => c.code === selectedCountry), selectedCountry)}</span>
                 <button onClick={() => setSelectedCountry("")} className="text-[#757575] hover:text-white">✕</button>
               </span>
             )}
@@ -1269,7 +1270,7 @@ function ExploreMain() {
                   <option value="">Tous les pays</option>
                   {countriesList.map((cty: any) => (
                     <option key={cty.id} value={cty.code || cty.id}>
-                      {cty.name}
+                      {countryDisplayName(cty)}
                     </option>
                   ))}
                 </select>

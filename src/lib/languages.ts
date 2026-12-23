@@ -16,6 +16,12 @@ export const DEFAULT_LANGUAGES: LanguageOption[] = [
   { code: "ses", name: "Songhaï", nativeName: "Koyraboro Senni" },
   { code: "tmh", name: "Tamasheq", nativeName: "Tamasheq" },
   { code: "ar", name: "Arabe", nativeName: "العربية" },
+  { code: "wo", name: "Wolof", nativeName: "Wolof" },
+  { code: "ha", name: "Haoussa", nativeName: "Hausa" },
+  { code: "yo", name: "Yoruba", nativeName: "Yorùbá" },
+  { code: "ig", name: "Igbo", nativeName: "Igbo" },
+  { code: "tw", name: "Twi", nativeName: "Twi" },
+  { code: "pcm", name: "Pidgin nigérian", nativeName: "Naijá" },
 ];
 
 export function normalizeLanguageCode(value: unknown): string {

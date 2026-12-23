@@ -51,6 +51,12 @@ const LANGUAGE_LABELS: Record<string, string> = {
   bm: "Bamanankan",
   ff: "Fulfulde (Peul)",
   en: "English",
+  wo: "Wolof",
+  ha: "Haoussa",
+  yo: "Yoruba",
+  ig: "Igbo",
+  tw: "Twi",
+  pcm: "Pidgin nigérian",
 };
 
 export default function NewPodcastPage() {

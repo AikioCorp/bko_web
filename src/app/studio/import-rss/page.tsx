@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { countryOptionLabel } from "@/lib/countries";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
@@ -47,7 +48,7 @@ export default function StudioImportRss() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [cover, setCover] = useState("");
-  const [countryId, setCountryId] = useState("ML");
+  const [countryId, setCountryId] = useState("");
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>(["fr"]);
   const [createdPodcastId, setCreatedPodcastId] = useState<string | null>(null);
 
@@ -442,9 +443,10 @@ export default function StudioImportRss() {
                           onChange={(e) => setCountryId(e.target.value)}
                           className="w-full bg-[#F3F4F6] dark:bg-[#181818] border border-[#333] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFBF00]"
                         >
+                          <option value="">Choisir un pays…</option>
                           {countries.map((c: any) => (
                             <option key={c.id || c.code} value={c.id || c.code}>
-                              {c.name} ({c.code})
+                              {countryOptionLabel(c)}
                             </option>
                           ))}
                         </select>

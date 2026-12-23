@@ -54,9 +54,6 @@ const FALLBACK_SHOW_COVER =
   "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=300&auto=format&fit=crop";
 
 const YT_ORIGIN = "https://www.youtube.com";
-// Délai pendant lequel la miniature reste par-dessus le lecteur après le début de lecture,
-// le temps que l'interface YouTube (titre, bouton pause, logo) disparaisse : mesuré ~3,5 à 4,5 s.
-const REVEAL_HOLD_MS = 3800;
 // Si la lecture ne démarre pas dans ce délai, on suppose que le navigateur bloque le son.
 const AUTOPLAY_FALLBACK_MS = 2500;
 
@@ -241,11 +238,6 @@ function ClipSlide({
       ) {
         loopGuardRef.current = Date.now();
         postYoutube("seekTo", [0, true]);
-        // Le saut fait réapparaître l'interface YouTube : miniature par-dessus le temps qu'elle s'efface
-        if (isActiveRef.current) {
-          setRevealed(false);
-          setActivationNonce((n) => n + 1);
-        }
       }
     };
     window.addEventListener("message", onMessage);
@@ -309,12 +301,12 @@ function ClipSlide({
     postYoutube(isPaused ? "pauseVideo" : "playVideo");
   }, [isYoutube, isActive, ytLoaded, isPaused, postYoutube]);
 
-  // La miniature se retire seulement quand la lecture tourne depuis REVEAL_HOLD_MS
+  // La miniature évite le noir pendant le chargement et se retire dès que la lecture tourne vraiment
   useEffect(() => {
     if (!isYoutube || !isActive || !ytLoaded) return;
     if (ytState === 1) {
-      const timer = window.setTimeout(() => setRevealed(true), REVEAL_HOLD_MS);
-      return () => window.clearTimeout(timer);
+      setRevealed(true);
+      return;
     }
     if (ytState === -1 || ytState === 5 || ytState === 0) {
       setRevealed(false);
@@ -333,6 +325,12 @@ function ClipSlide({
   }, [isActive, clip.id]);
 
   const toggleVideoPlay = useCallback(() => {
+    if (isYoutube && !isPaused && ytStateRef.current !== 1 && ytStateRef.current !== 3) {
+      // Lecture pas encore démarrée (autoplay refusé par le navigateur) : le toucher la lance, sans icône
+      postYoutube("mute");
+      postYoutube("playVideo");
+      return;
+    }
     if (isYoutube) {
       // L'icône montre le NOUVEL état, ~1 s seulement
       setFlashIcon(isPaused ? "play" : "pause");
@@ -343,7 +341,23 @@ function ClipSlide({
       }, 1000);
     }
     onTogglePaused();
-  }, [isYoutube, isPaused, onTogglePaused]);
+  }, [isYoutube, isPaused, onTogglePaused, postYoutube]);
+
+  // Clic sur Son : commande envoyée dans le geste, puis retour en muet si le navigateur bloque la lecture
+  const handleMuteClick = useCallback(() => {
+    const goingUnmuted = mutedRef.current;
+    if (isYoutube && ytLoaded) postYoutube(goingUnmuted ? "unMute" : "mute");
+    onToggleMute();
+    if (isYoutube && goingUnmuted) {
+      window.setTimeout(() => {
+        if (!isActiveRef.current || isPausedRef.current || mutedRef.current) return;
+        if (ytStateRef.current === 1 || ytStateRef.current === 3) return;
+        postYoutube("mute");
+        postYoutube("playVideo");
+        onAutoplayBlocked();
+      }, 1500);
+    }
+  }, [isYoutube, ytLoaded, postYoutube, onToggleMute, onAutoplayBlocked]);
 
   const spawnHeartAt = useCallback((clientX: number, clientY: number) => {
     const surface = mediaSurfaceRef.current;
@@ -416,7 +430,7 @@ function ClipSlide({
             <img
               src={thumb}
               alt={title}
-              className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+              className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
                 isActive && revealed ? "opacity-0" : "opacity-100"
               }`}
             />
@@ -494,7 +508,8 @@ function ClipSlide({
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-3 py-1 text-[11px] font-bold text-white">
+            <span className="text-lg font-bold text-white drop-shadow sm:hidden">Clips</span>
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-3 py-1 text-[11px] font-bold text-white">
               <Clapperboard className="h-3.5 w-3.5 text-[#FFBF00]" />
               <span>Clip</span>
               {durationLabel && <span className="text-white/75 tabular-nums">· {durationLabel}</span>}
@@ -503,17 +518,24 @@ function ClipSlide({
 
           <button
             type="button"
-            onClick={onToggleMute}
+            onClick={handleMuteClick}
             aria-label={muted ? "Activer le son" : "Couper le son"}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white hover:bg-black/80 transition-colors"
+            className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-3 sm:w-10 sm:px-0 text-white hover:bg-black/80 transition-colors"
           >
-            {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4 text-[#FFBF00]" />}
+            {muted ? (
+              <VolumeX className="h-4 w-4 text-[#FFBF00] sm:text-white" />
+            ) : (
+              <Volume2 className="h-4 w-4 text-white sm:text-[#FFBF00]" />
+            )}
+            <span className={`text-xs font-semibold sm:hidden ${muted ? "text-[#FFBF00]" : ""}`}>
+              {muted ? "Muet" : "Son"}
+            </span>
           </button>
         </div>
 
         {/* Colonne d'actions à droite façon TikTok : Avatar + Suivre · J'aime · Commentaires · Partager */}
         <div
-          className="absolute right-3 bottom-20 sm:bottom-16 z-20 flex flex-col items-center gap-4"
+          className="absolute right-3 bottom-3.5 sm:bottom-16 z-20 flex flex-col items-center gap-4"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Avatar de l'émission + badge + jaune Suivre */}
@@ -603,9 +625,56 @@ function ClipSlide({
           </button>
         </div>
 
+        {/* Téléphone : carte de l'épisode + titre du clip, comme dans l'appli */}
+        {clip.episode && (
+          <div
+            className="sm:hidden absolute inset-x-0 bottom-0 z-20 space-y-2 px-3.5 pb-3.5 pt-2 pr-[76px]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-2 rounded-[14px] border border-[#E5E7EB] dark:border-[#2B2B2B] bg-white dark:bg-[#181818] p-2.5">
+              <div className="flex items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={clip.episode.cover || clip.podcast?.cover || FALLBACK_SHOW_COVER}
+                  alt=""
+                  className="h-12 w-12 shrink-0 rounded-lg object-cover bg-[#E5E7EB] dark:bg-[#2B2B2B]"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-[13px] font-bold leading-snug text-[#0B0B0B] dark:text-white">
+                    {decodeHtmlEntities(clip.episode.title)}
+                  </p>
+                  <p className="line-clamp-1 text-[11px] text-[#4B5563] dark:text-[#B8B8B8]">
+                    {[
+                      showName,
+                      clip.episode.durationSeconds && clip.episode.durationSeconds > 0
+                        ? `${Math.ceil(clip.episode.durationSeconds / 60)} min`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenEpisode(clip)}
+                className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#FFBF00] px-2 text-[13px] font-bold text-[#0B0B0B] transition-colors active:bg-[#E5AB00]"
+              >
+                <Headphones className="h-4 w-4 shrink-0" />
+                <span className="truncate">Écouter l&apos;épisode complet</span>
+              </button>
+            </div>
+            <h2 className="line-clamp-2 text-[13px] font-medium leading-snug text-white/95 drop-shadow">
+              {title}
+            </h2>
+          </div>
+        )}
+
         {/* Bloc minimaliste compact tout en bas à gauche */}
         <div
-          className="absolute inset-x-0 bottom-0 z-20 px-3.5 pb-3.5 pt-2 pr-16 sm:pr-20 space-y-1.5"
+          className={`absolute inset-x-0 bottom-0 z-20 px-3.5 pb-3.5 pt-2 pr-16 sm:pr-20 space-y-1.5 ${
+            clip.episode ? "hidden sm:block" : ""
+          }`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Nom de l'émission */}
@@ -679,7 +748,9 @@ export function ClipsFeedClient() {
   const [isResettingSeen, setIsResettingSeen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [pausedClipId, setPausedClipId] = useState<string | null>(null);
-  const [muted, setMuted] = useState(false);
+  // Toujours muet au départ : les navigateurs mobiles bloquent une lecture avec son sans geste.
+  // Le son ne s'active qu'après un vrai clic sur le bouton Son, puis reste pour les clips suivants.
+  const [muted, setMuted] = useState(true);
   const [copiedClipId, setCopiedClipId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [followedPodcastIds, setFollowedPodcastIds] = useState<Set<string>>(new Set());
@@ -1315,7 +1386,7 @@ export function ClipsFeedClient() {
   }
 
   return (
-    <div className="relative flex h-[calc(100vh-64px)] lg:h-[calc(100vh-64px)] w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] overflow-hidden">
+    <div className="relative flex h-full lg:h-[calc(100vh-64px)] w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] overflow-hidden pb-[calc(80px+env(safe-area-inset-bottom))] lg:pb-0">
       {/* Scène principale du flux vertical */}
       <div className="relative flex-1 min-w-0 h-full overflow-hidden">
         {/* Flux vertical snap */}

@@ -1,4 +1,8 @@
-﻿.stage :global(.snap-start) > div {
+﻿.stage {
+  height: 100%;
+}
+
+.stage :global(.snap-start) > div {
   box-shadow: none;
 }
 

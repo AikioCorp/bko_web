@@ -668,3 +668,10 @@ html.bko-theme-transitioning *::after {
     fill 0.4s ease,
     stroke 0.4s ease !important;
 }
+
+/* Barre d'adresse mobile : hauteur dynamique pour que la barre du bas reste visible */
+@supports (height: 100dvh) {
+  body.h-screen {
+    height: 100dvh;
+  }
+}

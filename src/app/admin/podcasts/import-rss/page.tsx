@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import { adminApi } from "@/lib/api";
+import { countryOptionLabel } from "@/lib/countries";
 import {
   ChevronLeft,
   ChevronRight,
@@ -56,7 +57,7 @@ export default function RssImportPage() {
     languageCode: "fr",
     languages: ["fr"] as string[],
     categoryIds: [] as string[],
-    countryId: "ML",
+    countryId: "",
     organizationId: "",
     ownershipStatus: "UNCLAIMED",
     // Import scope
@@ -80,10 +81,12 @@ export default function RssImportPage() {
 
   const { data: catData } = useSWR("/admin/categories", (u) => adminApi(u).then(res => res.data));
   const { data: langData } = useSWR("/admin/languages", (u) => adminApi(u).then(res => res.data));
+  const { data: countryData } = useSWR("/countries", (u) => adminApi(u).then(res => res.data));
   const { data: orgsData } = useSWR("/admin/organizations", (u) => adminApi(u).then(res => res.data));
 
   const categories = (catData || []).filter((c: any) => c.isActive);
   const languages = (langData || []).filter((l: any) => l.isActive);
+  const countries = Array.isArray(countryData) ? countryData : [];
   const organizations = Array.isArray(orgsData) ? orgsData : (orgsData?.items || []);
 
   // Étape 1 : Analyser le flux RSS
@@ -528,6 +531,25 @@ export default function RssImportPage() {
 
               <div>
                 <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-1.5">
+                  Pays d&apos;origine
+                </label>
+                <select
+                  value={formData.countryId}
+                  onChange={(e) => setFormData({...formData, countryId: e.target.value})}
+                  className="w-full bg-[#F8F9FA] dark:bg-[#0B0B0B] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl p-3 text-sm text-[#0B0B0B] dark:text-white outline-none"
+                >
+                  <option value="">Choisir un pays…</option>
+                  {countries.map((c: any) => (
+                    <option key={c.id} value={c.id}>{countryOptionLabel(c)}</option>
+                  ))}
+                </select>
+                {!formData.countryId && (
+                  <p className="mt-1.5 text-[11px] text-[#B45309]">Choisissez le pays de l&apos;émission pour continuer.</p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#4B5563] dark:text-[#888888] uppercase mb-1.5">
                   Organisation ou Créateur responsable
                 </label>
                 <select
@@ -634,7 +656,14 @@ export default function RssImportPage() {
               <ChevronLeft className="w-4 h-4 mr-1" /> Retour à la prévisualisation
             </Button>
             <Button
-              onClick={() => setCurrentStep(4)}
+              onClick={() => {
+                if (!formData.countryId) {
+                  setError("Choisissez le pays de l'émission.");
+                  return;
+                }
+                setError(null);
+                setCurrentStep(4);
+              }}
               className="bg-[#FFBF00] hover:bg-[#E5AB00] text-[#0B0B0B] font-bold text-xs h-11 px-6"
             >
               Confirmer et passer à l'import <ChevronRight className="w-4 h-4 ml-1" />

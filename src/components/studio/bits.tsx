@@ -41,6 +41,12 @@ export const LANGUAGES = [
   { code: "bm", label: "Bamanankan" },
   { code: "ff", label: "Fulfulde (Peul)" },
   { code: "en", label: "Anglais" },
+  { code: "wo", label: "Wolof" },
+  { code: "ha", label: "Haoussa" },
+  { code: "yo", label: "Yoruba" },
+  { code: "ig", label: "Igbo" },
+  { code: "tw", label: "Twi" },
+  { code: "pcm", label: "Pidgin nigérian" },
 ];
 
 export function StatusBadge({

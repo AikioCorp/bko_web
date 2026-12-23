@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/lib/api";
+import { countryOptionLabel } from "@/lib/countries";
 import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
@@ -107,7 +108,7 @@ export default async function OrganizationDetailPage({ params }: { params: { slu
               <div className="flex items-center space-x-3">
                 <img src={podcast.cover} alt={podcast.name} className="w-14 h-14 rounded-xl object-cover border border-[#1E2638]" />
                 <div className="space-y-0.5 min-w-0">
-                  <span className="text-[10px] text-[#E5A93C] font-bold uppercase">{podcast.country?.flagEmoji} {podcast.countryId}</span>
+                  <span className="text-[10px] text-[#E5A93C] font-bold uppercase">{countryOptionLabel(podcast.country || { code: podcast.countryId })}</span>
                   <h3 className="font-extrabold text-white text-sm truncate group-hover:text-[#E5A93C] transition">{podcast.name}</h3>
                   <p className="text-[11px] text-[#6B7280] dark:text-gray-400 line-clamp-1">{podcast.shortDescription || podcast.description}</p>
                 </div>

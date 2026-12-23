@@ -4,6 +4,7 @@ import { AdminAction } from "@/components/admin/AdminAccess";
 
 import React, { useState, useEffect, useMemo } from "react";
 import useSWR from "swr";
+import { countryOptionLabel, countryDisplayName } from "@/lib/countries";
 import Link from "next/link";
 import { adminApi } from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
@@ -96,17 +97,6 @@ interface CreatorItem {
   }[];
 }
 
-const DEFAULT_COUNTRIES = [
-  { code: "ML", name: "Mali", flag: "🇲🇱" },
-  { code: "CI", name: "Côte d'Ivoire", flag: "🇨🇮" },
-  { code: "SN", name: "Sénégal", flag: "🇸🇳" },
-  { code: "BF", name: "Burkina Faso", flag: "🇧🇫" },
-  { code: "NE", name: "Niger", flag: "🇳🇪" },
-  { code: "GH", name: "Ghana", flag: "🇬🇭" },
-  { code: "GN", name: "Guinée", flag: "🇬🇳" },
-  { code: "FR", name: "France", flag: "🇫🇷" },
-];
-
 export default function CreatorsAdminPage() {
   const { user: currentUser } = useAuthStore();
 
@@ -141,6 +131,8 @@ export default function CreatorsAdminPage() {
   }, [page, limit, debouncedSearch, filterVerified, countryFilter]);
 
   const fetcher = (url: string) => adminApi(url).then((res) => res.data);
+  const { data: countryData } = useSWR("/countries", fetcher);
+  const countryList: any[] = Array.isArray(countryData) ? countryData : [];
   const { data: creatorsData, mutate, isLoading, isValidating } = useSWR(
     `/admin/creators?${queryString}`,
     fetcher
@@ -667,8 +659,8 @@ export default function CreatorsAdminPage() {
                     {/* Badge Pays */}
                     {c.country && (
                       <div className="px-2 py-1 bg-[#F3F4F6] dark:bg-[#1F1F1F] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-lg text-xs text-[#374151] dark:text-[#CCCCCC] flex items-center gap-1.5 shrink-0">
-                        <span>{c.country.flagEmoji || "🌍"}</span>
-                        <span>{c.country.code}</span>
+                        <span>{c.country.code === "XA" ? "" : (c.country.flagEmoji || "🌍")}</span>
+                        <span>{c.country.code === "XA" ? countryDisplayName(c.country) : c.country.code}</span>
                       </div>
                     )}
                   </div>
@@ -817,7 +809,7 @@ export default function CreatorsAdminPage() {
                       {c.country ? (
                         <span className="text-xs text-[#374151] dark:text-[#CCCCCC] flex items-center gap-1.5">
                           <span>{c.country.flagEmoji || "🌍"}</span>
-                          <span>{c.country.name}</span>
+                          <span>{countryDisplayName(c.country)}</span>
                         </span>
                       ) : (
                         <span className="text-xs text-[#6B7280] dark:text-[#666666]">—</span>
@@ -1045,9 +1037,9 @@ export default function CreatorsAdminPage() {
                         className="w-full h-10 px-3 bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl text-sm text-[#0B0B0B] dark:text-white focus:outline-none focus:border-[#FFBF00]"
                       >
                         <option value="">Sélectionner un pays</option>
-                        {DEFAULT_COUNTRIES.map((cty) => (
-                          <option key={cty.code} value={cty.code}>
-                            {cty.flag} {cty.name} ({cty.code})
+                        {countryList.map((cty: any) => (
+                          <option key={cty.id} value={cty.id}>
+                            {countryOptionLabel(cty)}
                           </option>
                         ))}
                       </select>
@@ -1409,9 +1401,9 @@ export default function CreatorsAdminPage() {
                   className="w-full h-10 px-3 bg-[#F8F9FA] dark:bg-[#0E0E0E] border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl text-sm text-[#0B0B0B] dark:text-white focus:outline-none focus:border-[#FFBF00]"
                 >
                   <option value="">Sélectionner un pays</option>
-                  {DEFAULT_COUNTRIES.map((cty) => (
-                    <option key={cty.code} value={cty.code}>
-                      {cty.flag} {cty.name} ({cty.code})
+                  {countryList.map((cty: any) => (
+                    <option key={cty.id} value={cty.id}>
+                      {countryOptionLabel(cty)}
                     </option>
                   ))}
                 </select>
