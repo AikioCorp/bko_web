@@ -10,6 +10,7 @@ const UNIVERSAL_LINK_PATHS = [
   "/episodes/*",
   "/explore/*",
   "/categories/*",
+  "/clips",
   "/app",
 ];
 
